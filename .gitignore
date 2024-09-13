@@ -1,23 +1,1007 @@
-/vendor/
-node_modules/
-npm-debug.log
-yarn-error.log
+## Modules
+/node_modules
+**/node_modules
 
-# Laravel 4 specific
-bootstrap/compiled.php
-app/storage/
+## Storage
+/public/storage
+./storage
 
-# Laravel 5 & Lumen specific
-public/storage
-public/hot
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
 
-# Laravel 5 & Lumen specific with changed public path
-public_html/storage
-public_html/hot
+## DotEnv
+.env*
+!.env.project
+!.env.vault
 
-storage/*.key
-.env
-Homestead.yaml
+## Logs
+*.log
+*.cache
+
+## Homestead
 Homestead.json
-/.vagrant
-.phpunit.result.cache
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
+
+## Modules
+/node_modules
+**/node_modules
+
+## Storage
+/public/storage
+./storage
+
+## Composer
+/vendor
+**/vendor
+_ide_helper.php
+
+## DotEnv
+.env*
+!.env.project
+!.env.vault
+
+## Logs
+*.log
+*.cache
+
+## Homestead
+Homestead.json
+Homestead.yaml
+
+## Misc
+.history
+.version.json
+/.mono
+
+## Diff
+.rej
+.orig
+.gitattributes
+.vscode/launch.json
+.vscode/tasks.json
+/.container
+/.gitutils
+/.husky
+/.package
