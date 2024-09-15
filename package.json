@@ -8,7 +8,8 @@
         "release": "npx --yes commit-and-tag-version --no-verify --",
         "test": "echo \"Warning: no test specified\"",
         "update": "npm-check-updates -i -u",
-        "update-all": "npm run update -ws --root"
+        "update-all": "npm run update -ws --root",
+        "watch": "vite"
     },
     "commitlint": {
         "extends": [
@@ -93,36 +94,36 @@
         ],
         "types": [
             {
-                "section": "Features",
-                "type": "feat"
+                "type": "feat",
+                "section": "Features"
             },
             {
-                "section": "Bug Fixes",
-                "type": "fix"
+                "type": "fix",
+                "section": "Bug Fixes"
             },
             {
-                "hidden": true,
-                "type": "chore"
+                "type": "chore",
+                "hidden": true
             },
             {
-                "hidden": true,
-                "type": "docs"
+                "type": "docs",
+                "hidden": true
             },
             {
-                "hidden": true,
-                "type": "style"
+                "type": "style",
+                "hidden": true
             },
             {
-                "hidden": true,
-                "type": "refactor"
+                "type": "refactor",
+                "hidden": true
             },
             {
-                "hidden": true,
-                "type": "perf"
+                "type": "perf",
+                "hidden": true
             },
             {
-                "hidden": true,
-                "type": "test"
+                "type": "test",
+                "hidden": true
             }
         ]
     },
