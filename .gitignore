@@ -43,3 +43,5 @@ Homestead.yaml
 ## Vite
 /public/build
 /public/hot
+/public/css
+/public/js
