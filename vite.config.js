@@ -2,21 +2,38 @@
 
 import { defineConfig } from 'vite'
 import laravel, { refreshPaths } from 'laravel-vite-plugin'
+import collectModuleAssetsPaths from './vite-module-loader.js'
 
-export default defineConfig({
-    plugins: [
-        laravel({
-            input: allPaths,
-            refresh: [
-                ...refreshPaths,
-                './app/Filament/**/*.php',
-                './app/Forms/Components/**',
-                './app/Livewire/**',
-                './app/Infolists/Components/**',
-                './app/Providers/Filament/**',
-                './app/Tables/Columns/**',
-                './vendor/filament/**/*.blade.php',
-            ],
-        }),
-    ],
-})
+async function getConfig() {
+
+    const paths = ['resources/css/app.css', 'resources/js/app.js']
+    const allPaths = await collectModuleAssetsPaths(paths, './modules')
+
+    return defineConfig({
+        plugins: [
+            laravel({
+                input: allPaths,
+                refresh: [
+                    ...refreshPaths,
+                    'app/Filament/**',
+                    'app/Forms/Components/**',
+                    'app/Livewire/**',
+                    'app/Infolists/Components/**',
+                    'app/Providers/Filament/**',
+                    'app/Tables/Columns/**',
+                    'modules/**'
+                ]
+            })
+        ],
+        server: {
+            hmr: {
+                host: process.env.VITE_HOST ? process.env.VITE_HOST : null,
+                clientPort: process.env.VITE_HOST ? 443 : null,
+                protocol: process.env.VITE_HOST ? 'wss' : null,
+            },
+        }
+
+    });
+}
+
+export default getConfig();

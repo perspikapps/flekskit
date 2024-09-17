@@ -1,6 +1,9 @@
 {
     "private": true,
     "type": "module",
+    "workspaces": [
+        "modules/*"
+    ],
     "scripts": {
         "build": "vite build",
         "dev": "vite",
