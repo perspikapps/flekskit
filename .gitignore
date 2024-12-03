@@ -33,8 +33,6 @@ Homestead.yaml
 .rej
 .orig
 .gitattributes
-.vscode/launch.json
-.vscode/tasks.json
 /.container
 /.gitutils
 /.husky

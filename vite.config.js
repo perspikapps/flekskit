@@ -31,9 +31,8 @@ async function getConfig() {
                 clientPort: process.env.VITE_HOST ? 443 : null,
                 protocol: process.env.VITE_HOST ? 'wss' : null,
             },
-        }
-
-    });
+        },
+    })
 }
 
 export default getConfig();

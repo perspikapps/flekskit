@@ -50,11 +50,11 @@
         }
     },
     "lint-staged": {
-        "*.{js,jsx,ts,tsx,md,html,css,json,vue, yaml, yml}": [
-            "npx --yes prettier --write"
-        ],
         "*.php": [
             "composer lint"
+        ],
+        "*.{js,jsx,ts,tsx,md,html,css,json,vue, yaml, yml, sh}": [
+            "npx --yes prettier --write"
         ],
         "package.json": [
             "npx --yes sort-package-json"
@@ -67,6 +67,9 @@
     },
     "prettier": {
         "insertPragma": true,
+        "plugins": [
+            "prettier-plugin-sh"
+        ],
         "semi": false,
         "singleQuote": true,
         "tabWidth": 4,
