@@ -1,0 +1,75 @@
+{
+    "name": "perspikapps/laravel-envribbon",
+    "description": "A laravel ribbon to display current environement",
+    "version": "1.0.0",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "@tomgrv",
+            "email": "tomgrv@users.perpikapps.fr"
+        }
+    ],
+    "homepage": "https://github.com/perspikapps/laravel-envribbon",
+    "keywords": [
+        "laravel",
+        "env",
+        "ribbon"
+    ],
+    "require": {
+        "php": ">=7.4",
+        "avto-dev/app-version-laravel": "^3.6",
+        "spatie/laravel-package-tools": "^1.18"
+    },
+    "require-dev": {
+        "nunomaduro/collision": "^8.5",
+        "nunomaduro/phpinsights": "^2.12",
+        "pestphp/pest": "^2.36",
+        "pestphp/pest-plugin-arch": "^2.7",
+        "pestphp/pest-plugin-laravel": "^2.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Perspikapps\\LaravelEnvRibbon\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Perspikapps\\LaravelEnvRibbon\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Perspikapps\\LaravelEnvRibbon\\EnvRibbonServiceProvider"
+            ],
+            "aliases": {
+                "EnvRibbon": "Perspikapps\\LaravelEnvRibbon\\Facades\\EnvRibbon"
+            }
+        }
+    },
+    "config": {
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "optimize-autoloader": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump"
+        ],
+        "post-update-cmd": [
+            "Illuminate\\Foundation\\ComposerScripts::postUpdate"
+        ],
+        "lint": [
+            "php-cs-fixer fix -v --config=.php_cs --using-cache=no"
+        ],
+        "lint-check": [
+            "php-cs-fixer fix -v --config=.php_cs --using-cache=no --dry-run"
+        ],
+        "test": [
+            "phpunit --coverage-text"
+        ]
+    }
+}

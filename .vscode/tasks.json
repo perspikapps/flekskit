@@ -1,0 +1,173 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "art-cache-config",
+            "type": "shell",
+            "command": "art config:cache",
+            "hide": true,
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "reveal": "silent",
+                "close": true
+            }
+        },
+        {
+            "label": "art-cache-views",
+            "type": "shell",
+            "command": "art view:cache",
+            "hide": true,
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "reveal": "silent",
+                "close": true
+            }
+        },
+        {
+            "label": "art-cache-routes",
+            "type": "shell",
+            "command": "art route:cache",
+            "hide": true,
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "reveal": "silent",
+                "close": true
+            }
+        },
+        {
+            "label": "up",
+            "dependsOn": ["sail-up", "art-queue", "art-schedule", "vite"],
+            "dependsOrder": "sequence"
+        },
+        {
+            "label": "sail-up",
+            "type": "shell",
+            "command": "sail up --build --wait && sail composer dump-autoload",
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "close": true
+            }
+        },
+        {
+            "label": "sail-restart",
+            "type": "shell",
+            "command": "sail restart && sail composer dump-autoload",
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "close": true
+            },
+            "hide": true
+        },
+        {
+            "label": "sail-down",
+            "type": "shell",
+            "command": "sail down",
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "close": true
+            },
+            "hide": true
+        },
+        {
+            "label": "art-queue",
+            "type": "shell",
+            "command": "art queue:listen --sleep=3 --tries=3",
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "reveal": "silent"
+            },
+            "hide": true,
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "artisan",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "source": "artisan",
+                "pattern": [
+                    {
+                        "regexp": "Exception",
+                        "message": 1
+                    },
+                    {
+                        "regexp": "^\\s*at\\s*([/\\w]+):(\\d+)$",
+                        "file": 1,
+                        "line": 2
+                    }
+                ],
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^\\s*(INFO)",
+                    "endsPattern": "."
+                }
+            }
+        },
+        {
+            "label": "art-schedule",
+            "type": "shell",
+            "command": "art schedule:work",
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "reveal": "silent"
+            },
+            "hide": true,
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "artisan",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "source": "artisan",
+                "pattern": [
+                    {
+                        "regexp": "Exception",
+                        "message": 1
+                    },
+                    {
+                        "regexp": "^\\s*at\\s*([/\\w]+):(\\d+)$",
+                        "file": 1,
+                        "line": 2
+                    }
+                ],
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^\\s*(INFO)",
+                    "endsPattern": "."
+                }
+            }
+        },
+        {
+            "label": "vite",
+            "type": "shell",
+            "command": "srv dev",
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "reveal": "always"
+            },
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "vite",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "source": "vite",
+                "pattern": {
+                    "regexp": "^\\s*(Error)\\s*(.*)$",
+                    "file": 1,
+                    "line": 2,
+                    "column": 3,
+                    "severity": 4,
+                    "message": 5
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^VITE v\\d+\\.\\d+\\.\\d+\\s+ready in \\d+ ms$",
+                    "endsPattern": "."
+                }
+            }
+        }
+    ]
+}

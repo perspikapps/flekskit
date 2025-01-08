@@ -18,15 +18,22 @@
         "livewire/livewire": "^3.0",
         "mhmiton/laravel-modules-livewire": "^4.3",
         "nwidart/laravel-modules": "^11.1",
+        "perspikapps/laravel-envribbon": "*",
+        "spatie/laravel-package-tools": "^1.18",
         "stephenjude/filament-jetstream": "^0.0.13"
     },
     "require-dev": {
+        "barryvdh/laravel-debugbar": "^3.14",
+        "barryvdh/laravel-ide-helper": "^3.5",
         "fakerphp/faker": "^1.23",
         "laravel/pint": "^1.17",
         "laravel/sail": "^1.26",
         "mockery/mockery": "^1.6",
-        "nunomaduro/collision": "^8.0",
-        "phpunit/phpunit": "^11.0.1"
+        "nunomaduro/collision": "^8.6",
+        "nunomaduro/phpinsights": "^2.12",
+        "pestphp/pest": "^3.7",
+        "pestphp/pest-plugin-arch": "^3.0",
+        "pestphp/pest-plugin-laravel": "^3.1"
     },
     "autoload": {
         "psr-4": {
@@ -46,7 +53,8 @@
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi",
             "@php artisan filament:upgrade --ansi",
-            "@php artisan optimize --ansi"
+            "@php artisan optimize --ansi",
+            "@php artisan ide-helper:generate --ansi"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
@@ -59,8 +67,48 @@
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi"
         ],
+        "inst": [
+            "@composer install --ignore-platform-reqs"
+        ],
+        "link": [
+            "@composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
+        ],
         "lint": [
-            "./vendor/bin/pint --ansi --dirty"
+            "pint --ansi --dirty"
+        ],
+        "lock": [
+            "@composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done;",
+            "@composer update --lock --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install"
+        ],
+        "req": [
+            "@composer require --ignore-platform-reqs --with-all-dependencies"
+        ],
+        "req-all": [
+            "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer req @additional_args"
+        ],
+        "reqdev": [
+            "@composer require --ignore-platform-reqs --with-all-dependencies --dev "
+        ],
+        "reqdev-all": [
+            "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction --dev @additional_args; composer reqdev @additional_args"
+        ],
+        "test": [
+            "pest"
+        ],
+        "test-coverage": [
+            "pest --coverage"
+        ],
+        "upg": [
+            "@composer update --ignore-platform-reqs --with-all-dependencies"
+        ],
+        "upg-all": [
+            "npx lerna exec -- composer upgrade --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer upgr @additional_args"
+        ],
+        "rmv": [
+            "@composer remove --ignore-platform-reqs --with-all-dependencies"
+        ],
+        "rmv-all": [
+            "npx lerna exec -- composer remove --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer rmv @additional_args"
         ]
     },
     "extra": {
@@ -78,11 +126,18 @@
         "preferred-install": "dist",
         "sort-packages": true,
         "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
             "pestphp/pest-plugin": true,
             "php-http/discovery": true,
             "wikimedia/composer-merge-plugin": true
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": {
+        "packages-perspikapps-local": {
+            "type": "path",
+            "url": "./packages/perspikapps/*"
+        }
+    }
 }
