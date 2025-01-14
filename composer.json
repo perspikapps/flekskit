@@ -18,6 +18,7 @@
         "livewire/livewire": "^3.0",
         "mhmiton/laravel-modules-livewire": "^4.3",
         "nwidart/laravel-modules": "^11.1",
+        "owenvoke/blade-fontawesome": "^2.8",
         "perspikapps/laravel-envribbon": "*",
         "spatie/laravel-package-tools": "^1.18",
         "stephenjude/filament-jetstream": "^0.0.13"
