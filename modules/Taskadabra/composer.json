@@ -1,0 +1,74 @@
+{
+    "name": "perspikapps/taskadabra",
+    "description": "Taskadabra portal",
+    "authors": [
+        {
+            "name": "github.com/tomgrv",
+            "email": "1809566+tomgrv@users.noreply.github.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Taskadabra\\": "app/",
+            "Modules\\Taskadabra\\Database\\Factories\\": "database/factories/",
+            "Modules\\Taskadabra\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Taskadabra\\Tests\\": "tests/"
+        }
+    },
+    "require": {
+        "owenvoke/blade-fontawesome": "^2.8",
+        "perspikapps/klick-ui": "*",
+        "perspikapps/klick-pages": "*",
+        "spatie/laravel-package-tools": "^1.18"
+    },
+    "require-dev": {
+        "pestphp/pest": "^3.7",
+        "nunomaduro/collision": "^8.6",
+        "nunomaduro/phpinsights": "^2.12",
+        "pestphp/pest-plugin-arch": "^3.0",
+        "pestphp/pest-plugin-laravel": "^3.1"
+    },
+    "scripts": {
+        "inst": [
+            "@composer install --ignore-platform-reqs"
+        ],
+        "link": [
+            "@composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
+        ],
+        "lock": [
+            "@composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do @composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done;",
+            "@composer update --lock --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install"
+        ],
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump"
+        ],
+        "req": [
+            "@composer require --ignore-platform-reqs --with-all-dependencies"
+        ],
+        "reqdev": [
+            "@composer require --ignore-platform-reqs --with-all-dependencies --dev"
+        ],
+        "test": [
+            "vendor/bin/pest"
+        ],
+        "test-coverage": [
+            "vendor/bin/pest --coverage"
+        ]
+    },
+    "repositories": {
+        "packages-perspikapps-local": {
+            "type": "path",
+            "url": "../../packages/perspikapps/*"
+        }
+    }
+}

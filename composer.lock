@@ -4732,7 +4732,7 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "./packages/perspikapps/klick-ui",
+                "url": "modules/Taskadabra/../../packages/perspikapps/klick-ui",
                 "reference": "e7be37b467041a872174f8675f0c317151088743"
             },
             "require": {
@@ -4794,7 +4794,7 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "./packages/perspikapps/laravel-envribbon",
+                "url": "modules/Taskadabra/../../packages/perspikapps/laravel-envribbon",
                 "reference": "9d7b2a5171054a455db4f66bb8f68e8ca9ceecfe"
             },
             "require": {
