@@ -6,6 +6,12 @@
         "laravel",
         "framework"
     ],
+    "authors": [
+        {
+            "name": "github.com/tomgrv",
+            "email": "1809566+tomgrv@users.noreply.github.com"
+        }
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.2",
@@ -19,6 +25,7 @@
         "mhmiton/laravel-modules-livewire": "^4.3",
         "nwidart/laravel-modules": "^11.1",
         "owenvoke/blade-fontawesome": "^2.8",
+        "perspikapps/klick-ui": "*",
         "perspikapps/laravel-envribbon": "*",
         "spatie/laravel-package-tools": "^1.18",
         "stephenjude/filament-jetstream": "^0.0.13"

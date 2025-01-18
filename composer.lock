@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "007346a34b8cfcda578ee74441203bc0",
+    "content-hash": "164539a8f2b43d50dffc670b9e514fac",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -3581,6 +3581,78 @@
             "time": "2024-10-15T19:35:06+00:00"
         },
         {
+            "name": "livewire/volt",
+            "version": "v1.6.6",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/livewire/volt.git",
+                "reference": "9efa7bd50a71ad166ac44ed9322d2c004e0ece5f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/livewire/volt/zipball/9efa7bd50a71ad166ac44ed9322d2c004e0ece5f",
+                "reference": "9efa7bd50a71ad166ac44ed9322d2c004e0ece5f",
+                "shasum": ""
+            },
+            "require": {
+                "laravel/framework": "^10.38.2|^11.0",
+                "livewire/livewire": "^3.0",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "laravel/folio": "^1.1",
+                "mockery/mockery": "^1.6",
+                "orchestra/testbench": "^8.15.0|^9.0",
+                "pestphp/pest": "^2.9.5",
+                "phpstan/phpstan": "^1.10"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Livewire\\Volt\\VoltServiceProvider"
+                    ]
+                },
+                "branch-alias": {
+                    "dev-master": "1.x-dev"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "functions.php"
+                ],
+                "psr-4": {
+                    "Livewire\\Volt\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Taylor Otwell",
+                    "email": "taylor@laravel.com"
+                },
+                {
+                    "name": "Nuno Maduro",
+                    "email": "nuno@laravel.com"
+                }
+            ],
+            "description": "An elegantly crafted functional API for Laravel Livewire.",
+            "homepage": "https://github.com/livewire/volt",
+            "keywords": [
+                "laravel",
+                "livewire",
+                "volt"
+            ],
+            "support": {
+                "issues": "https://github.com/livewire/volt/issues",
+                "source": "https://github.com/livewire/volt"
+            },
+            "time": "2024-11-12T14:51:01+00:00"
+        },
+        {
             "name": "masterminds/html5",
             "version": "2.9.0",
             "source": {
@@ -4461,6 +4533,74 @@
             "time": "2025-01-07T11:48:34+00:00"
         },
         {
+            "name": "outhebox/blade-flags",
+            "version": "1.5.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/MohmmedAshraf/blade-flags.git",
+                "reference": "433a9b0c9218b6dcdf6bf7a3c85b61c1721c4250"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/MohmmedAshraf/blade-flags/zipball/433a9b0c9218b6dcdf6bf7a3c85b61c1721c4250",
+                "reference": "433a9b0c9218b6dcdf6bf7a3c85b61c1721c4250",
+                "shasum": ""
+            },
+            "require": {
+                "blade-ui-kit/blade-icons": "^1.1",
+                "illuminate/support": "^8.0|^9.0|^10.0|^11.0",
+                "php": "^7.4|^8.0|^8.1|^8.2"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^6.0|^7.0|^8.0|^9.0",
+                "phpunit/phpunit": "^9.0|^10.5"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "OutheBox\\BladeFlags\\BladeFlagsServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "OutheBox\\BladeFlags\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Mohamed Ashraf",
+                    "email": "cupo.ashraf@gmail.com",
+                    "homepage": "https://github.com/MohmmedAshraf"
+                }
+            ],
+            "description": "A package to easily make use of country & language flags in your Laravel Blade views.",
+            "homepage": "https://github.com/MohmmedAshraf/blade-flags",
+            "keywords": [
+                "blade",
+                "country flags",
+                "flags",
+                "language flags",
+                "laravel"
+            ],
+            "support": {
+                "issues": "https://github.com/MohmmedAshraf/blade-flags/issues",
+                "source": "https://github.com/MohmmedAshraf/blade-flags/tree/1.5.2"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/MohmmedAshraf",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-12-26T05:32:26+00:00"
+        },
+        {
             "name": "owenvoke/blade-fontawesome",
             "version": "v2.8.0",
             "source": {
@@ -4586,6 +4726,68 @@
                 "source": "https://github.com/paragonie/constant_time_encoding"
             },
             "time": "2024-05-08T12:36:18+00:00"
+        },
+        {
+            "name": "perspikapps/klick-ui",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "./packages/perspikapps/klick-ui",
+                "reference": "e7be37b467041a872174f8675f0c317151088743"
+            },
+            "require": {
+                "blade-ui-kit/blade-heroicons": "^2.0",
+                "laravel/framework": "^10.0|^11.0",
+                "livewire/volt": "^1.3",
+                "outhebox/blade-flags": "^1.2",
+                "spatie/laravel-package-tools": "^1.18"
+            },
+            "require-dev": {
+                "nunomaduro/collision": "^6.4",
+                "nunomaduro/phpinsights": "^2.12",
+                "pestphp/pest": "^1.23"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "KlickUi\\KlickUiServiceProvider"
+                    ],
+                    "aliases": {
+                        "KlickUi": "KlickUi\\Facades\\KlickUi"
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KlickUi\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "KlickUi\\Tests\\": "tests"
+                }
+            },
+            "license": [
+                "license"
+            ],
+            "authors": [
+                {
+                    "name": "github.com/tomgrv",
+                    "email": "1809566+tomgrv@users.noreply.github.com"
+                }
+            ],
+            "description": "TALL UI components",
+            "homepage": "https://github.com/perspikapps/klick-ui",
+            "keywords": [
+                "Laravel",
+                "Livewire",
+                "UI",
+                "Volt"
+            ],
+            "transport-options": {
+                "relative": true
+            }
         },
         {
             "name": "perspikapps/laravel-envribbon",
