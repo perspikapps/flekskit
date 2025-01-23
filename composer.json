@@ -25,6 +25,7 @@
         "mhmiton/laravel-modules-livewire": "^4.3",
         "nwidart/laravel-modules": "^11.1",
         "owenvoke/blade-fontawesome": "^2.8",
+        "perspikapps/klick-pages": "*",
         "perspikapps/klick-ui": "*",
         "perspikapps/laravel-envribbon": "*",
         "spatie/laravel-package-tools": "^1.18",
