@@ -1,0 +1,14 @@
+{
+    "name": "@perspikapps/klick-pages",
+    "version": "0.0.0",
+    "description": "<!-- @format -->",
+    "homepage": "https://github.com/perspikapps/klick-pages#readme",
+    "bugs": {
+        "url": "https://github.com/perspikapps/klick-pages/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/perspikapps/klick-pages.git"
+    },
+    "author": "Thomas G. <1809566+tomgrv@users.noreply.github.com>"
+}
