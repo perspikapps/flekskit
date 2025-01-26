@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Taskadabra\Filament\Pages\Welcome;
-use Modules\Taskadabra\Http\Controllers\TaskadabraController;
+use Modules\Taskadabra\Filament\TaskadabraPages;
 
 /*
 |--------------------------------------------------------------------------
@@ -16,6 +16,6 @@ use Modules\Taskadabra\Http\Controllers\TaskadabraController;
 */
 
 Route::group([], function () {
-    Route::get('/', Welcome::class)->name('taskadabra.index');
-    //Route::resource('taskadabra', TaskadabraController::class)->names('taskadabra');
+    Route::get('/taskadabra', Welcome::class)->name('taskadabra.home');
+    TaskadabraPages::routes();
 });

@@ -14,11 +14,11 @@
                 <div class="mb-4 md:mb-0">
                     <h3 class="text-xl font-semibold">Product</h3>
                     <ul class="mt-2 space-y-2">
-                        <li><a href="#">Features</a></li>
-                        <li><a href="#">Integrations</a></li>
-                        <li><a href="#">Pricing</a></li>
-                        <li><a href="#">Documentation</a></li>
-                        <li><a href="#">Release Notes</a></li>
+                        <li><a href="{{ url('/features') }}">Features</a></li>
+                        <li><a href="{{ url('/integrations') }}">Integrations</a></li>
+                        <li><a href="{{ url('/pricing') }}">Pricing</a></li>
+                        <li><a href="{{ url('/documentation') }}">Documentation</a></li>
+                        <li><a href="{{ url('/release-notes') }}">Release Notes</a></li>
                     </ul>
                 </div>
 
@@ -26,11 +26,11 @@
                 <div class="mb-4 md:mb-0">
                     <h3 class="text-xl font-semibold">Teams</h3>
                     <ul class="mt-2 space-y-2">
-                        <li><a href="#">Engineering</a></li>
-                        <li><a href="#">Design</a></li>
-                        <li><a href="#">Marketing</a></li>
-                        <li><a href="#">Sales</a></li>
-                        <li><a href="#">Customer Success</a></li>
+                        <li><a href="{{ url('/engineering') }}">Engineering</a></li>
+                        <li><a href="{{ url('/design') }}">Design</a></li>
+                        <li><a href="{{ url('/marketing') }}">Marketing</a></li>
+                        <li><a href="{{ url('/sales') }}">Sales</a></li>
+                        <li><a href="{{ url('/customer-success') }}">Customer Success</a></li>
                     </ul>
                 </div>
 
@@ -38,11 +38,11 @@
                 <div class="mb-4 md:mb-0">
                     <h3 class="text-xl font-semibold">Industries</h3>
                     <ul class="mt-2 space-y-2">
-                        <li><a href="#">Technology</a></li>
-                        <li><a href="#">Healthcare</a></li>
-                        <li><a href="#">Finance</a></li>
-                        <li><a href="#">Construction</a></li>
-                        <li><a href="#">Government</a></li>
+                        <li><a href="{{ url('/technology') }}">Technology</a></li>
+                        <li><a href="{{ url('/healthcare') }}">Healthcare</a></li>
+                        <li><a href="{{ url('/finance') }}">Finance</a></li>
+                        <li><a href="{{ url('/construction') }}">Construction</a></li>
+                        <li><a href="{{ url('/government') }}">Government</a></li>
                     </ul>
                 </div>
 
@@ -50,11 +50,11 @@
                 <div class="mb-4 md:mb-0">
                     <h3 class="text-xl font-semibold">Company</h3>
                     <ul class="mt-2 space-y-2">
-                        <li><a href="#">About</a></li>
-                        <li><a href="#">Careers</a></li>
-                        <li><a href="#">Customers</a></li>
-                        <li><a href="#">Partners</a></li>
-                        <li><a href="#">Press</a></li>
+                        <li><a href="{{ url('/about') }}">About</a></li>
+                        <li><a href="{{ url('/careers') }}">Careers</a></li>
+                        <li><a href="{{ url('/customers') }}">Customers</a></li>
+                        <li><a href="{{ url('/partners') }}">Partners</a></li>
+                        <li><a href="{{ url('/press') }}">Press</a></li>
                     </ul>
                 </div>
 
@@ -62,11 +62,11 @@
                 <div class="mb-4 md:mb-0">
                     <h3 class="text-xl font-semibold">Resources</h3>
                     <ul class="mt-2 space-y-2">
-                        <li><a href="#">Blog</a></li>
-                        <li><a href="#">Webinars</a></li>
-                        <li><a href="#">Guides</a></li>
-                        <li><a href="#">Support</a></li>
-                        <li><a href="#">API Docs</a></li>
+                        <li><a href="{{ url('/blog') }}">Blog</a></li>
+                        <li><a href="{{ url('/webinars') }}">Webinars</a></li>
+                        <li><a href="{{ url('/guides') }}">Guides</a></li>
+                        <li><a href="{{ url('/support') }}">Support</a></li>
+                        <li><a href="{{ url('/api-docs') }}">API Docs</a></li>
                     </ul>
                 </div>
 
@@ -74,11 +74,11 @@
                 <div class="mb-4 md:mb-0">
                     <h3 class="text-xl font-semibold">Contact</h3>
                     <ul class="mt-2 space-y-2">
-                        <li><a href="#">Help Center</a></li>
-                        <li><a href="#">Press</a></li>
-                        <li><a href="#">Partnerships</a></li>
-                        <li><a href="#">Affiliate Program</a></li>
-                        <li><a href="#">Refer a friend</a></li>
+                        <li><a href="{{ url('/help-center') }}">Help Center</a></li>
+                        <li><a href="{{ url('/press') }}">Press</a></li>
+                        <li><a href="{{ url('/partnerships') }}">Partnerships</a></li>
+                        <li><a href="{{ url('/affiliate-program') }}">Affiliate Program</a></li>
+                        <li><a href="{{ url('/refer-a-friend') }}">Refer a friend</a></li>
                     </ul>
                 </div>
 
@@ -124,11 +124,11 @@
 
                 <!-- Links -->
                 <div class="flex flex-row items-center justify-center space-x-4">
-                    <a href="#" class="text-white">Terms</a>
-                    <a href="#" class="text-white">Privacy</a>
-                    <a href="#" class="text-white">Security</a>
-                    <a href="#" class="text-white">Status</a>
-                    <a href="#" class="text-white">Cookies Settings</a>
+                    <a href="{{ url('/terms') }}" class="text-white">Terms</a>
+                    <a href="{{ url('/privacy') }}" class="text-white">Privacy</a>
+                    <a href="{{ url('/security') }}" class="text-white">Security</a>
+                    <a href="{{ url('/status') }}" class="text-white">Status</a>
+                    <a href="{{ url('/cookies-settings') }}" class="text-white">Cookies Settings</a>
                 </div>
 
                 <!-- Social Network Links -->
