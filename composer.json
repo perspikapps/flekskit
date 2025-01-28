@@ -111,7 +111,7 @@
             "@composer update --ignore-platform-reqs --with-all-dependencies"
         ],
         "upg-all": [
-            "npx lerna exec -- composer upgrade --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer upgr @additional_args"
+            "npx lerna exec -- composer upgrade --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer upg @additional_args"
         ],
         "rmv": [
             "@composer remove --ignore-platform-reqs --with-all-dependencies"
