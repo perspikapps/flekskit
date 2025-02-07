@@ -1,0 +1,41 @@
+{
+    "name": "perspikapps/SynoPkgHub",
+    "description": "",
+    "authors": [
+        {
+            "name": "github.com/tomgrv",
+            "email": "1809566+tomgrv@users.noreply.github.com"
+        }
+    ],
+    "require": {
+        "owenvoke/blade-fontawesome": "^2.8",
+        "perspikapps/klick-ui": "*",
+        "perspikapps/klick-pages": "*",
+        "spatie/laravel-package-tools": "^1.18"
+    },
+    "require-dev": {
+        "pestphp/pest": "^3.7",
+        "nunomaduro/collision": "^8.6",
+        "nunomaduro/phpinsights": "^2.12",
+        "pestphp/pest-plugin-arch": "^3.0",
+        "pestphp/pest-plugin-laravel": "^3.1"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\SynoPkgHub\\": "app/",
+            "Modules\\SynoPkgHub\\Database\\Factories\\": "database/factories/",
+            "Modules\\SynoPkgHub\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\SynoPkgHub\\Tests\\": "tests/"
+        }
+    }
+}

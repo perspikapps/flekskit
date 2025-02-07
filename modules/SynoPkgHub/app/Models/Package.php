@@ -1,0 +1,80 @@
+<?php
+
+namespace Modules\SynoPkgHub\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Class Package
+ *
+ * Represents a package in the SynoPkgHub module.
+ */
+class Package extends Model
+{
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'synopkg_packages';
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'name',
+        'package',
+        'url',
+        'description',
+    ];
+
+    /**
+     * Get the versions associated with the package.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function versions()
+    {
+        return $this->hasMany(Version::class);
+    }
+
+    /**
+     * Get the screenshots associated with the package.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function screenshots()
+    {
+        return $this->hasMany(Screenshot::class);
+    }
+
+    /**
+     * Get the descriptions associated with the package.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough
+     */
+    public function descriptions()
+    {
+        return $this->hasManyThrough(Description::class, Version::class);
+    }
+
+    /**
+     * Get the display names associated with the package.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough
+     */
+    public function displayNames()
+    {
+        return $this->hasManyThrough(DisplayName::class, Version::class);
+    }
+
+    /**
+     * Find a package by name.
+     */
+    public static function findByName(string $name): ?self
+    {
+        return self::where('name', $name)->first();
+    }
+}

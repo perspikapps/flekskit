@@ -1,0 +1,11 @@
+{
+    "name": "SynoPkgHub",
+    "alias": "SynoPkgHub",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\SynoPkgHub\\Providers\\SynoPkgHubServiceProvider"
+    ],
+    "files": []
+}
