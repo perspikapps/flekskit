@@ -55,10 +55,13 @@
             "composer lint"
         ],
         "*.{js,jsx,ts,tsx,md,html,css,json,vue, yaml, yml, sh}": [
-            "npx --yes prettier --write"
+            "npx --yes prettier -- --write"
         ],
         "package.json": [
-            "npx --yes sort-package-json"
+            "npx --yes sort-package-json --"
+        ],
+        "composer.json": [
+            "composer normalize"
         ]
     },
     "config": {
@@ -89,9 +92,6 @@
         "vite": "^5.0"
     },
     "commit-and-tag-version": {
-        "scripts": {
-            "prebump": "gitversion -config .gitversion -showvariable MajorMinorPatch"
-        },
         "bumpFiles": [
             {
                 "filename": "composer.json",
@@ -139,7 +139,10 @@
                 "type": "test",
                 "hidden": true
             }
-        ]
+        ],
+        "scripts": {
+            "prebump": "gitversion -config .gitversion -showvariable MajorMinorPatch"
+        }
     },
     "git-precommit-checks": {
         "rules": [

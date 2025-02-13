@@ -2,9 +2,9 @@
 
 # Copilot Instructions
 
-Use @terminal when answering questions about Git.
+<!-- @format -->
 
-# General Instructions
+Use @terminal when answering questions about Git.
 
 Unless otherwise specified, use php and laravel as the default language and framework for backend development.
 
@@ -22,27 +22,44 @@ Php files should start with `<?php` tag
 
 Enforce Solid principles, and explain the reason for the use of each principle in the code.
 
-# Laravel Specific Instructions
-
 Apply laravel best practices and explain the reason for the use of each best practice in the code.
 
 When creating or updating a laravel model, update seeder and migration accordingly
 
-# Module Specific Instructions
-
 Mention the module name in the reply to confirm that you are working on the correct module
 Namespace must start with Modules\ followed by the module name and relevant names based on PSR-4 autoloading standards.
 
-## Module Database Structure
+All composer.json or package.json must have the package name, description, license, and version information and must be accompagned by following files:
 
-All generated tables for a specific module must have the module name as a prefix.
+- a README.md file with the package name and description
+- a CHANGELOG.md file with the version history and changes
+- a LICENSE file with the license information
+- a CONTRIBUTING.md file with the contribution guidelines
+
+## Modules
+
+Use /modules as the root directory for all modules
+
+Each module must have its own directory under /modules/ with the module name as the directory name
+
+### Models
+
+models must be in the app/Models subdirectory of the module
+
 All models must reference the corresponding table name with the module name as a prefix.
 
-## Module Structure
+### Database
 
-Use modules as the root directory for all modules
-Each module must have its own directory under ./modules/ with the module name as the directory name
-models must be in the app/Models directory of the module
-seeders must be in the database/seeders directory of the module
-migrations must be in the database/migrations directory of the module
-views must be in the resources/views directory of the module
+seeders must be in the database/seeders subdirectory of the module
+
+migrations must be in the database/migrations subdirectory of the module
+
+All generated tables for a specific module must have the module name as a prefix.
+
+### Views
+
+views must be in the resources/views subdirectory of the module
+
+## Packages
+
+Use /packages as the root directory for all packages

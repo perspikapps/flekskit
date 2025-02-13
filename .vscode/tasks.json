@@ -2,6 +2,12 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "⏬ Update Features",
+            "type": "shell",
+            "command": "npm exec --yes -- tomgrv/devcontainer-features -s",
+            "problemMatcher": []
+        },
+        {
             "label": "art-cache-config",
             "type": "shell",
             "command": "art config:cache",

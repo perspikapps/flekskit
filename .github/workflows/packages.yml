@@ -1,0 +1,37 @@
+name: 'Packages List'
+
+on:
+  workflow_call:
+    inputs:
+      php-version:
+        description: "PHP version"
+        required: true
+        type: string
+        default: "8.3"
+    outputs:
+      packages:
+        description: "Packages list"
+        value: ${{ jobs.packages-list.outputs.packages }}
+
+jobs:
+  packages-list:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.generate.outputs.packages }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.php-version }}
+      - name: PHP Install Dependencies
+        uses: ramsey/composer-install@v3
+        with:
+          composer-options: '--no-dev'
+      - name: Generate package matrix
+        id: generate
+        run: |
+          packages=$(composer show --direct --path --format=json | jq -r '.installed[] | select(.source == null) | "\(.name) \(.path)"')
+          matrix=$(echo "$packages" | jq -c -nR '[inputs | split(" ") | {name: .[0], path: .[1]}]')
+          echo "packages=$matrix" >> $GITHUB_OUTPUT

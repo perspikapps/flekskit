@@ -1,0 +1,87 @@
+name: 'Packages Split'
+
+on:
+    push:
+        branches:
+            - main
+        tags:
+            - '*'
+
+env:
+    # 1. for Github split
+    GITHUB_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+
+    # 2. for Gitlab split
+    GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+
+jobs:
+    packages_matrix:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Set up PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                php-version: '7.4'
+            - name: Generate package matrix
+              id: generate_matrix
+              run: |
+                packages=$(composer show --direct --format=json | jq -r '.installed[] | select(.source == null) | .name')
+                matrix="{\"include\":["
+                for package in $packages; do
+                  package=$(echo $package | base64 --decode)
+                  matrix="$matrix$package,"
+                done
+                matrix="${matrix%,}]}"
+                echo 
+    packages_split:
+        runs-on: ubuntu-latest
+
+        strategy:
+            fail-fast: false
+            matrix:
+                # define package to repository map
+                matrix: ${{ fromJson(needs.generate_matrix.outputs.matrix) }}
+
+        steps:
+            -   uses: actions/checkout@v2
+
+            # no tag
+            -
+                if: "!startsWith(github.ref, 'refs/tags/')"
+                uses: "symplify/monorepo-split-github-action@2.1"
+                with:
+                    # ↓ split "packages/easy-coding-standard" directory
+                    package_directory: 'packages/${{ matrix.package.local_path }}'
+
+                    # ↓ into https://github.com/symplify/easy-coding-standard repository
+                    repository_organization: 'symplify'
+                    repository_name: '${{ matrix.package.split_repository }}'
+
+                    # [optional, with "github.com" as default]
+                    repository_host: git.private.com:1234
+
+                    # ↓ the user signed under the split commit
+                    user_name: "kaizen-ci"
+                    user_email: "info@kaizen-ci.org"
+
+            # with tag
+            -
+                if: "startsWith(github.ref, 'refs/tags/')"
+                uses: "symplify/monorepo-split-github-action@2.1"
+                with:
+                    tag: ${GITHUB_REF#refs/tags/}
+
+                    # ↓ split "packages/easy-coding-standard" directory
+                    package_directory: 'packages/${{ matrix.package.local_path }}'
+
+                    # ↓ into https://github.com/symplify/easy-coding-standard repository
+                    repository_organization: 'symplify'
+                    repository_name: '${{ matrix.package.split_repository }}'
+
+                    # [optional, with "github.com" as default]
+                    repository_host: git.private.com:1234
+
+                    # ↓ the user signed under the split commit
+                    user_name: "kaizen-ci"
+                    user_email: "info@kaizen-ci.org"
