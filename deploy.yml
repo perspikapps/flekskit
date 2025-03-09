@@ -1,0 +1,56 @@
+# @format
+
+import:
+  - recipe/laravel.php
+  - ./packages/perspikapps/klick-deploy/src/main.php
+
+config:
+  repository: 'git@github.com:perspikapps/flekskit'
+  git_ssh_command: 'ssh -o StrictHostKeyChecking=no'
+
+hosts:
+  taskadabra.perspikapps.fr:
+    hostname: basalte.o2switch.net
+    labels:
+      platform: o2switch
+      name: Taskadabra
+      type: cpanel
+      env: production
+      runner: deploy
+    deploy_path: /home/qrbz9399/addon_taskadabra_prod
+    remote_user: qrbz9399
+    branch: main
+    modules: Taskadabra Workflow
+  taskadabra-beta.perspikapps.fr:
+    hostname: basalte.o2switch.net
+    labels:
+      platform: o2switch
+      name: Taskadabra
+      type: cpanel
+      env: staging
+      runner: deploy
+    deploy_path: /home/qrbz9399/addon_taskadabra_beta
+    remote_user: qrbz9399
+    modules: Taskadabra Workflow
+  synopkghub.perspikapps.eu:
+    hostname: lt1.eu.cpanel.hostens.cloud
+    labels:
+      platform: hostens
+      name: SynoPkgHub
+      type: cpanel
+      api: uapi
+      env: production
+    deploy_path: /var/home/perspika/addon_synopkg_prod
+    remote_user: perspika
+    modules: SynoPkgHub
+  synopkghub-beta.perspikapps.eu:
+    hostname: lt1.eu.cpanel.hostens.cloud
+    labels:
+      platform: hostens
+      name: SynoPkgHub
+      type: cpanel
+      api: uapi
+      env: staging
+    deploy_path: /var/home/perspika/addon_synopkg_beta
+    remote_user: perspika
+    modules: SynoPkgHub

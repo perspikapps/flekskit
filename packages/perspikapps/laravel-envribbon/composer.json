@@ -1,6 +1,7 @@
 {
     "name": "perspikapps/laravel-envribbon",
     "description": "A laravel ribbon to display current environement",
+    "type": "library",
     "version": "1.0.0",
     "license": "MIT",
     "authors": [

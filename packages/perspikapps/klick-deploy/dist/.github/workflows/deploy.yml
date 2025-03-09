@@ -1,0 +1,66 @@
+# @format
+
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'release/**'
+      - 'feature/**'
+run-name: Publish on ${{ github.ref_name }}
+jobs:
+  list-hosts:
+    name: List Eligible Hosts
+    runs-on: ubuntu-latest
+    outputs:
+      hostnames: ${{ steps.parse.outputs.hostnames }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+      - name: Parse Deploy Config
+        id: parse
+        uses: ./packages/perspikapps/klick-deploy/actions/list-hosts
+        with:
+          selector: ${{ vars.SELECTOR || 'all'}}
+          environment: ${{ vars.ENVIRONMENT }}
+  deploy-hosts:
+    name: Deploy to Selected Host
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        hostname: ${{ fromJson(needs.list-hosts.outputs.hostnames) }}
+    needs: list-hosts
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, xml, zip, curl, gd
+      - name: Install Composer Dependencies
+        uses: ramsey/composer-install@v3
+        with:
+          composer-options: '--no-dev'
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Node Install Dependencies
+        run: npm install
+      - name: Node Build Assets
+        run: npm run build
+      - name: Deploy with perspikapps/klick-deploy
+        uses: ./packages/perspikapps/klick-deploy/actions/deploy
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          ssh-config: |
+            Host *
+              StrictHostKeyChecking no
+              UserKnownHostsFile /dev/null
+          known-hosts: ${{ secrets.KNOWN_HOSTS }}
+          environment: ${{ vars.ENVIRONMENT }}
+          selector: alias=${{ matrix.hostname }}\&${{ vars.SELECTOR || 'all'}}

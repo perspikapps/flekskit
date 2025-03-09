@@ -1,7 +1,11 @@
 {
-    "name": "@perspikapps/klick-ui",
-    "version": "0.0.0",
-    "description": "<!-- @format -->",
+    "name": "klick-ui",
+    "version": "1.0.0",
+    "description": "A UI package for the Klick application.",
+    "main": "index.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
     "homepage": "https://github.com/perspikapps/klick-ui#readme",
     "bugs": {
         "url": "https://github.com/perspikapps/klick-ui/issues"

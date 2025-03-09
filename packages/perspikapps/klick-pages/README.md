@@ -30,16 +30,23 @@ You can publish the config file with:
 php artisan vendor:publish --tag="klick-pages-config"
 ```
 
-Optionally, you can publish the views using
-
-```bash
-php artisan vendor:publish --tag="klick-pages-views"
-```
-
 This is the contents of the published config file:
 
 ```php
 return [
+    'model' => Perspikapps\KlickPages\KlickPages::class,
+
+    'views' => [
+        'layout' => 'app-layout',
+        'path' => 'pages.',
+        'markdown' => 'pages::_markdown',
+    ],
+
+    'routes' => [
+        'name' => 'page',
+        'prefix' => '',
+        'handler' => Perspikapps\KlickPages\KlickPagesController::class,
+    ],
 ];
 ```
 

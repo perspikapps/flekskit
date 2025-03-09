@@ -1,0 +1,63 @@
+# @format
+
+name: 'List eligible hosts'
+description: 'List eligible hosts for deployment'
+branding:
+  icon: 'check'
+  color: 'blue'
+inputs:
+  deploy-file:
+    description: 'Path to the deploy.yml file'
+    required: true
+    default: 'deploy.yml'
+  selector:
+    description: 'Selector to filter hosts. Format: label1=value1&label2=value2'
+    required: false
+    default: 'all'
+  labels:
+    description: 'Include specified labels in the result'
+    required: false
+    default: ''
+  environment:
+    description: 'Force deployment to a specific environment'
+    required: false
+    default: ''
+outputs:
+  hosts:
+    description: 'List of hostnames'
+    value: ${{ steps.parse.outputs.hosts }}
+runs:
+  using: composite
+  steps:
+    # Detect if the action is running in an unstable environment
+    - if: ${{ startsWith(github.ref, 'refs/heads/develop') || startsWith(github.ref, 'refs/heads/feature') }}
+      id: unstable
+      shell: sh
+      run: |
+        echo "Running in an unstable environment"
+        echo "selector=${{ inputs.selector}}\&env=${{ inputs.environment || 'unstable' }}" >> $GITHUB_OUTPUT
+    # Detect if the action is running in a preprod environment
+    - if: ${{ startsWith(github.ref, 'refs/heads/main') || startsWith(github.ref, 'refs/heads/release') }}
+      id: staging
+      shell: sh
+      run: |
+        echo "Running in a beta environment"
+        echo "selector=${{ inputs.selector}}\&env=${{ inputs.environment || 'staging' }}" >> $GITHUB_OUTPUT
+    # Detect if the action is running in a production environment
+    - if: ${{ startsWith(github.ref, 'refs/tags/') }}
+      id: prod
+      shell: sh
+      run: |
+        echo "Running in a production environment"
+        echo "selector=${{ inputs.selector}}\&env=${{ inputs.environment || 'production' }}" >> $GITHUB_OUTPUT
+    # Parse the deploy file to get the hostnames
+    - name: Parse Deploy Config
+      id: parse
+      shell: sh
+      run: |
+        # Build the selector string
+        selector='${{steps.unstable.outputs.selector}}${{steps.staging.outputs.selector}}${{steps.prod.outputs.selector}}'
+        echo "Parsing deploy file: ${{ inputs.deploy-file }} with selector: $selector and labels: ${{ inputs.labels }}" 
+        hosts=$(awk -v selector="$selector" -v labels=${{ inputs.labels }} -f ${{ github.action_path }}/selector.awk ${{ inputs.deploy-file }})
+        echo "Selected hosts: $hosts"
+        echo "hosts=$hosts" >> $GITHUB_OUTPUT

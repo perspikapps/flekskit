@@ -25,6 +25,7 @@
         "mhmiton/laravel-modules-livewire": "^4.3",
         "nwidart/laravel-modules": "^11.1",
         "owenvoke/blade-fontawesome": "^2.8",
+        "perspikapps/klick-deploy": "^1.0",
         "perspikapps/klick-pages": "*",
         "perspikapps/klick-ui": "*",
         "perspikapps/laravel-envribbon": "*",
@@ -117,7 +118,7 @@
             "vendor/bin/pint --ansi --dirty"
         ],
         "lock": [
-            "@composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do @composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done;",
+            "@composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done;",
             "@composer update --lock --minimal-changes --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install"
         ],
         "req": [

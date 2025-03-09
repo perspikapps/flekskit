@@ -1,0 +1,70 @@
+{
+    "name": "perspikapps/klick-deploy",
+    "version": "1.0.0",
+    "description": "A deployer.org recipe with url-based easy configuration",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "@tomgrv",
+            "email": "tomgrv@users.perpikapps.fr"
+        }
+    ],
+    "homepage": "https://github.com/perspikapps/php-easy-deploy",
+    "keywords": [
+        "laravel",
+        "deploy",
+        "deployer"
+    ],
+    "require": {
+        "php": "^8.1",
+        "deployer/deployer": "^7.0"
+    },
+    "require-dev": {
+        "nunomaduro/collision": "^7.11",
+        "nunomaduro/phpinsights": "^2.12",
+        "pestphp/pest": "^2.36",
+        "pestphp/pest-plugin-arch": "^2.7",
+        "pestphp/pest-plugin-laravel": "^2.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Perspikapps\\KlickDeploy\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Perspikapps\\KlickDeploy\\Tests\\": "tests"
+        }
+    },
+    "config": {
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "optimize-autoloader": true
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump"
+        ],
+        "test": [
+            "vendor/bin/pest"
+        ],
+        "test-coverage": [
+            "vendor/bin/pest --coverage"
+        ],
+        "link": [
+            "composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
+        ],
+        "inst": [
+            "composer install --ignore-platform-reqs"
+        ],
+        "lock": [
+            "composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done; composer update --lock --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install"
+        ],
+        "req": [
+            "composer require --ignore-platform-reqs --with-all-dependencies"
+        ],
+        "reqdev": [
+            "composer require --ignore-platform-reqs --with-all-dependencies --dev"
+        ]
+    }
+}
