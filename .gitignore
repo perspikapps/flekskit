@@ -29,6 +29,7 @@ Homestead.yaml
 .version.json
 .mono
 .toolkit
+.artifacts
 bin
 obj
 

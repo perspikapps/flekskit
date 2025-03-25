@@ -14,7 +14,6 @@
         }
     ],
     "require": {
-        "php": "^8.2",
         "coolsam/modules": "^4",
         "filament/filament": "^3.2",
         "laravel/framework": "^11.9",
@@ -29,6 +28,7 @@
         "perspikapps/klick-pages": "*",
         "perspikapps/klick-ui": "*",
         "perspikapps/laravel-envribbon": "*",
+        "php": "^8.2",
         "spatie/laravel-package-tools": "^1.18",
         "stephenjude/filament-jetstream": "^0.0.13"
     },
@@ -89,25 +89,6 @@
         }
     },
     "scripts": {
-        "post-update-cmd": [
-            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
-            "@php artisan ide-helper:generate --ansi",
-            "@php artisan ide-helper:meta --ansi"
-        ],
-        "post-autoload-dump": [
-            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi",
-            "@php artisan filament:upgrade --ansi",
-            "@php artisan optimize --ansi"
-        ],
-        "post-root-package-install": [
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
-        ],
-        "post-create-project-cmd": [
-            "@php artisan key:generate --ansi",
-            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
-            "@php artisan migrate --graceful --ansi"
-        ],
         "inst": [
             "@composer install --ignore-platform-reqs"
         ],
@@ -120,6 +101,25 @@
         "lock": [
             "@composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done;",
             "@composer update --lock --minimal-changes --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install"
+        ],
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade --ansi",
+            "@php artisan optimize --ansi"
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi",
+            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+            "@php artisan migrate --graceful --ansi"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+            "@php artisan ide-helper:generate --ansi",
+            "@php artisan ide-helper:meta --ansi"
         ],
         "req": [
             "@composer require --ignore-platform-reqs --with-all-dependencies"

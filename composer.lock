@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0929226ced99607b68d52ba91d2a49bf",
+    "content-hash": "623dec7a507ff16b8f3227ec4d00850a",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -4958,7 +4958,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-ui",
-                "reference": "0a08376c98cb933431cb9d0d751acf23a4d31267"
+                "reference": "f886d743cd8c049665e7e16fd9b9d0bd76985e2b"
             },
             "require": {
                 "blade-ui-kit/blade-heroicons": "^2.0",
