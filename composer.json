@@ -21,14 +21,13 @@
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.9",
         "livewire/livewire": "^3.0",
-        "mhmiton/laravel-modules-livewire": "^4.3",
+        "mhmiton/laravel-modules-livewire": "^5.1",
         "nwidart/laravel-modules": "^11.1",
         "owenvoke/blade-fontawesome": "^2.8",
         "perspikapps/klick-deploy": "^1.0",
         "perspikapps/klick-pages": "*",
         "perspikapps/klick-ui": "*",
         "perspikapps/laravel-envribbon": "*",
-        "php": "^8.2",
         "spatie/laravel-package-tools": "^1.18",
         "stephenjude/filament-jetstream": "^0.0.13"
     },
@@ -89,6 +88,10 @@
         }
     },
     "scripts": {
+        "helpers": [
+            "@php artisan ide-helper:generate --ansi",
+            "@php artisan ide-helper:meta --ansi"
+        ],
         "inst": [
             "@composer install --ignore-platform-reqs"
         ],
@@ -117,21 +120,23 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
         "post-update-cmd": [
-            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
-            "@php artisan ide-helper:generate --ansi",
-            "@php artisan ide-helper:meta --ansi"
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
         ],
         "req": [
-            "@composer require --ignore-platform-reqs --with-all-dependencies"
+            "@composer require --ignore-platform-reqs --with-all-dependencies",
+            "@composer helpers"
         ],
         "req-all": [
-            "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer req @additional_args"
+            "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer req @additional_args",
+            "@composer helpers"
         ],
         "reqdev": [
-            "@composer require --ignore-platform-reqs --with-all-dependencies --dev "
+            "@composer require --ignore-platform-reqs --with-all-dependencies --dev ",
+            "@composer helpers"
         ],
         "reqdev-all": [
-            "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction --dev @additional_args; composer reqdev @additional_args"
+            "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction --dev @additional_args; composer reqdev @additional_args",
+            "@composer helpers"
         ],
         "rmv": [
             "@composer remove --ignore-platform-reqs --with-all-dependencies"

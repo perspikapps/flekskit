@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "623dec7a507ff16b8f3227ec4d00850a",
+    "content-hash": "9973cac3087e2904ef2a88ba5c47d05b",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -3775,20 +3775,20 @@
         },
         {
             "name": "mhmiton/laravel-modules-livewire",
-            "version": "v4.3.0",
+            "version": "v5.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mhmiton/laravel-modules-livewire.git",
-                "reference": "05f65e316a99601e58278d4e7770864f90532d5e"
+                "reference": "21c095499c2d44b10f86196b0aa1f22275983249"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mhmiton/laravel-modules-livewire/zipball/05f65e316a99601e58278d4e7770864f90532d5e",
-                "reference": "05f65e316a99601e58278d4e7770864f90532d5e",
+                "url": "https://api.github.com/repos/mhmiton/laravel-modules-livewire/zipball/21c095499c2d44b10f86196b0aa1f22275983249",
+                "reference": "21c095499c2d44b10f86196b0aa1f22275983249",
                 "shasum": ""
             },
             "require": {
-                "laravel/framework": "^10.0|^11.0",
+                "laravel/framework": "^10.0|^11.0|^12.0",
                 "livewire/livewire": "^3.0",
                 "nwidart/laravel-modules": ">=11.0",
                 "php": ">=8.1"
@@ -3833,9 +3833,9 @@
             ],
             "support": {
                 "issues": "https://github.com/mhmiton/laravel-modules-livewire/issues",
-                "source": "https://github.com/mhmiton/laravel-modules-livewire/tree/v4.3.0"
+                "source": "https://github.com/mhmiton/laravel-modules-livewire/tree/v5.1.0"
             },
-            "time": "2024-11-27T15:53:42+00:00"
+            "time": "2025-03-07T00:09:23+00:00"
         },
         {
             "name": "mobiledetect/mobiledetectlib",
@@ -15313,9 +15313,7 @@
     "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
-    "platform": {
-        "php": "^8.2"
-    },
+    "platform": {},
     "platform-dev": {},
     "plugin-api-version": "2.6.0"
 }

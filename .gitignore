@@ -39,3 +39,4 @@ obj
 /public/css
 /public/js
 ./.gitattributes
+.artifacts

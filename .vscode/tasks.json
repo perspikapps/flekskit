@@ -2,12 +2,6 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "⏬ Update Features",
-            "type": "shell",
-            "command": "npm exec --yes -- tomgrv/devcontainer-features -s",
-            "problemMatcher": []
-        },
-        {
             "label": "art-cache-config",
             "type": "shell",
             "command": "art config:cache",
@@ -44,9 +38,42 @@
             }
         },
         {
-            "label": "up",
-            "dependsOn": ["sail-up", "art-queue", "art-schedule", "vite"],
+            "label": "▶️ Run",
+            "dependsOn": [
+                "sail-up",
+                "sail-dump",
+                "art-queue",
+                "art-schedule",
+                "vite"
+            ],
             "dependsOrder": "sequence"
+        },
+        {
+            "label": "⏩ Up",
+            "dependsOn": [
+                "sail-up",
+                "vite",
+                "sail-dump"
+            ],
+            "dependsOrder": "sequence"
+        },
+        {
+            "label": "🔄️ Refresh",
+            "dependsOn": [
+                "sail-dump"
+            ],
+            "dependsOrder": "sequence"
+        },
+        {
+            "label": "sail-dump",
+            "type": "shell",
+            "command": "sail composer dump-autoload",
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "close": true
+            },
+            "hide": true
         },
         {
             "label": "sail-up",
@@ -56,7 +83,8 @@
                 "panel": "dedicated",
                 "clear": true,
                 "close": true
-            }
+            },
+            "hide": true
         },
         {
             "label": "sail-restart",
@@ -93,7 +121,10 @@
             "isBackground": true,
             "problemMatcher": {
                 "owner": "artisan",
-                "fileLocation": ["relative", "${workspaceFolder}"],
+                "fileLocation": [
+                    "relative",
+                    "${workspaceFolder}"
+                ],
                 "source": "artisan",
                 "pattern": [
                     {
@@ -126,7 +157,10 @@
             "isBackground": true,
             "problemMatcher": {
                 "owner": "artisan",
-                "fileLocation": ["relative", "${workspaceFolder}"],
+                "fileLocation": [
+                    "relative",
+                    "${workspaceFolder}"
+                ],
                 "source": "artisan",
                 "pattern": [
                     {
@@ -155,10 +189,14 @@
                 "clear": true,
                 "reveal": "always"
             },
+            "hide": true,
             "isBackground": true,
             "problemMatcher": {
                 "owner": "vite",
-                "fileLocation": ["relative", "${workspaceFolder}"],
+                "fileLocation": [
+                    "relative",
+                    "${workspaceFolder}"
+                ],
                 "source": "vite",
                 "pattern": {
                     "regexp": "^\\s*(Error)\\s*(.*)$",
@@ -173,6 +211,16 @@
                     "beginsPattern": "^VITE v\\d+\\.\\d+\\.\\d+\\s+ready in \\d+ ms$",
                     "endsPattern": "."
                 }
+            }
+        },
+        {
+            "label": "ide-helper",
+            "type": "shell",
+            "command": "art ide-helper:generate --ansi && art ide-helper:meta --ansi && art ide-helper:models --write --ansi",
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "reveal": "silent"
             }
         }
     ]

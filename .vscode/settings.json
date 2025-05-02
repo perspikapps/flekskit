@@ -1,0 +1,10 @@
+{
+    "doppler": {
+        "autocomplete": {
+            "enable": null
+        },
+        "hover": {
+            "enable": null
+        }
+    }
+}
