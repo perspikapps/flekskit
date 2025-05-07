@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnvRibbon
 {
-    const RESSOURCES_PATH = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'resources' . DIRECTORY_SEPARATOR;
+    const RESSOURCES_PATH = __DIR__.DIRECTORY_SEPARATOR.'..'.DIRECTORY_SEPARATOR.'resources'.DIRECTORY_SEPARATOR;
 
     /**
      * The Laravel application instance.
@@ -33,12 +33,12 @@ class EnvRibbon
     protected $visible = null;
 
     /**
-     * @param \Illuminate\Foundation\Application $app
+     * @param  \Illuminate\Foundation\Application  $app
      */
-    public function __construct($app = null, AppVersionManager $appversion)
+    public function __construct($app, AppVersionManager $appversion)
     {
         if (! $app) {
-            $app = app();   //Fallback when $app is not given
+            $app = app();   // Fallback when $app is not given
         }
 
         $this->app = $app;
@@ -70,20 +70,20 @@ class EnvRibbon
         $content = $response->getContent();
 
         if (($head = mb_strpos($content, '</head>')) !== false) {
-            $content = mb_substr($content, 0, $head) .
+            $content = mb_substr($content, 0, $head).
                 '<style>'
-                . file_get_contents(self::RESSOURCES_PATH . 'env-ribbon.css') .
-                '</style>' .
+                .file_get_contents(self::RESSOURCES_PATH.'env-ribbon.css').
+                '</style>'.
                 mb_substr($content, $head);
         }
 
         if (($body = mb_strpos($content, '<body')) !== false) {
             $body = mb_strpos($content, '>', $body) + 1;
 
-            $content = mb_substr($content, 0, $body) .
-                '<div class="env-ribbon shadow top-left sticky" style="--ribbon-color:' . $this->color . ';--ribbon-width:25em; ">
-                        ' . $this->app->environment() . ' ' . $this->appversion->version() . '
-                </div>' .
+            $content = mb_substr($content, 0, $body).
+                '<div class="env-ribbon shadow top-left sticky" style="--ribbon-color:'.$this->color.';--ribbon-width:25em; ">
+                        '.$this->app->environment().' '.$this->appversion->version().'
+                </div>'.
                 mb_substr($content, $body);
         }
 
@@ -99,7 +99,7 @@ class EnvRibbon
      */
     public function isEnabled()
     {
-        if (null === $this->enabled) {
+        if ($this->enabled === null) {
             $config = $this->app['config'];
             $configEnabled = value($config->get('env-ribbon.enabled'));
 
@@ -121,9 +121,9 @@ class EnvRibbon
         $config = $this->app['config'];
         $environments = value($config->get('env-ribbon.environments'));
 
-        $index = key_exists($current, $environments) ? $current : '*';
+        $index = array_key_exists($current, $environments) ? $current : '*';
 
-        if (key_exists($index, $environments)) {
+        if (array_key_exists($index, $environments)) {
             $this->color = $environments[$index]['color'] ?? 'black';
             $this->visible = $environments[$index]['visible'] ?? true;
         }
