@@ -1,8 +1,13 @@
 {
     "name": "perspikapps/klick-deploy",
-    "version": "1.0.0",
     "description": "A deployer.org recipe with url-based easy configuration",
     "license": "MIT",
+    "version": "1.0.0",
+    "keywords": [
+        "laravel",
+        "deploy",
+        "deployer"
+    ],
     "authors": [
         {
             "name": "@tomgrv",
@@ -10,22 +15,19 @@
         }
     ],
     "homepage": "https://github.com/perspikapps/php-easy-deploy",
-    "keywords": [
-        "laravel",
-        "deploy",
-        "deployer"
-    ],
     "require": {
-        "php": "^8.1",
-        "deployer/deployer": "^7.0"
+        "deployer/deployer": "^7.0",
+        "php": "^8.1"
     },
     "require-dev": {
+        "laravel/pint": "^1.0",
         "nunomaduro/collision": "^7.11",
         "nunomaduro/phpinsights": "^2.12",
-        "pestphp/pest": "^2.36",
-        "pestphp/pest-plugin-arch": "^2.7",
-        "pestphp/pest-plugin-laravel": "^2.4"
+        "pestphp/pest": "^3.7",
+        "pestphp/pest-plugin-arch": "^3.0",
+        "pestphp/pest-plugin-laravel": "^3.1"
     },
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Perspikapps\\KlickDeploy\\": "src/"
@@ -37,13 +39,68 @@
         }
     },
     "config": {
+        "allow-plugins": {
+            "wikimedia/composer-merge-plugin": true
+        },
+        "optimize-autoloader": true,
         "preferred-install": "dist",
-        "sort-packages": true,
-        "optimize-autoloader": true
+        "sort-packages": true
     },
     "scripts": {
+        "base": [
+            "composer @additional_args --ignore-platform-reqs --with-all-dependencies --minimal-changes --ansi"
+        ],
+        "helpers": [
+            "@php artisan ide-helper:generate --ansi",
+            "@php artisan ide-helper:meta --ansi"
+        ],
+        "inst": [
+            "composer install --ignore-platform-reqs"
+        ],
+        "link": [
+            "composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
+        ],
+        "lint": [
+            "vendor/bin/pint --ansi --dirty"
+        ],
+        "lock": [
+            "composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done; composer update --lock --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump"
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi",
+            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+            "@php artisan migrate --graceful --ansi"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "req": [
+            "composer require --ignore-platform-reqs --with-all-dependencies"
+        ],
+        "req-all": [
+            "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer req @additional_args",
+            "@composer helpers"
+        ],
+        "reqdev": [
+            "composer require --ignore-platform-reqs --with-all-dependencies --dev"
+        ],
+        "reqdev-all": [
+            "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction --dev @additional_args; composer reqdev @additional_args",
+            "@composer helpers"
+        ],
+        "rmv": [
+            "@composer remove --ignore-platform-reqs --with-all-dependencies",
+            "@composer helpers"
+        ],
+        "rmv-all": [
+            "npx lerna exec -- composer remove --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer rmv @additional_args",
+            "@composer helpers"
         ],
         "test": [
             "vendor/bin/pest"
@@ -51,20 +108,13 @@
         "test-coverage": [
             "vendor/bin/pest --coverage"
         ],
-        "link": [
-            "composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
+        "upg": [
+            "@composer update --ignore-platform-reqs --with-all-dependencies",
+            "@composer helpers"
         ],
-        "inst": [
-            "composer install --ignore-platform-reqs"
-        ],
-        "lock": [
-            "composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done; composer update --lock --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install"
-        ],
-        "req": [
-            "composer require --ignore-platform-reqs --with-all-dependencies"
-        ],
-        "reqdev": [
-            "composer require --ignore-platform-reqs --with-all-dependencies --dev"
+        "upg-all": [
+            "npx lerna exec -- composer upgrade --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer upg @additional_args",
+            "@composer helpers"
         ]
     }
 }

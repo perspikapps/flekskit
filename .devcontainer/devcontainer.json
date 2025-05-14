@@ -12,9 +12,10 @@
     },
     "containerEnv": {
         "APP_PORT": "8000",
-        "DOPPLER_CONFIG": "devpmt",
+        "DOPPLER_CONFIG": "devpmt_personal",
         "DOPPLER_PROJECT": "flekskit",
-        "DOPPLER_TOKEN": "${localEnv:DOPPLER_PERSONAL_TOKEN}"
+        "DOPPLER_TOKEN": "${localEnv:DOPPLER_PERSONAL_TOKEN}",
+        "LARAVEL_SAIL": "0"
     },
     "remoteEnv": {},
     "postCreateCommand": ".devcontainer/create.sh",

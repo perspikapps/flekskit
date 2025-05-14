@@ -50,18 +50,12 @@
         },
         {
             "label": "⏩ Up",
-            "dependsOn": [
-                "sail-up",
-                "vite",
-                "sail-dump"
-            ],
+            "dependsOn": ["sail-up", "vite", "sail-dump"],
             "dependsOrder": "sequence"
         },
         {
             "label": "🔄️ Refresh",
-            "dependsOn": [
-                "sail-dump"
-            ],
+            "dependsOn": ["sail-dump"],
             "dependsOrder": "sequence"
         },
         {
@@ -121,10 +115,7 @@
             "isBackground": true,
             "problemMatcher": {
                 "owner": "artisan",
-                "fileLocation": [
-                    "relative",
-                    "${workspaceFolder}"
-                ],
+                "fileLocation": ["relative", "${workspaceFolder}"],
                 "source": "artisan",
                 "pattern": [
                     {
@@ -157,10 +148,7 @@
             "isBackground": true,
             "problemMatcher": {
                 "owner": "artisan",
-                "fileLocation": [
-                    "relative",
-                    "${workspaceFolder}"
-                ],
+                "fileLocation": ["relative", "${workspaceFolder}"],
                 "source": "artisan",
                 "pattern": [
                     {
@@ -189,14 +177,11 @@
                 "clear": true,
                 "reveal": "always"
             },
-            "hide": true,
+            "hide": false,
             "isBackground": true,
             "problemMatcher": {
                 "owner": "vite",
-                "fileLocation": [
-                    "relative",
-                    "${workspaceFolder}"
-                ],
+                "fileLocation": ["relative", "${workspaceFolder}"],
                 "source": "vite",
                 "pattern": {
                     "regexp": "^\\s*(Error)\\s*(.*)$",

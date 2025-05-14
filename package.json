@@ -3,10 +3,10 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "lint": "npx --yes lint-staged",
+        "lint": "npx --yes lint-staged -p false",
         "release": "npx --yes commit-and-tag-version --no-verify --",
         "test": "echo \"Warning: no test specified\"",
-        "update": "npm-check-updates -i -u",
+        "update": "npx --yes npm-check-updates -i -u",
         "update-all": "npm run update -ws --root",
         "watch": "vite"
     },
@@ -34,6 +34,15 @@
     ],
     "prettier": {
         "insertPragma": true,
+        "overrides": [
+            {
+                "files": "*.yml",
+                "options": {
+                    "useTabs": true,
+                    "tabWidth": 2
+                }
+            }
+        ],
         "plugins": [
             "prettier-plugin-sh"
         ],
@@ -146,7 +155,8 @@
     },
     "lint-staged": {
         "*.json": [
-            "normalize-json -c -w -a -i -t 4 -f local -l true"
+            "normalize-json -c -w -a -i -f local -l true",
+            "npx --yes prettier --write"
         ],
         "*.php": [
             "composer lint"

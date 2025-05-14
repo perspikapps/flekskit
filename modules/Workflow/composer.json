@@ -7,12 +7,18 @@
             "email": "1809566+tomgrv@users.noreply.github.com"
         }
     ],
-    "extra": {
-        "laravel": {
-            "providers": [],
-            "aliases": {}
-        }
+    "require": {
+        "php": "^8.3"
     },
+    "require-dev": {
+        "laravel/pint": "^1.0",
+        "nunomaduro/collision": "^8.8",
+        "nunomaduro/phpinsights": "^2.13",
+        "pestphp/pest": "^3.7",
+        "pestphp/pest-plugin-arch": "^3.1",
+        "pestphp/pest-plugin-laravel": "^3.1"
+    },
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Modules\\Workflow\\": "app/",
@@ -24,5 +30,97 @@
         "psr-4": {
             "Modules\\Workflow\\Tests\\": "tests/"
         }
+    },
+    "config": {
+        "allow-plugins": {
+            "wikimedia/composer-merge-plugin": true
+        },
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    },
+    "extra": {
+        "laravel": {
+            "aliases": {},
+            "providers": []
+        }
+    },
+    "scripts": {
+        "base": [
+            "composer @additional_args --ignore-platform-reqs --with-all-dependencies --minimal-changes --ansi"
+        ],
+        "helpers": [
+            "@php artisan ide-helper:generate --ansi",
+            "@php artisan ide-helper:meta --ansi"
+        ],
+        "inst": [
+            "@composer install --ignore-platform-reqs",
+            "@composer helpers"
+        ],
+        "link": [
+            "@composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
+        ],
+        "lint": [
+            "vendor/bin/pint --ansi --dirty"
+        ],
+        "lock": [
+            "@composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do @composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done;",
+            "@composer update --lock --minimal-changes --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install"
+        ],
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade --ansi",
+            "@php artisan optimize --ansi"
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi",
+            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+            "@php artisan migrate --graceful --ansi"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "req": [
+            "@composer require --ignore-platform-reqs --with-all-dependencies",
+            "@composer helpers"
+        ],
+        "req-all": [
+            "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer req @additional_args",
+            "@composer helpers"
+        ],
+        "reqdev": [
+            "@composer require --ignore-platform-reqs --with-all-dependencies --dev ",
+            "@composer helpers"
+        ],
+        "reqdev-all": [
+            "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction --dev @additional_args; composer reqdev @additional_args",
+            "@composer helpers"
+        ],
+        "rmv": [
+            "@composer remove --ignore-platform-reqs --with-all-dependencies",
+            "@composer helpers"
+        ],
+        "rmv-all": [
+            "npx lerna exec -- composer remove --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer rmv @additional_args",
+            "@composer helpers"
+        ],
+        "test": [
+            "vendor/bin/pest"
+        ],
+        "test-coverage": [
+            "vendor/bin/pest --coverage"
+        ],
+        "upg": [
+            "@composer update --ignore-platform-reqs --with-all-dependencies",
+            "@composer helpers"
+        ],
+        "upg-all": [
+            "npx lerna exec -- composer upgrade --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer upg @additional_args",
+            "@composer helpers"
+        ]
     }
 }
