@@ -23,11 +23,10 @@ task('deploy:upload_assets', function () {
     // Get the git binary path and deployment paths
     $git = get('bin/git'); // Path to the git binary
     $bare = parse('{{deploy_path}}/.dep/repo'); // Path to the bare repository on the remote server
-    $target = get('target'); // Target branch or commit hash for deployment
     $local = runLocally('git rev-parse HEAD'); // Get the local commit hash
 
     // Get the remote commit hash
-    $remote = run("$git --git-dir=$bare rev-parse $target");
+    $remote = run("$git --git-dir=$bare rev-parse HEAD");
 
     // Ensure the local and remote repositories are aligned
     // If they are not aligned, throw an exception to prevent uploading mismatched assets.

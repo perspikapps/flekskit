@@ -28,6 +28,8 @@ task('platform:savepub', function () {
         // Generate new RSA key pair
         run('openssl genrsa -out ~/.ssh/id_rsa 2048');
         run('openssl rsa -in ~/.ssh/id_rsa -pubout -out  ~/.ssh/id_rsa.pub');
+        run('chmod 600 ~/.ssh/id_rsa');
+        run('chmod 644 ~/.ssh/id_rsa.pub');
         info('New key pair generated on the <fg=cyan>'.$alias.'</>');
     }
 
