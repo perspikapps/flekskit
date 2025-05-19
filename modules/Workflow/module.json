@@ -1,9 +1,9 @@
 {
     "name": "Workflow",
-    "alias": "workflow",
     "description": "",
+    "alias": "workflow",
+    "files": [],
     "keywords": [],
     "priority": 0,
-    "providers": ["Modules\\Workflow\\Providers\\WorkflowServiceProvider"],
-    "files": []
+    "providers": ["Modules\\Workflow\\Providers\\WorkflowServiceProvider"]
 }

@@ -15,5 +15,5 @@ use Modules\Taskadabra\Http\Controllers\TaskadabraController;
 */
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('taskadabra', TaskadabraController::class)->names('taskadabra');
+    Route::apiResource('taskadabra', TaskadabraController::class);
 });

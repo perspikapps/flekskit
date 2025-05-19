@@ -1,9 +1,9 @@
 {
     "name": "Taskadabra",
-    "alias": "taskadabra",
     "description": "",
+    "alias": "taskadabra",
+    "files": [],
     "keywords": [],
-    "priority": 0,
-    "providers": ["Modules\\Taskadabra\\Providers\\TaskadabraServiceProvider"],
-    "files": []
+    "priority": 100,
+    "providers": ["Modules\\Taskadabra\\Providers\\TaskadabraServiceProvider"]
 }

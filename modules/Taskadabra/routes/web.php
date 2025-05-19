@@ -15,7 +15,5 @@ use Modules\Taskadabra\Filament\TaskadabraPages;
 |
 */
 
-Route::group([], function () {
-    Route::get('/taskadabra', Welcome::class)->name('taskadabra.home');
-    TaskadabraPages::routes();
-});
+Route::get('/', Welcome::class)->name('welcome');
+TaskadabraPages::routes();

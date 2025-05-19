@@ -35,8 +35,8 @@ class KlickPages extends Model
 
     public static function routes($namespace = null): \Illuminate\Routing\Route
     {
-        return Route::get(static::$module.'/{page}', function ($page) use ($namespace) {
+        return Route::get($namespace.'/{page}', function ($page) use ($namespace) {
             return app()->makeWith(KlickPagesController::class, ['namespace' => $namespace ?? static::$module])->view($page);
-        })->name(($namespace ?? static::$module ?? 'klick').'.pages');
+        })->name(($namespace ? $namespace.'.' : '').'pages');
     }
 }

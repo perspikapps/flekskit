@@ -35,7 +35,11 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function mapWebRoutes(): void
     {
-        Route::middleware('web')->group(module_path($this->name, '/routes/web.php'));
+        $prefix = strtolower($this->name);
+        Route::middleware('web')
+            ->prefix($prefix)
+            ->name($prefix.'.')
+            ->group(module_path($this->name, '/routes/web.php'));
     }
 
     /**
@@ -45,6 +49,9 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function mapApiRoutes(): void
     {
-        Route::middleware('api')->prefix('api')->name('api.')->group(module_path($this->name, '/routes/api.php'));
+        Route::middleware('api')
+            ->prefix('api')
+            ->name('api.')
+            ->group(module_path($this->name, '/routes/api.php'));
     }
 }
