@@ -1,4 +1,5 @@
 {
+    "name": "@perspikapps/synopkghub",
     "type": "module",
     "scripts": {
         "build": "vite build",

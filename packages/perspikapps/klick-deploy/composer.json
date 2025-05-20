@@ -2,6 +2,7 @@
     "name": "perspikapps/klick-deploy",
     "description": "A deployer.org recipe with url-based easy configuration",
     "license": "MIT",
+    "type": "library",
     "version": "1.0.0",
     "keywords": [
         "laravel",
@@ -14,7 +15,11 @@
             "email": "tomgrv@users.perpikapps.fr"
         }
     ],
-    "homepage": "https://github.com/perspikapps/php-easy-deploy",
+    "homepage": "https://github.com/perspikapps/klick-deploy",
+    "support": {
+        "issues": "https://github.com/perspikapps/klick-deploy/issues",
+        "source": "https://github.com/perspikapps/klick-deploy"
+    },
     "require": {
         "deployer/deployer": "^7.0",
         "php": "^8.1"

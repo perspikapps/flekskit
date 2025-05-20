@@ -147,5 +147,9 @@
             "@base update",
             "@helpers @no_additional_args"
         ]
-    }
+    },
+    "workspaces": [
+        "modules/*",
+        "packages/*/*"
+    ]
 }

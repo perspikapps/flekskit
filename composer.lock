@@ -4791,7 +4791,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-deploy",
-                "reference": "217e909ac009cda046ea5debc09d3c5e157d0a84"
+                "reference": "bdf10ae38de132a6097577cd8cbb252e82d3cc82"
             },
             "require": {
                 "deployer/deployer": "^7.0",
@@ -4897,12 +4897,16 @@
                 }
             ],
             "description": "A deployer.org recipe with url-based easy configuration",
-            "homepage": "https://github.com/perspikapps/php-easy-deploy",
+            "homepage": "https://github.com/perspikapps/klick-deploy",
             "keywords": [
                 "deploy",
                 "deployer",
                 "laravel"
             ],
+            "support": {
+                "issues": "https://github.com/perspikapps/klick-deploy/issues",
+                "source": "https://github.com/perspikapps/klick-deploy"
+            },
             "transport-options": {
                 "relative": true
             }
@@ -5054,7 +5058,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-ui",
-                "reference": "59b80b6ce9e933480a78b678c863e5e38b521911"
+                "reference": "c4fd7baff22656a0e0c87b57fc729c736caca870"
             },
             "require": {
                 "blade-ui-kit/blade-heroicons": "^2.0",
@@ -5190,6 +5194,10 @@
                 "UI",
                 "Volt"
             ],
+            "support": {
+                "issues": "https://github.com/perspikapps/klick-ui/issues",
+                "source": "https://github.com/perspikapps/klick-ui"
+            },
             "transport-options": {
                 "relative": true
             }
@@ -5200,7 +5208,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/laravel-envribbon",
-                "reference": "13d88002165a48e70cf4b9681fe5eaedb64a1dda"
+                "reference": "2bdf4f20493819d7afc11a2fe28745ea3d4bf194"
             },
             "require": {
                 "avto-dev/app-version-laravel": "^3.6",
@@ -5330,6 +5338,10 @@
                 "laravel",
                 "ribbon"
             ],
+            "support": {
+                "issues": "https://github.com/perspikapps/laravel-envribbon/issues",
+                "source": "https://github.com/perspikapps/laravel-envribbon"
+            },
             "transport-options": {
                 "relative": true
             }

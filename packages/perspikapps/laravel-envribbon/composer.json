@@ -16,6 +16,10 @@
         }
     ],
     "homepage": "https://github.com/perspikapps/laravel-envribbon",
+    "support": {
+        "issues": "https://github.com/perspikapps/laravel-envribbon/issues",
+        "source": "https://github.com/perspikapps/laravel-envribbon"
+    },
     "require": {
         "avto-dev/app-version-laravel": "^3.6",
         "php": ">=7.4",
