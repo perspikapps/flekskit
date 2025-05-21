@@ -38,10 +38,39 @@ function uapi($module, $function, $args, $token = null)
     return $result;
 }
 
+function getRootDomain($fqdn)
+{
+    $parts = explode('.', $fqdn);
+    $numParts = count($parts);
+
+    if ($numParts > 2) {
+        // Combine the last two parts to create the root domain
+        $rootDomain = $parts[$numParts - 2].'.'.$parts[$numParts - 1];
+    } else {
+        $rootDomain = $fqdn;
+    }
+
+    return $rootDomain;
+}
+
+function getSubDomain($fqdn)
+{
+    $rootDomain = getRootDomain(trim($fqdn));
+    $subDomain = trim(str_replace($rootDomain, '', $fqdn), '.');
+
+    return $subDomain;
+}
+
+function searchDomain($domains, $fdqn)
+{
+    return array_search($fdqn, array_column($domains, 'domain'));
+}
+
 // Load additional cPanel-related deployment tasks
 require_once __DIR__.'/crypto.php';
 require_once __DIR__.'/set_env.php';
 require_once __DIR__.'/cpanel/cpanel_writable.php';
 require_once __DIR__.'/cpanel/cpanel_database.php';
-require_once __DIR__.'/cpanel/cpanel_subdomain.php';
+require_once __DIR__.'/cpanel/cpanel_domain.php';
+require_once __DIR__.'/cpanel/cpanel_smtp.php';
 require_once __DIR__.'/cpanel/cpanel_htaccess.php';

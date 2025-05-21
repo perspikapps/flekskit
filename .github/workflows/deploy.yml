@@ -63,3 +63,5 @@ jobs:
           known-hosts: ${{ secrets.KNOWN_HOSTS }}
           environment: ${{ vars.ENVIRONMENT }}
           selector: alias=${{ matrix.hosts.host }}\&${{ vars.SELECTOR || 'all'}}
+          default-user-mail: ${{ secrets.DEFAULT_USER_MAIL }}
+          default-user-name: ${{ secrets.DEFAULT_USER_NAME }}

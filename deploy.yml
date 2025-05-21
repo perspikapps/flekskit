@@ -17,6 +17,8 @@ hosts:
       type: cpanel
       env: production
       runner: deploy
+      db: mysql
+      mail: smtp
     deploy_path: /home/qrbz9399/addon_taskadabra_prod
     remote_user: qrbz9399
     branch: main
@@ -29,6 +31,8 @@ hosts:
       type: cpanel
       env: staging
       runner: deploy
+      db: mysql
+      mail: smtp
     deploy_path: /home/qrbz9399/addon_taskadabra_beta
     remote_user: qrbz9399
     modules: Taskadabra Workflow
@@ -40,6 +44,8 @@ hosts:
       type: cpanel
       api: uapi
       env: production
+      db: mysql
+      mail: smtp
     deploy_path: /var/home/perspika/addon_synopkg_prod
     remote_user: perspika
     modules: SynoPkgHub
@@ -51,6 +57,8 @@ hosts:
       type: cpanel
       api: uapi
       env: staging
+      db: mysql
+      mail: smtp
     deploy_path: /var/home/perspika/addon_synopkg_beta
     remote_user: perspika
     modules: SynoPkgHub

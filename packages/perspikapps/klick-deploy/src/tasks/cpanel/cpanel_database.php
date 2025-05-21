@@ -70,7 +70,7 @@ task('cpanel:database', function () {
         'database' => $db_name,
         'privileges' => 'ALL PRIVILEGES',
     ]);
-})->select('type=cpanel');
+})->select('type=cpanel&db=mysql');
 
 // Ensure the task runs after the release step
 after('deploy:release', 'cpanel:database');
