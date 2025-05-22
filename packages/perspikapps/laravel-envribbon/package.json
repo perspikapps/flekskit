@@ -12,10 +12,9 @@
     },
     "config": {
         "commitizen": {
-            "path": "commitiquette"
+            "path": "@commitlint/cz-commitlint"
         }
     },
-    "private": true,
     "prettier": {
         "insertPragma": true,
         "overrides": [
@@ -87,27 +86,10 @@
     },
     "commitlint": {
         "extends": [
-            "@commitlint/config-conventional"
+            "@commitlint/config-conventional",
+            "@commitlint/config-workspace-scopes"
         ],
         "rules": {
-            "scope-enum": [
-                2,
-                "always",
-                [
-                    "deps",
-                    "release",
-                    "security",
-                    "i18n",
-                    "config",
-                    "add",
-                    "remove",
-                    "breaking",
-                    "auth",
-                    "ui-ux",
-                    "api",
-                    "model"
-                ]
-            ],
             "subject-case": [
                 2,
                 "never",
@@ -122,22 +104,16 @@
     "git-precommit-checks": {
         "rules": [
             {
-                "message": "You’ve got leftover conflict markers",
+                "message": "You've got leftover conflict markers",
                 "regex": "/^[<>|=]{4,}/m"
             },
             {
+                "filter": "(^package\\.json|\\.git-precommit-checks.json)$",
                 "message": "You have unfinished devs",
                 "nonBlocking": "true",
                 "regex": "(?:FIXME|TODO)"
             }
         ]
-    },
-    "husky": {
-        "hooks": {
-            "pre-commit": "git-precommit-checks && lint-staged",
-            "prepare-commit-msg": "[[ $(grep -cv -e '^#' -e '^$' .git/COMMIT_EDITMSG) -eq 0 ]] && (exec < /dev/tty && git cz --hook && devmoji -e || echo skip commit) || echo skip prepare",
-            "commit-msg": "commitlint -E HUSKY_GIT_PARAMS"
-        }
     },
     "lint-staged": {
         "*.json": [
@@ -150,18 +126,5 @@
         "*.{js,jsx,ts,tsx,md,html,css,vue,yaml,yml}": [
             "npx --yes prettier --write"
         ]
-    },
-    "standard-version": {
-        "bumpFiles": [
-            {
-                "filename": "composer.json",
-                "type": "json"
-            },
-            {
-                "filename": "VERSION",
-                "type": "plain-text"
-            }
-        ]
-    },
-    "subPackages": []
+    }
 }
