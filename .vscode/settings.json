@@ -6,5 +6,15 @@
         "hover": {
             "enable": null
         }
+    },
+    "workbench.colorCustomizations": {
+        "titleBar.activeBackground": "#f55fb1",
+        "titleBar.border": "#f55fb1",
+        "titleBar.activeForeground": "#000000",
+        "titleBar.inactiveBackground": "#f777bd",
+        "titleBar.inactiveForeground": "#262626",
+        "activityBar.background": "#f55fb1",
+        "activityBar.foreground": "#000000",
+        "activityBar.inactiveForeground": "#000000"
     }
 }
