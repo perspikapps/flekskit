@@ -54,8 +54,9 @@ runs:
       uses: shivammathur/setup-php@v2
       with:
         php-version: ${{ inputs.php-version || '8.3' }}
-        extensions: mbstring, intl, xml, zip, curl, gd
-
+        extensions: mbstring, intl, zip, xml, curl, gd
+      env:
+        update: true
     # Install Composer dependencies if the vendor directory is missing
     - name: Install Composer Dependencies
       if: ${{ steps.check.outputs.packages == 'false' }}

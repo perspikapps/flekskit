@@ -16,7 +16,7 @@ hosts:
       name: Taskadabra
       type: cpanel
       env: production
-      runner: deploy
+      runner: self-hosted, deploy
       db: mysql
       mail: smtp
     deploy_path: /home/qrbz9399/addon_taskadabra_prod
@@ -30,7 +30,7 @@ hosts:
       name: Taskadabra
       type: cpanel
       env: staging
-      runner: deploy
+      runner: self-hosted, deploy
       db: mysql
       mail: smtp
     deploy_path: /home/qrbz9399/addon_taskadabra_beta

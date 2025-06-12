@@ -102,7 +102,35 @@ BEGIN {
             if (length(label_list) > 0) {
 
                 for (label in label_list) {
-                     printf(", \"%s\":\"%s\"",  label_list[label], label_array[label_list[label]]);
+
+                    # if label_list[label] is empty, skip it
+                    if (label_array[label_list[label]] == "") {
+                        continue;
+                    }
+
+                    # if label_array[label_list[label]] is a json array
+                    if (label_array[label_list[label]] ~ /^\[.*\]$/) {
+                        printf(", \"%s\":%s", label_list[label], label_array[label_list[label]]);
+                        continue;
+                    }
+
+                    # if label_array[label_list[label]] contains a comma, print it as a json array
+                    if (label_array[label_list[label]] ~ /,/) {
+                    
+                        printf(", \"%s\":[", label_list[label]);
+                        n = split(label_array[label_list[label]], label_values, ",");
+                        for (i = 1; i <= n; i++) {
+                            printf("\"%s\"", label_values[i]);
+                            if (i < n) {
+                                printf(", ");
+                            }
+                        }
+                        printf("]");
+                        continue;
+                    } 
+
+                    # if label_array[label_list[label]] does not contain a comma, print it as a string
+                    printf(", \"%s\":\"%s\"",  label_list[label], label_array[label_list[label]]);
                 }
             } 
 

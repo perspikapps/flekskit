@@ -67,7 +67,7 @@
             }
         ],
         "scripts": {
-            "prebump": "gitversion -config .gitversion -showvariable MajorMinorPatch"
+            "prebump": "gitversion -config .gitversion -showvariable SemVer"
         },
         "types": [
             {
