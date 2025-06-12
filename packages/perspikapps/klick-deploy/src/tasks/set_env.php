@@ -39,7 +39,15 @@ desc('Apply remote env variables');
 task('deploy:set_env', function () {
     // Iterate over the labels of the current host and set environment variables
     foreach (currentHost()->getLabels() as $label => $value) {
-        $key = 'APP_'.strtoupper($label);
+        // Sanitize label: add prefix, put uppercase, only alpha and underscore
+        $key = 'APP_'.strtoupper(preg_replace('/[^a-z0-9A-Z_]/', '', $label));
+
+        // Sanitize value: remove newlines and trim whitespace. If spaces are present, put the value in quotes
+        $value = trim(preg_replace('/\s+/', ' ', $value));
+        if (strpos($value, ' ') !== false) {
+            $value = '"'.str_replace('"', '\"', $value).'"';
+        }
+
         info('Apply <fg=bright-magenta>'.$key.'='.$value.'</>');
         setenv($key, $value);
     }
@@ -67,7 +75,7 @@ task('deploy:set_env', function () {
             setenv('APP_DEBUG', 'false');
             break;
         default:
-            warn('Unknown environment: <fg=red>'.$env.'</>, defaulting to APP_DEBUG=<fg=green>false</>');
+            warning('Unknown environment: <fg=red>'.$env.'</>, defaulting to APP_DEBUG=<fg=green>false</>');
             setenv('APP_DEBUG', 'false');
     }
 
