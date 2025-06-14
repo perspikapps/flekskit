@@ -12,10 +12,6 @@ use Spatie\LaravelPackageTools\PackageServiceProvider;
 
 /**
  * Class TaskadabraServiceProvider
- *
- * @package Modules\Taskadabra\Providers
- * This service provider uses Spatie Laravel Package Tools to simplify
- * package configuration while applying SOLID and Laravel Best Practices.
  */
 class TaskadabraServiceProvider extends PackageServiceProvider
 {
@@ -29,8 +25,6 @@ class TaskadabraServiceProvider extends PackageServiceProvider
      * Configure the package name and resources.
      * This applies the Open/Closed principle by allowing extension
      * without modifying core functionalities.
-     *
-     * @param Package $package
      */
     public function configurePackage(Package $package): void
     {
@@ -38,14 +32,14 @@ class TaskadabraServiceProvider extends PackageServiceProvider
             ->name($this->moduleNameLower)
             ->hasConfigFile('config')
             ->hasViews($this->moduleNameLower)
-            ->setBasePath(Module::getModulePath($this->moduleNameLower) . 'app');
+            ->setBasePath(Module::getModulePath($this->moduleNameLower).'app');
     }
 
     public function bootingPackage()
     {
         // Define Blade Component Namespace
         $ns = \Config::get('modules.namespace');
-        Blade::componentNamespace($ns . '\\' . $this->moduleName . '\\View\\Components', $this->moduleNameLower);
+        Blade::componentNamespace($ns.'\\'.$this->moduleName.'\\View\\Components', $this->moduleNameLower);
     }
 
     /**
@@ -59,13 +53,16 @@ class TaskadabraServiceProvider extends PackageServiceProvider
         $this->app->register(EventServiceProvider::class);
         $this->app->register(RouteServiceProvider::class);
 
-        FilamentColor::register([
-            'danger' => Color::Red,
-            'gray' => Color::Zinc,
-            'info' => Color::Blue,
-            'primary' => Color::Indigo,
-            'success' => Color::Green,
-            'warning' => Color::Amber,
-        ]);
+        // If module is enabled, register Filament colors
+        if (Module::isEnabled($this->moduleName)) {
+            FilamentColor::register([
+                'danger' => Color::Red,
+                'gray' => Color::Zinc,
+                'info' => Color::Blue,
+                'primary' => Color::Indigo,
+                'success' => Color::Green,
+                'warning' => Color::Amber,
+            ]);
+        }
     }
 }
