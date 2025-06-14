@@ -1,0 +1,64 @@
+/**
+ * SynoPkgHub Custom CSS
+ * Main styling for the SynoPkgHub module
+ *
+ * @format
+ */
+
+/* Core layout styling for fixed header and footer */
+html,
+body {
+    height: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+    /* Adjust based on your header height */
+}
+
+/* Ensure content doesn't get hidden behind fixed header/footer */
+.content-wrapper {
+    min-height: calc(100vh - 140px);
+    /* Adjust based on header + footer height */
+    padding-bottom: 20px;
+}
+
+/* Custom animations */
+.hover-rise {
+    transition: transform 0.3s ease;
+}
+
+.hover-rise:hover {
+    transform: translateY(-5px);
+}
+
+/* Custom section styling */
+.hero-gradient {
+    background: linear-gradient(
+        135deg,
+        var(--primary-600) 0%,
+        var(--primary-800) 100%
+    );
+}
+
+/* Git Package icon styling */
+@keyframes float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+.float-icon {
+    animation: float 4s ease-in-out infinite;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .content-wrapper {
+        min-height: calc(100vh - 180px);
+        /* Adjust for mobile header/footer */
+    }
+}
