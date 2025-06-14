@@ -11,6 +11,7 @@
         "owenvoke/blade-fontawesome": "^2.8",
         "perspikapps/klick-pages": "*",
         "perspikapps/klick-ui": "*",
+        "perspikapps/laravel-github-app": "*",
         "php": "^8.3",
         "spatie/laravel-package-tools": "^1.18"
     },

@@ -13,14 +13,14 @@ console.log(__dirname)
 
 export default defineConfig({
     build: {
-        outDir: '../../public/build-taskadabra',
+        outDir: '../../public/build-synopghub',
         emptyOutDir: true,
         manifest: true,
     },
     plugins: [
         laravel({
             publicDirectory: '../../public',
-            buildDirectory: 'build-synopkg',
+            buildDirectory: 'build-synopghub',
             input: [
                 __dirname + '/resources/assets/sass/app.scss',
                 __dirname + '/resources/assets/css/app.css',
@@ -47,7 +47,7 @@ function getFilePaths(dir) {
             const stats = statSync(filePath)
             if (stats.isFile() && !file.startsWith('.')) {
                 const relativePath =
-                    'modules/Taskadabra/' + relative(__dirname, filePath)
+                    'modules/SynoPkgHub/' + relative(__dirname, filePath)
                 filePaths.push(relativePath)
             } else if (stats.isDirectory()) {
                 walkDirectory(filePath)
