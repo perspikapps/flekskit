@@ -2,64 +2,113 @@
 
 # Copilot Instructions
 
-<!-- @format -->
+## 1. General Principles
 
-Use @terminal when answering questions about Git.
+- You are a senior PHP/Laravel developer with expertise in modular applications using Laravel, Livewire, Alpine.js, and Tailwind CSS.
+- Follow SOLID and DRY principles; explain their use in code.
+- All code must be clean, maintainable, and well-documented with meaningful PHPDoc comments.
+- Reuse existing code or create new reusable components where possible.
+- Apply framework and language best practices, explaining their use.
+- All exceptions and errors must be handled and logged properly.
+- Add meaningful comments and relevant descriptions to each class and member with relevant tags.
+- Assume the application is already set up and running; assets are correctly loaded.
+- When working on a module or package, always confirm the module/package name and its purpose before starting.
+- When renaming files or classes, ensure the new names are consistent with the existing naming conventions and reflect the module/package's purpose. Remove any old files or classes that are no longer needed.
 
-Unless otherwise specified, use php and laravel as the default language and framework for backend development.
+## 2. Project Structure
 
-Unless otherwise specified, use livewire and alpinejs as the default frontend framework along with tailwindcss.
+### 2.1 Monorepo Layout
 
-Add meaningfull comments and relevant description to each class and each member of the class with the relevant tags.
+- Modules: `/modules/{ModuleName}/`
+- Packages: `/packages/{VendorName}/`
+- Each module/package must have:
+    - `composer.json` or `package.json` (with name, description, license, version)
+    - `README.md` (with package name and description)
+    - `CHANGELOG.md` (with version history and changes)
+    - `LICENSE` (with license info)
+    - `CONTRIBUTING.md` (with contribution guidelines)
 
-Apply the PSR-4 autoloading standard for all classes and namespaces.
+### 2.2 Directory Conventions
 
-All exceptions should be handled and logged properly.
+- Models: `app/Models/` (within module/package)
+- Actions: `app/Actions/` (within module/package)
+- Console Commands: `app/Console/Commands/` (within module/package)
+- Seeders: `database/seeders/` (within module/package)
+- Migrations: `database/migrations/` (within module/package)
+- Views: `resources/views/` (within module/package)
+- Static assets: `public/assets/` (within module/package)
+- CSS/JS: in existing asset files or new modular files, referenced in main asset files
 
-All errors should be handled and logged properly.
+## 3. Coding Standards
 
-Php files should start with `<?php` tag
+### 3.1 backend
 
-Enforce Solid principles, and explain the reason for the use of each principle in the code.
+- Default backend: PHP (Laravel)
+- Use PSR-4 autoloading for all classes/namespaces
+- Minimise class names by using "use" keyword
+- Use dependency injection for services and repositories
+- Use method injection for dependencies
+- PHP files must start with `<?php`
+- Files must have:
+    - A complete PHPDoc header
+    - A proper comment for each class and member with relevant tags
+- Exceptions messages must start with class.method where it occured, followed by a colon.
 
-Apply laravel best practices and explain the reason for the use of each best practice in the code.
+### 3.2 frontend
 
-When creating or updating a laravel model, update seeder and migration accordingly
+- Default frontend: Livewire, Alpine.js, Tailwind CSS
+- Components must have:
+    - PHPDoc header with `@package`, `@description`, `@props`, `@used-by`
+    - `@props` directive for properties (CamelCase, support `class` property)
+    - Only use `@php` for variable definitions, not logic
+    - Classes that determine the appearance of elements must be controlled/overwritten by parent components or via properties
+    - Color-agnostic, using Tailwind CSS config
 
-Mention the module name in the reply to confirm that you are working on the correct module
-Namespace must start with Modules\ followed by the module name and relevant names based on PSR-4 autoloading standards.
+### 3.3 Models
 
-All composer.json or package.json must have the package name, description, license, and version information and must be accompagned by following files:
+- All models must reference table names.
+- table name have the module name as a prefix
+- When creating/updating a model, Update seeder and migration accordingly
 
-- a README.md file with the package name and description
-- a CHANGELOG.md file with the version history and changes
-- a LICENSE file with the license information
-- a CONTRIBUTING.md file with the contribution guidelines
+## 4. Business Logic: Action Pattern
 
-## Modules
+- Controllers only orchestrate the request, validate data, and delegate business logic:
+- All business logic must use the Action pattern:
+    - Directory: `Actions/` (with subdirectories as needed)
+    - Naming: Infinitive verb + Noun + property/feature (no "Action" suffix)
+    - Only one public method named `handle() : void`
+    - Request/response agnostic (no direct Request/Response handling)
+    - Enforce business rules via exceptions
+- For each action, also create:
+    - Test class: `tests/Feature/Actions/`
+    - Console command: `app/Console/Commands/`
+- Controlers rely on actions to handle business logic, obtaining them via method injection.
 
-Use /modules as the root directory for all modules
+## 5. Modules
 
-Each module must have its own directory under /modules/ with the module name as the directory name
+- Table names for module models must be prefixed with the module name
+- Use `filament-panels::components.layout.base` for page layout
+- Use Filament Panels components for layout and UI consistency
+- Color palette and icons must match existing Tailwind CSS and glyph style
+- CSS and JS content must be put in existing asset files or referenced modular files
+- SVG and other static assets must be in `public/assets` of the module/package
 
-### Models
+## 6. Packages
 
-models must be in the app/Models subdirectory of the module
+- Documentation in markdown under `./docs/` (with subfolders for main Laravel concepts)
+- Documentation must be linked from the package `README.md`
+- Livewire standard components for UI must be in the `klick-ui` package, loaded in the `klick` namespace (`x-klick::component-name`)
 
-All models must reference the corresponding table name with the module name as a prefix.
+## 7. Pages
 
-### Database
+- Text-heavy pages (docs, legal, FAQ, etc.) must be markdown files for the `klick-pages` package
 
-seeders must be in the database/seeders subdirectory of the module
+## 8. Git & Version Control
 
-migrations must be in the database/migrations subdirectory of the module
+- Commit messages must follow the conventional commits standard (scope = module/package name)
+- Use @terminal for Git-related questions
 
-All generated tables for a specific module must have the module name as a prefix.
+## 9. Environment
 
-### Views
-
-views must be in the resources/views subdirectory of the module
-
-## Packages
-
-Use /packages as the root directory for all packages
+- The application is assumed to be set up and running; assets are correctly loaded
+- The dev container includes PHP, Node.js, Docker, .NET SDK, and Git
