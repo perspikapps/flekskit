@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Session\Middleware\AuthenticateSession;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route;
 use Laravel\Jetstream\Http\Controllers\TeamInvitationController;
 use Nwidart\Modules\Facades\Module;
@@ -19,24 +18,13 @@ use Nwidart\Modules\Facades\Module;
 
 // Use the highest priority module for the welcome route
 Route::Get('/', function () {
-
-    // Get the highest priority module name from cache
-    $welcomeModule = cache('welcomeModuleName');
-
-    // If the module name is not in cache, get it from the modules list
-    if (! isset($welcomeModule)) {
-        $welcomeModule = Arr::first(Module::getOrdered('desc'), function ($value, $key) {
-            return Route::getRoutes()->hasNamedRoute(strtolower($key).'.welcome');
-        })?->getLowerName();
-
-        cache(['welcomeModuleName' => $welcomeModule], now()->addMinutes(30));
-    }
+    // Use the new macro to get the highest priority module
+    $welcomeModule = Module::getHighestPriorityModule();
 
     // If the module name is set, call the welcome route of the module, otherwise return the default welcome view
     return $welcomeModule ?
-        App::call(Route::getRoutes()->getByName($welcomeModule.'.welcome')->getController()) :
+        App::call(Route::getRoutes()->getByName($welcomeModule.'.welcome')->getController(), ['request' => request()]) :
         view('welcome')->render();
-
 })->name('welcome');
 
 Route::redirect('/login', '/app/login')->name('login');
