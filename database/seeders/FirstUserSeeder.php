@@ -27,6 +27,7 @@ class FirstUserSeeder extends Seeder
                 'name' => env('DEFAULT_USER_NAME', 'First User'),
                 'email' => env('DEFAULT_USER_MAIL', 'admin@'.$tld),
                 'password' => Hash::make(env('DEFAULT_USER_PASSWORD', 'admin@'.$tld)),
+                'email_verified_at' => now(),
             ]);
 
             $user->save();

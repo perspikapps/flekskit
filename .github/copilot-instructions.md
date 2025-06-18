@@ -43,7 +43,7 @@
 
 ### 3.1 backend
 
-- Default backend: PHP (Laravel)
+- Default backend: Laravel + filament
 - Use PSR-4 autoloading for all classes/namespaces
 - Minimise class names by using "use" keyword
 - Use dependency injection for services and repositories
@@ -60,7 +60,7 @@
 - Components must have:
     - PHPDoc header with `@package`, `@description`, `@props`, `@used-by`
     - `@props` directive for properties (CamelCase, support `class` property)
-    - Only use `@php` for variable definitions, not logic
+    - Only use `@php` for variable definitions, not logic. if logic is needed, add a component class
     - Classes that determine the appearance of elements must be controlled/overwritten by parent components or via properties
     - Color-agnostic, using Tailwind CSS config
 
@@ -68,7 +68,7 @@
 
 - All models must reference table names.
 - table name have the module name as a prefix
-- When creating/updating a model, Update seeder and migration accordingly
+- Update seeder and migration when creating/updating a model
 
 ## 4. Business Logic: Action Pattern
 
@@ -92,12 +92,16 @@
 - Color palette and icons must match existing Tailwind CSS and glyph style
 - CSS and JS content must be put in existing asset files or referenced modular files
 - SVG and other static assets must be in `public/assets` of the module/package
+- Class PSR-4 autoloading must be used, with all classes in the `Modules\{ModuleName}\` namespace pointing to the `modules/{ModuleName}/app/` directory
+- Spatie\LaravelPackageTools must be used for module management, with specific configuration for modules
 
 ## 6. Packages
 
 - Documentation in markdown under `./docs/` (with subfolders for main Laravel concepts)
 - Documentation must be linked from the package `README.md`
 - Livewire standard components for UI must be in the `klick-ui` package, loaded in the `klick` namespace (`x-klick::component-name`)
+- Class PSR-4 autoloading must be used, with all classes in the `Packages\{VendorName}\{PackageName}\` namespace pointing to the `packages/{VendorName}/{PackageName}/src/` directory
+- Spatie\LaravelPackageTools must be used for package management
 
 ## 7. Pages
 

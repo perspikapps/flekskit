@@ -5,7 +5,6 @@ import laravel, { refreshPaths } from 'laravel-vite-plugin'
 import collectModuleAssetsPaths from './vite-module-loader.js'
 
 async function getConfig() {
-
     const paths = ['resources/css/app.css', 'resources/js/app.js']
     const allPaths = await collectModuleAssetsPaths(paths, './modules')
 
@@ -21,18 +20,18 @@ async function getConfig() {
                     'app/Infolists/Components/**',
                     'app/Providers/Filament/**',
                     'app/Tables/Columns/**',
-                    'modules/**'
-                ]
-            })
+                    'modules/**',
+                ],
+            }),
         ],
         server: {
             hmr: {
-                host: process.env.VITE_HOST ? process.env.VITE_HOST : null,
-                clientPort: process.env.VITE_HOST ? 443 : null,
-                protocol: process.env.VITE_HOST ? 'wss' : null,
+                host: null,
+                clientPort: null,
+                protocol: null,
             },
         },
     })
 }
 
-export default getConfig();
+export default getConfig()
