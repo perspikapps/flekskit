@@ -22,17 +22,9 @@
         </div>
         @endif
         <!-- Right: Auth Buttons & Hamburger -->
-        <div class="flex items-center space-x-2">
+        <div class="flex space-x-2">
             <!-- Desktop Auth Buttons -->
-            <x-klick::auth-buttons class="hidden md:flex space-x-4" />
-
-            <!-- Mobile Only Register Button -->
-            <div class="flex md:hidden">
-                @if (Route::has('register') && !request()->is('register'))
-                <x-klick::button size="sm" href="{{ route('register') }}" color="primary-outline"
-                    class="$content $hover $focus $white-solid $base rounded">Register</x-klick::button>
-                @endif
-            </div>
+            <x-klick::auth-buttons class="flex space-x-4 [&>a]:rounded [&>.login]:hidden [&>.login]:md:flex" />
 
             <!-- Hamburger Menu Button for Mobile -->
             <x-klick::hamburger x-bind:open="open" class="text-gray-200 md:hidden dark:text-gray-400 "
@@ -46,8 +38,7 @@
             <x-klick::menu :items="$menu" orientation="vertical" />
             @endif
 
-            <x-klick::auth-buttons fullWidth="true" class="flex flex-col gap-2 mt-4" />
-
+            <x-klick::auth-buttons class="flex flex-col gap-2 mt-4 [&>a]:w-full [&>a]:rounded [&>.login]:border-2" />
         </div>
     </div>
 </nav>
