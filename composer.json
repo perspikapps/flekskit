@@ -28,6 +28,7 @@
         "perspikapps/klick-pages": "*",
         "perspikapps/klick-ui": "*",
         "perspikapps/laravel-envribbon": "*",
+        "perspikapps/laravel-github-app": "*",
         "php": "^8.3",
         "spatie/laravel-package-tools": "^1.18",
         "stephenjude/filament-jetstream": "^0.0.13"
