@@ -15,14 +15,6 @@ class SynoPkgHubDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(LanguageSeeder::class);
-        $this->call(ArchitectureSeeder::class);
-        $this->call(FirmwareSeeder::class);
-        $this->call(PackageSeeder::class);
-        $this->call(VersionSeeder::class);
-        $this->call(IconSeeder::class);
-        $this->call(DescriptionSeeder::class);
-        $this->call(DisplayNameSeeder::class);
-        $this->call(BuildSeeder::class);
+        $this->call(GithubAppSeeder::class);
     }
 }
