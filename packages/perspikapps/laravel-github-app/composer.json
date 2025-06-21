@@ -40,7 +40,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Perspikapps\\LaravelGithubApp\\GitHubAppServiceProvider"
+                "Perspikapps\\LaravelGithubApp\\GithubAppServiceProvider"
             ]
         }
     }

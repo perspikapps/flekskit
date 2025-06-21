@@ -2,6 +2,6 @@
     "name": "@perspikapps/laravel-github-app",
     "version": "1.0.0",
     "description": "Synology Package Hub for managing and installing Synology packages.",
-    "type": "module",
-    "license": "MIT"
+    "license": "MIT",
+    "type": "module"
 }

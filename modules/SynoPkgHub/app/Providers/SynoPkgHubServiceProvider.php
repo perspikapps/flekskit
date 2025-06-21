@@ -29,7 +29,7 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
     {
         $package
             ->name($this->moduleNameLower)
-            ->hasConfigFile('config')
+            ->hasConfigFile()
             ->hasViews($this->moduleNameLower)
             ->setBasePath(Module::getModulePath($this->moduleNameLower).'app');
     }

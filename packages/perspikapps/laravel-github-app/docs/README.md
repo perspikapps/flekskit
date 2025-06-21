@@ -5,7 +5,7 @@
 ## Introduction
 
 The Laravel GitHub App package provides an easy way to register and manage GitHub Apps in your Laravel application.
-This package allows you to handle multiple GitHub applications, store their credentials securely, and manage user installations.
+This package allows you to handle multiple GitHub applications, store their credentials securely, and manage user installs.
 
 ## Table of Contents
 
@@ -34,13 +34,13 @@ composer require perspikapps/laravel-github-app
 2. Publish the configuration file:
 
 ```bash
-php artisan vendor:publish --provider="Perspikapps\LaravelGithubApp\GitHubAppServiceProvider" --tag="github-app-config"
+php artisan vendor:publish --provider="Perspikapps\LaravelGithubApp\GithubAppServiceProvider" --tag="github-app-config"
 ```
 
 3. Publish and run the migrations:
 
 ```bash
-php artisan vendor:publish --provider="Perspikapps\LaravelGithubApp\GitHubAppServiceProvider" --tag="github-app-migrations"
+php artisan vendor:publish --provider="Perspikapps\LaravelGithubApp\GithubAppServiceProvider" --tag="github-app-migrations"
 php artisan migrate
 ```
 
@@ -53,7 +53,7 @@ The published configuration file (`config/github-app.php`) contains the followin
 ```php
 'table_names' => [
     'apps' => 'github_apps',
-    'installations' => 'github_installations',
+    'installs' => 'github_installs',
 ]
 ```
 
@@ -97,9 +97,9 @@ These settings control the caching of GitHub API responses.
 
 ## Models
 
-### GitHubApp
+### GithubApp
 
-The `GitHubApp` model represents a GitHub application registration with client ID and secret.
+The `GithubApp` model represents a GitHub application registration with client ID and secret.
 
 Properties:
 
@@ -112,9 +112,9 @@ Properties:
 - `metadata`: JSON field for storing additional metadata
 - `is_active`: Boolean indicating if the app is active
 
-### GitHubInstallation
+### GithubAppInstall
 
-The `GitHubInstallation` model represents an installation of a GitHub App for a specific user or organization.
+The `GithubAppInstall` model represents an installation of a GitHub App for a specific user or organization.
 
 Properties:
 
@@ -135,7 +135,7 @@ Properties:
 
 ### RegisterApp
 
-The `RegisterApp` action is used to register a new GitHub App. It validates the input data and creates a new `GitHubApp` model.
+The `RegisterApp` action is used to register a new GitHub App. It validates the input data and creates a new `GithubApp` model.
 
 ```php
 use Perspikapps\LaravelGithubApp\Actions\RegisterApp;
@@ -170,40 +170,40 @@ $installation = AuthorizeApp::refreshToken($installationId);
 
 ## Facade
 
-The `GitHubApp` facade provides a convenient way to access the GitHub App functionality.
+The `GithubApp` facade provides a convenient way to access the GitHub App functionality.
 
 ```php
-use Perspikapps\LaravelGithubApp\Facades\GitHubApp;
+use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 
 // Get all GitHub Apps
-$apps = GitHubApp::getApps();
+$apps = GithubApp::getApps();
 
 // Get a specific GitHub App
-$app = GitHubApp::getApp($appId);
+$app = GithubApp::getApp($appId);
 
 // Get installations for a user
-$installations = GitHubApp::getUserInstallations($userId);
+$installations = GithubApp::getUserInstallations($userId);
 
 // Check if an app is installed for a user
-$isInstalled = GitHubApp::isInstalled($appId, $userId);
+$isInstalled = GithubApp::isInstalled($appId, $userId);
 
 // Register a new GitHub App
-$app = GitHubApp::registerApp([
+$app = GithubApp::registerApp([
     'name' => 'My GitHub App',
     'client_id' => 'your-client-id',
     'client_secret' => 'your-client-secret',
 ]);
 
 // Get the authorization URL
-$url = GitHubApp::getAuthorizationUrl($appId);
+$url = GithubApp::getAuthorizationUrl($appId);
 
 // Handle the OAuth callback
-$installation = GitHubApp::handleCallback($code, $appId, $userId);
+$installation = GithubApp::handleCallback($code, $appId, $userId);
 ```
 
 ## Controller
 
-The `GitHubAppController` provides endpoints for handling the OAuth flow.
+The `GithubAppController` provides endpoints for handling the OAuth flow.
 
 - `GET /github/authorize/{appId}`: Redirects to GitHub for authorization
 - `GET /github/callback`: Handles the callback from GitHub

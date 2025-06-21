@@ -13,10 +13,12 @@ A Laravel package for GitHub App registration and management. This package provi
 - Register and manage multiple GitHub Apps
 - Store app registrations in a single database table
 - Support for OAuth flows and installation callbacks
-- Support for webhook events
+- Enhanced webhook event handling and validation
+- Installation-specific webhook secrets
+- Typed event dispatching for different GitHub events
 - Encrypted storage for sensitive data (tokens, secrets)
 - Support for adding metadata to each app registration (e.g., tenant IDs)
-- Support for querying installations by metadata
+- Support for querying installs by metadata
 
 ## Installation
 
@@ -49,13 +51,17 @@ php artisan migrate
 
 ## Usage
 
+For detailed information about each feature, check the documentation:
+
+- [Webhook Events](./docs/webhooks.md) - Information about receiving and processing GitHub webhook events
+
 ### Register a GitHub App
 
 ```php
-use Perspikapps\LaravelGithubApp\Facades\GitHubApp;
+use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 
 // Register a new GitHub app
-$app = GitHubApp::registerApp([
+$app = GithubApp::registerApp([
     'name' => 'My GitHub App',
     'client_id' => 'your-client-id',
     'client_secret' => 'your-client-secret',
@@ -73,22 +79,22 @@ $app = GitHubApp::registerApp([
 
 ```php
 // Get all apps
-$apps = GitHubApp::getApps();
+$apps = GithubApp::getApps();
 
 // Get only active apps
-$activeApps = GitHubApp::getApps(true);
+$activeApps = GithubApp::getApps(true);
 
 // Get a specific app
-$app = GitHubApp::getApp(1);
+$app = GithubApp::getApp(1);
 ```
 
 ### OAuth Authorization Flow
 
 ```php
-use Perspikapps\LaravelGithubApp\Facades\GitHubApp;
+use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 
 // Get the authorization URL
-$url = GitHubApp::getAuthorizationUrl(
+$url = GithubApp::getAuthorizationUrl(
     $appId,
     $state, // Optional csrf token
     ['repo', 'read:user'], // Optional scopes
@@ -99,7 +105,7 @@ $url = GitHubApp::getAuthorizationUrl(
 return redirect()->away($url);
 
 // Handle the callback (in your callback route)
-$installation = GitHubApp::handleCallback(
+$installation = GithubApp::handleCallback(
     $request->code,
     $appId,
     auth()->id(),
@@ -110,9 +116,9 @@ $installation = GitHubApp::handleCallback(
 ### Check if an App is Installed
 
 ```php
-use Perspikapps\LaravelGithubApp\Facades\GitHubApp;
+use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 
-if (GitHubApp::isInstalled($appId, $userId)) {
+if (GithubApp::isInstalled($appId, $userId)) {
     // App is installed
 }
 ```
@@ -121,13 +127,13 @@ if (GitHubApp::isInstalled($appId, $userId)) {
 
 ```php
 // Get all installations for a user
-$installations = GitHubApp::getUserInstallations($userId);
+$installations = GithubApp::getUserInstallations($userId);
 
 // Get installations for a specific app
-$installations = GitHubApp::getUserInstallations($userId, $appId);
+$installations = GithubApp::getUserInstallations($userId, $appId);
 
 // Get installations with specific metadata
-$installations = GitHubApp::getInstallationsByMetadata([
+$installations = GithubApp::getInstallationsByMetadata([
     'tenant_id' => 1,
     'environment' => 'production',
 ]);
@@ -168,7 +174,7 @@ return [
     // Table names for database storage
     'table_names' => [
         'apps' => 'github_apps',
-        'installations' => 'github_installations',
+        'installations' => 'github_installs',
     ],
 
     // Route configuration

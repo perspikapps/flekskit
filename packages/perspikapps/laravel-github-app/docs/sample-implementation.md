@@ -13,9 +13,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Perspikapps\LaravelGithubApp\Facades\GitHubApp;
+use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 
-class GitHubAppManagementController extends Controller
+class GithubAppManagementController extends Controller
 {
     /**
      * Show a list of registered GitHub Apps.
@@ -25,10 +25,10 @@ class GitHubAppManagementController extends Controller
     public function index()
     {
         // Get all active GitHub Apps
-        $apps = GitHubApp::getApps(true);
+        $apps = GithubApp::getApps(true);
 
         // Get the current user's installations
-        $userInstallations = GitHubApp::getUserInstallations(Auth::id());
+        $userInstallations = GithubApp::getUserInstallations(Auth::id());
 
         return view('github-apps.index', [
             'apps' => $apps,
@@ -68,7 +68,7 @@ class GitHubAppManagementController extends Controller
             'tenant_id' => $request->input('tenant_id')
         ];
 
-        $app = GitHubApp::registerApp($validated);
+        $app = GithubApp::registerApp($validated);
 
         return redirect()->route('github-apps.index')
             ->with('success', 'GitHub App registered successfully!');
@@ -94,8 +94,8 @@ class GitHubAppManagementController extends Controller
      */
     public function show($appId)
     {
-        $app = GitHubApp::getApp($appId);
-        $isInstalled = GitHubApp::isInstalled($appId, Auth::id());
+        $app = GithubApp::getApp($appId);
+        $isInstalled = GithubApp::isInstalled($appId, Auth::id());
 
         return view('github-apps.show', [
             'app' => $app,
@@ -110,11 +110,11 @@ class GitHubAppManagementController extends Controller
 ```php
 // In routes/web.php
 Route::middleware(['auth'])->group(function () {
-    Route::get('/github-apps', [GitHubAppManagementController::class, 'index'])->name('github-apps.index');
-    Route::get('/github-apps/create', [GitHubAppManagementController::class, 'create'])->name('github-apps.create');
-    Route::post('/github-apps', [GitHubAppManagementController::class, 'store'])->name('github-apps.store');
-    Route::get('/github-apps/{app}', [GitHubAppManagementController::class, 'show'])->name('github-apps.show');
-    Route::get('/github-apps/{app}/authorize', [GitHubAppManagementController::class, 'authorize'])->name('github-apps.authorize');
+    Route::get('/github-apps', [GithubAppManagementController::class, 'index'])->name('github-apps.index');
+    Route::get('/github-apps/create', [GithubAppManagementController::class, 'create'])->name('github-apps.create');
+    Route::post('/github-apps', [GithubAppManagementController::class, 'store'])->name('github-apps.store');
+    Route::get('/github-apps/{app}', [GithubAppManagementController::class, 'show'])->name('github-apps.show');
+    Route::get('/github-apps/{app}/authorize', [GithubAppManagementController::class, 'authorize'])->name('github-apps.authorize');
 });
 ```
 
@@ -325,7 +325,7 @@ class GitHubWebhookListener
      * Handle push events.
      *
      * @param array $payload
-     * @param \Perspikapps\LaravelGithubApp\Models\GitHubApp $app
+     * @param \Perspikapps\LaravelGithubApp\Models\GithubApp $app
      * @return void
      */
     private function handlePushEvent(array $payload, $app)
@@ -346,7 +346,7 @@ class GitHubWebhookListener
      * Handle pull request events.
      *
      * @param array $payload
-     * @param \Perspikapps\LaravelGithubApp\Models\GitHubApp $app
+     * @param \Perspikapps\LaravelGithubApp\Models\GithubApp $app
      * @return void
      */
     private function handlePullRequestEvent(array $payload, $app)
@@ -365,7 +365,7 @@ class GitHubWebhookListener
      * Handle installation events.
      *
      * @param array $payload
-     * @param \Perspikapps\LaravelGithubApp\Models\GitHubApp $app
+     * @param \Perspikapps\LaravelGithubApp\Models\GithubApp $app
      * @return void
      */
     private function handleInstallationEvent(array $payload, $app)

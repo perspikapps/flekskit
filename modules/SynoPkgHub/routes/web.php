@@ -17,7 +17,6 @@ use Modules\SynoPkgHub\Http\Controllers\CatalogController;
 
 Route::group([], function () {
     Route::get('/', Welcome::class)->name('welcome');
-    Route::get('/synopkg', [CatalogController::class, 'view'])->name('synopkg.catalog.view');
-    Route::get('/synopkg/catalog', [CatalogController::class, 'getPackages'])->name('synopkg.list');
-    Route::get('/synopkg/catalog/{filename}', [CatalogController::class, 'getPackage'])->name('synopkg.download');
+    Route::get('/catalog', [CatalogController::class, 'getPackages'])->name('synopkg.list');
+    Route::get('/catalog/{filename}', [CatalogController::class, 'getPackage'])->name('synopkg.download');
 });

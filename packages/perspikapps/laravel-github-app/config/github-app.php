@@ -5,7 +5,6 @@
  */
 
 return [
-
     /*
     |--------------------------------------------------------------------------
     | GitHub App Configuration
@@ -36,12 +35,12 @@ return [
     |--------------------------------------------------------------------------
     |
     | You can customize the table names here. By default, the package will use
-    | the github_apps and github_installations tables.
+    | the github_apps and github_installs tables.
     |
     */
     'table_names' => [
         'apps' => 'github_apps',
-        'installations' => 'github_installations',
+        'installs' => 'github_app_installs',
     ],
 
     /*
@@ -86,4 +85,16 @@ return [
         'enabled' => true,
         'ttl' => 3600, // 1 hour
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Tenant Model
+    |--------------------------------------------------------------------------
+    |
+    | Define the tenant model class to be used for multi-tenancy. By default,
+    | this uses the Team model from the User's teams (Laravel Jetstream).
+    | You can override this to use a different model if needed.
+    | Use null to disable multi-tenancy.
+    */
+    'tenant_model' => App\Models\Team::class,
 ];

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * GitHubApp model
+ * GithubApp model
  *
  * @description Represents a GitHub application registration with client ID and secret.
  */
@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Crypt;
 
-class GitHubApp extends Model
+class GithubApp extends Model
 {
     /**
      * The attributes that are mass assignable.
@@ -24,7 +24,6 @@ class GitHubApp extends Model
         'client_id',
         'client_secret',
         'webhook_secret',
-        'app_id',
         'private_key',
         'is_active',
         'metadata',
@@ -100,31 +99,28 @@ class GitHubApp extends Model
     /**
      * Get the app installations.
      */
-    public function installations(): HasMany
+    public function installs(): HasMany
     {
-        return $this->hasMany(GitHubInstallation::class, 'github_app_id');
+        return $this->hasMany(GithubAppInstall::class, 'app_id');
     }
 
     /**
-     * Get the authorization URL for this app.
+     * The tenant that owns the GitHub App.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
-    public function getAuthorizationUrl(?string $state = null, ?array $scopes = null, ?string $redirectUrl = null): string
+    public function tenant()
     {
-        $params = [
-            'client_id' => $this->client_id,
-            'state' => $state ?? csrf_token(),
-        ];
+        $tenantModel = config('github-app.tenant_model', \App\Models\Team::class);
 
-        if ($redirectUrl) {
-            $params['redirect_uri'] = $redirectUrl;
-        }
+        return $this->belongsTo($tenantModel, 'tenant_id');
+    }
 
-        if ($scopes) {
-            $params['scope'] = implode(' ', $scopes);
-        } elseif (! empty(config('github-app.oauth.scopes'))) {
-            $params['scope'] = implode(' ', config('github-app.oauth.scopes'));
-        }
-
-        return config('github-app.oauth.authorize_url').'?'.http_build_query($params);
+    /**
+     * Determine if the app is active (has at least one installation).
+     */
+    public function getIsActiveAttribute(): bool
+    {
+        return $this->installs()->count() > 0;
     }
 }

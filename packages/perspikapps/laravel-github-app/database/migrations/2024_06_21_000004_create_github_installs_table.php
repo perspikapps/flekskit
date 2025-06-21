@@ -11,24 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create(config('github-app.table_names.apps', 'github_apps'), function (Blueprint $table) {
+        Schema::create(config('github-app.table_names.installs', 'github_app_installs'), function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('client_id')->unique();
-            $table->text('client_secret');
-            $table->text('webhook_secret')->nullable();
-            $table->string('app_id')->nullable();
-            $table->text('private_key')->nullable();
-            $table->json('metadata')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-        });
-
-        Schema::create(config('github-app.table_names.installations', 'github_installations'), function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('github_app_id')->constrained(config('github-app.table_names.apps', 'github_apps'))->onDelete('cascade');
+            $table->foreignId('app_id')->constrained(config('github-app.table_names.apps', 'github_apps'))->onDelete('cascade');
             $table->unsignedBigInteger('user_id')->nullable()->index();
-            $table->string('installation_id')->nullable();
             $table->text('access_token')->nullable();
             $table->text('refresh_token')->nullable();
             $table->timestamp('token_expires_at')->nullable();
@@ -48,7 +34,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists(config('github-app.table_names.installations', 'github_installations'));
-        Schema::dropIfExists(config('github-app.table_names.apps', 'github_apps'));
+        Schema::dropIfExists(config('github-app.table_names.installs', 'github_app_installs'));
     }
 };
