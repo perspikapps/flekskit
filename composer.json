@@ -14,6 +14,7 @@
         }
     ],
     "require": {
+        "bezhansalleh/filament-shield": "^3.3",
         "coolsam/modules": "^4",
         "filament/filament": "^3.2",
         "laravel/framework": "^11.9",
@@ -30,7 +31,9 @@
         "perspikapps/laravel-envribbon": "*",
         "php": "^8.3",
         "spatie/laravel-package-tools": "^1.18",
-        "stephenjude/filament-jetstream": "^0.0.13"
+        "stechstudio/filament-impersonate": "^3.16",
+        "stephenjude/filament-jetstream": "^0.0.13",
+        "symfony/polyfill-intl-icu": "^1.32"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.14",
@@ -147,9 +150,5 @@
             "@base update",
             "@helpers @no_additional_args"
         ]
-    },
-    "workspaces": [
-        "modules/*",
-        "packages/*/*"
-    ]
+    }
 }

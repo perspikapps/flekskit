@@ -57,7 +57,7 @@ class Icon extends Model
      */
     protected function _afterInsert()
     {
-        assert(file_exists(storage_path('app/icons/' . $this->path)));
+        assert(file_exists(storage_path('app/icons/'.$this->path)));
     }
 
     /**
@@ -67,7 +67,7 @@ class Icon extends Model
      */
     protected function _afterDelete()
     {
-        $path = storage_path('app/icons/' . $this->path);
+        $path = storage_path('app/icons/'.$this->path);
         if (file_exists($path)) {
             unlink($path);
         }

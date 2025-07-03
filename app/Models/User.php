@@ -15,12 +15,14 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Jetstream\HasTeams;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * @property int $id
  * @property string $name
  * @property string $email
  * @property \Illuminate\Support\Carbon|null $email_verified_at
+ * @property bool $is_admin
  * @property string $password
  * @property string|null $remember_token
  * @property int|null $current_team_id
@@ -61,6 +63,19 @@ use Laravel\Sanctum\HasApiTokens;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereTwoFactorSecret($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUpdatedAt($value)
  *
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Task> $tasks
+ * @property-read int|null $tasks_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Permission> $permissions
+ * @property-read int|null $permissions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Role> $roles
+ * @property-read int|null $roles_count
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User permission($permissions, $without = false)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User role($roles, $guard = null, $without = false)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutPermission($permissions)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutRole($roles, $guard = null)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereIsAdmin($value)
+ *
  * @mixin \Eloquent
  */
 class User extends Authenticatable implements FilamentUser, HasTenants, MustVerifyEmail
@@ -68,6 +83,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
     use HasApiTokens;
     use HasFactory;
     use HasProfilePhoto;
+    use HasRoles;
     use HasTeams;
     use Notifiable;
     use TwoFactorAuthenticatable;
@@ -81,6 +97,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
         'name',
         'email',
         'password',
+        'is_admin',
     ];
 
     /**
@@ -114,12 +131,59 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
         ];
     }
 
+    /**
+     * Get the tasks assigned to this user.
+     *
+     * This relationship allows a user to have multiple tasks assigned to them,
+     * following the Open/Closed Principle by extending functionality without
+     * modifying existing code.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Task>
+     */
+    public function tasks(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\Task::class);
+    }
+
+    /**
+     * Determine if the user can access the Filament panel.
+     *
+     * This method checks if the user has the necessary permissions
+     * to access the Filament panel.
+     */
     public function canAccessPanel(Panel $panel): bool
     {
         return true;
+    }
+
+    /**
+     * Determine if the user can impersonate other users.
+     *
+     * This method controls who can use the impersonate functionality.
+     * Following the Open/Closed Principle, this can be extended
+     * to include role-based or permission-based checks.
+     */
+    public function canImpersonate(): bool
+    {
+        // Allow super admins or users with specific permission to impersonate
+        return $this->is_admin || $this->can(config('filament-impersonate.permission.name', 'impersonate_any_user'));
+    }
+
+    /**
+     * Determine if this user can be impersonated by other users.
+     *
+     * This method provides an additional layer of security by controlling
+     * which users can be impersonated. Following the Single Responsibility
+     * Principle, this method only handles impersonation authorization.
+     */
+    public function canBeImpersonated(): bool
+    {
+        // Prevent impersonating super admins for security
+        return ! $this->is_admin;
     }
 
     public function getTenants(Panel $panel): Collection

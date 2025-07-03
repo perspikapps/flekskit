@@ -118,7 +118,7 @@ class Version extends Model
      */
     public function getAllBuildsActiveAttribute(): bool
     {
-        return $this->builds->every(fn($build) => $build->active);
+        return $this->builds->every(fn ($build) => $build->active);
     }
 
     /**
@@ -126,7 +126,7 @@ class Version extends Model
      */
     public function getAnyBuildsActiveAttribute(): bool
     {
-        return $this->builds->contains(fn($build) => $build->active);
+        return $this->builds->contains(fn ($build) => $build->active);
     }
 
     /**

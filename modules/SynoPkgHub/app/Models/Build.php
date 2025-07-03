@@ -121,7 +121,7 @@ class Build extends Model
             throw new \Exception('Path cannot be empty.');
         }
 
-        $filePath = storage_path('app/spk/' . $this->path);
+        $filePath = storage_path('app/spk/'.$this->path);
 
         if (! file_exists($filePath)) {
             throw new \Exception("File not found at path: $filePath");
@@ -137,7 +137,7 @@ class Build extends Model
      */
     protected function _afterInsert()
     {
-        assert(file_exists(storage_path('app/spk/' . $this->path)));
+        assert(file_exists(storage_path('app/spk/'.$this->path)));
     }
 
     /**
@@ -147,7 +147,7 @@ class Build extends Model
      */
     protected function _afterDelete()
     {
-        $path = storage_path('app/spk/' . $this->path);
+        $path = storage_path('app/spk/'.$this->path);
         if (file_exists($path)) {
             unlink($path);
         }

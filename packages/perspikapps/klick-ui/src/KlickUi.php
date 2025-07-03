@@ -2,6 +2,4 @@
 
 namespace KlickUi;
 
-class KlickUi
-{
-}
+class KlickUi {}

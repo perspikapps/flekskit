@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Macros\ModuleMacros;
+use App\Models\Permission;
+use App\Models\Role;
+use Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,8 +23,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        app(\Spatie\Permission\PermissionRegistrar::class)
+            ->setPermissionClass(Permission::class)
+            ->setRoleClass(Role::class);
+
         // Register Module macros
         ModuleMacros::register();
-        //
+
+        // Register a global gate for super admin access
+        Gate::before(function ($user, $ability) {
+            return $user->hasRole(config('filament-shield.super_admin.name', 'super-admin')) ? true : null;
+        });
     }
 }

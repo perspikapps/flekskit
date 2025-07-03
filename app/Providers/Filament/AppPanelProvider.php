@@ -2,12 +2,13 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Pages\ApiTokens;
-use App\Filament\Pages\CreateTeam;
-use App\Filament\Pages\EditProfile;
-use App\Filament\Pages\EditTeam;
+use App\Filament\App\Pages\ApiTokens;
+use App\Filament\App\Pages\CreateTeam;
+use App\Filament\App\Pages\EditProfile;
+use App\Filament\App\Pages\EditTeam;
 use App\Listeners\SwitchTeam;
 use App\Models\Team;
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Coolsam\Modules\ModulesPlugin;
 use Filament\Events\TenantSet;
 use Filament\Facades\Filament;
@@ -46,29 +47,45 @@ class AppPanelProvider extends PanelProvider
             ->emailVerification()
             ->viteTheme('resources/css/app.css')
             ->colors([
-                'primary' => Color::Gray,
+                'danger' => Color::Red,
+                'gray' => Color::Slate,
+                'info' => Color::Blue,
+                'primary' => Color::Indigo,
+                'success' => Color::Emerald,
+                'warning' => Color::Orange,
             ])
             ->userMenuItems([
                 MenuItem::make()
                     ->label('Profile')
                     ->icon('heroicon-o-user-circle')
-                    ->url(fn() => $this->shouldRegisterMenuItem()
+                    ->url(fn () => $this->shouldRegisterMenuItem()
                         ? url(EditProfile::getUrl())
                         : url($panel->getPath())),
+                MenuItem::make()
+                    ->label('Admin')
+                    ->icon('heroicon-o-wrench-screwdriver')
+                    ->url('/admin')
+                    ->visible(fn (): bool => auth()->user()->is_admin),
+
             ])
-            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
-            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
+            ->discoverResources(in: app_path('Filament/App/Resources'), for: 'App\\Filament\\App\\Resources')
+            ->discoverPages(in: app_path('Filament/App/Pages'), for: 'App\\Filament\\App\\Pages')
             ->pages([
                 Pages\Dashboard::class,
                 EditProfile::class,
                 ApiTokens::class,
             ])
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
+            ->discoverWidgets(in: app_path('Filament/App/Widgets'), for: 'App\\Filament\\App\\Widgets')
             ->widgets([
                 Widgets\AccountWidget::class,
                 Widgets\FilamentInfoWidget::class,
             ])
-            ->plugin(ModulesPlugin::make())
+            ->plugins(
+                [
+                    ModulesPlugin::make(),
+                    FilamentShieldPlugin::make(),
+                ]
+            )
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -89,7 +106,7 @@ class AppPanelProvider extends PanelProvider
                 MenuItem::make()
                     ->label('API Tokens')
                     ->icon('heroicon-o-key')
-                    ->url(fn() => $this->shouldRegisterMenuItem()
+                    ->url(fn () => $this->shouldRegisterMenuItem()
                         ? url(ApiTokens::getUrl())
                         : url($panel->getPath())),
             ]);
@@ -97,14 +114,17 @@ class AppPanelProvider extends PanelProvider
 
         if (Features::hasTeamFeatures()) {
             $panel
-                ->tenant(Team::class)
+                ->tenant(Team::class, ownershipRelationship: 'team') // , slugAttribute: 'slug')
+                ->tenantMiddleware([
+                    \BezhanSalleh\FilamentShield\Middleware\SyncShieldTenant::class,
+                ], isPersistent: true)
                 ->tenantRegistration(CreateTeam::class)
                 ->tenantProfile(EditTeam::class)
                 ->userMenuItems([
                     MenuItem::make()
                         ->label('Team Settings')
                         ->icon('heroicon-o-cog-6-tooth')
-                        ->url(fn() => $this->shouldRegisterMenuItem()
+                        ->url(fn () => $this->shouldRegisterMenuItem()
                             ? url(EditTeam::getUrl())
                             : url($panel->getPath())),
                 ]);
