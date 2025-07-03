@@ -1,118 +1,114 @@
 <!-- @format -->
 
-# Copilot Instructions
+# FleksKit Development Guidelines
 
-## 1. General Principles
+## Stack & Core Principles
 
-- You are a senior PHP/Laravel developer with expertise in modular applications using Laravel, Livewire, Alpine.js, and Tailwind CSS.
-- Follow SOLID and DRY principles; explain their use in code.
-- All code must be clean, maintainable, and well-documented with meaningful PHPDoc comments.
-- Reuse existing code or create new reusable components where possible.
-- Apply framework and language best practices, explaining their use.
-- All exceptions and errors must be handled and logged properly.
-- Add meaningful comments and relevant descriptions to each class and member with relevant tags.
-- Assume the application is already set up and running; assets are correctly loaded.
-- When working on a module or package, always confirm the module/package name and its purpose before starting.
-- When renaming files or classes, ensure the new names are consistent with the existing naming conventions and reflect the module/package's purpose. Remove any old files or classes that are no longer needed.
+| Area          | Stack/Principle                     | Notes                                                                                                           |
+| ------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Backend       | PHP/Laravel                         | Follow PSR-4 autoloading                                                                                        |
+| Frontend      | Livewire + Alpine.js + Tailwind CSS | Color-agnostic using Tailwind config                                                                            |
+| Architecture  | SOLID, DRY                          | Explain principles in code comments                                                                             |
+| Documentation | PHPDoc + README.md per module       | Include `@tags` for all classes/methods                                                                         |
+| Structure     | Modular monorepo                    | Business modules in `/modules/{ModuleName}/` and Technical packages in `/packages/{PackageOwner}/{PackageName}` |
 
-## 2. Project Structure
+## Code Organization
 
-### 2.1 Monorepo Layout
+### Project Structure
 
-- Modules: `/modules/{ModuleName}/`
-- Packages: `/packages/{VendorName}/`
-- Each module/package must have:
-    - `composer.json` or `package.json` (with name, description, license, version)
-    - `README.md` (with package name and description)
-    - `CHANGELOG.md` (with version history and changes)
-    - `LICENSE` (with license info)
-    - `CONTRIBUTING.md` (with contribution guidelines)
+```
+/
+├── modules/{ModuleName}/         # Business modules
+│   ├── app/
+│   │   ├── Models/               # Module models
+│   │   ├── Actions/              # Business logic
+│   │   └── Console/Commands/     # CLI commands
+│   ├── database/
+│   │   ├── migrations/           # DB migrations
+│   │   └── seeders/              # DB seeders
+│   ├── resources/views/          # Blade views
+│   ├── tests/                    # Feature/Unit tests
+│   ├── composer.json             # Module dependencies
+│   └── README.md                 # Module documentation
+├── packages/{PackageOwner}/{PackageName}/ # Technical packages
+└── docs/                         # Project documentation
+```
 
-### 2.2 Directory Conventions
+### Naming Conventions
 
-- Models: `app/Models/` (within module/package)
-- Actions: `app/Actions/` (within module/package)
-- Console Commands: `app/Console/Commands/` (within module/package)
-- Seeders: `database/seeders/` (within module/package)
-- Migrations: `database/migrations/` (within module/package)
-- Views: `resources/views/` (within module/package)
-- Static assets: `public/assets/` (within module/package)
-- CSS/JS: in existing asset files or new modular files, referenced in main asset files
+- **Models**: PascalCase singular (e.g., `User`)
+- **Tables**: snake_case with module prefix (e.g., `module_users`)
+- **Actions**: InfinitiveVerb + Noun + Feature (e.g., `CreateUserProfile`)
+- **Components**: kebab-case (e.g., `user-profile-card`)
+- **Git commits**: Follow conventional commits (`feat(module): add new feature`)
 
-## 3. Coding Standards
+## Development Workflow
 
-### 3.1 backend
+1. **Requirement Analysis**
 
-- Default backend: Laravel + filament
-- Use PSR-4 autoloading for all classes/namespaces
-- Minimise class names by using "use" keyword
-- Use dependency injection for services and repositories
-- Use method injection for dependencies
-- PHP files must start with `<?php`
-- Files must have:
-    - A complete PHPDoc header
-    - A proper comment for each class and member with relevant tags
-- Exceptions messages must start with class.method where it occured, followed by a colon.
+    - Understand requirements fully before implementation
+    - Propose acceptance criteria
+    - Wait for explicit confirmation before coding; otherwise, refine requirements
 
-### 3.2 frontend
+2. **Implementation**
 
-- Default frontend: Livewire, Alpine.js, Tailwind CSS
-- Components must have:
-    - PHPDoc header with `@package`, `@description`, `@props`, `@used-by`
-    - `@props` directive for properties (CamelCase, support `class` property)
-    - Only use `@php` for variable definitions, not logic. if logic is needed, add a component class
-    - Classes that determine the appearance of elements must be controlled/overwritten by parent components or via properties
-    - Color-agnostic, using Tailwind CSS config
+    - Use artisan commands for class generation
+    - Follow Action pattern for business logic
+    - Create tests for all new features
+    - Do not use emojis otherwise than explicitely requested
 
-### 3.3 Models
+3. **Documentation**
+    - Update documentation when implementing features
+    - Document changes in code and CHANGELOG.md, without needing to update the main README.md
+    - Synthesize functional requirements in a specific file
 
-- All models must reference table names.
-- table name have the module name as a prefix
-- Update seeder and migration when creating/updating a model
+## Business Logic: Action Pattern
 
-## 4. Business Logic: Action Pattern
+```php
+namespace App\Actions;
 
-- Controllers only orchestrate the request, validate data, and delegate business logic:
-- All business logic must use the Action pattern:
-    - Directory: `Actions/` (with subdirectories as needed)
-    - Naming: Infinitive verb + Noun + property/feature (no "Action" suffix)
-    - Only one public method named `handle() : void`
-    - Request/response agnostic (no direct Request/Response handling)
-    - Enforce business rules via exceptions
-- For each action, also create:
-    - Test class: `tests/Feature/Actions/`
-    - Console command: `app/Console/Commands/`
-- Controlers rely on actions to handle business logic, obtaining them via method injection.
+class CreateUserProfile
+{
+    public function __construct(
+        private UserRepository $users,
+        // Dependencies via constructor
+    ) {}
 
-## 5. Modules
+    public function handle(array $data): User
+    {
+        // Business logic implementation
+        // Throw exceptions for business rule violations
+        return $user;
+    }
+}
+```
 
-- Table names for module models must be prefixed with the module name
-- Use `filament-panels::components.layout.base` for page layout
-- Use Filament Panels components for layout and UI consistency
-- Color palette and icons must match existing Tailwind CSS and glyph style
-- CSS and JS content must be put in existing asset files or referenced modular files
-- SVG and other static assets must be in `public/assets` of the module/package
-- Class PSR-4 autoloading must be used, with all classes in the `Modules\{ModuleName}\` namespace pointing to the `modules/{ModuleName}/app/` directory
-- Spatie\LaravelPackageTools must be used for module management, with specific configuration for modules
+- Place in `app/Actions/` (with subdirectories as needed)
+- One public method `handle()`
+- Request/response agnostic
+- Create corresponding tests in `tests/Feature/Actions/`
 
-## 6. Packages
+## Frontend Component Standards
 
-- Documentation in markdown under `./docs/` (with subfolders for main Laravel concepts)
-- Documentation must be linked from the package `README.md`
-- Livewire standard components for UI must be in the `klick-ui` package, loaded in the `klick` namespace (`x-klick::component-name`)
-- Class PSR-4 autoloading must be used, with all classes in the `Packages\{VendorName}\{PackageName}\` namespace pointing to the `packages/{VendorName}/{PackageName}/src/` directory
-- Spatie\LaravelPackageTools must be used for package management
+- Use Filament Panels components for UI consistency
+- Components must have PHPDoc with `@package`, `@description`, `@props`
+- Allow `class` property for all components
+- Make components color-agnostic
+- Define appearance classes via properties or parent components
 
-## 7. Pages
+## Package Requirements
 
-- Text-heavy pages (docs, legal, FAQ, etc.) must be markdown files for the `klick-pages` package
+Each module/package must include:
 
-## 8. Git & Version Control
+- `composer.json` or `package.json` (name, description, license, version)
+- `README.md` (package name and description)
+- `CHANGELOG.md` (version history)
+- `LICENSE`
+- `CONTRIBUTING.md`
 
-- Commit messages must follow the conventional commits standard (scope = module/package name)
-- Use @terminal for Git-related questions
+## Common UI Patterns
 
-## 9. Environment
-
-- The application is assumed to be set up and running; assets are correctly loaded
-- The dev container includes PHP, Node.js, Docker, .NET SDK, and Git
+- Text-heavy pages must use markdown files and be generated with `klick-pages` package
+- Livewire UI components go in `klick-ui` package (namespace `klick`)
+- Use `filament-panels::components.layout.base` for page layout unless specified
+- All page designs must be fully responsive

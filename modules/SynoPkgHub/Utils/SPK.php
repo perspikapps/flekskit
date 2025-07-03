@@ -2,27 +2,34 @@
 
 namespace Modules\SynoPkgHub\Utils;
 
-use Exception;
-use Illuminate\Support\Facades\Log;
 use Modules\SynoPkgHub\Exceptions\SPKParseError;
 use ZipArchive;
 
 class SPK
 {
     public $info = [];
+
     public $icons = [];
+
     public $wizards = [];
+
     public $license = null;
+
     public $signature = null;
+
     public $conf_dependencies = null;
+
     public $conf_conflicts = null;
+
     public $conf_privilege = null;
+
     public $conf_resource = null;
 
     /**
      * SPK constructor.
      *
-     * @param string $filename SPK file path
+     * @param  string  $filename  SPK file path
+     *
      * @throws SPKParseError
      */
     public function __construct($filename)
@@ -39,21 +46,21 @@ class SPK
     private function parseSPK()
     {
         $zip = new ZipArchive;
-        if ($zip->open($this->filename) === TRUE) {
+        if ($zip->open($this->filename) === true) {
             $infoContent = $zip->getFromName('INFO');
             if ($infoContent === false) {
-                throw new SPKParseError("Missing INFO file");
+                throw new SPKParseError('Missing INFO file');
             }
 
             $this->info = json_decode($infoContent, true);
             if (json_last_error() !== JSON_ERROR_NONE) {
-                throw new SPKParseError("Invalid INFO file format");
+                throw new SPKParseError('Invalid INFO file format');
             }
 
             // Validate required keys
-            $requiredKeys = ["package", "version", "checksum"];
+            $requiredKeys = ['package', 'version', 'checksum'];
             foreach ($requiredKeys as $key) {
-                if (!isset($this->info[$key])) {
+                if (! isset($this->info[$key])) {
                     throw new SPKParseError("Missing required INFO key: $key");
                 }
             }
@@ -72,7 +79,7 @@ class SPK
 
             $zip->close();
         } else {
-            throw new SPKParseError("Failed to open SPK file");
+            throw new SPKParseError('Failed to open SPK file');
         }
     }
 }

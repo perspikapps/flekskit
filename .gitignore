@@ -8,7 +8,8 @@
 
 ## Composer
 /vendor
-**/vendor
+modules/**/vendor
+packages/**/vendor
 _ide_helper.php
 .phpstorm.meta.php
 
@@ -41,3 +42,4 @@ obj
 /public/js
 ./.gitattributes
 .artifacts
+.github/workflows/.secrets

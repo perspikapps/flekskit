@@ -27,6 +27,7 @@ class FirstUserSeeder extends Seeder
                 'name' => env('DEFAULT_USER_NAME', 'First User'),
                 'email' => env('DEFAULT_USER_MAIL', 'admin@'.$tld),
                 'password' => Hash::make(env('DEFAULT_USER_PASSWORD', 'admin@'.$tld)),
+                'is_admin' => true, // Set is_admin to true for the first user
                 'email_verified_at' => now(),
             ]);
 
@@ -43,7 +44,7 @@ class FirstUserSeeder extends Seeder
             $this->command->info('Default team created with name <'.$team->name.'>');
         } else {
 
-            $this->command->info('Default user already exists with email <'.$user->email.'>');
+            $this->command->warn('Default user already exists');
 
             // Make sure the user has the default email
             $user->email = env('DEFAULT_USER_MAIL', 'admin@'.$tld);
