@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6ae1fd2577c03a2468970694d21197d8",
+    "content-hash": "7c40de2f9a5b539c5dcc8eb947e028b4",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -5496,6 +5496,61 @@
                 "issues": "https://github.com/perspikapps/laravel-envribbon/issues",
                 "source": "https://github.com/perspikapps/laravel-envribbon"
             },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "perspikapps/laravel-github-app",
+            "version": "0.1.1",
+            "dist": {
+                "type": "path",
+                "url": "modules/Taskadabra/../../packages/perspikapps/laravel-github-app",
+                "reference": "1df45623e9005062a9a20edafe6923875f793e57"
+            },
+            "require": {
+                "illuminate/broadcasting": "^10.0|^11.0",
+                "illuminate/database": "^10.0|^11.0",
+                "illuminate/events": "^10.0|^11.0",
+                "illuminate/http": "^10.0|^11.0",
+                "illuminate/queue": "^10.0|^11.0",
+                "illuminate/routing": "^10.0|^11.0",
+                "illuminate/support": "^10.0|^11.0",
+                "php": "^8.1",
+                "spatie/laravel-package-tools": "^1.16"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^8.0",
+                "phpunit/phpunit": "^10.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Perspikapps\\LaravelGithubApp\\GithubAppServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Perspikapps\\LaravelGithubApp\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Perspikapps\\LaravelGithubApp\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PerspiKapps",
+                    "email": "info@perspikapps.com"
+                }
+            ],
+            "description": "A Laravel package for GitHub App registration and management",
             "transport-options": {
                 "relative": true
             }

@@ -1,0 +1,62 @@
+<?php
+
+/**
+ * GithubAppServiceProvider
+ *
+ * @description Service provider for the Laravel GitHub App package using Spatie's Laravel Package Tools.
+ */
+
+namespace Perspikapps\LaravelGithubApp;
+
+use Spatie\LaravelPackageTools\Commands\InstallCommand;
+use Spatie\LaravelPackageTools\Package;
+use Spatie\LaravelPackageTools\PackageServiceProvider;
+
+class GithubAppServiceProvider extends PackageServiceProvider
+{
+    /**
+     * Configure the Laravel GitHub App package.
+     */
+    public function configurePackage(Package $package): void
+    {
+        $package
+            ->name('laravel-github-app')
+            ->hasConfigFile('github-app')
+            ->discoversMigrations()->runsMigrations()
+            ->hasRoute('web')
+            ->hasViews()
+            ->hasViewComponents(
+                'github-apps',
+                Filament\Actions\RegisterGithubAppAction::class,
+            )
+            ->hasInstallCommand(
+                function (InstallCommand $command) {
+                    $command
+                        ->publishConfigFile()
+                        ->publishAssets()
+                        ->publishMigrations()
+                        ->copyAndRegisterServiceProviderInApp();
+                }
+            );
+    }
+
+    /**
+     * Register any package services.
+     */
+    public function packageRegistered(): void
+    {
+
+        // Register the GithubApp singleton
+        $this->app->singleton('github-app', function ($app) {
+            return new GithubApp($app);
+        });
+
+        // Register the EventHandlerService
+        $this->app->singleton(Services\EventHandlerService::class);
+    }
+
+    /**
+     * Bootstrap any package services.
+     */
+    public function packageBooted(): void {}
+}

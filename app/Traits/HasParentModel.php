@@ -6,8 +6,11 @@ use Illuminate\Support\Str;
 use ReflectionClass;
 
 /**
- * Note: This is a preview of an upcoming package from Tighten.
- **/
+ * Trait HasParentModel
+ *
+ * Provides methods to handle relationships and table naming conventions
+ * based on the parent model class.
+ */
 trait HasParentModel
 {
     public function getParentClass()

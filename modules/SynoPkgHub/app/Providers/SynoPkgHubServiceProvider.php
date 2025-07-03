@@ -29,17 +29,29 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
     {
         $package
             ->name($this->moduleNameLower)
-            ->hasConfigFile('config')
+            ->hasConfigFile()
             ->hasViews($this->moduleNameLower)
             ->setBasePath(Module::getModulePath($this->moduleNameLower).'app');
     }
 
+    /**
+     * Boot the package and register Blade components.
+     * This method adheres to the Single Responsibility Principle
+     * by focusing solely on bootstrapping the package.
+     */
     public function bootingPackage()
     {
         // Define Blade Component Namespace
         $ns = \Config::get('modules.namespace');
         Blade::componentNamespace($ns.'\\'.$this->moduleName.'\\View\\Components', $this->moduleNameLower);
     }
+
+    /**
+     * This method is called after the package has been booted.
+     * It can be used to perform any additional setup or configuration
+     * that requires the package to be fully loaded.
+     */
+    public function packageBooted() {}
 
     /**
      * Register additional service providers and Filament colors.
@@ -51,6 +63,7 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
     {
         $this->app->register(EventServiceProvider::class);
         $this->app->register(RouteServiceProvider::class);
+        $this->app->register(AuthServiceProvider::class); // Register policies
 
         // If module is enabled, register Filament colors
         if (Module::isEnabled($this->moduleName)) {
@@ -62,6 +75,8 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
                 'success' => Color::Green,
                 'warning' => Color::Amber,
             ]);
+
+            // GithubApp table initialization moved to GithubAppSeeder
         }
     }
 }

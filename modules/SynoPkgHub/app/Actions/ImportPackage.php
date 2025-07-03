@@ -10,7 +10,7 @@ use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\Package;
 use Modules\SynoPkgHub\Models\Version;
 
-class ImportPackageFromGithubAction
+class ImportPackage
 {
     /**
      * Execute the action to import package from GitHub.
