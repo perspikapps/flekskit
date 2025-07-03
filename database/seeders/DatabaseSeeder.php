@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * @description Seeds the application's database including modules and environment-specific seeders.
+ *
+ * @author FleksKit
+ */
+
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
@@ -15,6 +21,19 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call(FirstUserSeeder::class);
+        $this->call(JetstreamRoleSeeder::class);
+        $this->call(ShieldSeeder::class);
+        $this->call(ImpersonateSeeder::class);
+
+        // Seed users, teams, and tasks only in local environment
+        if (app()->environment('local')) {
+            $this->command->info('Running development seeders (local environment only)...');
+            $this->call(UserSeeder::class);
+            $this->call(TeamSeeder::class);
+            $this->call(TaskSeeder::class);
+        } else {
+            $this->command->info('Skipping development seeders (not in local environment)');
+        }
 
         // for each active module, call its main seeder
         foreach (Module::allEnabled() as $module) {

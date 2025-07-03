@@ -1,0 +1,365 @@
+<?php
+
+namespace App\Filament\Admin\Resources;
+
+use App\Filament\Admin\Resources\UserResource\Pages;
+use App\Models\Team;
+use App\Models\User;
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+
+/**
+ * User Resource for Filament Admin Panel
+ *
+ * This resource provides a complete CRUD interface for managing users within the Filament admin panel.
+ * It follows SOLID principles by maintaining single responsibility for user management operations
+ * and implementing proper separation of concerns between form, table, and page configurations.
+ *
+ * @description Filament resource for managing users with team assignments and profile information
+ */
+class UserResource extends Resource
+{
+    /**
+     * The model associated with this resource.
+     */
+    protected static ?string $model = User::class;
+
+    /**
+     * The navigation icon for this resource.
+     *
+     * Using a user-related icon to provide clear visual identification
+     * in the admin panel navigation.
+     */
+    protected static ?string $navigationIcon = 'heroicon-o-users';
+
+    /**
+     * The navigation group for organizing resources.
+     */
+    protected static ?string $navigationGroup = null;
+
+    /**
+     * The navigation sort order.
+     */
+    protected static ?int $navigationSort = 1;
+
+    /**
+     * The ownership relationship name for tenant model.
+     */
+    protected static bool $isScopedToTenant = false;
+
+    /**
+     * Get the navigation group for this resource.
+     *
+     * Uses the same translation key as Filament Shield to ensure consistency
+     * across all admin-related resources.
+     */
+    public static function getNavigationGroup(): ?string
+    {
+        return __('filament-shield::filament-shield.nav.group');
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
+    /**
+     * Define the form schema for creating and editing users.
+     *
+     * This form follows Laravel and Filament best practices by providing
+     * clear field definitions, validation rules, and proper relationships.
+     */
+    public static function form(Form $form): Form
+    {
+
+        return $form
+            ->schema([
+                Forms\Components\Section::make('User Information')
+                    ->description('Basic user profile information')
+                    ->schema([
+                        Forms\Components\TextInput::make('name')
+                            ->label('Full Name')
+                            ->required()
+                            ->maxLength(255)
+                            ->placeholder('Enter full name')
+                            ->helperText('The user\'s full name as it will appear throughout the system'),
+
+                        Forms\Components\TextInput::make('email')
+                            ->label('Email Address')
+                            ->email()
+                            ->required()
+                            ->unique(ignoreRecord: true)
+                            ->maxLength(255)
+                            ->placeholder('user@example.com')
+                            ->helperText('A valid email address that will be used for login and notifications'),
+
+                        Forms\Components\DateTimePicker::make('email_verified_at')
+                            ->label('Email Verified At')
+                            ->placeholder('Select date and time')
+                            ->helperText('When the user\'s email was verified (leave empty for unverified)')
+                            ->hiddenOn('create'),
+                    ])
+                    ->columns(2),
+
+                Forms\Components\Section::make('Authentication')
+                    ->description('Password and security settings')
+                    ->schema([
+                        Forms\Components\TextInput::make('password')
+                            ->label('Password')
+                            ->password()
+                            ->required(fn (string $context): bool => $context === 'create')
+                            ->dehydrated(fn ($state) => filled($state))
+                            ->dehydrateStateUsing(fn ($state) => Hash::make($state))
+                            ->placeholder('Enter secure password')
+                            ->helperText('Minimum 8 characters recommended. Leave empty to keep current password when editing.'),
+
+                        Forms\Components\DateTimePicker::make('two_factor_confirmed_at')
+                            ->label('Two Factor Confirmed At')
+                            ->placeholder('Select date and time')
+                            ->helperText('When two-factor authentication was confirmed (leave empty if not enabled)')
+                            ->hiddenOn('create'),
+                    ])
+                    ->columns(2),
+
+                Forms\Components\Section::make('Team Assignments')
+                    ->description('Manage user team memberships and current team')
+                    ->schema([
+                        Forms\Components\Select::make('teams')
+                            ->label('Team Memberships')
+                            ->relationship('teams', 'name')
+                            ->multiple()
+                            ->options(function () {
+                                $currentTeam = \Filament\Facades\Filament::getTenant();
+                                if ($currentTeam) {
+                                    return [$currentTeam->id => $currentTeam->name];
+                                }
+
+                                return Team::all()->pluck('name', 'id');
+                            })
+                            ->default(function () {
+                                $currentTeam = \Filament\Facades\Filament::getTenant();
+
+                                return $currentTeam ? [$currentTeam->id] : [];
+                            })
+                            ->live()
+                            ->required()
+                            ->helperText('Teams this user belongs to')
+                            ->afterStateUpdated(function (Forms\Set $set, $state) {
+                                $set('current_team_id', $state[0] ?? null);
+                            }),
+                        Forms\Components\Select::make('current_team_id')
+                            ->label('Current Team')
+                            ->relationship('teams', 'name', modifyQueryUsing: function (Builder $query, Forms\Get $get) {
+                                $teams = $get('teams');
+
+                                return empty($teams) ? $query : $query->whereIn('team_id', $get('teams'));
+                            })
+                            ->default(function () {
+                                $currentTeam = \Filament\Facades\Filament::getTenant();
+
+                                return $currentTeam?->id;
+                            })
+                            ->required()
+                            ->placeholder(fn (Forms\Get $get): string => empty($get('teams')) ? 'First select teams' : 'Select current team')
+                            ->helperText('The team that is currently active for this user (must be one of the selected teams)')
+                            ->disabled(fn (Forms\Get $get) => empty($get('teams')))
+
+                            ->live(),
+                    ])
+                    ->columns(2),
+
+                Forms\Components\Section::make('Roles and Permissions')
+                    ->description('Assign roles and permissions to the user')
+                    ->schema([
+                        Forms\Components\CheckboxList::make('roles')
+                            ->relationship(name: 'roles', titleAttribute: 'name')
+                            ->saveRelationshipsUsing(function (Model $record, $state) {
+                                $record->roles()->syncWithPivotValues($state, [config('permission.column_names.team_foreign_key') => getPermissionsTeamId()]);
+                            })
+                            ->searchable(),
+                    ])
+                    ->columns(2),
+            ]);
+    }
+
+    /**
+     * Define the table schema for listing users.
+     *
+     * This table provides a comprehensive overview of users with proper
+     * relationships display, filtering, and sorting capabilities.
+     */
+    public static function table(Table $table): Table
+    {
+        // Exclude the current user from the table listing
+        $currentUserId = Auth::user()->id;
+
+        return $table
+            ->columns([
+                Tables\Columns\ImageColumn::make('profile_photo_url')
+                    ->label('Photo')
+                    ->circular()
+                    ->defaultImageUrl(function ($record) {
+                        return 'https://ui-avatars.com/api/?name='.urlencode($record->name).'&color=7F9CF5&background=EBF4FF';
+                    }),
+                Tables\Columns\TextColumn::make('name')
+                    ->label('Name')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('bold'),
+                Tables\Columns\TextColumn::make('email')
+                    ->label('Email')
+                    ->searchable()
+                    ->sortable()
+                    ->copyable()
+                    ->copyMessage('Email address copied')
+                    ->icon('heroicon-m-envelope'),
+                Tables\Columns\IconColumn::make('email_verified_at')
+                    ->label('Verified')
+                    ->boolean()
+                    ->trueIcon('heroicon-o-check-circle')
+                    ->falseIcon('heroicon-o-x-circle')
+                    ->trueColor('success')
+                    ->falseColor('danger')
+                    ->tooltip(function ($record) {
+                        return $record->email_verified_at
+                            ? 'Verified on '.$record->email_verified_at->format('M j, Y')
+                            : 'Email not verified';
+                    }),
+                Tables\Columns\TextColumn::make('currentTeam.name')
+                    ->label('Current Team')
+                    ->sortable()
+                    ->searchable()
+                    ->badge()
+                    ->color('primary')
+                    ->default('No team')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('teams')
+                    ->label('Teams')
+                    ->badge()
+                    ->separator(',')
+                    ->formatStateUsing(fn ($state) => $state->name ?? 'No teams')
+                    ->limit(3)
+                    ->tooltip(function ($record) {
+                        $teams = $record->teams->pluck('name')->toArray();
+
+                        return count($teams) > 3 ? implode(', ', $teams) : null;
+                    }),
+                Tables\Columns\TextColumn::make('tasks_count')
+                    ->label('Tasks')
+                    ->counts('tasks')
+                    ->sortable()
+                    ->badge()
+                    ->color('info'),
+                Tables\Columns\IconColumn::make('two_factor_confirmed_at')
+                    ->label('2FA')
+                    ->boolean()
+                    ->trueIcon('heroicon-o-shield-check')
+                    ->falseIcon('heroicon-o-shield-exclamation')
+                    ->trueColor('success')
+                    ->falseColor('warning')
+                    ->tooltip(function ($record) {
+                        return $record->two_factor_confirmed_at
+                            ? 'Two-factor authentication enabled'
+                            : 'Two-factor authentication disabled';
+                    }),
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Created')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('updated_at')
+                    ->label('Updated')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                Tables\Filters\TernaryFilter::make('email_verified_at')
+                    ->label('Email Verified')
+                    ->placeholder('All users')
+                    ->trueLabel('Verified users')
+                    ->falseLabel('Unverified users')
+                    ->queries(
+                        true: fn (Builder $query) => $query->whereNotNull('email_verified_at'),
+                        false: fn (Builder $query) => $query->whereNull('email_verified_at'),
+                    ),
+                Tables\Filters\TernaryFilter::make('two_factor_confirmed_at')
+                    ->label('Two Factor Auth')
+                    ->placeholder('All users')
+                    ->trueLabel('2FA Enabled')
+                    ->falseLabel('2FA Disabled')
+                    ->queries(
+                        true: fn (Builder $query) => $query->whereNotNull('two_factor_confirmed_at'),
+                        false: fn (Builder $query) => $query->whereNull('two_factor_confirmed_at'),
+                    ),
+                Tables\Filters\Filter::make('created_at')
+                    ->form([
+                        Forms\Components\DatePicker::make('created_from')
+                            ->label('Created from')
+                            ->placeholder('Select start date'),
+                        Forms\Components\DatePicker::make('created_until')
+                            ->label('Created until')
+                            ->placeholder('Select end date'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when(
+                                $data['created_from'],
+                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
+                            )
+                            ->when(
+                                $data['created_until'],
+                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
+                            );
+                    }),
+            ])
+            ->actions([
+                Tables\Actions\ViewAction::make()
+                    ->label('View')
+                    ->icon('heroicon-o-eye'),
+                Tables\Actions\EditAction::make()
+                    ->label('Edit')
+                    ->icon('heroicon-o-pencil'),
+                Tables\Actions\DeleteAction::make()
+                    ->label('Delete')
+                    ->icon('heroicon-o-trash')
+                    ->requiresConfirmation()
+                    ->modalHeading('Delete User')
+                    ->disabled(fn ($record) => $record->id === $currentUserId)
+                    ->modalDescription('Are you sure you want to delete this user? This action cannot be undone.')
+                    ->modalSubmitActionLabel('Yes, delete'),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->requiresConfirmation()
+                        ->modalHeading('Delete Selected Users')
+                        ->modalDescription('Are you sure you want to delete the selected users? This action cannot be undone.')
+                        ->modalSubmitActionLabel('Yes, delete all'),
+                ]),
+            ])
+            ->defaultSort('created_at', 'desc');
+    }
+
+    /**
+     * Get the pages available for this resource.
+     *
+     * @return array<string, \Filament\Resources\Pages\PageRegistration>
+     */
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListUsers::route('/'),
+            'create' => Pages\CreateUser::route('/create'),
+            'view' => Pages\ViewUser::route('/{record}'),
+            'edit' => Pages\EditUser::route('/{record}/edit'),
+        ];
+    }
+}

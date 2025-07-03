@@ -31,8 +31,9 @@ task('deploy:upload_assets', function () {
     // Ensure the local and remote repositories are aligned
     // If they are not aligned, throw an exception to prevent uploading mismatched assets.
     if ($local != $remote) {
-        $ref = runLocally('git rev-parse --abbrev-ref HEAD'); // Get the local branch name
-        throw new \Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $target\nLocal : $local <- $ref");
+        $local_ref = runLocally('git rev-parse --abbrev-ref HEAD'); // Get the local branch name
+        $remote_ref = run("$git --git-dir=$bare rev-parse --abbrev-ref HEAD"); // Get the remote branch name
+        throw new \Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $remote_ref\nLocal : $local <- $local_ref");
     }
 
     // Log a message indicating that the local repository is aligned with the remote repository

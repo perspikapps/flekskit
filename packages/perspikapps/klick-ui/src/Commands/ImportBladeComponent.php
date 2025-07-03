@@ -44,11 +44,10 @@ class ImportBladeComponent extends Command
     /**
      * Download a file from a GitHub repository.
      *
-     * @param  string  $package The package to download from
-     * @param  string  $file The file to download
-     * @param  string|null  $folder The folder to save the file to
-     * @param  string|null  $filename The filename to save the file as
-     *
+     * @param  string  $package  The package to download from
+     * @param  string  $file  The file to download
+     * @param  string|null  $folder  The folder to save the file to
+     * @param  string|null  $filename  The filename to save the file as
      * @return mixed The full path of the downloaded file, or false if the download failed
      */
     protected function downloadFile($package, $file, $folder = null, $filename = null): mixed
@@ -57,7 +56,7 @@ class ImportBladeComponent extends Command
 
         $response = Http::withHeaders([
             'Accept' => 'application/vnd.github.v3.raw',
-            //'Authorization' => 'token ' . config('github.token'),
+            // 'Authorization' => 'token ' . config('github.token'),
         ])->get($url);
 
         // Get the full path to save the file to
@@ -70,11 +69,10 @@ class ImportBladeComponent extends Command
     /**
      * Get the local path to save a downloaded file.
      *
-     * @param  string  $package The package to download from
-     * @param  string  $file The file to download
-     * @param  string|null  $folder The folder to save the file to
-     * @param  string|null  $filename The filename to save the file as
-     *
+     * @param  string  $package  The package to download from
+     * @param  string  $file  The file to download
+     * @param  string|null  $folder  The folder to save the file to
+     * @param  string|null  $filename  The filename to save the file as
      * @return string The local path to save the downloaded file
      */
     protected function getLocalPath($package, $file, $folder = null, $filename = null)
@@ -85,8 +83,7 @@ class ImportBladeComponent extends Command
     /**
      * List the blade components used in a file and download any that are missing.
      *
-     * @param  string  $filename The file to check for blade components
-     *
+     * @param  string  $filename  The file to check for blade components
      * @return array An array of the blade components used in the file
      */
     protected function findBladeComponents($package, $filename, $rename = false): array
@@ -123,12 +120,11 @@ class ImportBladeComponent extends Command
     /**
      * Recursively download a file and any blade components it uses.
      *
-     * @param  string  $package The package to download from
-     * @param  string  $file The file to download
-     * @param  bool  $force Whether to force the download of the file, even if it already exists locally
-     * @param  string|null  $folder The folder to save the file to
-     * @param  string|null  $filename The filename to save the file as
-     *
+     * @param  string  $package  The package to download from
+     * @param  string  $file  The file to download
+     * @param  bool  $force  Whether to force the download of the file, even if it already exists locally
+     * @param  string|null  $folder  The folder to save the file to
+     * @param  string|null  $filename  The filename to save the file as
      * @return void
      */
     protected function recursiveGet($package, $file, $force = false, $folder = null, $filename = null)
