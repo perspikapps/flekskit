@@ -16,7 +16,7 @@ task('cpanel:smtp', function () {
 
     // Set environment variables for the smtp server
     setenv('MAIL_MAILER', 'smtp');
-    setenv('MAIL_HOST', 'localhost');
+    setenv('MAIL_HOST', get('alias'));
     setenv('MAIL_PORT', $servers->data->ports[0]);
     setenv('MAIL_USERNAME', null);
     setenv('MAIL_PASSWORD', null);

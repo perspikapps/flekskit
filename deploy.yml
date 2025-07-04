@@ -7,6 +7,9 @@ import:
 config:
   repository: 'git@github.com:perspikapps/flekskit'
   git_ssh_command: 'ssh -o StrictHostKeyChecking=no'
+  crontab:jobs:
+    - '* * * * * {{bin/php-artisan}} queue:work --stop-when-empty >/dev/null 2>&1'
+    - '* * * * * {{bin/php-artisan}} schedule:run >/dev/null 2>&1'
 
 hosts:
   taskadabra.perspikapps.fr:

@@ -72,6 +72,17 @@ upload+laravel://user@beta.exemple.com/var/home/{{hostname}}?bin/php=/opt/plesk/
 upload+laravel://user@www.exemple.com/var/home/{{hostname}}?bin/php=/opt/plesk/php/7.4/bin/php&writable_mode=chmod#debug=false&env=production
 ```
 
+## Features
+
+### Automatic Crontab Setup
+
+The package automatically configures essential Laravel cron jobs during deployment:
+
+- **Queue Restart**: `php artisan queue:restart` runs every hour to prevent memory leaks
+- **Schedule Runner**: `php artisan schedule:run` runs every minute to execute Laravel's task scheduler
+
+These cron jobs are automatically set up just before the deployment unlock phase and use the deployment path to ensure they point to the current release.
+
 ## Security
 
 If you discover any security related issues, please email
