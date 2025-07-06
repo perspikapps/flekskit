@@ -39,6 +39,13 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read int|null $tasks_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Role> $roles
  * @property-read int|null $roles_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Permission> $permissions
+ * @property-read int|null $permissions_count
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Team permission($permissions, $without = false)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Team role($roles, $guard = null, $without = false)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Team withoutPermission($permissions)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Team withoutRole($roles, $guard = null)
  *
  * @mixin \Eloquent
  */

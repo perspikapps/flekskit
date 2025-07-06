@@ -72,5 +72,5 @@ require_once __DIR__.'/set_env.php';
 require_once __DIR__.'/cpanel/cpanel_writable.php';
 require_once __DIR__.'/cpanel/cpanel_database.php';
 require_once __DIR__.'/cpanel/cpanel_domain.php';
-require_once __DIR__.'/cpanel/cpanel_smtp.php';
+require_once __DIR__.'/cpanel/cpanel_mail.php';
 require_once __DIR__.'/cpanel/cpanel_htaccess.php';
