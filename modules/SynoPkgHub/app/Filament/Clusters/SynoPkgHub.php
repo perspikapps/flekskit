@@ -19,7 +19,7 @@ class SynoPkgHub extends Cluster
 
     public static function getNavigationLabel(): string
     {
-        return __('Synology Packages');
+        return __('Syno Pkg Hub');
     }
 
     public static function getNavigationIcon(): ?string

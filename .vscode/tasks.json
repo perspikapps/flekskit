@@ -13,6 +13,17 @@
             }
         },
         {
+            "label": "🔄️ Refresh",
+            "type": "shell",
+            "command": "art migrate:fresh --seed",
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "reveal": "always",
+                "close": true
+            }
+        },
+        {
             "label": "art-serve",
             "type": "shell",
             "command": "art serve",

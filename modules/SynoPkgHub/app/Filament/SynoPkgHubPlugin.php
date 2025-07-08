@@ -5,6 +5,7 @@ namespace Modules\SynoPkgHub\Filament;
 use Coolsam\Modules\Concerns\ModuleFilamentPlugin;
 use Filament\Contracts\Plugin;
 use Filament\Panel;
+use Perspikapps\FilamentGithubApp\FilamentGithubAppPlugin;
 
 class SynoPkgHubPlugin implements Plugin
 {
@@ -20,8 +21,13 @@ class SynoPkgHubPlugin implements Plugin
         return 'synopkghub';
     }
 
-    public function boot(Panel $panel): void
+    public function boot(Panel $panel): void {}
+
+    public function afterRegister(Panel $panel)
     {
-        $panel->discoverClusters(app_path('Filament/Clusters'), for: 'Modules\\SynoPkgHub\\Filament\\Clusters');
+        $panel
+            ->plugins([
+                FilamentGithubAppPlugin::make(),
+            ]);
     }
 }

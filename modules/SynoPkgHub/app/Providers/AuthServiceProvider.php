@@ -12,9 +12,11 @@ namespace Modules\SynoPkgHub\Providers;
 
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
+use Perspikapps\LaravelGithubApp\Policies\GithubAppInstallPolicy;
 use Perspikapps\LaravelGithubApp\Policies\GithubAppPolicy;
-use Perspikapps\LaravelGithubApp\Policies\GithubInstallPolicy;
+use Perspikapps\LaravelGithubApp\Policies\GithubAppVisibilityPolicy;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -25,7 +27,8 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected $policies = [
         GithubApp::class => GithubAppPolicy::class,
-        GithubInstall::class => GithubInstallPolicy::class,
+        GithubAppInstall::class => GithubAppInstallPolicy::class,
+        GithubAppVisibility::class => GithubAppVisibilityPolicy::class,
     ];
 
     /**
