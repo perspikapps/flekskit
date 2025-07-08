@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7692453b3995541282411ef71fb45b07",
+    "content-hash": "7c40de2f9a5b539c5dcc8eb947e028b4",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -4944,7 +4944,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/filament-github-app",
-                "reference": "03143914c8b30ddcef71db8bb3cd9f6f5c710a1d"
+                "reference": "f11dbe69d40df790d0df843a44e8010f02f8647b"
             },
             "require": {
                 "filament/filament": "^3.0",
@@ -4992,7 +4992,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-deploy",
-                "reference": "613b2c825b775dfc7a1c09320487ea06f64c045d"
+                "reference": "bdf10ae38de132a6097577cd8cbb252e82d3cc82"
             },
             "require": {
                 "deployer/deployer": "^7.0",
@@ -5000,7 +5000,7 @@
             },
             "require-dev": {
                 "laravel/pint": "^1.0",
-                "nunomaduro/collision": "^8.0",
+                "nunomaduro/collision": "^7.11",
                 "nunomaduro/phpinsights": "^2.12",
                 "pestphp/pest": "^3.7",
                 "pestphp/pest-plugin-arch": "^3.0",
@@ -5118,7 +5118,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-pages",
-                "reference": "4e6dc7737c294623861beaa95a6144c21d17929b"
+                "reference": "84700b283d9858f0aa5512129a8ccc4f9182d19c"
             },
             "require": {
                 "filament/filament": "^3.0",
@@ -5130,7 +5130,7 @@
             },
             "require-dev": {
                 "laravel/pint": "^1.0",
-                "nunomaduro/collision": "^8.0",
+                "nunomaduro/collision": "^7.11",
                 "nunomaduro/phpinsights": "^2.12",
                 "pestphp/pest": "^3.7",
                 "pestphp/pest-plugin-arch": "^3.0",
@@ -5259,7 +5259,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-ui",
-                "reference": "428ef71dcdf48c7663359a5f351267406de92d5b"
+                "reference": "c4fd7baff22656a0e0c87b57fc729c736caca870"
             },
             "require": {
                 "blade-ui-kit/blade-heroicons": "^2.0",
@@ -5272,7 +5272,7 @@
             },
             "require-dev": {
                 "laravel/pint": "^1.0",
-                "nunomaduro/collision": "^8.0",
+                "nunomaduro/collision": "^6.4",
                 "nunomaduro/phpinsights": "^2.12",
                 "pestphp/pest": "^3.7",
                 "pestphp/pest-plugin-arch": "^3.1",
@@ -5409,7 +5409,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/laravel-envribbon",
-                "reference": "0389bdc8362aa7ba5d8fbf1a7d244b43cfd1f6ff"
+                "reference": "2bdf4f20493819d7afc11a2fe28745ea3d4bf194"
             },
             "require": {
                 "avto-dev/app-version-laravel": "^3.6",
@@ -5418,7 +5418,7 @@
             },
             "require-dev": {
                 "laravel/pint": "^1.0",
-                "nunomaduro/collision": "^8.0",
+                "nunomaduro/collision": "^8.5",
                 "nunomaduro/phpinsights": "^2.12",
                 "pestphp/pest": "^3.7",
                 "pestphp/pest-plugin-arch": "^3.0",
@@ -5553,7 +5553,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/laravel-github-app",
-                "reference": "35533da6c6bd1c6c1da051bead1a17edc39d9471"
+                "reference": "e535eecdcbe6cd83f3fce8f3c084213da879f20d"
             },
             "require": {
                 "illuminate/broadcasting": "^10.0|^11.0",

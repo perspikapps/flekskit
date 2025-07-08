@@ -1,0 +1,11 @@
+<?php
+
+namespace Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages;
+
+use Filament\Resources\Pages\CreateRecord;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource;
+
+class CreateGithubAppVisibility extends CreateRecord
+{
+    protected static string $resource = GithubAppVisibilityResource::class;
+}

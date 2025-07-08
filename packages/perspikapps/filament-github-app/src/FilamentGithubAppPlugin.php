@@ -1,0 +1,59 @@
+<?php
+
+namespace Perspikapps\FilamentGithubApp;
+
+use Filament\Contracts\Plugin;
+use Filament\Panel;
+
+/**
+ * Filament GitHub App Plugin
+ *
+ * @description A Filament panel plugin for GitHub App management with multi-tenant support.
+ * This plugin provides resources for managing GitHub Apps and installations across
+ * both admin and tenant panels with proper visibility controls.
+ */
+class FilamentGithubAppPlugin implements Plugin
+{
+    public function getId(): string
+    {
+        return FilamentGithubAppServiceProvider::$name;
+    }
+
+    public function register(Panel $panel): void
+    {
+        $panelId = $panel->getId();
+
+        switch ($panelId) {
+            case 'admin':
+                $panel->resources(
+                    [
+                        Resources\Admin\GithubAppResource::class,
+                        Resources\Admin\GithubAppInstallResource::class,
+                    ]
+                );
+                break;
+            default:
+                $panel->resources(
+                    [
+                        Resources\App\GithubAppInstallResource::class,
+                    ]
+                );
+                break;
+        }
+    }
+
+    public function boot(Panel $panel): void
+    {
+        // Plugin boot logic if needed
+    }
+
+    public static function make(): static
+    {
+        return app(static::class);
+    }
+
+    public static function get(): static
+    {
+        return filament(app(static::class)->getId());
+    }
+}
