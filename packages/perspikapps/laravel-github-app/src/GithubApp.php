@@ -151,4 +151,93 @@ class GithubApp
 
         return $installation->getWebhookSecretDecrypted();
     }
+
+    /**
+     * Register a GitHub App for a module and ensure visibility.
+     *
+     * This method ensures:
+     * 1. The GitHub app config entry is synced with the database
+     * 2. The specified GitHub app is visible to the specified module
+     *
+     * @param  string  $githubAppKey  The key name in config for the GitHub app
+     * @param  string|null  $moduleName  The module name. If null, uses the app key
+     */
+    public function register(string $githubAppKey, ?string $moduleName = null): void
+    {
+        $moduleName = $moduleName ?? $githubAppKey;
+
+        // Get app config from the config file
+        $appConfig = config("github-app.app.{$githubAppKey}");
+
+        if (! $appConfig) {
+            \Illuminate\Support\Facades\Log::warning("GitHub App config not found for key: {$githubAppKey}");
+
+            return;
+        }
+
+        // Ensure the GitHub app exists in the database (sync config with DB)
+        $githubApp = $this->syncAppWithDatabase($githubAppKey, $appConfig);
+
+        if (! $githubApp) {
+            \Illuminate\Support\Facades\Log::error("Failed to sync GitHub App with database for key: {$githubAppKey}");
+
+            return;
+        }
+
+        // Ensure visibility is set for the module
+        $githubApp->ensureVisibility($moduleName, $githubAppKey);
+
+        // Register interest with VisibilityManagerService for backwards compatibility
+        app(\Perspikapps\LaravelGithubApp\Services\VisibilityManagerService::class)
+            ->register($moduleName, $githubAppKey, [
+                'github_app_id' => $githubApp->id,
+                'registered_via' => 'module_service_provider',
+            ]);
+    }
+
+    /**
+     * Register a new GitHub App with the given data.
+     *
+     * @param  array  $data  The app data including name, client_id, client_secret, etc.
+     */
+    public function registerApp(array $data): GithubAppModel
+    {
+        return GithubAppModel::updateOrCreate(
+            ['client_id' => $data['client_id']],
+            array_merge($data, [
+                'metadata' => array_merge($data['metadata'] ?? [], [
+                    'registered_at' => now()->toISOString(),
+                ]),
+            ])
+        );
+    }
+
+    /**
+     * Sync GitHub app config with database.
+     */
+    protected function syncAppWithDatabase(string $githubAppKey, array $appConfig): ?GithubAppModel
+    {
+        if (empty($appConfig['client_id'])) {
+            \Illuminate\Support\Facades\Log::warning("Client ID missing in config for GitHub App: {$githubAppKey}");
+
+            return null;
+        }
+
+        // Find existing app by client_id or create new one
+        $githubApp = GithubAppModel::updateOrCreate(
+            ['client_id' => $appConfig['client_id']],
+            [
+                'name' => $appConfig['name'] ?? $githubAppKey,
+                'client_secret' => $appConfig['client_secret'] ?? null,
+                'webhook_secret' => $appConfig['webhook_secret'] ?? null,
+                'private_key' => $appConfig['private_key'] ?? null,
+                'metadata' => array_merge($appConfig['metadata'] ?? [], [
+                    'config_key' => $githubAppKey,
+                    'synced_at' => now()->toISOString(),
+                ]),
+            ]
+        );
+
+        return $githubApp;
+    }
 }

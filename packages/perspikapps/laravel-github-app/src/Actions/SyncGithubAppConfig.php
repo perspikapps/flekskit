@@ -1,0 +1,238 @@
+<?php
+
+namespace Perspikapps\LaravelGithubApp\Actions;
+
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Config;
+use Perspikapps\LaravelGithubApp\Models\GithubApp;
+
+/**
+ * Sync GitHub App Configurations Action
+ *
+ * @description Syncs GitHub App configurations from config files to the database.
+ */
+class SyncGithubAppConfig
+{
+    /**
+     * Sync GitHub App configurations from config to database.
+     *
+     * @param  Command|null  $command  Optional command instance for output
+     * @return array Summary of the sync operation
+     */
+    public function handle(?Command $command = null): array
+    {
+        $appsConfig = Config::get('github-app.app', []);
+        $results = [
+            'total' => 0,
+            'created' => 0,
+            'updated' => 0,
+            'errors' => 0,
+            'apps' => [],
+        ];
+
+        if (empty($appsConfig)) {
+            if ($command) {
+                $command->warn('No GitHub App configurations found in config file.');
+            }
+
+            return $results;
+        }
+
+        $results['total'] = count($appsConfig);
+
+        if ($command) {
+            $command->info('Syncing GitHub App configurations from config to database...');
+        }
+
+        foreach ($appsConfig as $appKey => $appConfig) {
+            try {
+                $result = $this->syncAppConfig($appKey, $appConfig, $command);
+                $results['apps'][] = $result;
+
+                if ($result['action'] === 'created') {
+                    $results['created']++;
+                } elseif ($result['action'] === 'updated') {
+                    $results['updated']++;
+                }
+            } catch (\Exception $e) {
+                $results['errors']++;
+                $results['apps'][] = [
+                    'key' => $appKey,
+                    'name' => $appConfig['name'] ?? $appKey,
+                    'action' => 'error',
+                    'error' => $e->getMessage(),
+                ];
+
+                if ($command) {
+                    $command->error("Failed to sync app '{$appKey}': ".$e->getMessage());
+                }
+            }
+        }
+
+        if ($command) {
+            $this->outputSummary($command, $results);
+        }
+
+        return $results;
+    }
+
+    /**
+     * Sync a single app configuration to the database.
+     *
+     * @param  string  $appKey  The configuration key for the app
+     * @param  array  $appConfig  The app configuration array
+     * @param  Command|null  $command  Optional command instance for output
+     * @return array Result of the sync operation
+     *
+     * @throws \Exception If validation fails
+     */
+    private function syncAppConfig(string $appKey, array $appConfig, ?Command $command = null): array
+    {
+        $appName = $appConfig['name'] ?? $appKey;
+
+        // Validate required configuration
+        if (! $this->validateAppConfig($appConfig, $appKey, $command)) {
+            throw new \Exception("Invalid configuration for app '{$appKey}'");
+        }
+
+        // client_id is required for all operations
+        if (! isset($appConfig['client_id'])) {
+            throw new \Exception("Cannot sync app '{$appKey}': client_id is required");
+        }
+
+        $existingApp = GithubApp::where('client_id', $appConfig['client_id'])->first();
+        $action = $existingApp ? 'updated' : 'created';
+
+        $appData = [
+            'name' => $appName,
+            'client_id' => $appConfig['client_id'],
+            'permissions' => $appConfig['permissions'] ?? [],
+            'events' => $appConfig['events'] ?? [],
+            'metadata' => $this->buildMetadata($appKey, $appConfig),
+        ];
+
+        // Only update sensitive data if explicitly provided
+        if (isset($appConfig['client_secret'])) {
+            $appData['client_secret'] = $appConfig['client_secret'];
+        }
+
+        if (isset($appConfig['webhook_secret'])) {
+            $appData['webhook_secret'] = $appConfig['webhook_secret'];
+        }
+
+        if (isset($appConfig['private_key'])) {
+            $appData['private_key'] = $appConfig['private_key'];
+        }
+
+        if ($existingApp) {
+            $existingApp->update($appData);
+            if ($command) {
+                $command->info("Updated GitHub App: {$appName}");
+            }
+        } else {
+            GithubApp::create($appData);
+            if ($command) {
+                $command->info("Created GitHub App: {$appName}");
+            }
+        }
+
+        return [
+            'key' => $appKey,
+            'name' => $appName,
+            'action' => $action,
+        ];
+    }
+
+    /**
+     * Validate app configuration.
+     *
+     * @param  array  $appConfig  The app configuration
+     * @param  string  $appKey  The app key for error reporting
+     * @param  Command|null  $command  Optional command instance for output
+     * @return bool Whether the configuration is valid
+     */
+    private function validateAppConfig(array $appConfig, string $appKey, ?Command $command = null): bool
+    {
+        if (empty($appConfig['name'])) {
+            if ($command) {
+                $command->error("App configuration '{$appKey}' is missing 'name' field");
+            }
+
+            return false;
+        }
+
+        if (empty($appConfig['client_id'])) {
+            if ($command) {
+                $command->error("App configuration '{$appKey}' is missing 'client_id' field");
+            }
+
+            return false;
+        }
+
+        // Validate permissions format
+        if (isset($appConfig['permissions']) && ! is_array($appConfig['permissions'])) {
+            if ($command) {
+                $command->error("App '{$appKey}' permissions must be an array");
+            }
+
+            return false;
+        }
+
+        // Validate events format
+        if (isset($appConfig['events']) && ! is_array($appConfig['events'])) {
+            if ($command) {
+                $command->error("App '{$appKey}' events must be an array");
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Build metadata for the app.
+     *
+     * @param  string  $appKey  The configuration key
+     * @param  array  $appConfig  The app configuration
+     * @return array The metadata array
+     */
+    private function buildMetadata(string $appKey, array $appConfig): array
+    {
+        $metadata = $appConfig['metadata'] ?? [];
+
+        // Add config source information
+        $metadata['config_key'] = $appKey;
+        $metadata['synced_at'] = now()->toISOString();
+        $metadata['source'] = 'config';
+
+        // Add any additional configuration that doesn't have dedicated columns
+        $reservedKeys = ['name', 'client_id', 'client_secret', 'webhook_secret', 'private_key', 'permissions', 'events', 'metadata'];
+        foreach ($appConfig as $key => $value) {
+            if (! in_array($key, $reservedKeys)) {
+                $metadata['config'][$key] = $value;
+            }
+        }
+
+        return $metadata;
+    }
+
+    /**
+     * Output summary of the sync operation.
+     *
+     * @param  Command  $command  The command instance
+     * @param  array  $results  The sync results
+     */
+    private function outputSummary(Command $command, array $results): void
+    {
+        $command->info('GitHub App configuration sync completed.');
+
+        $command->line("Total apps: {$results['total']}");
+        $command->line("Created: {$results['created']}");
+        $command->line("Updated: {$results['updated']}");
+
+        if ($results['errors'] > 0) {
+            $command->error("Errors: {$results['errors']}");
+        }
+    }
+}

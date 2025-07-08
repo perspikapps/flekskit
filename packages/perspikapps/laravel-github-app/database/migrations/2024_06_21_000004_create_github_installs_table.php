@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('app_id')->constrained(config('github-app.table_names.apps', 'github_apps'))->onDelete('cascade');
             $table->unsignedBigInteger('user_id')->nullable()->index();
+            $table->unsignedBigInteger('tenant_id')->nullable()->index()->comment('The tenant/team this installation belongs to');
             $table->text('access_token')->nullable();
             $table->text('refresh_token')->nullable();
             $table->timestamp('token_expires_at')->nullable();
@@ -26,6 +27,10 @@ return new class extends Migration
             $table->timestamp('uninstalled_at')->nullable();
             $table->softDeletes();
             $table->timestamps();
+
+            // Additional indexes for tenant-based queries
+            $table->index(['tenant_id', 'status'], 'tenant_status_index');
+            $table->index(['app_id', 'tenant_id'], 'app_tenant_index');
         });
     }
 

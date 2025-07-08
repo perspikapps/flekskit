@@ -25,6 +25,8 @@ class GithubApp extends Model
         'client_secret',
         'webhook_secret',
         'private_key',
+        'permissions',
+        'events',
         'is_active',
         'metadata',
     ];
@@ -36,6 +38,8 @@ class GithubApp extends Model
      */
     protected $casts = [
         'metadata' => 'array',
+        'permissions' => 'array',
+        'events' => 'array',
         'is_active' => 'boolean',
     ];
 
@@ -97,6 +101,76 @@ class GithubApp extends Model
     }
 
     /**
+     * Get the permissions for this GitHub App.
+     *
+     * @return array<string, string>
+     */
+    public function getPermissions(): array
+    {
+        return $this->permissions ?? [];
+    }
+
+    /**
+     * Get the events this GitHub App subscribes to.
+     *
+     * @return array<string>
+     */
+    public function getEvents(): array
+    {
+        return $this->events ?? [];
+    }
+
+    /**
+     * Check if the app has a specific permission.
+     */
+    public function hasPermission(string $permission, ?string $level = null): bool
+    {
+        $permissions = $this->getPermissions();
+
+        if (! isset($permissions[$permission])) {
+            return false;
+        }
+
+        if ($level === null) {
+            return true;
+        }
+
+        return $permissions[$permission] === $level;
+    }
+
+    /**
+     * Check if the app subscribes to a specific event.
+     */
+    public function subscribesToEvent(string $event): bool
+    {
+        return in_array($event, $this->getEvents());
+    }
+
+    /**
+     * Update permissions for this app.
+     *
+     * @param  array<string, string>  $permissions
+     */
+    public function updatePermissions(array $permissions): self
+    {
+        $this->permissions = $permissions;
+
+        return $this;
+    }
+
+    /**
+     * Update events for this app.
+     *
+     * @param  array<string>  $events
+     */
+    public function updateEvents(array $events): self
+    {
+        $this->events = $events;
+
+        return $this;
+    }
+
+    /**
      * Get the app installations.
      */
     public function installs(): HasMany
@@ -105,15 +179,27 @@ class GithubApp extends Model
     }
 
     /**
-     * The tenant that owns the GitHub App.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * Get the visibility rules for this app.
      */
-    public function tenant()
+    public function visibilities(): HasMany
     {
-        $tenantModel = config('github-app.tenant_model', \App\Models\Team::class);
+        return $this->hasMany(GithubAppVisibility::class, 'github_app_id');
+    }
 
-        return $this->belongsTo($tenantModel, 'tenant_id');
+    /**
+     * Check if this app is visible to a specific tenant for a specific module.
+     */
+    public function isVisibleToTenant(string $moduleName, ?int $tenantId = null): bool
+    {
+        return GithubAppVisibility::isAppVisibleToTenant($this->id, $moduleName, $tenantId);
+    }
+
+    /**
+     * Get installations for a specific tenant.
+     */
+    public function installsForTenant(?int $tenantId = null): HasMany
+    {
+        return $this->installs()->where('tenant_id', $tenantId);
     }
 
     /**
@@ -122,5 +208,32 @@ class GithubApp extends Model
     public function getIsActiveAttribute(): bool
     {
         return $this->installs()->count() > 0;
+    }
+
+    /**
+     * Ensure this GitHub app is visible to a specific module.
+     *
+     * @param  string  $moduleName  The module name
+     * @param  string|null  $relatedKey  The related key (typically the config key). If null, uses module name
+     * @param  bool  $isEnabled  Whether the visibility should be enabled
+     */
+    public function ensureVisibility(string $moduleName, ?string $relatedKey = null, bool $isEnabled = true): GithubAppVisibility
+    {
+        $relatedKey = $relatedKey ?? $moduleName;
+
+        return GithubAppVisibility::updateOrCreate(
+            [
+                'github_app_id' => $this->id,
+                'module_name' => $moduleName,
+                'related_key' => $relatedKey,
+            ],
+            [
+                'is_enabled' => $isEnabled,
+                'metadata' => [
+                    'auto_registered' => true,
+                    'registered_at' => now()->toISOString(),
+                ],
+            ]
+        );
     }
 }

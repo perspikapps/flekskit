@@ -15,7 +15,10 @@ return [
     'app' => [
         'myapp' => [
             'name' => 'My GitHub App',
+            'client_id' => env('GITHUB_CLIENT_ID'),
+            'client_secret' => env('GITHUB_CLIENT_SECRET'),
             'webhook_secret' => env('GITHUB_APP_WEBHOOK_SECRET'),
+            'private_key' => env('GITHUB_APP_PRIVATE_KEY'),
             'permissions' => [
                 'contents' => 'write',
                 'issues' => 'write',

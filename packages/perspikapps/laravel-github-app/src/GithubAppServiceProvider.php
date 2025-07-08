@@ -8,6 +8,7 @@
 
 namespace Perspikapps\LaravelGithubApp;
 
+use Perspikapps\LaravelGithubApp\Services\VisibilityManagerService;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
@@ -25,10 +26,7 @@ class GithubAppServiceProvider extends PackageServiceProvider
             ->discoversMigrations()->runsMigrations()
             ->hasRoute('web')
             ->hasViews()
-            ->hasViewComponents(
-                'github-apps',
-                Filament\Actions\RegisterGithubAppAction::class,
-            )
+            ->hasCommand(Console\Commands\SetupGithubAppCommand::class)
             ->hasInstallCommand(
                 function (InstallCommand $command) {
                     $command
@@ -45,7 +43,6 @@ class GithubAppServiceProvider extends PackageServiceProvider
      */
     public function packageRegistered(): void
     {
-
         // Register the GithubApp singleton
         $this->app->singleton('github-app', function ($app) {
             return new GithubApp($app);
@@ -53,10 +50,39 @@ class GithubAppServiceProvider extends PackageServiceProvider
 
         // Register the EventHandlerService
         $this->app->singleton(Services\EventHandlerService::class);
+
+        // Register the ModuleAppInterestManager
+        $this->app->singleton(VisibilityManagerService::class);
     }
 
     /**
      * Bootstrap any package services.
      */
-    public function packageBooted(): void {}
+    public function packageBooted(): void
+    {
+        // Register policies if discovery is enabled
+        if (config('filament-github-app.discovery.discover_policies', true)) {
+            $this->registerPolicies();
+        }
+    }
+
+    /**
+     * Register the package policies.
+     */
+    protected function registerPolicies(): void
+    {
+        if (class_exists(\Illuminate\Support\Facades\Gate::class)) {
+            $policies = [
+                Models\GithubApp::class => Policies\GithubAppPolicy::class,
+                Models\GithubAppInstall::class => Policies\GithubAppInstallPolicy::class,
+                Models\GithubAppVisibility::class => Policies\GithubAppVisibilityPolicy::class,
+            ];
+
+            foreach ($policies as $model => $policy) {
+                if (class_exists($model) && class_exists($policy)) {
+                    \Illuminate\Support\Facades\Gate::policy($model, $policy);
+                }
+            }
+        }
+    }
 }
