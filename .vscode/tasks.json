@@ -59,7 +59,7 @@
         {
             "label": "▶️ Serve",
             "dependsOn": [
-                "art-optimize",
+                "❇️ Optimize",
                 "art-serve",
                 "vite",
                 "art-queue",
@@ -70,7 +70,7 @@
         {
             "label": "▶️ Sail",
             "dependsOn": [
-                "art-optimize",
+                "❇️ Optimize",
                 "sail-up",
                 "vite",
                 "art-queue",
