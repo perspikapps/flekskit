@@ -14,11 +14,8 @@
         }
     ],
     "require": {
-        "avto-dev/app-version-laravel": "^3.8",
         "bezhansalleh/filament-shield": "^3.3.8",
-        "blade-ui-kit/blade-heroicons": "^2.6",
         "coolsam/modules": "^4.2",
-        "deployer/deployer": "^7.5.12",
         "filament/filament": "^3.3.30",
         "laravel/framework": "^11.45.1",
         "laravel/jetstream": "^4.2 || ^5.3.7",

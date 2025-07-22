@@ -26,12 +26,18 @@ async function getConfig() {
         ],
         server: {
             hmr: {
-                host: null,
-                clientPort: null,
-                protocol: null,
+                host: process.env.VITE_HOST ? process.env.VITE_HOST : null,
+                clientPort: process.env.VITE_HOST ? 443 : null,
+                protocol: process.env.VITE_HOST ? 'wss' : null,
             },
         },
     })
 }
+
+console.log(
+    'Starting on <' +
+        (process.env.VITE_HOST ? process.env.VITE_HOST : 'localhost') +
+        '>'
+)
 
 export default getConfig()

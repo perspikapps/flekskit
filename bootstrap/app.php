@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
-        if (env('APP_ENV') == 'local') {
+        if (env('APP_ENV') == 'local' || env('APP_ENV') == 'developement') {
             $middleware->trustProxies(at: '*');
         }
     })

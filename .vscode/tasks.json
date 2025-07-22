@@ -70,12 +70,17 @@
         {
             "label": "▶️ Sail",
             "dependsOn": [
-                "❇️ Optimize",
                 "sail-up",
+                "❇️ Optimize",
                 "vite",
                 "art-queue",
                 "art-schedule"
             ],
+            "dependsOrder": "sequence"
+        },
+        {
+            "label": "⤵️ Install",
+            "dependsOn": ["composer-inst", "npm-install"],
             "dependsOrder": "parallel"
         },
         {
@@ -87,7 +92,29 @@
                 "clear": true,
                 "close": true
             },
-            "hide": true
+            "hide": true,
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "artisan",
+                "fileLocation": ["relative", "${workspaceFolder}"],
+                "source": "artisan",
+                "pattern": [
+                    {
+                        "regexp": "Exception",
+                        "message": 1
+                    },
+                    {
+                        "regexp": "^\\s*(Running 2/2)",
+                        "file": 1,
+                        "line": 2
+                    }
+                ],
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^\\s*(INFO)",
+                    "endsPattern": "."
+                }
+            }
         },
         {
             "label": "sail-restart",
@@ -104,6 +131,28 @@
             "label": "sail-down",
             "type": "shell",
             "command": "sail down",
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "close": true
+            },
+            "hide": true
+        },
+        {
+            "label": "composer-inst",
+            "type": "shell",
+            "command": "composer inst",
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "close": true
+            },
+            "hide": true
+        },
+        {
+            "label": "npm-install",
+            "type": "shell",
+            "command": "npm install",
             "presentation": {
                 "panel": "dedicated",
                 "clear": true,
