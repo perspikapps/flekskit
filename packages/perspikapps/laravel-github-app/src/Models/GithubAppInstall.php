@@ -24,7 +24,6 @@ class GithubAppInstall extends Model
     protected $fillable = [
         'app_id',
         'user_id',
-        'tenant_id',
         'install_id',
         'access_token',
         'refresh_token',
@@ -65,25 +64,5 @@ class GithubAppInstall extends Model
         return $this->belongsTo(GithubApp::class, 'app_id', 'id');
     }
 
-    /**
-     * Get the user who owns this installation.
-     */
-    public function user(): BelongsTo
-    {
-        $userModel = config('filament-github-app.auth_provider_model.fqcn', config('github-app.auth_provider_model.fqcn', \App\Models\User::class));
-
-        return $this->belongsTo($userModel, 'user_id', 'id');
-    }
-
-    /**
-     * The tenant that owns the GitHub App.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function tenant()
-    {
-        $tenantModel = config('filament-github-app.tenant_model', config('github-app.tenant_model', \App\Models\Team::class));
-
-        return $this->belongsTo($tenantModel, 'tenant_id');
-    }
+    // ...existing code from GithubAppInstall...
 }

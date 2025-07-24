@@ -11,9 +11,9 @@
  * @method static \Illuminate\Support\Collection getInstallationsByMetadata(array $filters)
  * @method static bool isInstalled(int $appId, int $userId)
  * @method static \Perspikapps\LaravelGithubApp\Models\GithubApp registerApp(array $data)
+ * @method static void register(string $configKey, string $moduleName)
  * @method static string getAuthorizationUrl(int $appId, ?string $state = null, ?array $scopes = null, ?string $redirectUrl = null)
  * @method static \Perspikapps\LaravelGithubApp\Models\GithubAppInstall handleCallback(string $code, int $appId, ?int $userId = null, array $metadata = [])
- * @method static void register(string $githubAppKey, ?string $moduleName = null)
  */
 
 namespace Perspikapps\LaravelGithubApp\Facades;

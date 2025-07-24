@@ -20,9 +20,8 @@ A Laravel package for GitHub App registration and management. This package provi
 - Installation-specific webhook secrets
 - Typed event dispatching for different GitHub events
 - Encrypted storage for sensitive data (tokens, secrets)
-- Support for adding metadata to each app registration and installation
-- Comprehensive policy-based authorization system
-- Support for querying installs by tenant and metadata
+- Support for adding metadata to each app registration (e.g., tenant IDs)
+- Support for querying installs by metadata
 
 ## Installation
 
@@ -58,80 +57,6 @@ php artisan migrate
 For detailed information about each feature, check the documentation:
 
 - [Webhook Events](./docs/webhooks.md) - Information about receiving and processing GitHub webhook events
-
-## Quick Start
-
-1. **Install the package** via Composer
-2. **Publish and configure** the package configuration
-3. **Set up environment variables** for your GitHub App
-4. **Run the setup command** to initialize the GitHub App
-
-```bash
-# Install
-composer require perspikapps/laravel-github-app
-
-# Publish config
-php artisan vendor:publish --tag=github-app-config
-
-# Setup your GitHub App
-php artisan github-app:setup --module=YourModule
-```
-
-For detailed setup instructions, see [Setup Guide](docs/SETUP.md).
-
-## Multi-Tenant Architecture
-
-This package implements a sophisticated multi-tenant architecture with three core models:
-
-### Models Overview
-
-1. **GithubApp** - Tenant-agnostic GitHub App configurations
-2. **GithubAppVisibility** - Pivot model controlling app visibility per tenant/module
-3. **GithubAppInstall** - Tenant-scoped installations
-
-### Permission System
-
-- **Global Admins** (`is_admin` property or `super_admin` role): Full access to all apps and installations
-- **Tenant Owners** (tenant ownership via `$tenant->owner()->is($user)`): Full access within their owned tenant
-- **Regular Users**: Access only to their own installations within their tenant, subject to visibility rules
-
-### Working with Visibility
-
-```php
-use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
-
-// Make an app visible to a tenant for a specific module
-GithubAppVisibility::create([
-    'github_app_id' => 1,
-    'module_name' => 'SynoPkgHub',
-    'tenant_id' => 123,
-    'is_enabled' => true,
-]);
-
-// Check if an app is visible to a tenant
-$isVisible = GithubAppVisibility::isAppVisibleToTenant($appId, $moduleName, $tenantId);
-
-// Get all visible apps for a tenant/module
-$visibleApps = GithubAppVisibility::getVisibleAppsForTenant($moduleName, $tenantId);
-```
-
-### Tenant-Scoped Operations
-
-```php
-// Create installation with tenant context
-$installation = GithubApp::handleCallback(
-    $request->code,
-    $appId,
-    auth()->id(),
-    ['tenant_id' => auth()->user()->current_team_id] // Include tenant_id
-);
-
-// Get installations for a specific tenant
-$installations = GithubAppInstall::where('tenant_id', $tenantId)->get();
-
-// Check if app is installed for a tenant
-$isInstalled = GithubApp::isInstalledForTenant($appId, $tenantId);
-```
 
 ### Register a GitHub App
 

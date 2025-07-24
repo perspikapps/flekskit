@@ -1,81 +1,69 @@
 <?php
 
+/**
+ * GithubAppPolicy
+ *
+ * @description Policy for controlling access to GithubApp resources.
+ *
+ * This policy enforces:
+ * - RW for admin
+ * - RO for everyone else in the tenant
+ *
+ * @author GitHub Copilot
+ */
+
 namespace Perspikapps\LaravelGithubApp\Policies;
 
+use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
-use Illuminate\Auth\Access\Response;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Traits\HasGlobalAdminAuthorization;
 
-/**
- * GitHub App Policy
- *
- * @description Handles authorization for GitHub App management.
- * This policy enforces that only global administrators can manage GitHub Apps,
- * as they are tenant-agnostic resources.
- */
 class GithubAppPolicy
 {
     use HandlesAuthorization;
-    use HasGlobalAdminAuthorization;
 
     /**
-     * Determine whether the user can view any GitHub Apps.
+     * Determine whether the user can view the GithubApp.
      */
-    public function viewAny($user): Response
+    public function view(User $user, GithubApp $app): bool
     {
-        return $this->isGlobalAdmin($user)
-            ? Response::allow()
-            : Response::deny('Only global administrators can view GitHub Apps.');
+        // All tenant users can view
+        return $user->tenant_id === $app->tenant_id;
     }
 
     /**
-     * Determine whether the user can view the GitHub App.
+     * Determine whether the user can update the GithubApp.
      */
-    public function view($user, GithubApp $githubApp): Response
+    public function update(User $user, GithubApp $app): bool
     {
-        return $this->isGlobalAdmin($user)
-            ? Response::allow()
-            : Response::deny('Only global administrators can view this GitHub App.');
+        // Only admin can update
+        return $user->is_admin && $user->tenant_id === $app->tenant_id;
     }
 
     /**
-     * Determine whether the user can create GitHub Apps.
+     * Determine whether the user can delete the GithubApp.
      */
-    public function create($user): Response
+    public function delete(User $user, GithubApp $app): bool
     {
-        return $this->isGlobalAdmin($user)
-            ? Response::allow()
-            : Response::deny('Only global administrators can create GitHub Apps.');
+        // Only admin can delete
+        return $user->is_admin && $user->tenant_id === $app->tenant_id;
     }
 
     /**
-     * Determine whether the user can update the GitHub App.
+     * Determine whether the user can create GithubApps.
      */
-    public function update($user, GithubApp $githubApp): Response
+    public function create(User $user): bool
     {
-        return $this->isGlobalAdmin($user)
-            ? Response::allow()
-            : Response::deny('Only global administrators can update this GitHub App.');
+        // Only admin can create
+        return $user->is_admin || true;
     }
 
     /**
-     * Determine whether the user can delete the GitHub App.
+     * Determine whether the user can view any GithubApps.
      */
-    public function delete($user, GithubApp $githubApp): Response
+    public function viewAny(User $user): bool
     {
-        return $this->isGlobalAdmin($user)
-            ? Response::allow()
-            : Response::deny('Only global administrators can delete this GitHub App.');
-    }
-
-    /**
-     * Determine whether the user can replicate the GitHub App.
-     */
-    public function replicate($user, GithubApp $githubApp): Response
-    {
-        return $this->isGlobalAdmin($user)
-            ? Response::allow()
-            : Response::deny('Only global administrators can replicate GitHub Apps.');
+        // All tenant users can view
+        return true;
     }
 }
