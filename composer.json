@@ -38,7 +38,8 @@
         "spatie/laravel-package-tools": "^1.92.4",
         "stechstudio/filament-impersonate": "^3.16",
         "stephenjude/filament-jetstream": "^0.0.13",
-        "symfony/polyfill-intl-icu": "^1.32"
+        "symfony/polyfill-intl-icu": "^1.32",
+        "tightenco/parental": "*"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.15.4",

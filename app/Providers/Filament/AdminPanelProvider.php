@@ -10,7 +10,6 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\MenuItem;
 use Filament\Navigation\NavigationItem;
-use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -48,7 +47,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
             ->pages([
-                Pages\Dashboard::class,
+                \App\Filament\Admin\Pages\Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\\Filament\\Admin\\Widgets')
             ->widgets([
@@ -64,12 +63,32 @@ class AdminPanelProvider extends PanelProvider
             ->navigationItems([
                 NavigationItem::make()
                     ->group(RoleResource::getNavigationGroup())
+                    ->label('Tasks')
+                    ->icon('heroicon-o-clipboard-document-list')
+                    ->url(fn (): string => \App\Filament\Admin\Resources\TaskResource::getUrl('index'))
+                    ->sort(5)
+                    ->badge(fn (): ?string => (function () {
+                        $user = \Illuminate\Support\Facades\Auth::user();
+                        if (! $user || ! $user->is_admin) {
+                            return null;
+                        }
+
+                        try {
+                            $count = \App\Filament\Admin\Resources\TaskResource::getEloquentQuery()->count();
+                        } catch (\Throwable $e) {
+                            return null;
+                        }
+
+                        return $count > 0 ? (string) $count : null;
+                    })()),
+                NavigationItem::make()
+                    ->group(RoleResource::getNavigationGroup())
                     ->label(RoleResource::getNavigationLabel())
                     ->icon(RoleResource::getNavigationIcon())
                     ->url(fn (): string => RoleResource::getUrl('index'))
                     ->sort(RoleResource::getNavigationSort())
                     ->badge(fn (): ?string => RoleResource::getNavigationBadge())
-                    ->visible(fn (): bool => auth()->user()->is_admin),
+                    ->visible(fn (): bool => \Illuminate\Support\Facades\Auth::user() && \Illuminate\Support\Facades\Auth::user()->is_admin),
             ])
             ->middleware([
                 EncryptCookies::class,

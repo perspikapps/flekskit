@@ -12,6 +12,9 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Task Resource for Filament Admin Panel
@@ -38,6 +41,21 @@ class TaskResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';
 
     /**
+     * The navigation label for this resource.
+     */
+    protected static ?string $navigationLabel = 'My Tasks';
+
+    /**
+     * The model label for this resource.
+     */
+    protected static ?string $modelLabel = 'task';
+
+    /**
+     * The plural model label for this resource.
+     */
+    protected static ?string $pluralModelLabel = 'My Tasks';
+
+    /**
      * The navigation group for organizing resources.
      */
     protected static ?string $navigationGroup = 'Task Management';
@@ -46,6 +64,13 @@ class TaskResource extends Resource
      * The navigation sort order.
      */
     protected static ?int $navigationSort = 1;
+
+    /**
+     * Whether this resource is scoped to tenant.
+     *
+     * Set to false to show tasks from all teams, not just the current tenant team.
+     */
+    protected static bool $isScopedToTenant = false;
 
     /**
      * Define the form schema for creating and editing tasks.
@@ -118,6 +143,33 @@ class TaskResource extends Resource
     }
 
     /**
+     * Filter the query to show tasks visible to the current user.
+     *
+     * Shows only base tasks (excludes Skedulr tasks) accessible to the user.
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        $user = Auth::user();
+        if (! $user) {
+            return parent::getEloquentQuery()->whereRaw('1 = 0'); // Return empty query
+        }
+
+        $query = parent::getEloquentQuery()
+            ->accessibleToUser($user);
+
+        // Exclude Skedulr tasks by checking if their ID exists in skedulr_tasks table
+        if (Schema::hasTable('skedulr_tasks')) {
+            $query->whereNotExists(function ($subQuery) {
+                $subQuery->select(DB::raw(1))
+                    ->from('skedulr_tasks')
+                    ->whereColumn('skedulr_tasks.id', 'tasks.id');
+            });
+        }
+
+        return $query;
+    }
+
+    /**
      * Define the table schema for listing tasks.
      *
      * This table provides a comprehensive overview of tasks with proper
@@ -148,7 +200,9 @@ class TaskResource extends Resource
                     ->searchable()
                     ->badge()
                     ->color('primary')
-                    ->placeholder('No team assigned'),
+                    ->placeholder('No team assigned')
+                    ->url(fn ($record): string => $record->team_id ? static::getUrl('index', ['tableFilters' => ['team_id' => ['value' => $record->team_id]]]) : '#')
+                    ->openUrlInNewTab(false),
 
                 Tables\Columns\TextColumn::make('user.name')
                     ->label('Assigned To')
@@ -156,7 +210,9 @@ class TaskResource extends Resource
                     ->searchable()
                     ->badge()
                     ->color('success')
-                    ->placeholder('Unassigned'),
+                    ->placeholder('Unassigned')
+                    ->url(fn ($record): string => $record->user_id ? static::getUrl('index', ['tableFilters' => ['user_id' => ['value' => $record->user_id]]]) : '#')
+                    ->openUrlInNewTab(false),
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Created')
@@ -173,23 +229,62 @@ class TaskResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('team_id')
                     ->label('Team')
-                    ->relationship('team', 'name')
-                    ->placeholder('All teams'),
+                    ->options(function () {
+                        $user = Auth::user();
+                        if (! $user) {
+                            return [];
+                        }
+
+                        // Show ALL teams the user belongs to, regardless of whether they have tasks
+                        return Team::whereHas('users', function (Builder $query) use ($user) {
+                            $query->where('users.id', $user->id);
+                        })->pluck('name', 'id')->toArray();
+                    })
+                    ->placeholder('All my teams'),
 
                 Tables\Filters\SelectFilter::make('user_id')
                     ->label('Assigned User')
                     ->relationship('user', 'name')
                     ->placeholder('All users'),
 
-                Tables\Filters\Filter::make('unassigned')
-                    ->label('Unassigned Tasks')
-                    ->query(fn (Builder $query): Builder => $query->whereNull('user_id'))
+                Tables\Filters\Filter::make('current_team_only')
+                    ->label('Current Team Only')
+                    ->query(function (Builder $query): Builder {
+                        $currentTeam = \Filament\Facades\Filament::getTenant();
+                        if ($currentTeam) {
+                            return $query->where('team_id', $currentTeam->id);
+                        }
+
+                        return $query;
+                    })
+                    ->toggle(),
+
+                Tables\Filters\Filter::make('my_tasks')
+                    ->label('Tasks assigned to me only')
+                    ->query(function (Builder $query): Builder {
+                        $user = Auth::user();
+                        if ($user) {
+                            return $query->where('user_id', $user->id);
+                        }
+
+                        return $query;
+                    })
                     ->toggle(),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
+
+                Tables\Actions\Action::make('assign_to_me')
+                    ->label('Assign to Me')
+                    ->icon('heroicon-o-user')
+                    ->color('success')
+                    ->visible(fn ($record): bool => $record->user_id !== Auth::id())
+                    ->action(function ($record) {
+                        $record->update(['user_id' => Auth::id()]);
+                    })
+                    ->requiresConfirmation(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -237,26 +332,32 @@ class TaskResource extends Resource
     }
 
     /**
-     * Get the navigation badge (count of total tasks).
+     * Get the navigation badge (count of tasks visible to current user).
+     *
+     * Uses the AccessibleToUser scope from the Task model.
      */
     public static function getNavigationBadge(): ?string
     {
-        return static::getModel()::count();
+        $count = self::getEloquentQuery()->count();
+
+        return $count > 0 ? (string) $count : null;
     }
 
     /**
-     * Customize the navigation badge color.
+     * Customize the navigation badge color based on task count.
+     *
+     * Uses the AccessibleToUser scope from the Task model.
      */
     public static function getNavigationBadgeColor(): ?string
     {
-        $count = static::getModel()::count();
+        $count = Task::accessibleToUser(Auth::user())->count();
 
-        if ($count > 100) {
-            return 'danger';
-        } elseif ($count > 50) {
+        if ($count > 10) {
             return 'warning';
+        } elseif ($count > 0) {
+            return 'success';
         }
 
-        return 'primary';
+        return 'gray';
     }
 }

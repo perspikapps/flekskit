@@ -3,6 +3,7 @@
 namespace App\Filament\App\Resources\TaskResource\Pages;
 
 use App\Filament\App\Resources\TaskResource;
+use App\Filament\App\Widgets\AllTasksOverviewWidget;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 
@@ -35,5 +36,27 @@ class ListTasks extends ListRecords
                 ->label('New Task')
                 ->icon('heroicon-o-plus'),
         ];
+    }
+
+    /**
+     * Get the header widgets for this page.
+     *
+     * Displays task statistics widget.
+     */
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            AllTasksOverviewWidget::class,
+        ];
+    }
+
+    /**
+     * Get the footer widgets for this page.
+     *
+     * No footer widgets needed.
+     */
+    protected function getFooterWidgets(): array
+    {
+        return [];
     }
 }

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Parental\HasChildren;
 
 /**
  * Task Model
@@ -44,6 +45,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Task extends Model
 {
+    use HasChildren;
     use HasFactory;
 
     /**
@@ -104,9 +106,9 @@ class Task extends Model
      * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
      * @return \Illuminate\Database\Eloquent\Builder<static>
      */
-    public function scopeForTeam($query, int $teamId)
+    public function scopeForTeam($query, Team $team)
     {
-        return $query->where('team_id', $teamId);
+        return $query->where('team_id', $team->id);
     }
 
     /**
@@ -115,9 +117,9 @@ class Task extends Model
      * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
      * @return \Illuminate\Database\Eloquent\Builder<static>
      */
-    public function scopeForUser($query, int $userId)
+    public function scopeForUser($query, User $user)
     {
-        return $query->where('user_id', $userId);
+        return $query->where('user_id', $user->id);
     }
 
     /**
@@ -129,5 +131,50 @@ class Task extends Model
     public function scopeUnassigned($query)
     {
         return $query->whereNull('user_id');
+    }
+
+    /**
+     * Scope a query to only include tasks for a specific user teams
+     *
+     * Users can see:
+     * - Tasks assigned directly to them
+     * - Tasks from ANY team they belong to
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
+     * @param  \App\Models\User|null  $user
+     * @return \Illuminate\Database\Eloquent\Builder<static>
+     */
+    public function scopeForUserTeams($query, User $user)
+    {
+        return $query->whereHas('team', function ($query) use ($user) {
+            $query->whereHas('users', function ($query) use ($user) {
+                $query->where('users.id', $user->id);
+            });
+        });
+    }
+
+    /**
+     * Scope a query to only include tasks accessible to a user.
+     *
+     * Users can see:
+     * - Tasks assigned directly to them (user_id = user.id)
+     * - Tasks from ANY team they belong to
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
+     * @param  \App\Models\User|null  $user
+     * @return \Illuminate\Database\Eloquent\Builder<static>
+     */
+    public function scopeAccessibleToUser($query, User $user)
+    {
+        return $query->where(function ($query) use ($user) {
+            // Tasks assigned directly to the user
+            $query->where('user_id', $user->id)
+                // OR tasks from teams the user belongs to
+                ->orWhereHas('team', function ($query) use ($user) {
+                    $query->whereHas('users', function ($query) use ($user) {
+                        $query->where('users.id', $user->id);
+                    });
+                });
+        });
     }
 }

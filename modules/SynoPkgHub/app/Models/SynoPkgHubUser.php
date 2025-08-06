@@ -15,12 +15,12 @@
 namespace Modules\SynoPkgHub\Models;
 
 use App\Models\User;
-use App\Traits\HasParentModel;
+use Parental\HasParent;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 
 class SynoPkgHubUser extends User
 {
-    use HasParentModel;
+    use HasParent;
 
     /**
      * Get GitHub app installs for this user from the laravel-github-app package.
