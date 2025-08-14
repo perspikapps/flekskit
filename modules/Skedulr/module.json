@@ -1,0 +1,9 @@
+{
+    "name": "Skedulr",
+    "description": "",
+    "alias": "skedulr",
+    "files": [],
+    "keywords": [],
+    "priority": 0,
+    "providers": ["Modules\\Skedulr\\Providers\\SkedulrServiceProvider"]
+}

@@ -1,0 +1,115 @@
+<!-- @format -->
+
+# Skedulr Task Management
+
+## Overview
+
+The Skedulr Task resource provides comprehensive task management capabilities with an intuitive admin interface. All task properties are fully editable, and the interface includes clickable badges that automatically filter the task list.
+
+## Features
+
+### Clickable Badges & Filters
+
+All badges in the task list are clickable and will automatically filter the table to show only tasks matching that criteria:
+
+- **Status Badges**: Click any status badge to filter by that status
+- **Priority Badges**: Click priority badges to see only tasks with that priority level
+- **Type Badges**: Filter by task type (Normal, Milestone, Start Point, etc.)
+- **Owner/Assigned**: Click on user names to filter by owner or assignee
+- **Overdue Status**: Click on overdue/completed/on-time badges to filter accordingly
+
+### Statistics Widget
+
+The dashboard shows key metrics with clickable statistics:
+
+- **Total Tasks**: Shows all tasks in the system
+- **Completed**: Successfully completed tasks
+- **In Progress**: Currently active tasks
+- **Pending**: Tasks waiting to start
+- **Overdue**: Tasks past their due date
+- **High Priority**: High and urgent priority tasks
+
+Each statistic is clickable and will navigate to the filtered task list.
+
+### Form Sections
+
+The task form is organized into logical sections:
+
+1. **Task Information**: Basic details (name, description, notes)
+2. **Assignment & Ownership**: Owner and assignee selection
+3. **Scheduling & Timeline**: Start/end dates with min/max constraints
+4. **Task Properties**: Type, status, priority, category, duration
+5. **Progress & Dependencies**: Progress tracking and task dependencies
+6. **Recurrence & Calendar**: Recurring tasks and calendar integration
+7. **Metadata & Tags**: Tags, email participants, custom metadata
+
+### Bulk Actions
+
+Multiple tasks can be selected and:
+
+- Marked as completed
+- Updated with new priority levels
+- Deleted
+
+### Task Dependencies
+
+Tasks can depend on other tasks:
+
+- **Depends On**: Select which task must be completed first
+- **Blocking Tasks**: View which tasks are waiting for this one
+
+### Advanced Features
+
+- **Calendar Integration**: ICS UID for calendar sync
+- **Email Notifications**: Track when emails were sent
+- **Recurrence Rules**: Set up recurring tasks
+- **Progress Tracking**: Visual progress percentage
+- **Overdue Detection**: Automatic overdue status calculation
+
+## Usage Examples
+
+### Creating a New Task
+
+1. Navigate to Skedulr > Tasks
+2. Click "New Task"
+3. Fill in the required fields (Name, Owner)
+4. Set optional scheduling, dependencies, and metadata
+5. Save
+
+### Filtering Tasks
+
+- Click any badge in the table to auto-filter
+- Use the filter sidebar for complex combinations
+- Save frequently used filter combinations
+
+### Managing Dependencies
+
+1. Edit a task
+2. In "Progress & Dependencies" section
+3. Select "Depends On Task" to create dependency
+4. Dependent tasks will show in the "Blocking Tasks" list
+
+### Tracking Progress
+
+- Update progress percentage in edit form
+- Mark tasks as completed using the action button
+- View overdue tasks using the red badges or statistics
+
+## Navigation
+
+Access Skedulr tasks through:
+
+- **Main Menu**: Skedulr > Tasks
+- **Statistics Widget**: Click any statistic for filtered view
+- **Badge Clicks**: Any badge in any table
+- **Direct URL**: `/admin/skedulr/tasks`
+
+## Permissions
+
+Task management respects Filament Shield permissions:
+
+- View tasks
+- Create new tasks
+- Edit existing tasks
+- Delete tasks
+- Bulk actions

@@ -1,0 +1,168 @@
+<?php
+
+namespace Modules\Skedulr\Filament\Resources\TaskResource\Pages;
+
+use Filament\Actions;
+use Filament\Infolists\Components\Grid;
+use Filament\Infolists\Components\Section;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Infolist;
+use Filament\Resources\Pages\ViewRecord;
+use Modules\Skedulr\Filament\Resources\TaskResource;
+
+/**
+ * View Task Page
+ *
+ * @description Page for viewing Skedulr task details
+ */
+class ViewTask extends ViewRecord
+{
+    protected static string $resource = TaskResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Actions\EditAction::make(),
+            Actions\DeleteAction::make(),
+
+            Actions\Action::make('mark_completed')
+                ->label('Mark Completed')
+                ->icon('heroicon-o-check-circle')
+                ->color('success')
+                ->visible(fn (): bool => ! $this->record->isCompleted())
+                ->action(function () {
+                    $this->record->markAsCompleted();
+                })
+                ->requiresConfirmation(),
+
+            Actions\Action::make('duplicate')
+                ->label('Duplicate Task')
+                ->icon('heroicon-o-document-duplicate')
+                ->color('gray')
+                ->action(function () {
+                    $newTask = $this->record->replicate();
+                    $newTask->push();
+
+                    return redirect()->to(static::getResource()::getUrl('edit', ['record' => $newTask]));
+                }),
+        ];
+    }
+
+    public function infolist(Infolist $infolist): Infolist
+    {
+        return $infolist
+            ->schema([
+                Section::make('Task Information')
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                TextEntry::make('name')
+                                    ->label('Task Name')
+                                    ->weight('bold'),
+
+                                TextEntry::make('status')
+                                    ->label('Status')
+                                    ->badge(),
+
+                                TextEntry::make('description')
+                                    ->label('Description')
+                                    ->columnSpan(2),
+
+                                TextEntry::make('notes')
+                                    ->label('Notes')
+                                    ->columnSpan(2),
+                            ]),
+                    ]),
+
+                Section::make('Assignment & Ownership')
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                TextEntry::make('owner.name')
+                                    ->label('Owner'),
+
+                                TextEntry::make('assignedUser.name')
+                                    ->label('Assigned To')
+                                    ->placeholder('Unassigned'),
+                            ]),
+                    ]),
+
+                Section::make('Schedule & Timeline')
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                TextEntry::make('start_date')
+                                    ->label('Start Date')
+                                    ->dateTime(),
+
+                                TextEntry::make('end_date')
+                                    ->label('End Date')
+                                    ->dateTime(),
+
+                                TextEntry::make('estimated_duration_minutes')
+                                    ->label('Duration')
+                                    ->formatStateUsing(fn (?int $state): string => $state ? "{$state} minutes" : 'Not set'),
+
+                                TextEntry::make('progress_percentage')
+                                    ->label('Progress')
+                                    ->formatStateUsing(fn (int $state): string => "{$state}%"),
+                            ]),
+                    ]),
+
+                Section::make('Properties')
+                    ->schema([
+                        Grid::make(3)
+                            ->schema([
+                                TextEntry::make('task_type')
+                                    ->label('Type')
+                                    ->badge(),
+
+                                TextEntry::make('priority')
+                                    ->label('Priority')
+                                    ->badge(),
+
+                                TextEntry::make('category')
+                                    ->label('Category')
+                                    ->placeholder('No category'),
+                            ]),
+                    ]),
+
+                Section::make('Dependencies')
+                    ->schema([
+                        TextEntry::make('dependsOnTask.parentTask.name')
+                            ->label('Depends On')
+                            ->placeholder('No dependencies'),
+
+                        TextEntry::make('dependentTasks')
+                            ->label('Blocking Tasks')
+                            ->formatStateUsing(function ($state) {
+                                if ($state->isEmpty()) {
+                                    return 'Not blocking any tasks';
+                                }
+
+                                return $state->map(fn ($task) => $task->parentTask?->name ?? "Task #{$task->id}")->join(', ');
+                            }),
+                    ]),
+
+                Section::make('Metadata')
+                    ->schema([
+                        TextEntry::make('tags')
+                            ->label('Tags')
+                            ->formatStateUsing(fn (?array $state): string => $state ? implode(', ', $state) : 'No tags'),
+
+                        TextEntry::make('created_at')
+                            ->label('Created')
+                            ->dateTime(),
+
+                        TextEntry::make('updated_at')
+                            ->label('Last Updated')
+                            ->dateTime(),
+
+                        TextEntry::make('completed_at')
+                            ->label('Completed')
+                            ->dateTime()
+                            ->placeholder('Not completed'),
+                    ]),
+            ]);
+    }
+}
