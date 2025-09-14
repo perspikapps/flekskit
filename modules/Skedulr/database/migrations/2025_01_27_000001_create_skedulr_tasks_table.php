@@ -12,17 +12,16 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Crée la table skedulr_tasks qui étend la table tasks
+     * Crée la table skedulr_tasks pour les tâches avancées
      */
     public function up(): void
     {
         Schema::create('skedulr_tasks', function (Blueprint $table) {
             $table->id();
 
-            // Référence vers la task parent (pattern Parental)
-            $table->foreignId('task_id')->constrained('tasks')->onDelete('cascade');
-
             // Informations de base
+            $table->string('title');
+            $table->text('description')->nullable();
             $table->text('notes')->nullable();
             $table->foreignId('owner_id')->constrained('users');
             $table->foreignId('assigned_to')->nullable()->constrained('users');

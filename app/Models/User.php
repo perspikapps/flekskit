@@ -8,6 +8,7 @@ use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
@@ -15,7 +16,6 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Jetstream\HasTeams;
 use Laravel\Sanctum\HasApiTokens;
-use Parental\HasChildren;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -28,6 +28,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $remember_token
  * @property int|null $current_team_id
  * @property string|null $profile_photo_path
+ * @property int|null $userable_id Polymorphic ID for extended user models
+ * @property string|null $userable_type Polymorphic type for extended user models
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $two_factor_secret
@@ -45,6 +47,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read int|null $teams_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \Laravel\Sanctum\PersonalAccessToken> $tokens
  * @property-read int|null $tokens_count
+ * @property-read \Illuminate\Database\Eloquent\Model|null $userable
  *
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User newModelQuery()
@@ -82,7 +85,6 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements FilamentUser, HasTenants, MustVerifyEmail
 {
     use HasApiTokens;
-    use HasChildren;
     use HasFactory;
     use HasProfilePhoto;
     use HasRoles;
@@ -100,6 +102,8 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
         'email',
         'password',
         'is_admin',
+        'userable_id',
+        'userable_type',
     ];
 
     /**
@@ -122,6 +126,19 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
     protected $appends = [
         'profile_photo_url',
     ];
+
+    /**
+     * Get the userable model (polymorphic relationship).
+     *
+     * This allows the base user to be extended by specific implementations
+     * like SynoPkgHub users, maintaining the Single Responsibility Principle.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphTo
+     */
+    public function userable(): MorphTo
+    {
+        return $this->morphTo();
+    }
 
     /**
      * Get the attributes that should be cast.
