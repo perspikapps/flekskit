@@ -28,9 +28,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Uses polymorphic relationships to extend the base Task model with advanced features for the Skedulr module.
  *
  * @property int $id
- * @property string $title
- * @property string|null $description
- * @property string|null $notes
+ * @property string $title Task title (different from base Task's 'name' to avoid conflicts)
+ * @property string|null $notes Additional notes for the task
  * @property int $owner_id
  * @property int|null $assigned_to
  * @property Carbon|null $start_date
@@ -82,7 +81,6 @@ class Task extends Model
      */
     protected $fillable = [
         'title',
-        'description',
         'notes',
         'owner_id',
         'assigned_to',
@@ -185,7 +183,15 @@ class Task extends Model
      */
     public function baseTask(): MorphOne
     {
-        return $this->morphOne(\App\Models\Task::class, 'taskable');
+        return $this->morphOne(\App\Models\Task::class, 'taskable')->chaperone();
+    }
+
+    /**
+     * Get the description from the base Task model.
+     */
+    public function getDescriptionAttribute(): ?string
+    {
+        return $this->baseTask?->description;
     }
 
     /**

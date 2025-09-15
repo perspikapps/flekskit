@@ -6,8 +6,11 @@
  * @description Extends the main User model for SynoPkgHub-specific logic and relationships.
  *
  * @property int $id
- * @property string $name
- * @property string $email
+ * @property string $display_name Display name for SynoPkg (different from base User's 'name')
+ * @property string $github_email GitHub-specific email (different from base User's 'email')
+ * @property string|null $github_username GitHub username
+ * @property string|null $github_token GitHub access token
+ * @property array|null $github_data Additional GitHub user data
  * @property-read \App\Models\User|null $baseUser
  *
  * @method static \Illuminate\Database\Eloquent\Builder|SynoPkgHubUser query()
@@ -34,9 +37,20 @@ class SynoPkgHubUser extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'name',
-        'email',
-        // Add other SynoPkg-specific fields as needed
+        'display_name', // Changed from 'name' to avoid conflict with base User
+        'github_email', // Changed from 'email' to avoid conflict with base User
+        'github_username',
+        'github_token',
+        'github_data',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'github_data' => 'array',
     ];
 
     /**
@@ -49,7 +63,7 @@ class SynoPkgHubUser extends Model
      */
     public function baseUser(): MorphOne
     {
-        return $this->morphOne(\App\Models\User::class, 'userable');
+        return $this->morphOne(\App\Models\User::class, 'userable')->chaperone();
     }
 
     /**
