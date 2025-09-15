@@ -15,11 +15,11 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            
+
             // SynoPkgHub-specific fields can be added here
             // $table->string('github_username')->nullable();
             // $table->json('github_data')->nullable();
-            
+
             $table->timestamps();
         });
     }

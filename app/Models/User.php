@@ -132,8 +132,6 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
      *
      * This allows the base user to be extended by specific implementations
      * like SynoPkgHub users, maintaining the Single Responsibility Principle.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphTo
      */
     public function userable(): MorphTo
     {
