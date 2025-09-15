@@ -82,8 +82,6 @@ class Task extends Model
      *
      * This allows the base task to be extended by specific implementations
      * like Skedulr tasks, maintaining the Single Responsibility Principle.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphTo
      */
     public function taskable(): MorphTo
     {
