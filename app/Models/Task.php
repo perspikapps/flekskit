@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Parental\HasChildren;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
  * Task Model
@@ -21,10 +21,13 @@ use Parental\HasChildren;
  * @property string|null $description Detailed description of the task
  * @property int|null $team_id The ID of the team this task belongs to
  * @property int|null $user_id The ID of the user assigned to this task
+ * @property int|null $taskable_id Polymorphic ID for extended task models
+ * @property string|null $taskable_type Polymorphic type for extended task models
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Team|null $team
  * @property-read \App\Models\User|null $user
+ * @property-read \Illuminate\Database\Eloquent\Model|null $taskable
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Task newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Task newQuery()
@@ -45,7 +48,6 @@ use Parental\HasChildren;
  */
 class Task extends Model
 {
-    use HasChildren;
     use HasFactory;
 
     /**
@@ -61,6 +63,8 @@ class Task extends Model
         'description',
         'team_id',
         'user_id',
+        'taskable_id',
+        'taskable_type',
     ];
 
     /**
@@ -72,6 +76,17 @@ class Task extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    /**
+     * Get the taskable model (polymorphic relationship).
+     *
+     * This allows the base task to be extended by specific implementations
+     * like Skedulr tasks, maintaining the Single Responsibility Principle.
+     */
+    public function taskable(): MorphTo
+    {
+        return $this->morphTo();
+    }
 
     /**
      * Get the team that owns the task.

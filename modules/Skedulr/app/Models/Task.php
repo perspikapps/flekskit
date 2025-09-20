@@ -10,28 +10,26 @@
 
 namespace Modules\Skedulr\Models;
 
-use App\Models\Task as BaseTask;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Parental\HasParent;
 
 /**
  * Class Task
  *
  * Represents an enhanced task with scheduling, dependencies, and calendar integration capabilities.
- * Extends the base Task model with advanced features for the Skedulr module.
- * Uses HasParentModel trait to handle relationships and table naming conventions based on the parent model.
+ * Uses polymorphic relationships to extend the base Task model with advanced features for the Skedulr module.
  *
  * @property int $id
- * @property string $title
- * @property string|null $description
- * @property string|null $notes
+ * @property string $title Task title (different from base Task's 'name' to avoid conflicts)
+ * @property string|null $notes Additional notes for the task
  * @property int $owner_id
  * @property int|null $assigned_to
  * @property Carbon|null $start_date
@@ -61,14 +59,13 @@ use Parental\HasParent;
  * @property-read User|null $assignedUser
  * @property-read Task|null $dependsOnTask
  * @property-read Task[]|Collection $dependentTasks
+ * @property-read \App\Models\Task|null $baseTask
  *
- * @extends BaseTask
- *
- * @mixin HasParent
+ * @mixin \Eloquent
  */
-class Task extends BaseTask
+class Task extends Model
 {
-    use HasFactory, HasParent, SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     /**
      * The table associated with the model.
@@ -84,7 +81,6 @@ class Task extends BaseTask
      */
     protected $fillable = [
         'title',
-        'description',
         'notes',
         'owner_id',
         'assigned_to',
@@ -176,6 +172,27 @@ class Task extends BaseTask
     public const PRIORITY_HIGH = 'high';
 
     public const PRIORITY_URGENT = 'urgent';
+
+    /**
+     * Get the base task record (polymorphic relationship).
+     *
+     * This relationship links this extended task to the base Task model
+     * using polymorphic relationships instead of STI.
+     *
+     * @return MorphOne<\App\Models\Task>
+     */
+    public function baseTask(): MorphOne
+    {
+        return $this->morphOne(\App\Models\Task::class, 'taskable')->chaperone();
+    }
+
+    /**
+     * Get the description from the base Task model.
+     */
+    public function getDescriptionAttribute(): ?string
+    {
+        return $this->baseTask?->description;
+    }
 
     /**
      * Get the task owner.
