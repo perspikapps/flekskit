@@ -34,7 +34,17 @@ class TaskResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Tasks';
 
+    protected static ?string $navigationGroup = 'Task Management';
+
     protected static ?int $navigationSort = 10;
+
+    /**
+     * Get navigation badge displaying total task count.
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
 
     /**
      * Get all tasks without any filtering.
