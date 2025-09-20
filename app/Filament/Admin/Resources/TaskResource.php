@@ -34,6 +34,8 @@ class TaskResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Tasks';
 
+    protected static ?string $navigationGroup = 'Task Management';
+
     protected static ?int $navigationSort = 10;
 
     /**
