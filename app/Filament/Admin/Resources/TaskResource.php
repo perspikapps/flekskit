@@ -39,6 +39,14 @@ class TaskResource extends Resource
     protected static ?int $navigationSort = 10;
 
     /**
+     * Get navigation badge displaying total task count.
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
+    /**
      * Get all tasks without any filtering.
      */
     public static function getEloquentQuery(): Builder
