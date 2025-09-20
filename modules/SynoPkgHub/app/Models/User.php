@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Class SynoPkgHubUser
+ * Class User
  *
  * @description Extends the main User model for SynoPkgHub-specific logic and relationships.
  *
@@ -13,7 +13,7 @@
  * @property array|null $github_data Additional GitHub user data
  * @property-read \App\Models\User|null $baseUser
  *
- * @method static \Illuminate\Database\Eloquent\Builder|SynoPkgHubUser query()
+ * @method static \Illuminate\Database\Eloquent\Builder|User query()
  */
 
 namespace Modules\SynoPkgHub\Models;
@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 
-class SynoPkgHubUser extends Model
+class User extends Model
 {
     /**
      * The table associated with the model.

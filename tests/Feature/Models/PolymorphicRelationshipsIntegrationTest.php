@@ -6,7 +6,7 @@ use App\Models\Task as BaseTask;
 use App\Models\User as BaseUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Skedulr\Models\Task as SkedulrTask;
-use Modules\SynoPkgHub\Models\SynoPkgHubUser;
+use Modules\SynoPkgHub\Models\User;
 use Tests\TestCase;
 
 /**
@@ -33,7 +33,7 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
     public function test_complete_user_polymorphic_relationship_flow(): void
     {
         // 1. Create a SynoPkgHub user
-        $synoPkgUser = SynoPkgHubUser::factory()->create([
+        $synoPkgUser = User::factory()->create([
             'name' => 'John Doe',
             'email' => 'john@synopkg.com',
         ]);
@@ -43,11 +43,11 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
             'name' => $synoPkgUser->name,
             'email' => $synoPkgUser->email,
             'userable_id' => $synoPkgUser->id,
-            'userable_type' => SynoPkgHubUser::class,
+            'userable_type' => User::class,
         ]);
 
         // 3. Verify the relationships work both ways
-        $this->assertInstanceOf(SynoPkgHubUser::class, $baseUser->userable);
+        $this->assertInstanceOf(User::class, $baseUser->userable);
         $this->assertEquals($synoPkgUser->id, $baseUser->userable->id);
 
         $this->assertInstanceOf(BaseUser::class, $synoPkgUser->baseUser);
@@ -95,10 +95,10 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
     public function test_mixed_polymorphic_relationships_scenario(): void
     {
         // Create SynoPkg user with base user
-        $synoPkgUser = SynoPkgHubUser::factory()->create();
+        $synoPkgUser = User::factory()->create();
         $baseUser = BaseUser::factory()->create([
             'userable_id' => $synoPkgUser->id,
-            'userable_type' => SynoPkgHubUser::class,
+            'userable_type' => User::class,
         ]);
 
         // Create Skedulr task with base task
@@ -128,17 +128,17 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
     public function test_multiple_extended_models_of_same_type(): void
     {
         // Create multiple SynoPkg users
-        $synoPkgUser1 = SynoPkgHubUser::factory()->create(['name' => 'User 1']);
-        $synoPkgUser2 = SynoPkgHubUser::factory()->create(['name' => 'User 2']);
+        $synoPkgUser1 = User::factory()->create(['name' => 'User 1']);
+        $synoPkgUser2 = User::factory()->create(['name' => 'User 2']);
 
         // Create base users for each
         $baseUser1 = BaseUser::factory()->create([
             'userable_id' => $synoPkgUser1->id,
-            'userable_type' => SynoPkgHubUser::class,
+            'userable_type' => User::class,
         ]);
         $baseUser2 = BaseUser::factory()->create([
             'userable_id' => $synoPkgUser2->id,
-            'userable_type' => SynoPkgHubUser::class,
+            'userable_type' => User::class,
         ]);
 
         // Create multiple Skedulr tasks
@@ -197,10 +197,10 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
     public function test_polymorphic_relationship_deletion_behavior(): void
     {
         // Create linked models
-        $synoPkgUser = SynoPkgHubUser::factory()->create();
+        $synoPkgUser = User::factory()->create();
         $baseUser = BaseUser::factory()->create([
             'userable_id' => $synoPkgUser->id,
-            'userable_type' => SynoPkgHubUser::class,
+            'userable_type' => User::class,
         ]);
 
         $skedulrTask = SkedulrTask::factory()->create();
@@ -238,10 +238,10 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
     public function test_querying_base_models_by_polymorphic_type(): void
     {
         // Create mixed relationships
-        $synoPkgUser = SynoPkgHubUser::factory()->create();
+        $synoPkgUser = User::factory()->create();
         $baseUserWithSynoPkg = BaseUser::factory()->create([
             'userable_id' => $synoPkgUser->id,
-            'userable_type' => SynoPkgHubUser::class,
+            'userable_type' => User::class,
         ]);
 
         $orphanedUser = BaseUser::factory()->create([
@@ -261,7 +261,7 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
         ]);
 
         // Query users by polymorphic type
-        $synoPkgUsers = BaseUser::where('userable_type', SynoPkgHubUser::class)->get();
+        $synoPkgUsers = BaseUser::where('userable_type', User::class)->get();
         $this->assertCount(1, $synoPkgUsers);
         $this->assertEquals($baseUserWithSynoPkg->id, $synoPkgUsers->first()->id);
 
@@ -285,13 +285,13 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
     public function test_polymorphic_relationship_data_integrity(): void
     {
         // Test that polymorphic IDs and types must be consistent
-        $synoPkgUser = SynoPkgHubUser::factory()->create();
+        $synoPkgUser = User::factory()->create();
         $skedulrTask = SkedulrTask::factory()->create();
 
         // Create base user with correct polymorphic relationship
         $baseUser = BaseUser::factory()->create([
             'userable_id' => $synoPkgUser->id,
-            'userable_type' => SynoPkgHubUser::class,
+            'userable_type' => User::class,
         ]);
 
         // Create base task with correct polymorphic relationship
@@ -301,7 +301,7 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
         ]);
 
         // Verify correct relationships
-        $this->assertInstanceOf(SynoPkgHubUser::class, $baseUser->userable);
+        $this->assertInstanceOf(User::class, $baseUser->userable);
         $this->assertInstanceOf(SkedulrTask::class, $baseTask->taskable);
 
         // Test that mismatched polymorphic type returns null
