@@ -13,7 +13,9 @@ use Tests\TestCase;
  * factory creation, and basic operations.
  *
  * @description Tests for User model polymorphic relationships and functionality
+ *
  * @group failing
+ *
  * @todo Fix database configuration and missing models/migrations
  */
 class UserTest extends TestCase

@@ -14,6 +14,7 @@ use Tests\TestCase;
  * factory creation, and module-specific functionality.
  *
  * @description Tests for SynoPkgHubUser model polymorphic relationships and functionality
+ *
  * @group failing
  */
 class UserTest extends TestCase

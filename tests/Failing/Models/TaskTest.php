@@ -15,7 +15,9 @@ use Tests\TestCase;
  * factory creation, and basic CRUD operations.
  *
  * @description Tests for Task model polymorphic relationships and functionality
+ *
  * @group failing
+ *
  * @todo Fix database configuration and missing models/migrations
  */
 class TaskTest extends TestCase
