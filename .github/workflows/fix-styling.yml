@@ -3,9 +3,12 @@
 name: 'Fix PHP Code Styling'
 
 on:
-  push:
-    paths:
-      - '**.php'
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for manually fixing styling'
+        required: false
+        default: 'Manual styling fix'
 
 permissions:
   contents: write
@@ -20,10 +23,21 @@ jobs:
         with:
           ref: ${{ github.head_ref }}
 
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, xml, zip, curl, gd
+
+      - name: Install Composer Dependencies
+        uses: ramsey/composer-install@v3
+        with:
+          composer-options: '--no-dev --no-scripts --ignore-platform-reqs'
+
       - name: Fix PHP code style issues
-        uses: aglipanci/laravel-pint-action@2.5
+        run: vendor/bin/pint
 
       - name: Commit changes
         uses: stefanzweifel/git-auto-commit-action@v6
         with:
-          commit_message: 'style: fix PHP code styling'
+          commit_message: 'style: fix PHP code styling (${{ github.event.inputs.reason }})'
