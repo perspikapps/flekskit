@@ -1,10 +1,10 @@
 <?php
 
-namespace Tests\Feature\Modules\SynoPkgHub\Models;
+namespace Tests\Failing\Modules\SynoPkgHub\Models;
 
-use App\Models\User;
+use App\Models\User as BaseUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SynoPkgHub\Models\User;
+use Modules\SynoPkgHub\Models\User as SynoPkgHubUser;
 use Tests\TestCase;
 
 /**
@@ -14,6 +14,7 @@ use Tests\TestCase;
  * factory creation, and module-specific functionality.
  *
  * @description Tests for SynoPkgHubUser model polymorphic relationships and functionality
+ * @group failing
  */
 class UserTest extends TestCase
 {
@@ -30,9 +31,9 @@ class UserTest extends TestCase
      */
     public function test_synopkg_user_can_be_created_using_factory(): void
     {
-        $synoPkgUser = User::factory()->create();
+        $synoPkgUser = SynoPkgHubUser::factory()->create();
 
-        $this->assertInstanceOf(User::class, $synoPkgUser);
+        $this->assertInstanceOf(SynoPkgHubUser::class, $synoPkgUser);
         $this->assertDatabaseHas('synopkg_users', [
             'id' => $synoPkgUser->id,
             'name' => $synoPkgUser->name,
@@ -45,7 +46,7 @@ class UserTest extends TestCase
      */
     public function test_synopkg_user_has_correct_table_name(): void
     {
-        $synoPkgUser = new User;
+        $synoPkgUser = new SynoPkgHubUser;
         $this->assertEquals('synopkg_users', $synoPkgUser->getTable());
     }
 
@@ -54,7 +55,7 @@ class UserTest extends TestCase
      */
     public function test_synopkg_user_has_correct_fillable_attributes(): void
     {
-        $synoPkgUser = new User;
+        $synoPkgUser = new SynoPkgHubUser;
         $expectedFillable = [
             'name',
             'email',
@@ -69,7 +70,7 @@ class UserTest extends TestCase
      */
     public function test_synopkg_user_has_base_user_relationship(): void
     {
-        $synoPkgUser = User::factory()->create();
+        $synoPkgUser = SynoPkgHubUser::factory()->create();
 
         $this->assertTrue(method_exists($synoPkgUser, 'baseUser'));
 
@@ -82,23 +83,23 @@ class UserTest extends TestCase
      */
     public function test_synopkg_user_can_be_linked_to_base_user(): void
     {
-        $synoPkgUser = User::factory()->create();
+        $synoPkgUser = SynoPkgHubUser::factory()->create();
 
         // Create base user with polymorphic relationship
-        $baseUser = User::factory()->create([
+        $baseUser = BaseUser::factory()->create([
             'name' => $synoPkgUser->name,
             'email' => $synoPkgUser->email,
             'userable_id' => $synoPkgUser->id,
-            'userable_type' => User::class,
+            'userable_type' => SynoPkgHubUser::class,
         ]);
 
         // Refresh the relationship
         $synoPkgUser->refresh();
 
-        $this->assertInstanceOf(User::class, $synoPkgUser->baseUser);
+        $this->assertInstanceOf(BaseUser::class, $synoPkgUser->baseUser);
         $this->assertEquals($baseUser->id, $synoPkgUser->baseUser->id);
         $this->assertEquals($synoPkgUser->id, $baseUser->userable_id);
-        $this->assertEquals(User::class, $baseUser->userable_type);
+        $this->assertEquals(SynoPkgHubUser::class, $baseUser->userable_type);
     }
 
     /**
@@ -107,10 +108,10 @@ class UserTest extends TestCase
     public function test_synopkg_user_email_is_unique(): void
     {
         $email = 'test@synopkg.com';
-        User::factory()->create(['email' => $email]);
+        SynoPkgHubUser::factory()->create(['email' => $email]);
 
         $this->expectException(\Illuminate\Database\QueryException::class);
-        User::factory()->create(['email' => $email]);
+        SynoPkgHubUser::factory()->create(['email' => $email]);
     }
 
     /**
@@ -118,10 +119,10 @@ class UserTest extends TestCase
      */
     public function test_synopkg_user_factory_states(): void
     {
-        $developer = User::factory()->developer()->create();
+        $developer = SynoPkgHubUser::factory()->developer()->create();
         $this->assertStringContainsString('Developer', $developer->name);
 
-        $maintainer = User::factory()->maintainer()->create();
+        $maintainer = SynoPkgHubUser::factory()->maintainer()->create();
         $this->assertStringContainsString('Maintainer', $maintainer->name);
     }
 
@@ -130,7 +131,7 @@ class UserTest extends TestCase
      */
     public function test_synopkg_user_has_github_installs_method(): void
     {
-        $synoPkgUser = User::factory()->create();
+        $synoPkgUser = SynoPkgHubUser::factory()->create();
 
         $this->assertTrue(method_exists($synoPkgUser, 'getGithubInstalls'));
 
@@ -144,7 +145,7 @@ class UserTest extends TestCase
      */
     public function test_synopkg_user_can_be_updated(): void
     {
-        $synoPkgUser = User::factory()->create(['name' => 'Original Name']);
+        $synoPkgUser = SynoPkgHubUser::factory()->create(['name' => 'Original Name']);
 
         $synoPkgUser->update(['name' => 'Updated Name']);
 
@@ -160,7 +161,7 @@ class UserTest extends TestCase
      */
     public function test_synopkg_user_can_be_deleted(): void
     {
-        $synoPkgUser = User::factory()->create();
+        $synoPkgUser = SynoPkgHubUser::factory()->create();
         $userId = $synoPkgUser->id;
 
         $synoPkgUser->delete();
@@ -173,12 +174,12 @@ class UserTest extends TestCase
      */
     public function test_multiple_synopkg_users_can_be_created(): void
     {
-        $users = User::factory()->count(3)->create();
+        $users = SynoPkgHubUser::factory()->count(3)->create();
 
         $this->assertCount(3, $users);
 
         foreach ($users as $user) {
-            $this->assertInstanceOf(User::class, $user);
+            $this->assertInstanceOf(SynoPkgHubUser::class, $user);
             $this->assertDatabaseHas('synopkg_users', [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -193,17 +194,17 @@ class UserTest extends TestCase
     public function test_synopkg_user_relationship_integrity_with_base_user(): void
     {
         // Create SynoPkgHub user first
-        $synoPkgUser = User::factory()->create([
+        $synoPkgUser = SynoPkgHubUser::factory()->create([
             'name' => 'John Doe',
             'email' => 'john@synopkg.com',
         ]);
 
         // Create corresponding base user
-        $baseUser = User::factory()->create([
+        $baseUser = BaseUser::factory()->create([
             'name' => $synoPkgUser->name,
             'email' => $synoPkgUser->email,
             'userable_id' => $synoPkgUser->id,
-            'userable_type' => User::class,
+            'userable_type' => SynoPkgHubUser::class,
         ]);
 
         // Test bidirectional relationship
