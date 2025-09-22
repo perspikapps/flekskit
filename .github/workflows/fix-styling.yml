@@ -23,19 +23,8 @@ jobs:
         with:
           ref: ${{ github.head_ref }}
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          extensions: mbstring, intl, xml, zip, curl, gd
-
-      - name: Install Composer Dependencies
-        uses: ramsey/composer-install@v3
-        with:
-          composer-options: '--no-dev --no-scripts --ignore-platform-reqs'
-
       - name: Fix PHP code style issues
-        run: vendor/bin/pint
+        uses: aglipanci/laravel-pint-action@2.5
 
       - name: Commit changes
         uses: stefanzweifel/git-auto-commit-action@v6

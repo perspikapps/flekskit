@@ -7,7 +7,7 @@ on:
     types: [opened, edited, synchronize]
 
 jobs:
-  validate-pr:
+  validate-pr-title:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,22 +33,11 @@ jobs:
           files: |
             **/*.php
 
-      - name: Setup PHP
-        if: steps.changed-files.outputs.any_changed == 'true'
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          extensions: mbstring, intl, xml, zip, curl, gd
-
-      - name: Install Composer Dependencies
-        if: steps.changed-files.outputs.any_changed == 'true'
-        uses: ramsey/composer-install@v3
-        with:
-          composer-options: '--no-dev --no-scripts --ignore-platform-reqs'
-
       - name: Check PHP code style issues
         if: steps.changed-files.outputs.any_changed == 'true'
-        run: vendor/bin/pint --test
+        uses: aglipanci/laravel-pint-action@2.5
+        with:
+          testMode: true
 
       - name: Skip PHP styling check
         if: steps.changed-files.outputs.any_changed == 'false'
