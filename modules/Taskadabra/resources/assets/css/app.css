@@ -3,3 +3,40 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Taskadabra Custom CSS */
+
+/* Core layout styling for fixed header and footer */
+html,
+body {
+    height: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+}
+
+/* Ensure content doesn't get hidden behind fixed header/footer */
+.content-wrapper {
+    min-height: calc(100vh - 140px);
+    padding-bottom: 20px;
+}
+
+/* Responsive adjustments for floating footer */
+@media (max-width: 1023px) {
+    /* Mobile and tablet - footer is fixed */
+    .content-wrapper {
+        min-height: calc(100vh - 80px); /* Header height only */
+        padding-bottom: 120px; /* Space for fixed footer */
+    }
+    
+    body {
+        padding-bottom: 0;
+    }
+}
+
+@media (min-width: 1024px) {
+    /* Desktop - footer is sticky */
+    .content-wrapper {
+        min-height: calc(100vh - 140px);
+        padding-bottom: 20px;
+    }
+}

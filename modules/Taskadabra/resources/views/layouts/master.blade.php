@@ -110,7 +110,7 @@
     </footer>
 
     <!-- Bottom Footer -->
-    <footer class="p-4 text-white bg-gray-900">
+    <footer class="fixed lg:sticky bottom-0 z-40 p-4 text-white bg-gray-900">
 
         <div class="container mx-auto">
             <div class="flex flex-col items-start justify-between space-y-4 lg:flex-row lg:items-center lg:space-y-0">

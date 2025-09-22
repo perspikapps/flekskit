@@ -56,9 +56,23 @@ body {
 }
 
 /* Responsive adjustments */
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
+    /* Mobile and tablet - footer is fixed */
     .content-wrapper {
-        min-height: calc(100vh - 180px);
-        /* Adjust for mobile header/footer */
+        min-height: calc(100vh - 80px); /* Header height only */
+        padding-bottom: 120px; /* Space for fixed footer */
+    }
+    
+    body {
+        padding-bottom: 0; /* Remove any default bottom padding */
+    }
+}
+
+@media (min-width: 1024px) {
+    /* Desktop - footer is sticky */
+    .content-wrapper {
+        min-height: calc(100vh - 140px);
+        /* Adjust based on header + footer height */
+        padding-bottom: 20px;
     }
 }
