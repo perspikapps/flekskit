@@ -15,7 +15,9 @@ use Tests\TestCase;
  * factory creation, and module-specific functionality.
  *
  * @description Tests for Skedulr Task model polymorphic relationships and functionality
+ *
  * @group failing
+ *
  * @todo Fix model factory and database dependencies
  */
 class TaskTest extends TestCase

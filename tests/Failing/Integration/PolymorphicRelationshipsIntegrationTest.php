@@ -16,7 +16,9 @@ use Tests\TestCase;
  * and their modular extensions.
  *
  * @description Integration tests for polymorphic relationships replacing STI
+ *
  * @group failing
+ *
  * @todo Fix database configuration and missing models/migrations
  */
 class PolymorphicRelationshipsIntegrationTest extends TestCase
