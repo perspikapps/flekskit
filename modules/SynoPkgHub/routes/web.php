@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\SynoPkgHub\Filament\Pages\Welcome;
+use Modules\SynoPkgHub\Filament\SynoPkgHubPages;
 use Modules\SynoPkgHub\Http\Controllers\CatalogController;
 
 /*
