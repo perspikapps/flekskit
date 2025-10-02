@@ -7,7 +7,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Form;
 use Filament\Pages\Concerns\InteractsWithFormActions;
 use Filament\Resources\Pages\Page;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Modules\Skedulr\Filament\Resources\TaskResource;
 use Modules\Skedulr\Models\Task;
@@ -131,23 +130,23 @@ class Timeline extends Page
         // Apply filters
         $filters = $this->form->getState();
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->whereIn('status', $filters['status']);
         }
 
-        if (!empty($filters['priority'])) {
+        if (! empty($filters['priority'])) {
             $query->whereIn('priority', $filters['priority']);
         }
 
-        if (!empty($filters['assigned_to'])) {
+        if (! empty($filters['assigned_to'])) {
             $query->where('assigned_to', $filters['assigned_to']);
         }
 
-        if (!empty($filters['date_from'])) {
+        if (! empty($filters['date_from'])) {
             $query->whereDate('start_date', '>=', $filters['date_from']);
         }
 
-        if (!empty($filters['date_to'])) {
+        if (! empty($filters['date_to'])) {
             $query->whereDate('start_date', '<=', $filters['date_to']);
         }
 
@@ -165,22 +164,22 @@ class Timeline extends Page
         $grouped = collect();
 
         // Tasks with start dates - group by date
-        $tasksWithDates = $tasks->filter(fn($task) => $task->start_date !== null);
-        $dateGroups = $tasksWithDates->groupBy(fn($task) => $task->start_date->format('Y-m-d'));
+        $tasksWithDates = $tasks->filter(fn ($task) => $task->start_date !== null);
+        $dateGroups = $tasksWithDates->groupBy(fn ($task) => $task->start_date->format('Y-m-d'));
 
         foreach ($dateGroups as $date => $dateTasks) {
             $grouped->put($date, [
-                'date' => $tasksWithDates->first(fn($task) => $task->start_date->format('Y-m-d') === $date)->start_date,
-                'tasks' => $dateTasks->sortBy('start_date')
+                'date' => $tasksWithDates->first(fn ($task) => $task->start_date->format('Y-m-d') === $date)->start_date,
+                'tasks' => $dateTasks->sortBy('start_date'),
             ]);
         }
 
         // Tasks without start dates - add as separate group
-        $tasksWithoutDates = $tasks->filter(fn($task) => $task->start_date === null);
+        $tasksWithoutDates = $tasks->filter(fn ($task) => $task->start_date === null);
         if ($tasksWithoutDates->isNotEmpty()) {
             $grouped->put('no-date', [
                 'date' => null,
-                'tasks' => $tasksWithoutDates->sortBy('created_at')
+                'tasks' => $tasksWithoutDates->sortBy('created_at'),
             ]);
         }
 
