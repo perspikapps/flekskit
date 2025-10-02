@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\SynoPkgHub\Filament\Pages\Welcome;
+use Modules\SynoPkgHub\Filament\SynoPkgHubPages;
 use Modules\SynoPkgHub\Http\Controllers\CatalogController;
 
 /*
@@ -20,3 +21,5 @@ Route::group([], function () {
     Route::get('/catalog', [CatalogController::class, 'getPackages'])->name('synopkg.list');
     Route::get('/catalog/{filename}', [CatalogController::class, 'getPackage'])->name('synopkg.download');
 });
+
+SynoPkgHubPages::routes();
