@@ -1,0 +1,30 @@
+{
+    "name": "perspikapps/monkey",
+    "description": "",
+    "authors": [
+        {
+            "name": "github.com/tomgrv",
+            "email": "1809566+tomgrv@users.noreply.github.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Monkey\\": "app/",
+            "Modules\\Monkey\\Database\\Factories\\": "database/factories/",
+            "Modules\\Monkey\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Monkey\\Tests\\": "tests/"
+        }
+    }
+}
