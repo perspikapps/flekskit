@@ -43,7 +43,10 @@ class SkedulrServiceProvider extends ServiceProvider
      */
     protected function registerCommands(): void
     {
-        // $this->commands([]);
+        $this->commands([
+            \Modules\Skedulr\Console\Commands\SyncExternalCalendarsCommand::class,
+            \Modules\Skedulr\Console\Commands\ProcessCalendarInvitationsCommand::class,
+        ]);
     }
 
     /**
