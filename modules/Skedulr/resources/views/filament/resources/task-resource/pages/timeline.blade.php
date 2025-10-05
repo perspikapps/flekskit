@@ -91,7 +91,7 @@
                                                             
                                                             {{-- Priority badge --}}
                                                             <x-filament::badge
-                                                                :color="$this->getPriorityColor($task)"
+                                                                :color="getPriorityColor($task)"
                                                                 size="sm"
                                                             >
                                                                 {{ $task->getPriorities()[$task->priority] ?? $task->priority }}
