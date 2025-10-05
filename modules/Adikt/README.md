@@ -193,6 +193,64 @@ Edit `config/adikt.php` to customize:
 6. "TripNow" visits `/track` to view impressions, clicks, and CTR
 7. **Admin** accesses `/track` to manage all team tokens
 
+## Artisan Commands
+
+### Archive Expired Ads
+Automatically archive advertisements that have passed their end date:
+
+```bash
+php artisan adikt:archive-expired
+```
+
+You can schedule this command to run automatically by adding it to your `app/Console/Kernel.php`:
+
+```php
+protected function schedule(Schedule $schedule)
+{
+    $schedule->command('adikt:archive-expired')->daily();
+}
+```
+
+## API Reference
+
+### Authentication
+All authenticated endpoints require a Bearer token:
+```
+Authorization: Bearer YOUR_SANCTUM_TOKEN
+```
+
+### Endpoints
+
+| Endpoint | Method | Auth | Description |
+|----------|--------|------|-------------|
+| `/adikt/register` | POST | ✓ | Register a new app token |
+| `/adikt/{token}` | GET | - | Serve ad HTML (public) |
+| `/adikt/click` | GET | - | Track click and redirect |
+| `/adikt/track` | GET | ✓ | View token analytics |
+| `/adikt/track/{id}/refresh` | POST | ✓ | Refresh token credentials |
+| `/adikt/track/{id}/revoke` | POST | ✓ | Revoke a token |
+
+## Performance Considerations
+
+- Impressions and clicks are logged to separate tables for efficient querying
+- Ad selection uses weighted random algorithm to balance impressions
+- Database indexes on key fields for optimal query performance
+- Team-scoped queries prevent cross-team data access
+
+## Troubleshooting
+
+### No ads are being served
+- Check that ads have status "published"
+- Verify start_date is in the past (or null)
+- Verify end_date is in the future (or null)
+- Ensure ads have matching tags with the token
+- Confirm ads belong to the same team as the token
+
+### Clicks not being tracked
+- Verify tracker_id is correctly passed in the URL
+- Check that the /click endpoint is accessible
+- Ensure the Click model is recording entries
+
 ## License
 
 Part of the FleksKit ecosystem.

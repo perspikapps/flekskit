@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adikt Ad Integration Example</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+        }
+        
+        /* Ad Container Styles */
+        .ad-container {
+            margin: 20px 0;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            background: white;
+        }
+        
+        .ad-container iframe {
+            display: block;
+            width: 100%;
+            border: none;
+        }
+        
+        .ad-label {
+            font-size: 10px;
+            color: #999;
+            text-align: right;
+            padding: 5px 10px;
+            background: #f9f9f9;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        /* Responsive Ad Sizes */
+        .ad-header {
+            max-width: 728px;
+            height: 90px;
+            margin: 0 auto 20px;
+        }
+        
+        .ad-sidebar {
+            max-width: 300px;
+            height: 250px;
+            float: right;
+            margin: 0 0 20px 20px;
+        }
+        
+        .ad-footer {
+            max-width: 970px;
+            height: 250px;
+            margin: 20px auto;
+        }
+        
+        @media (max-width: 768px) {
+            .ad-sidebar {
+                float: none;
+                max-width: 100%;
+                margin: 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <h1>Adikt Ad Integration Example</h1>
+        <p>This page demonstrates how to integrate Adikt ads into your application.</p>
+    </div>
+
+    <!-- Header Ad (Leaderboard 728x90) -->
+    <div class="ad-container ad-header">
+        <iframe 
+            src="https://your-flekskit-app.com/adikt/tok_YOUR_TOKEN_HERE"
+            width="100%"
+            height="90"
+            scrolling="no"
+            loading="lazy">
+        </iframe>
+        <div class="ad-label">Advertisement</div>
+    </div>
+
+    <div class="content">
+        <!-- Sidebar Ad (Medium Rectangle 300x250) -->
+        <div class="ad-container ad-sidebar">
+            <iframe 
+                src="https://your-flekskit-app.com/adikt/tok_YOUR_TOKEN_HERE"
+                width="100%"
+                height="250"
+                scrolling="no"
+                loading="lazy">
+            </iframe>
+            <div class="ad-label">Ad</div>
+        </div>
+
+        <h2>Your Content Here</h2>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+        
+        <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+
+        <h2>More Content</h2>
+        <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+        
+        <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
+    </div>
+
+    <!-- Footer Ad (Billboard 970x250) -->
+    <div class="ad-container ad-footer">
+        <iframe 
+            src="https://your-flekskit-app.com/adikt/tok_YOUR_TOKEN_HERE"
+            width="100%"
+            height="250"
+            scrolling="no"
+            loading="lazy">
+        </iframe>
+        <div class="ad-label">Advertisement</div>
+    </div>
+
+    <div class="content">
+        <h2>Integration Tips</h2>
+        <ul>
+            <li>Replace <code>tok_YOUR_TOKEN_HERE</code> with your actual token from the /register endpoint</li>
+            <li>Use <code>loading="lazy"</code> to improve page load performance</li>
+            <li>Add the "Advertisement" label to comply with advertising guidelines</li>
+            <li>Adjust container sizes based on your layout needs</li>
+            <li>Monitor your analytics via the /track endpoint</li>
+        </ul>
+    </div>
+
+    <script>
+        // Optional: Load ads dynamically with JavaScript
+        function loadAdDynamically(token, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const iframe = document.createElement('iframe');
+            iframe.src = `https://your-flekskit-app.com/adikt/${token}`;
+            iframe.width = '100%';
+            iframe.height = '250';
+            iframe.scrolling = 'no';
+            iframe.loading = 'lazy';
+            iframe.style.border = 'none';
+            iframe.style.display = 'block';
+
+            iframe.onerror = () => {
+                container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">Ad unavailable</div>';
+            };
+
+            container.appendChild(iframe);
+        }
+
+        // Example usage:
+        // loadAdDynamically('tok_YOUR_TOKEN_HERE', 'dynamic-ad-container');
+    </script>
+</body>
+</html>

@@ -52,8 +52,24 @@ class ServeAd
 
         // Get ads with impression counts (weighted toward low-impression ads)
         $ads = $query->leftJoin('adikt_impressions', 'adikt_ads.id', '=', 'adikt_impressions.ad_id')
-            ->select('adikt_ads.*', DB::raw('COUNT(adikt_impressions.id) as impression_count'))
-            ->groupBy('adikt_ads.id')
+            ->select(
+                'adikt_ads.*',
+                DB::raw('COUNT(adikt_impressions.id) as impression_count')
+            )
+            ->groupBy(
+                'adikt_ads.id',
+                'adikt_ads.team_id',
+                'adikt_ads.title',
+                'adikt_ads.banner_path',
+                'adikt_ads.link',
+                'adikt_ads.description',
+                'adikt_ads.tags',
+                'adikt_ads.status',
+                'adikt_ads.start_date',
+                'adikt_ads.end_date',
+                'adikt_ads.created_at',
+                'adikt_ads.updated_at'
+            )
             ->orderBy('impression_count', 'asc')
             ->orderBy('adikt_ads.created_at', 'desc')
             ->limit(10)
