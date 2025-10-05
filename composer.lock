@@ -5001,7 +5001,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-deploy",
-                "reference": "d2beeab4526dcb4702b96151158e6e311251c294"
+                "reference": "df094b6103ef4881528793ad2b21dc1c082eba86"
             },
             "require": {
                 "deployer/deployer": "^7.0",
@@ -5127,7 +5127,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-pages",
-                "reference": "301cf8a2296623d6f3556cfc88f4a13f4bb4ae6d"
+                "reference": "2aa20d39be2ed90071e8b77dac3ad6a242530ec8"
             },
             "require": {
                 "filament/filament": "^3.0",
@@ -5268,7 +5268,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-ui",
-                "reference": "0700c5ac20d992cdf1bb859c9d93bac0343595ce"
+                "reference": "32f108db31839c4b3eea603b3c6ae9ba7c081839"
             },
             "require": {
                 "blade-ui-kit/blade-heroicons": "^2.0",
@@ -5418,7 +5418,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/laravel-envribbon",
-                "reference": "62121b53ae3d7d332294792f9a4b8980a59d2188"
+                "reference": "66e644a0bfb1909dabc7e2ff4f5b54968b853fed"
             },
             "require": {
                 "avto-dev/app-version-laravel": "^3.6",
@@ -5562,7 +5562,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/laravel-github-app",
-                "reference": "9463decdde00c7d807a168228956bf4ce1c6c8e6"
+                "reference": "d636b11d1bde73de58b965759fa0c48f3ea6cbb5"
             },
             "require": {
                 "illuminate/broadcasting": "^10.0|^11.0",
