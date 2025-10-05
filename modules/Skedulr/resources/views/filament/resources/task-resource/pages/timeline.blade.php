@@ -133,7 +133,7 @@
                                                                     <span class="font-medium text-gray-700 dark:text-gray-300">Due:</span>
                                                                     <p class="text-gray-600 dark:text-gray-400">
                                                                         {{ $task->end_date->format('M j, Y') }}
-                                                                        @if($task->isOverdue())
+                                                                        @if($task->end_date->isPast() && $task->status !== 'completed')
                                                                             <span class="text-red-600 dark:text-red-400 font-medium">(Overdue)</span>
                                                                         @endif
                                                                     </p>
