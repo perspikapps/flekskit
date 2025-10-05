@@ -124,11 +124,11 @@
 
                 <!-- Links -->
                 <div class="flex flex-row items-center justify-center space-x-4">
-                    <a href="{{ route('taskadabra.pages', ['page' => 'terms']) }}" class="text-white">Terms</a>
-                    <a href="{{ route('taskadabra.pages', ['page' => 'privacy']) }}" class="text-white">Privacy</a>
-                    <a href="{{ route('taskadabra.pages', ['page' => 'security']) }}" class="text-white">Security</a>
-                    <a href="{{ route('taskadabra.pages', ['page' => 'status']) }}" class="text-white">Status</a>
-                    <a href="{{ route('taskadabra.pages', ['page' => 'cookies-settings']) }}" class="text-white">Cookies Settings</a>
+                    <a href="{{ url('/terms') }}" class="text-white">Terms</a>
+                    <a href="{{ url('/privacy') }}" class="text-white">Privacy</a>
+                    <a href="{{ url('/security') }}" class="text-white">Security</a>
+                    <a href="{{ url('/status') }}" class="text-white">Status</a>
+                    <a href="{{ url('/cookies-settings') }}" class="text-white">Cookies Settings</a>
                 </div>
 
                 <!-- Social Network Links -->
