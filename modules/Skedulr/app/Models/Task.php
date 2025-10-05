@@ -235,6 +235,56 @@ class Task extends Model
     }
 
     /**
+     * Get task dependencies (many-to-many with additional pivot data).
+     *
+     * @return HasMany<TaskDependency>
+     */
+    public function dependencies(): HasMany
+    {
+        return $this->hasMany(TaskDependency::class, 'task_id');
+    }
+
+    /**
+     * Get tasks that this task depends on (predecessors).
+     *
+     * @return HasMany<TaskDependency>
+     */
+    public function predecessorDependencies(): HasMany
+    {
+        return $this->hasMany(TaskDependency::class, 'task_id');
+    }
+
+    /**
+     * Get tasks that depend on this task (successors).
+     *
+     * @return HasMany<TaskDependency>
+     */
+    public function successorDependencies(): HasMany
+    {
+        return $this->hasMany(TaskDependency::class, 'depends_on_task_id');
+    }
+
+    /**
+     * Get task constraints.
+     *
+     * @return HasMany<TaskConstraint>
+     */
+    public function constraints(): HasMany
+    {
+        return $this->hasMany(TaskConstraint::class);
+    }
+
+    /**
+     * Get active constraints only.
+     *
+     * @return HasMany<TaskConstraint>
+     */
+    public function activeConstraints(): HasMany
+    {
+        return $this->hasMany(TaskConstraint::class)->where('is_active', true);
+    }
+
+    /**
      * Check if the task is overdue.
      */
     public function isOverdue(): bool
