@@ -1,0 +1,30 @@
+{
+    "name": "perspikapps/adikt",
+    "description": "",
+    "authors": [
+        {
+            "name": "github.com/tomgrv",
+            "email": "1809566+tomgrv@users.noreply.github.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Adikt\\": "app/",
+            "Modules\\Adikt\\Database\\Factories\\": "database/factories/",
+            "Modules\\Adikt\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Adikt\\Tests\\": "tests/"
+        }
+    }
+}
