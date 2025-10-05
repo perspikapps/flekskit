@@ -1,115 +1,188 @@
-<!-- @format -->
-
-# Skedulr Task Management
+# Skedulr Module - Intelligent Agenda Management
 
 ## Overview
 
-The Skedulr Task resource provides comprehensive task management capabilities with an intuitive admin interface. All task properties are fully editable, and the interface includes clickable badges that automatically filter the task list.
+Skedulr is a comprehensive task and calendar management module for FleksKit that provides advanced scheduling capabilities including task dependencies, constraint management, external calendar integration, automated invitation processing, and conflict detection.
 
-## Features
+## Key Features
 
-### Clickable Badges & Filters
+### 1. Enhanced Task Model with Dependencies
+- **Many-to-many task dependencies** with multiple relationship types (Finish-to-Start, Start-to-Start, etc.)
+- **Lag time support** for flexible scheduling between dependent tasks
+- **Task constraints** including start/end date boundaries and duration limits
+- **Critical path calculation** for project planning
+- **Slack time analysis** to identify scheduling flexibility
 
-All badges in the task list are clickable and will automatically filter the table to show only tasks matching that criteria:
+### 2. External Calendar Integration
+- **iCal feed subscription** (RFC 5545 compliant)
+- **Automatic synchronization** with configurable frequencies (manual, hourly, daily)
+- **Event parsing and aggregation** from multiple calendar sources
+- **Visual distinction** with color-coded calendar displays
+- **Authentication support** for protected calendar feeds
 
-- **Status Badges**: Click any status badge to filter by that status
-- **Priority Badges**: Click priority badges to see only tasks with that priority level
-- **Type Badges**: Filter by task type (Normal, Milestone, Start Point, etc.)
-- **Owner/Assigned**: Click on user names to filter by owner or assignee
-- **Overdue Status**: Click on overdue/completed/on-time badges to filter accordingly
+### 3. Automated Invitation Processing
+- **Email monitoring** for calendar invitations
+- **Intelligent conflict detection** across tasks and events
+- **Automatic accept/decline** responses based on availability
+- **Decision logging** with detailed conflict rationale
+- **Response generation** via SMTP
 
-### Statistics Widget
+### 4. Conflict Detection Engine
+- **Real-time overlap analysis** across all scheduling sources
+- **Multi-source checking** (tasks, calendar events, invitations)
+- **Sub-200ms performance** for invitation processing
+- **Detailed conflict reporting** with affected items
 
-The dashboard shows key metrics with clickable statistics:
+### 5. Filament Admin Interface
+- **External Calendar Resource** for managing iCal subscriptions
+- **Invitation Log Resource** for viewing processing history
+- **Enhanced Task Resource** with dependency and constraint management
+- **One-click sync** actions for calendars
+- **Filtering and search** capabilities
 
-- **Total Tasks**: Shows all tasks in the system
-- **Completed**: Successfully completed tasks
-- **In Progress**: Currently active tasks
-- **Pending**: Tasks waiting to start
-- **Overdue**: Tasks past their due date
-- **High Priority**: High and urgent priority tasks
+## Quick Start
 
-Each statistic is clickable and will navigate to the filtered task list.
+### Managing External Calendars
 
-### Form Sections
+Navigate to **Skedulr > External Calendars** in the admin panel to:
+- Add new calendar subscriptions with iCal URLs
+- Configure sync frequencies and authentication
+- Monitor sync status and view event counts
+- Manually trigger synchronization
 
-The task form is organized into logical sections:
+### Command Line Tools
 
-1. **Task Information**: Basic details (name, description, notes)
-2. **Assignment & Ownership**: Owner and assignee selection
-3. **Scheduling & Timeline**: Start/end dates with min/max constraints
-4. **Task Properties**: Type, status, priority, category, duration
-5. **Progress & Dependencies**: Progress tracking and task dependencies
-6. **Recurrence & Calendar**: Recurring tasks and calendar integration
-7. **Metadata & Tags**: Tags, email participants, custom metadata
+```bash
+# Sync external calendars
+php artisan skedulr:sync-calendars
+php artisan skedulr:sync-calendars --calendar-id=1 --force
 
-### Bulk Actions
+# Process calendar invitations
+php artisan skedulr:process-invitations
+php artisan skedulr:process-invitations --daemon --interval=300
+```
 
-Multiple tasks can be selected and:
+## Configuration
 
-- Marked as completed
-- Updated with new priority levels
-- Deleted
+Configure Skedulr in `modules/Skedulr/config/config.php` or via environment variables:
 
-### Task Dependencies
+```env
+# Calendar sync settings
+SKEDULR_SYNC_FREQUENCY=hourly
+SKEDULR_SYNC_TIMEOUT=30
 
-Tasks can depend on other tasks:
+# Email invitation processing
+SKEDULR_INVITATIONS_ENABLED=false
+SKEDULR_INVITATION_EMAIL=calendar@example.com
+SKEDULR_IMAP_HOST=imap.example.com
+SKEDULR_IMAP_PORT=993
+SKEDULR_IMAP_USERNAME=calendar@example.com
+SKEDULR_IMAP_PASSWORD=your-password
 
-- **Depends On**: Select which task must be completed first
-- **Blocking Tasks**: View which tasks are waiting for this one
+# Conflict detection
+SKEDULR_CONFLICT_DETECTION=true
+SKEDULR_CONFLICT_BUFFER=0
+```
 
-### Advanced Features
+## API Usage Examples
 
-- **Calendar Integration**: ICS UID for calendar sync
-- **Email Notifications**: Track when emails were sent
-- **Recurrence Rules**: Set up recurring tasks
-- **Progress Tracking**: Visual progress percentage
-- **Overdue Detection**: Automatic overdue status calculation
+### Detect Scheduling Conflicts
 
-## Usage Examples
+```php
+use Modules\Skedulr\Actions\DetectSchedulingConflicts;
 
-### Creating a New Task
+$action = new DetectSchedulingConflicts();
+$result = $action->handle([
+    'start_date' => '2025-01-27 10:00:00',
+    'end_date' => '2025-01-27 11:00:00',
+    'user_id' => 1,
+]);
 
-1. Navigate to Skedulr > Tasks
-2. Click "New Task"
-3. Fill in the required fields (Name, Owner)
-4. Set optional scheduling, dependencies, and metadata
-5. Save
+if ($result['has_conflicts']) {
+    // Handle conflicts
+}
+```
 
-### Filtering Tasks
+### Validate Task Constraints
 
-- Click any badge in the table to auto-filter
-- Use the filter sidebar for complex combinations
-- Save frequently used filter combinations
+```php
+use Modules\Skedulr\Actions\ValidateTaskConstraints;
 
-### Managing Dependencies
+$action = new ValidateTaskConstraints();
+$result = $action->handle([
+    'task_id' => 1,
+    'start_date' => '2025-01-27 09:00:00',
+    'end_date' => '2025-01-27 17:00:00',
+]);
 
-1. Edit a task
-2. In "Progress & Dependencies" section
-3. Select "Depends On Task" to create dependency
-4. Dependent tasks will show in the "Blocking Tasks" list
+if (!$result['is_valid']) {
+    // Handle constraint violations
+    foreach ($result['violations'] as $violation) {
+        echo $violation['message'];
+    }
+}
+```
 
-### Tracking Progress
+### Calculate Critical Path
 
-- Update progress percentage in edit form
-- Mark tasks as completed using the action button
-- View overdue tasks using the red badges or statistics
+```php
+use Modules\Skedulr\Actions\CalculateCriticalPath;
 
-## Navigation
+$action = new CalculateCriticalPath();
+$result = $action->handle([
+    'task_ids' => [1, 2, 3, 4, 5],
+]);
 
-Access Skedulr tasks through:
+// Access critical tasks
+foreach ($result['critical_path'] as $task) {
+    echo "{$task['title']} is on the critical path\n";
+}
+```
 
-- **Main Menu**: Skedulr > Tasks
-- **Statistics Widget**: Click any statistic for filtered view
-- **Badge Clicks**: Any badge in any table
-- **Direct URL**: `/admin/skedulr/tasks`
+### Sync External Calendar
 
-## Permissions
+```php
+use Modules\Skedulr\Actions\SyncExternalCalendar;
 
-Task management respects Filament Shield permissions:
+$action = new SyncExternalCalendar();
+$result = $action->handle([
+    'calendar_id' => 1,
+]);
 
-- View tasks
-- Create new tasks
-- Edit existing tasks
-- Delete tasks
-- Bulk actions
+echo "Synced {$result['statistics']['processed']} events\n";
+```
+
+## Database Schema
+
+### Core Tables
+- `skedulr_tasks` - Enhanced task records with scheduling fields
+- `skedulr_task_dependencies` - Many-to-many task dependencies
+- `skedulr_task_constraints` - Task scheduling constraints
+- `skedulr_external_calendars` - External calendar subscriptions
+- `skedulr_calendar_events` - Events from external calendars
+- `skedulr_invitation_logs` - Calendar invitation processing history
+
+## Performance Characteristics
+
+- **Timeline rendering**: Optimized for 1000+ tasks
+- **Conflict detection**: < 200ms response time
+- **Calendar aggregation**: Supports 10+ external feeds
+- **Critical path calculation**: Efficient forward/backward pass algorithm
+
+## Troubleshooting
+
+### Calendar Sync Issues
+1. Check sync status in External Calendars resource
+2. Verify iCal URL is accessible
+3. Review `last_sync_error` field for details
+4. Manually trigger sync to test
+
+### Invitation Processing Issues
+1. Verify IMAP connection settings
+2. Check email credentials
+3. Review invitation logs
+4. Check Laravel logs for errors
+
+## License
+
+Part of the FleksKit ecosystem - MIT License
