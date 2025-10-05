@@ -28,6 +28,9 @@ class AdDisplayController extends Controller
                 return $this->renderNoAd();
             }
 
+            // Get the token model to retrieve tracker_id
+            $tokenModel = \Modules\Adikt\Models\Token::where('token', $token)->first();
+
             // Track the impression
             $domain = $request->header('referer') ? parse_url($request->header('referer'), PHP_URL_HOST) : '';
             $trackImpression->handle([
@@ -36,7 +39,7 @@ class AdDisplayController extends Controller
                 'domain' => $domain,
             ]);
 
-            return $this->renderAd($ad);
+            return $this->renderAd($ad, $tokenModel->tracker_id ?? '');
         } catch (\Exception $e) {
             return $this->renderError($e->getMessage());
         }
@@ -70,10 +73,10 @@ class AdDisplayController extends Controller
     /**
      * Render ad HTML.
      */
-    private function renderAd($ad)
+    private function renderAd($ad, $trackerId = '')
     {
         $bannerUrl = asset('storage/' . $ad->banner_path);
-        $clickUrl = route('adikt.click') . '?t=' . urlencode($ad->tracker_id ?? '') . '&url=' . urlencode($ad->link);
+        $clickUrl = route('adikt.click') . '?t=' . urlencode($trackerId) . '&url=' . urlencode($ad->link);
 
         $html = <<<HTML
 <!DOCTYPE html>

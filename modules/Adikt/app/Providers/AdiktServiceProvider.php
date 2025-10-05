@@ -52,6 +52,7 @@ class AdiktServiceProvider extends PackageServiceProvider
     {
         $this->app->register(EventServiceProvider::class);
         $this->app->register(RouteServiceProvider::class);
+        $this->app->register(AuthServiceProvider::class);
 
         // If module is enabled, register Filament colors
         if (Module::isEnabled($this->moduleName)) {
