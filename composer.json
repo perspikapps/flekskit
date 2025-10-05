@@ -34,6 +34,7 @@
         "perspikapps/laravel-envribbon": ">=1",
         "perspikapps/laravel-github-app": ">=0.1.1",
         "php": "^8.3",
+        "sabre/vobject": "^4.5",
         "ryangjchandler/orbit": "^1.4",
         "spatie/laravel-package-tools": "^1.92.4",
         "stechstudio/filament-impersonate": "^3.16",
