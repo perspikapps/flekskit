@@ -83,6 +83,24 @@ The package automatically configures essential Laravel cron jobs during deployme
 
 These cron jobs are automatically set up just before the deployment unlock phase and use the deployment path to ensure they point to the current release.
 
+### Environment-Based Deployment
+
+The package supports multiple deployment environments with automatic detection:
+
+- **Production** (`env: production`): Deployed from Git tags
+- **Staging** (`env: staging`): Deployed from `main` or `release` branches
+- **Unstable** (`env: unstable`): Deployed from `develop` or `feature` branches
+- **Alpha** (`env: alpha`): Deployed from pull requests for testing
+
+### Database Refresh for Alpha Environment
+
+When deploying to alpha environment (pull requests), the database is automatically refreshed:
+
+- Runs `php artisan migrate:fresh --seed --force`
+- Ensures a clean database state for each PR deployment
+- Only activates when `env: alpha` is set in the host configuration
+- Executes after database setup but before regular migrations
+
 ## Security
 
 If you discover any security related issues, please email
