@@ -14,4 +14,4 @@ require_once __DIR__.'/platform/platform_decrypt.php';    // Handles decryption 
 require_once __DIR__.'/platform/platform_listhosts.php';  // Handles listing of hosts.
 require_once __DIR__.'/platform/platform_knownhosts.php';  // Handles known hosts management.
 require_once __DIR__.'/platform/platform_crontab.php';    // Handles crontab management.
-require_once __DIR__.'/platform/platform_migrate_fresh.php';  // Handles database refresh for alpha environment.
+require_once __DIR__.'/platform/platform_migrate_fresh.php';  // Handles database refresh for unstable deployments.
