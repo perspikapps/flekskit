@@ -45,7 +45,7 @@ hosts:
       platform: o2switch
       name: Taskadabra
       type: cpanel
-      env: alpha
+      env: unstable
       runner: self-hosted, deploy
       db: mysql
       mail: smtp
@@ -85,7 +85,7 @@ hosts:
       name: SynoPkgHub
       type: cpanel
       api: uapi
-      env: alpha
+      env: unstable
       db: mysql
       mail: smtp
     deploy_path: /var/home/perspika/addon_synopkg_alpha

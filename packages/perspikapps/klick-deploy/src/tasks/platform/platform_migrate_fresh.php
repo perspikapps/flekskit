@@ -3,20 +3,21 @@
 namespace Deployer;
 
 /**
- * Task to refresh the database for alpha environments.
+ * Task to refresh the database for PR deployments to unstable environment.
  *
  * This task runs migrate:fresh --seed to completely refresh the database.
- * It only runs when deploying to alpha environment.
+ * It only runs when deploying a pull request (app-version starts with 'pr-').
  */
-desc('Refresh database for alpha environment');
+desc('Refresh database for pull request deployments');
 task('platform:migrate:fresh', function () {
-    $env = currentHost()->getLabels()['env'] ?? '';
+    $appVersion = get('app-version', '');
     
-    if ($env === 'alpha') {
-        info('Alpha environment detected - refreshing database with migrate:fresh --seed');
+    // Check if this is a PR deployment (version starts with 'pr-')
+    if (strpos($appVersion, 'pr-') === 0) {
+        info('Pull request deployment detected - refreshing database with migrate:fresh --seed');
         artisan('migrate:fresh --seed --force')();
     } else {
-        info('Skipping database refresh - only runs in alpha environment');
+        info('Skipping database refresh - only runs for pull request deployments');
     }
 });
 

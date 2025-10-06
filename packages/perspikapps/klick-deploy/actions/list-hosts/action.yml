@@ -29,15 +29,8 @@ outputs:
 runs:
   using: composite
   steps:
-    # Detect if the action is running in a pull request (alpha environment)
-    - if: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' }}
-      id: alpha
-      shell: sh
-      run: |
-        echo "Running in an alpha environment (pull request)"
-        echo "selector=${{ inputs.selector}}\&env=${{ inputs.environment || 'alpha' }}" >> $GITHUB_OUTPUT
-    # Detect if the action is running in an unstable environment
-    - if: ${{ startsWith(github.ref, 'refs/heads/develop') || startsWith(github.ref, 'refs/heads/feature') }}
+    # Detect if the action is running in an unstable environment (develop/feature branches or pull requests)
+    - if: ${{ startsWith(github.ref, 'refs/heads/develop') || startsWith(github.ref, 'refs/heads/feature') || github.event_name == 'pull_request' || github.event_name == 'pull_request_target' }}
       id: unstable
       shell: sh
       run: |
@@ -63,7 +56,7 @@ runs:
       shell: sh
       run: |
         # Build the selector string
-        selector='${{steps.alpha.outputs.selector}}${{steps.unstable.outputs.selector}}${{steps.staging.outputs.selector}}${{steps.prod.outputs.selector}}'
+        selector='${{steps.unstable.outputs.selector}}${{steps.staging.outputs.selector}}${{steps.prod.outputs.selector}}'
         echo "Parsing deploy file: ${{ inputs.deploy-file }} with selector: $selector and labels: ${{ inputs.labels }}" 
         hosts=$(awk -v selector="$selector" -v labels=${{ inputs.labels }} -f ${{ github.action_path }}/selector.awk ${{ inputs.deploy-file }})
         echo "Selected hosts: $hosts"

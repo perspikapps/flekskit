@@ -89,15 +89,8 @@ runs:
         if_key_exists: ignore # replace / ignore / fail
 
     # Run the deployer command
-    - name: Run Deployer on pull requests (alpha)
-      if: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' }}
-      shell: sh
-      run: |
-        echo "Running Deployer command: ${{ inputs.dep }} with selector ${{ inputs.selector || 'all' }} and environment ${{ inputs.environment || 'alpha' }}"
-        $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} --  ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'alpha'}}
-
-    - name: Run Deployer on develop/feature branches
-      if: ${{ startsWith(github.ref, 'refs/heads/develop') || startsWith(github.ref, 'refs/heads/feature') }}
+    - name: Run Deployer on develop/feature branches or pull requests
+      if: ${{ startsWith(github.ref, 'refs/heads/develop') || startsWith(github.ref, 'refs/heads/feature') || github.event_name == 'pull_request' || github.event_name == 'pull_request_target' }}
       shell: sh
       run: |
         echo "Running Deployer command: ${{ inputs.dep }} with selector ${{ inputs.selector || 'all' }} and environment ${{ inputs.environment || 'unstable' }}"

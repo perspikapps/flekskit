@@ -89,16 +89,15 @@ The package supports multiple deployment environments with automatic detection:
 
 - **Production** (`env: production`): Deployed from Git tags
 - **Staging** (`env: staging`): Deployed from `main` or `release` branches
-- **Unstable** (`env: unstable`): Deployed from `develop` or `feature` branches
-- **Alpha** (`env: alpha`): Deployed from pull requests for testing
+- **Unstable** (`env: unstable`): Deployed from `develop`, `feature` branches, or pull requests
 
-### Database Refresh for Alpha Environment
+### Database Refresh for Pull Request Deployments
 
-When deploying to alpha environment (pull requests), the database is automatically refreshed:
+When deploying pull requests to unstable environment, the database is automatically refreshed:
 
 - Runs `php artisan migrate:fresh --seed --force`
 - Ensures a clean database state for each PR deployment
-- Only activates when `env: alpha` is set in the host configuration
+- Only activates for pull request deployments (not regular branch pushes)
 - Executes after database setup but before regular migrations
 
 ## Security
