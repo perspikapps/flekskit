@@ -105,6 +105,25 @@ docs/                 # Markdown documentation
 - Make styles configurable via props or parent components
 - Color-agnostic using Tailwind config
 
+### Responsive Design (Mandatory)
+
+- **All designs must be responsive** and work seamlessly across all device sizes
+- Use **mobile-first approach**: base styles for mobile, then scale up with breakpoints
+- **Tailwind breakpoints**: `sm:` (640px), `md:` (768px), `lg:` (1024px), `xl:` (1280px), `2xl:` (1536px)
+- **Required responsive patterns**:
+  - Layout: Use `flex`, `grid` with responsive variants (e.g., `flex-col md:flex-row`, `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`)
+  - Spacing: Adjust padding/margin for different screens (e.g., `px-4 md:px-6 lg:px-8`, `py-8 md:py-12 lg:py-16`)
+  - Typography: Scale text sizes responsively (e.g., `text-xl md:text-2xl lg:text-4xl`)
+  - Width: Use responsive width utilities (e.g., `w-full md:w-1/2 lg:w-1/3`, `max-w-7xl`)
+  - Visibility: Show/hide elements per breakpoint (e.g., `hidden md:block`, `md:hidden`)
+  - Navigation: Mobile hamburger menus, desktop horizontal menus
+- **Container usage**: Wrap content in `.container` with `.mx-auto` for centered responsive layouts
+- **Touch targets**: Minimum 44x44px for interactive elements on mobile
+- **Test on multiple viewports**: Always verify designs at 320px, 768px, 1024px, and 1440px widths
+- **Avoid fixed widths**: Use relative units (`%`, `vw`, `vh`) or Tailwind utilities instead of absolute pixels
+- **Images and media**: Use responsive images with `w-full`, `h-auto`, and appropriate aspect ratios
+- **Forms**: Stack form elements vertically on mobile, allow horizontal layouts on larger screens
+
 ### Models & Database
 
 - Table names prefixed with module name: `{module_name}_{table}`
@@ -136,7 +155,8 @@ docs/                 # Markdown documentation
 - SVG and other static assets must be in `public/assets` of the module/package
 - Class PSR-4 autoloading must be used, with all classes in the `Modules\{ModuleName}\` namespace pointing to the `modules/{ModuleName}/app/` directory
 - Spatie\LaravelPackageTools must be used for module management, with specific configuration for modules
-- Filament resources must be registered with their respective module clusters.
+- Filament resources must be registered with their respective module clusters
+- **All module views and pages must be fully responsive** following mobile-first design principles
 
 ## 7. Packages
 
@@ -145,7 +165,8 @@ docs/                 # Markdown documentation
 - Livewire standard components for UI must be in the `klick-ui` package, loaded in the `klick` namespace (`x-klick::component-name`)
 - Class PSR-4 autoloading must be used, with all classes in the `Packages\{VendorName}\{PackageName}\` namespace pointing to the `packages/{VendorName}/{PackageName}/src/` directory
 - Spatie\LaravelPackageTools must be used for package management
-- Filament resources must be registered with their respective package menu.
+- Filament resources must be registered with their respective package menu
+- **All UI components in packages must be fully responsive** with mobile-first design and responsive props
 
 ## 8. Pages
 

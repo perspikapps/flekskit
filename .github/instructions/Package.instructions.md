@@ -295,7 +295,7 @@ class {Service}Service
 
 ## Blade Components
 
-Create reusable Blade components:
+Create reusable Blade components with **responsive design built-in**:
 
 ```php
 <?php
@@ -311,6 +311,7 @@ use Illuminate\View\Component;
  * @description Blade component for {component purpose}
  * @props string $title Component title
  * @props string $class Additional CSS classes
+ * @props string $size Size variant (sm, md, lg) with responsive defaults
  * @used-by Resources, Pages, Modules
  */
 class {Component} extends Component
@@ -330,17 +331,27 @@ class {Component} extends Component
     public string $class;
 
     /**
+     * Size variant with responsive defaults.
+     *
+     * @var string
+     */
+    public string $size;
+
+    /**
      * Create a new component instance.
      *
      * @param string $title Component title
      * @param string $class Additional CSS classes
+     * @param string $size Size variant (sm, md, lg)
      */
     public function __construct(
         string $title = '',
-        string $class = ''
+        string $class = '',
+        string $size = 'md'
     ) {
         $this->title = $title;
         $this->class = $class;
+        $this->size = $size;
     }
 
     /**
@@ -353,6 +364,35 @@ class {Component} extends Component
         return view('{package-name}::components.{component}');
     }
 }
+```
+
+### Responsive Component Guidelines
+
+**All UI components must be responsive** and follow these patterns:
+
+- **Props for responsiveness**: Include `size` prop with responsive defaults (sm, md, lg)
+- **Class merging**: Support custom responsive classes via `$class` prop
+- **Mobile-first CSS**: Base styles for mobile, use breakpoint prefixes for larger screens
+- **Flexible layouts**: Use flexbox/grid with responsive variants
+- **Touch-friendly**: Ensure minimum 44x44px touch targets on mobile
+- **Responsive typography**: Scale text sizes with viewport (e.g., `text-sm md:text-base lg:text-lg`)
+- **Responsive spacing**: Adjust padding/margin per breakpoint
+- **Example implementation**:
+
+```blade
+@props(['size' => 'md', 'class' => ''])
+
+@php
+    $sizeClasses = [
+        'sm' => 'p-2 md:p-3 text-sm md:text-base',
+        'md' => 'p-4 md:p-6 text-base md:text-lg',
+        'lg' => 'p-6 md:p-8 text-lg md:text-xl',
+    ];
+@endphp
+
+<div {{ $attributes->merge(['class' => "{$sizeClasses[$size]} w-full {$class}"]) }}>
+    {{ $slot }}
+</div>
 ```
 
 ## Commands
@@ -714,6 +754,48 @@ if ($this->app->runningInConsole()) {
 }
 ```
 
+## Responsive Design Requirements for UI Packages
+
+Packages providing UI components **must implement responsive design** following these standards:
+
+### Mobile-First Approach
+
+- **Base styles for mobile** (320px minimum), enhance for larger screens
+- Use Tailwind breakpoints: `sm:` (640px), `md:` (768px), `lg:` (1024px), `xl:` (1280px), `2xl:` (1536px)
+- Test at minimum widths: 320px, 768px, 1024px, 1440px
+
+### Component Responsiveness
+
+- **Flexible sizing**: Components adapt to container width using relative units
+- **Responsive props**: Provide size/variant props that map to responsive classes
+- **Breakpoint utilities**: Include classes like `hidden md:block` for conditional rendering
+- **Container queries**: Consider using Tailwind's container query plugin when appropriate
+
+### Layout Utilities
+
+- **Flex/Grid**: Use responsive variants (`flex-col md:flex-row`, `grid-cols-1 md:grid-cols-3`)
+- **Spacing**: Scale padding/margin with breakpoints (`p-4 md:p-6 lg:p-8`)
+- **Width constraints**: Use `w-full`, `max-w-*` for proper responsive behavior
+- **Aspect ratios**: Use `aspect-*` utilities for responsive media
+
+### Typography & Content
+
+- **Responsive text**: Scale font sizes (`text-base md:text-lg lg:text-xl`)
+- **Line clamping**: Use `line-clamp-*` for responsive text truncation
+- **Readable widths**: Constrain text with `max-w-prose` or similar
+
+### Interactive Elements
+
+- **Touch targets**: Minimum 44x44px on mobile devices
+- **Hover/Focus**: Include both hover (desktop) and tap/focus (mobile) states
+- **Accessibility**: Ensure keyboard navigation works across all breakpoints
+
+### Documentation Requirements
+
+- **Responsive examples**: Show component usage at different breakpoints
+- **Breakpoint behavior**: Document how component changes at each breakpoint
+- **Props documentation**: Explain responsive variants and options
+
 ## Best Practices
 
 1. **Single Responsibility**: Each package should have a clear, single technical purpose
@@ -724,6 +806,7 @@ if ($this->app->runningInConsole()) {
 6. **Versioning**: Follow semantic versioning for releases
 7. **Dependencies**: Only depend on other packages, never on modules
 8. **Compatibility**: Maintain Laravel version compatibility
+9. **Responsive Design**: All UI components must be fully responsive and mobile-first
 
 ## Success Criteria
 
@@ -739,3 +822,9 @@ A FleksKit package is considered correctly implemented if:
 - [ ] Publishes necessary assets
 - [ ] Integrates well with other packages
 - [ ] Does not depend on modules
+- [ ] **UI components are fully responsive** (if package includes UI)
+- [ ] **Mobile-first approach** used in all component designs
+- [ ] **Responsive props** available for size/variant control
+- [ ] **Documentation includes** responsive behavior and breakpoint examples
+- [ ] **Components tested** at multiple viewport widths
+- [ ] **Touch-friendly** interactive elements (minimum 44x44px)

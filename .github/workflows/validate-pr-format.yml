@@ -11,7 +11,7 @@ permissions:
   pull-requests: write
 
 jobs:
-  alidate-pr-title:
+  validate-pr-title:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
