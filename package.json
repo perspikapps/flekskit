@@ -15,11 +15,11 @@
             "path": "@commitlint/cz-commitlint"
         }
     },
-    "dependencies": {},
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.7",
         "@tailwindcss/typography": "^0.5.10",
         "autoprefixer": "^10.4.16",
+        "devmoji": "^2.3.0",
         "laravel-vite-plugin": "^1.0",
         "lerna": "^8.1.9",
         "postcss": "^8.4.32",
