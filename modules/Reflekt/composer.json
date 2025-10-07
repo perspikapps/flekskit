@@ -1,0 +1,30 @@
+{
+    "name": "perspikapps/reflekt",
+    "description": "",
+    "authors": [
+        {
+            "name": "github.com/tomgrv",
+            "email": "1809566+tomgrv@users.noreply.github.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Reflekt\\": "app/",
+            "Modules\\Reflekt\\Database\\Factories\\": "database/factories/",
+            "Modules\\Reflekt\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Reflekt\\Tests\\": "tests/"
+        }
+    }
+}
