@@ -28,7 +28,7 @@ jobs:
         run: |
           PR_TITLE="${{ github.event.pull_request.title }}"
           # Use devmoji to check if the PR title has an emoji
-          FORMATTED_TITLE=$(echo "$PR_TITLE" | npx --yes devmoji --text "$(cat)")
+          FORMATTED_TITLE=$(npx --yes devmoji --text "$PR_TITLE")
           
           # If devmoji added an emoji, it means the original didn't have one
           if [ "$PR_TITLE" != "$FORMATTED_TITLE" ]; then
