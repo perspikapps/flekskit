@@ -415,6 +415,62 @@ To create a new module:
 art module:make {ModuleName}
 ```
 
+## Responsive Design Requirements
+
+All module UIs **must be fully responsive** and follow these guidelines:
+
+### Mobile-First Design Approach
+
+- **Start with mobile** (320px minimum width) and progressively enhance for larger screens
+- Base styles apply to mobile, use breakpoint prefixes for larger screens
+- Use Tailwind's responsive breakpoints: `sm:` (640px), `md:` (768px), `lg:` (1024px), `xl:` (1280px), `2xl:` (1536px)
+
+### Layout Patterns
+
+- **Flexbox**: `flex flex-col md:flex-row` for responsive direction changes
+- **Grid**: `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3` for responsive columns
+- **Container**: Use `.container .mx-auto` with responsive padding: `px-4 md:px-6 lg:px-8`
+- **Spacing**: Scale spacing responsively: `py-8 md:py-12 lg:py-16`, `gap-4 md:gap-6 lg:gap-8`
+
+### Typography & Content
+
+- **Headings**: Scale text sizes: `text-2xl md:text-3xl lg:text-4xl xl:text-5xl`
+- **Body text**: Use `text-base md:text-lg` for better readability on larger screens
+- **Line length**: Constrain text width: `max-w-prose` or `max-w-2xl` for optimal reading
+- **Responsive utilities**: `whitespace-normal`, `break-words`, `overflow-hidden`
+
+### Components & Navigation
+
+- **Navigation**: Mobile hamburger menu, desktop horizontal menu with `hidden md:flex`
+- **Cards**: Stack on mobile, grid on desktop: `flex flex-col md:grid md:grid-cols-2`
+- **Buttons**: Full width on mobile: `w-full md:w-auto`
+- **Forms**: Vertical stacking on mobile, horizontal on desktop when appropriate
+
+### Images & Media
+
+- **Responsive images**: Always use `w-full h-auto` with appropriate aspect ratios
+- **Image containers**: Use `aspect-video`, `aspect-square` with responsive variants
+- **Icons**: Scale icon sizes: `w-6 h-6 md:w-8 md:h-8 lg:w-10 lg:h-10`
+
+### Interactive Elements
+
+- **Touch targets**: Minimum 44x44px on mobile (use `min-h-[44px] min-w-[44px]`)
+- **Hover states**: Use `hover:` for desktop, ensure tap states work on mobile
+- **Focus states**: Always include visible focus indicators for accessibility
+
+### Module-Specific CSS
+
+- **Media queries**: Include responsive adjustments in module CSS files
+- **Viewport considerations**: Test at 320px, 768px, 1024px, 1440px widths
+- **Content wrapper**: Use `.content-wrapper` with responsive min-height
+
+### Testing & Validation
+
+- **Browser DevTools**: Test responsive design in Chrome/Firefox DevTools
+- **Real devices**: Verify on actual mobile devices when possible
+- **Orientation**: Test both portrait and landscape orientations
+- **Edge cases**: Check overflow, scrolling, and text wrapping at various widths
+
 ## Best Practices
 
 1. **Separation of concerns**: Actions for business logic, controllers for orchestration
@@ -424,6 +480,7 @@ art module:make {ModuleName}
 5. **Migrations**: Always use table prefixes
 6. **Assets**: Independent Vite configuration per module
 7. **Localization**: Multi-language support via translation files
+8. **Responsive design**: All UIs must be fully responsive following mobile-first approach
 
 ## External Integrations
 
@@ -446,3 +503,9 @@ A FleksKit module is considered correctly implemented if:
 - [ ] Assets compilable via Vite
 - [ ] Complete PHPDoc documentation
 - [ ] Activation/deactivation functional
+- [ ] **All views are fully responsive** (mobile-first, tested at 320px, 768px, 1024px, 1440px)
+- [ ] **Responsive layouts** use flexbox/grid with breakpoint variants
+- [ ] **Touch targets** meet minimum 44x44px on mobile
+- [ ] **Navigation** adapts between mobile and desktop
+- [ ] **Images and media** scale appropriately with responsive utilities
+- [ ] **Typography** scales with viewport using responsive text classes
