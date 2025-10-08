@@ -2,5 +2,6 @@
     "Skedulr": true,
     "SynoPkgHub": true,
     "Taskadabra": false,
-    "Workflow": false
+    "Workflow": false,
+    "Katalog": true
 }

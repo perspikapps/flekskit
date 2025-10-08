@@ -1,0 +1,11 @@
+{
+    "name": "Katalog",
+    "alias": "katalog",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Katalog\\Providers\\KatalogServiceProvider"
+    ],
+    "files": []
+}
