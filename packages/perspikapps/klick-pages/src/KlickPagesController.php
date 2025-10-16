@@ -3,14 +3,18 @@
 namespace Perspikapps\KlickPages;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 
 class KlickPagesController
 {
     protected ?string $namespace = null;
 
-    public function __construct(?string $namespace = null)
+    protected string $modelClass;
+
+    public function __construct(?string $namespace = null, ?string $modelClass = null)
     {
         $this->namespace = $namespace;
+        $this->modelClass = $modelClass ?? config('pages.model', \Perspikapps\KlickPages\KlickPages::class);
     }
 
     public function view(string $page): View
@@ -26,7 +30,7 @@ class KlickPagesController
             return view($view);
         }
 
-        if ($model = config('pages.model')::find($page)) {
+        if ($model = $this->modelClass::find($page)) {
             if ($model->password) {
                 abort_unless(request()->query('password') === $model->password, 403);
             }
