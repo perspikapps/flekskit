@@ -43,6 +43,10 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Task forTeam(int $teamId)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Task forUser(int $userId)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Task unassigned()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Task accessibleToUser(\App\Models\User $user)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Task forUserTeams(\App\Models\User $user)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Task whereTaskableId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Task whereTaskableType($value)
  *
  * @mixin \Eloquent
  */

@@ -26,7 +26,9 @@ async function getConfig() {
         ],
         server: {
             hmr: {
-                host: process.env.VITE_HOST ? process.env.VITE_HOST : null,
+                host: process.env.VITE_HOST
+                    ? process.env.VITE_HOST
+                    : 'localhost',
                 clientPort: process.env.VITE_HOST ? 443 : null,
                 protocol: process.env.VITE_HOST ? 'wss' : null,
             },

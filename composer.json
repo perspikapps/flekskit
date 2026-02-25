@@ -29,7 +29,6 @@
         "owenvoke/blade-fontawesome": "^2.9.1",
         "perspikapps/filament-github-app": ">=1",
         "perspikapps/klick-deploy": "^1.0",
-        "perspikapps/klick-pages": ">=1",
         "perspikapps/klick-ui": ">=1",
         "perspikapps/laravel-envribbon": ">=1",
         "perspikapps/laravel-github-app": ">=0.1.1",
@@ -45,14 +44,15 @@
         "barryvdh/laravel-debugbar": "^3.15.4",
         "barryvdh/laravel-ide-helper": "^3.5.5",
         "fakerphp/faker": "^1.24.1",
-        "laravel/pint": "^1.25",
+        "laravel/boost": "^2.2",
+        "laravel/pint": "^1.27",
         "laravel/sail": "^1.43.1",
         "mockery/mockery": "^1.6.12",
-        "nunomaduro/collision": "^8.8",
-        "nunomaduro/phpinsights": "^2.13",
-        "pestphp/pest": "^4.1",
+        "nunomaduro/collision": "^8.9",
+        "nunomaduro/phpinsights": "^2.14",
+        "pestphp/pest": "^4.4",
         "pestphp/pest-plugin-arch": "^4.0",
-        "pestphp/pest-plugin-laravel": "^4.0"
+        "pestphp/pest-plugin-laravel": "^4.1"
     },
     "repositories": {
         "packages-perspikapps-local": {
@@ -133,7 +133,8 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
         "post-update-cmd": [
-            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+            "@php artisan boost:update --ansi"
         ],
         "req": [
             "@base require",
