@@ -43,7 +43,7 @@
                 <img class="object-cover object-center rounded" alt="hero" src="https://dummyimage.com/720x600">
             </div>
             <div
-                class="flex flex-col items-center text-center md:w-1/2 md:items-start md:pl-16 md:text-left lg:flex-grow lg:pl-24">
+                class="flex flex-col items-center text-center md:w-1/2 md:items-start md:pl-16 md:text-left lg:grow lg:pl-24">
                 <h1 class="mb-4 text-3xl font-medium text-gray-900 title-font sm:text-4xl">Stay tuned for product
                     updates!</h1>
                 <p class="mb-8 leading-relaxed">Stay up-to-date with the latest news and updates from us by
