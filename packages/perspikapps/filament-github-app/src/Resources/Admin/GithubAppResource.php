@@ -2,12 +2,20 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin;
 
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages\CreateGithubApp;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages\EditGithubApp;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages\ListGithubApps;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 
@@ -21,20 +29,20 @@ class GithubAppResource extends Resource
 {
     protected static ?string $model = GithubAppModel::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-square-2-stack';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-square-2-stack';
 
     protected static ?string $navigationLabel = 'GitHub Apps';
 
-    protected static ?string $navigationGroup = 'GitHub Integration';
+    protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
     protected static ?string $slug = 'github-apps';
 
     protected static bool $isScopedToTenant = false;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('name')->autofocus()->required(),
                 TextInput::make('client_id')
                     ->required()
@@ -65,34 +73,34 @@ class GithubAppResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('id')
+                TextColumn::make('id')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('client_id')
+                TextColumn::make('client_id')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\IconColumn::make('is_active')
+                IconColumn::make('is_active')
                     ->label('Active')
                     ->boolean()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('installs_count')
+                TextColumn::make('installs_count')
                     ->label('Installations')
                     ->counts('installs')
                     ->sortable(),
             ])
             ->filters([
-                Tables\Filters\TernaryFilter::make('is_active')
+                TernaryFilter::make('is_active')
                     ->label('Status')
                     ->placeholder('All')
                     ->trueLabel('Active')
                     ->falseLabel('Inactive'),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('authorize')
+            ->recordActions([
+                EditAction::make(),
+                Action::make('authorize')
                     ->url(fn (GithubAppModel $record) => GithubApp::getAuthorizationUrl($record->id))
                     ->openUrlInNewTab()
                     ->icon('heroicon-o-check')
@@ -100,9 +108,9 @@ class GithubAppResource extends Resource
                     ->requiresConfirmation()
                     ->label('Authorize'),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -117,9 +125,9 @@ class GithubAppResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListGithubApps::route('/'),
-            'create' => Pages\CreateGithubApp::route('/create'),
-            'edit' => Pages\EditGithubApp::route('/{record}/edit'),
+            'index' => ListGithubApps::route('/'),
+            'create' => CreateGithubApp::route('/create'),
+            'edit' => EditGithubApp::route('/{record}/edit'),
         ];
     }
 

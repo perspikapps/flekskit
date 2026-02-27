@@ -2,6 +2,8 @@
 
 namespace Deployer;
 
+use RuntimeException;
+
 // Load cryptographic helper functions for encryption/decryption tasks.
 require_once __DIR__.'/../crypto.php';
 
@@ -20,7 +22,7 @@ task('platform:encrypt', function () {
     $data = ask('Value to encrypt: ');
     if (empty($data)) {
         // Log and throw if no value is provided
-        throw new \RuntimeException('No value provided. Please provide a value to encrypt.');
+        throw new RuntimeException('No value provided. Please provide a value to encrypt.');
     }
 
     // Encrypt the variable with the server public key
@@ -33,7 +35,7 @@ task('platform:encrypt', function () {
     $decrypted = decrypt($encrypted);
     if ($decrypted != $data) {
         // Log and throw if verification fails
-        throw new \RuntimeException('Verification failed. The encrypted variable does not match the original value.');
+        throw new RuntimeException('Verification failed. The encrypted variable does not match the original value.');
     }
 
     info('Variable successfully encrypted and verified.');

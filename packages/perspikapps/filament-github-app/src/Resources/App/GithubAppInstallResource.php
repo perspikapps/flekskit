@@ -2,6 +2,7 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\App;
 
+use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
@@ -20,7 +21,7 @@ class GithubAppInstallResource extends GithubAppInstallAdminResource
      */
     public static function getEloquentQuery(): Builder
     {
-        $tenant = \Filament\Facades\Filament::getTenant();
+        $tenant = Filament::getTenant();
 
         if (! $tenant) {
             return parent::getEloquentQuery()->whereRaw('1 = 0'); // Return empty if no tenant
@@ -36,7 +37,7 @@ class GithubAppInstallResource extends GithubAppInstallAdminResource
      */
     public static function canCreate(): bool
     {
-        $tenant = \Filament\Facades\Filament::getTenant();
+        $tenant = Filament::getTenant();
         $user = Auth::user();
 
         return $tenant && $user && $tenant->owner()->is($user);
@@ -47,7 +48,7 @@ class GithubAppInstallResource extends GithubAppInstallAdminResource
      */
     public static function canEdit($record): bool
     {
-        $tenant = \Filament\Facades\Filament::getTenant();
+        $tenant = Filament::getTenant();
         $user = Auth::user();
 
         return $tenant && $user && $tenant->owner()->is($user);
@@ -58,7 +59,7 @@ class GithubAppInstallResource extends GithubAppInstallAdminResource
      */
     public static function canDelete($record): bool
     {
-        $tenant = \Filament\Facades\Filament::getTenant();
+        $tenant = Filament::getTenant();
         $user = Auth::user();
 
         return $tenant && $user && $tenant->owner()->is($user);

@@ -2,6 +2,7 @@
 
 namespace Modules\SynoPkgHub\Providers;
 
+use Config;
 use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentColor;
 use Illuminate\Support\Facades\Blade;
@@ -43,7 +44,7 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
     public function bootingPackage()
     {
         // Define Blade Component Namespace
-        $ns = \Config::get('modules.namespace');
+        $ns = Config::get('modules.namespace');
         Blade::componentNamespace($ns.'\\'.$this->moduleName.'\\View\\Components', $this->moduleNameLower);
     }
 

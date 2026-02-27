@@ -2,14 +2,25 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin;
 
+use Exception;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages\CreateGithubAppVisibility;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages\EditGithubAppVisibility;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages\ListGithubAppVisibilities;
 use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 
 /**
@@ -23,20 +34,20 @@ class GithubAppVisibilityResource extends Resource
 {
     protected static ?string $model = GithubAppVisibility::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-eye';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-eye';
 
     protected static ?string $navigationLabel = 'App Visibility';
 
-    protected static ?string $navigationGroup = 'GitHub Integration';
+    protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
     protected static ?string $slug = 'github-app-visibility';
 
     protected static bool $isScopedToTenant = false;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Select::make('github_app_id')
                     ->label('GitHub App')
                     ->relationship('githubApp', 'name')
@@ -77,19 +88,19 @@ class GithubAppVisibilityResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('githubApp.name')
+                TextColumn::make('githubApp.name')
                     ->label('GitHub App')
                     ->searchable()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('module_name')
+                TextColumn::make('module_name')
                     ->label('Module')
                     ->searchable()
                     ->sortable()
                     ->badge()
                     ->color('info'),
 
-                Tables\Columns\TextColumn::make('related_type_display')
+                TextColumn::make('related_type_display')
                     ->label('Related Type')
                     ->getStateUsing(function () {
                         return config('github-app.visibility.related_type', 'team');
@@ -97,12 +108,12 @@ class GithubAppVisibilityResource extends Resource
                     ->badge()
                     ->color('warning'),
 
-                Tables\Columns\TextColumn::make('related_key')
+                TextColumn::make('related_key')
                     ->label('Related Key')
                     ->searchable()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('related_entity_name')
+                TextColumn::make('related_entity_name')
                     ->label('Entity Name')
                     ->getStateUsing(function ($record) {
                         $relatedModel = config('github-app.visibility.related_model');
@@ -116,32 +127,32 @@ class GithubAppVisibilityResource extends Resource
                             $entity = $relatedModel::where($keyField, $record->related_key)->first();
 
                             return $entity?->name ?? $record->related_key;
-                        } catch (\Exception $e) {
+                        } catch (Exception $e) {
                             return $record->related_key;
                         }
                     })
                     ->searchable(),
 
-                Tables\Columns\IconColumn::make('is_enabled')
+                IconColumn::make('is_enabled')
                     ->label('Enabled')
                     ->boolean()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Created')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('github_app_id')
+                SelectFilter::make('github_app_id')
                     ->label('GitHub App')
                     ->relationship('githubApp', 'name')
                     ->searchable()
                     ->preload(),
 
-                Tables\Filters\Filter::make('module_name')
-                    ->form([
+                Filter::make('module_name')
+                    ->schema([
                         TextInput::make('module_name')->label('Module Name'),
                     ])
                     ->query(function ($query, array $data) {
@@ -151,8 +162,8 @@ class GithubAppVisibilityResource extends Resource
                         );
                     }),
 
-                Tables\Filters\Filter::make('related_key')
-                    ->form([
+                Filter::make('related_key')
+                    ->schema([
                         TextInput::make('related_key')->label('Related Key'),
                     ])
                     ->query(function ($query, array $data) {
@@ -162,19 +173,19 @@ class GithubAppVisibilityResource extends Resource
                         );
                     }),
 
-                Tables\Filters\TernaryFilter::make('is_enabled')
+                TernaryFilter::make('is_enabled')
                     ->label('Status')
                     ->placeholder('All')
                     ->trueLabel('Enabled')
                     ->falseLabel('Disabled'),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('created_at', 'desc');
@@ -190,9 +201,9 @@ class GithubAppVisibilityResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListGithubAppVisibilities::route('/'),
-            'create' => Pages\CreateGithubAppVisibility::route('/create'),
-            'edit' => Pages\EditGithubAppVisibility::route('/{record}/edit'),
+            'index' => ListGithubAppVisibilities::route('/'),
+            'create' => CreateGithubAppVisibility::route('/create'),
+            'edit' => EditGithubAppVisibility::route('/{record}/edit'),
         ];
     }
 

@@ -2,7 +2,12 @@
 
 namespace Modules\SynoPkgHub\Models;
 
+use Exception;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\UploadedFile;
 
 /**
  * Class Build
@@ -38,7 +43,7 @@ class Build extends Model
     /**
      * Get the version associated with the build.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function version()
     {
@@ -48,7 +53,7 @@ class Build extends Model
     /**
      * Get the firmware associated with the build.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function firmware()
     {
@@ -58,7 +63,7 @@ class Build extends Model
     /**
      * Get the downloads associated with the build.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function downloads()
     {
@@ -68,7 +73,7 @@ class Build extends Model
     /**
      * Get the architectures associated with the build.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * @return BelongsToMany
      */
     public function architectures()
     {
@@ -100,7 +105,7 @@ class Build extends Model
     /**
      * Save the build file.
      *
-     * @param  \Illuminate\Http\UploadedFile  $file
+     * @param  UploadedFile  $file
      * @return void
      */
     public function saveFile($file)
@@ -113,18 +118,18 @@ class Build extends Model
      *
      * @return string
      *
-     * @throws \Exception
+     * @throws Exception
      */
     public function calculateMd5()
     {
         if (! $this->path) {
-            throw new \Exception('Path cannot be empty.');
+            throw new Exception('Path cannot be empty.');
         }
 
         $filePath = storage_path('app/spk/'.$this->path);
 
         if (! file_exists($filePath)) {
-            throw new \Exception("File not found at path: $filePath");
+            throw new Exception("File not found at path: $filePath");
         }
 
         return md5_file($filePath);

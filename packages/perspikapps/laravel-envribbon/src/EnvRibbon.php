@@ -3,6 +3,7 @@
 namespace Perspikapps\LaravelEnvRibbon;
 
 use AvtoDev\AppVersion\AppVersionManager;
+use Illuminate\Foundation\Application;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -13,7 +14,7 @@ class EnvRibbon
     /**
      * The Laravel application instance.
      *
-     * @var \Illuminate\Foundation\Application
+     * @var Application
      */
     protected $app;
 
@@ -33,7 +34,7 @@ class EnvRibbon
     protected $visible = null;
 
     /**
-     * @param  \Illuminate\Foundation\Application  $app
+     * @param  Application  $app
      */
     public function __construct($app, AppVersionManager $appversion)
     {
@@ -58,7 +59,7 @@ class EnvRibbon
     /**
      * Modify the response and inject the ribbon (or data in headers).
      *
-     * @return \Symfony\Component\HttpFoundation\Response
+     * @return Response
      */
     public function modifyResponse(Request $request, Response $response)
     {

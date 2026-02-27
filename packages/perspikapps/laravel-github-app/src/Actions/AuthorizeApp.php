@@ -10,6 +10,8 @@ namespace Perspikapps\LaravelGithubApp\Actions;
 
 use App\Models\User;
 use Exception;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
@@ -23,7 +25,7 @@ class AuthorizeApp
      * @param  string  $state  Registration token from OAuth callback
      * @param  int|null  $userId
      *
-     * @throws \Exception
+     * @throws Exception
      */
     public function handle(string $code, string $state, User $user, array $metadata = []): void
     {
@@ -42,14 +44,14 @@ class AuthorizeApp
         }
 
         // Exchange code for access token
-        $response = \Illuminate\Support\Facades\Http::asForm()->post(config('github-app.oauth.token_url'), [
+        $response = Http::asForm()->post(config('github-app.oauth.token_url'), [
             'client_id' => $app->client_id,
             'client_secret' => $app->getClientSecretDecrypted(),
             'code' => $code,
         ]);
 
         if (! $response->successful()) {
-            \Illuminate\Support\Facades\Log::error('GitHub OAuth token exchange failed', [
+            Log::error('GitHub OAuth token exchange failed', [
                 'app_id' => $appId,
                 'status' => $response->status(),
                 'response' => $response->body(),
@@ -62,7 +64,7 @@ class AuthorizeApp
         parse_str($response->body(), $tokenData);
 
         if (! isset($tokenData['access_token'])) {
-            \Illuminate\Support\Facades\Log::error('GitHub OAuth token exchange failed - no access token in response', [
+            Log::error('GitHub OAuth token exchange failed - no access token in response', [
                 'app_id' => $appId,
                 'response' => $tokenData,
             ]);
@@ -70,11 +72,11 @@ class AuthorizeApp
         }
 
         // Get installation details from GitHub
-        $userResponse = \Illuminate\Support\Facades\Http::withToken($tokenData['access_token'])
+        $userResponse = Http::withToken($tokenData['access_token'])
             ->get('https://api.github.com/user');
 
         if (! $userResponse->successful()) {
-            \Illuminate\Support\Facades\Log::error('Failed to fetch GitHub user data', [
+            Log::error('Failed to fetch GitHub user data', [
                 'app_id' => $appId,
                 'status' => $userResponse->status(),
                 'response' => $userResponse->body(),

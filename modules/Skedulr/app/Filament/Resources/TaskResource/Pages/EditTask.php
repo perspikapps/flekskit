@@ -2,7 +2,9 @@
 
 namespace Modules\Skedulr\Filament\Resources\TaskResource\Pages;
 
-use Filament\Actions;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 use Modules\Skedulr\Filament\Resources\TaskResource;
 
@@ -18,10 +20,10 @@ class EditTask extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\ViewAction::make(),
-            Actions\DeleteAction::make(),
+            ViewAction::make(),
+            DeleteAction::make(),
 
-            Actions\Action::make('mark_completed')
+            Action::make('mark_completed')
                 ->label('Mark Completed')
                 ->icon('heroicon-o-check-circle')
                 ->color('success')

@@ -1,16 +1,6 @@
 /** @format */
 
-@import 'tailwindcss';
+/** Used by Filament panels **/
 
-@theme {
-    --color-primary-50: rgb(var(--primary-50, 238, 242, 255));
-    --color-primary-100: rgb(var(--primary-100, 224, 231, 255));
-    --color-primary-200: rgb(var(--primary-200, 199, 210, 254));
-    --color-primary-300: rgb(var(--primary-300, 165, 180, 252));
-    --color-primary-400: rgb(var(--primary-400, 129, 140, 248));
-    --color-primary-500: rgb(var(--primary-500, 99, 102, 241));
-    --color-primary-600: rgb(var(--primary-600, 79, 70, 229));
-    --color-primary-700: rgb(var(--primary-700, 67, 56, 202));
-    --color-primary-800: rgb(var(--primary-800, 55, 48, 163));
-    --color-primary-900: rgb(var(--primary-900, 49, 46, 129));
-}
+@import 'tailwindcss';
+@import '/vendor/filament/filament/resources/css/theme.css';

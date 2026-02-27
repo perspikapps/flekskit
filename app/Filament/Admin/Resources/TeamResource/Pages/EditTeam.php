@@ -4,7 +4,11 @@ namespace App\Filament\Admin\Resources\TeamResource\Pages;
 
 use App\Filament\Admin\Resources\TeamResource;
 use Filament\Actions;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Edit Team Page for Team Resource
@@ -30,11 +34,11 @@ class EditTeam extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\ViewAction::make()
+            ViewAction::make()
                 ->label('View Team')
                 ->icon('heroicon-o-eye'),
 
-            Actions\Action::make('view_members')
+            Action::make('view_members')
                 ->label('View Members')
                 ->icon('heroicon-o-users')
                 ->color('info')
@@ -42,13 +46,13 @@ class EditTeam extends EditRecord
                 ->modalDescription('Team members and their roles')
                 ->modalContent(fn () => view('filament.admin.teams.members-modal', ['team' => $this->getRecord()]))
                 ->modalFooterActions([
-                    Actions\Action::make('close')
+                    Action::make('close')
                         ->label('Close')
                         ->color('gray')
                         ->close(),
                 ]),
 
-            Actions\DeleteAction::make()
+            DeleteAction::make()
                 ->label('Delete Team')
                 ->icon('heroicon-o-trash')
                 ->requiresConfirmation()
@@ -67,7 +71,7 @@ class EditTeam extends EditRecord
     /**
      * Handle the record update.
      */
-    protected function handleRecordUpdate(\Illuminate\Database\Eloquent\Model $record, array $data): \Illuminate\Database\Eloquent\Model
+    protected function handleRecordUpdate(Model $record, array $data): Model
     {
         // Update basic team information
         $record->update([

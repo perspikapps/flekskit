@@ -4,6 +4,9 @@ namespace App\Filament\Admin\Resources\TeamResource\Pages;
 
 use App\Filament\Admin\Resources\TeamResource;
 use Filament\Actions;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 /**
@@ -30,11 +33,11 @@ class ViewTeam extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\EditAction::make()
+            EditAction::make()
                 ->label('Edit Team')
                 ->icon('heroicon-o-pencil'),
 
-            Actions\Action::make('view_members')
+            Action::make('view_members')
                 ->label('View Members')
                 ->icon('heroicon-o-users')
                 ->color('info')
@@ -42,13 +45,13 @@ class ViewTeam extends ViewRecord
                 ->modalDescription('Team members and their roles')
                 ->modalContent(fn () => view('filament.admin.teams.members-modal', ['team' => $this->getRecord()]))
                 ->modalFooterActions([
-                    Actions\Action::make('close')
+                    Action::make('close')
                         ->label('Close')
                         ->color('gray')
                         ->close(),
                 ]),
 
-            Actions\DeleteAction::make()
+            DeleteAction::make()
                 ->label('Delete Team')
                 ->icon('heroicon-o-trash')
                 ->requiresConfirmation()

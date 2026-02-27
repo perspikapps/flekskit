@@ -13,7 +13,7 @@ use Filament\Widgets\Widget;
  */
 class MyTasksWidget extends Widget
 {
-    protected static string $view = 'filament.widgets.disabled';
+    protected string $view = 'filament.widgets.disabled';
 
     protected static bool $isLazy = false;
 

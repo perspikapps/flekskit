@@ -11,7 +11,7 @@ use Filament\Clusters\Cluster;
  */
 class Skedulr extends Cluster
 {
-    protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
     protected static ?string $navigationLabel = 'Skedulr';
 

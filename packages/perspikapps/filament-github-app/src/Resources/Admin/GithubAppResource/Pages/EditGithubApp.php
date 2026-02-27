@@ -2,7 +2,7 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages;
 
-use Filament\Actions;
+use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
 
@@ -13,7 +13,7 @@ class EditGithubApp extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

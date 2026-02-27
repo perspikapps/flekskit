@@ -2,6 +2,7 @@
 
 namespace Perspikapps\LaravelGithubApp\Tests;
 
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Orchestra\Testbench\TestCase;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
@@ -25,7 +26,7 @@ class GithubAppTest extends TestCase
     /**
      * Get package providers.
      *
-     * @param  \Illuminate\Foundation\Application  $app
+     * @param  Application  $app
      * @return array<int, string>
      */
     protected function getPackageProviders($app)

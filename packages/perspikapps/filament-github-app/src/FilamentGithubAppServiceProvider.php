@@ -2,6 +2,8 @@
 
 namespace Perspikapps\FilamentGithubApp;
 
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -15,8 +17,8 @@ class FilamentGithubAppServiceProvider extends PackageServiceProvider
     public static string $name = 'filament-github-app';
 
     protected array $resources = [
-        Resources\Admin\GithubAppResource::class,
-        Resources\Admin\GithubAppInstallResource::class,
+        GithubAppResource::class,
+        GithubAppInstallResource::class,
         Resources\App\GithubAppInstallResource::class,
     ];
 

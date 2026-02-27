@@ -2,6 +2,7 @@
 
 namespace Modules\SynoPkgHub\Http\Controllers;
 
+use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -81,9 +82,9 @@ class GithubAppController
                 return Redirect::route('filament.app.sph.pages.register-app', ['tenant' => $tenantId])
                     ->with('success', 'GitHub App authorized successfully!');
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             // Log the error
-            \Illuminate\Support\Facades\Log::error('GitHub authorization failed', [
+            Log::error('GitHub authorization failed', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);

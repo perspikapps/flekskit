@@ -22,14 +22,14 @@ fs.readdirSync(modulesDir).forEach((module) => {
 export default {
     presets: [preset],
     content: [
-        './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
+        './vendor/laravel/framework/src/**/resources/views/*.blade.php',
         './vendor/laravel/jetstream/**/*.blade.php',
         './storage/framework/views/*.php',
         './resources/views/**/*.blade.php',
-        './app/Filament/**/*.php',
-        './resources/views/filament/**/*.blade.php',
+        './app/**/*.blade.php',
         './vendor/filament/**/*.blade.php',
         './modules/**/*.blade.php',
+        './packages/**/*.blade.php',
     ],
     plugins: [
         ...modulesPlugins

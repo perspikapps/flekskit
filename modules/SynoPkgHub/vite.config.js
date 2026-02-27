@@ -23,6 +23,7 @@ export default defineConfig({
             buildDirectory: 'build-synopghub',
             input: [
                 __dirname + '/resources/assets/sass/app.scss',
+                __dirname + '/resources/assets/css/app.css',
                 __dirname + '/resources/assets/js/app.js',
             ],
             refresh: [
@@ -59,6 +60,7 @@ function getFilePaths(dir) {
 }
 
 const assetsDir = join(__dirname, 'resources/assets')
-const standaloneCssPaths = ['modules/SynoPkgHub/resources/assets/css/app.css']
 
-export const paths = [...getFilePaths(assetsDir), ...standaloneCssPaths]
+console.log(getFilePaths(assetsDir))
+
+export const paths = [...getFilePaths(assetsDir)]

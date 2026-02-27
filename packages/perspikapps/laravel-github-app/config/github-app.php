@@ -1,9 +1,10 @@
 <?php
 
+use App\Models\Team;
+
 /**
  * Laravel GitHub App configuration
  */
-
 return [
     /*
     |--------------------------------------------------------------------------
@@ -99,5 +100,5 @@ return [
     | You can override this to use a different model if needed.
     | Use null to disable multi-tenancy.
     */
-    'tenant_model' => App\Models\Team::class,
+    'tenant_model' => Team::class,
 ];

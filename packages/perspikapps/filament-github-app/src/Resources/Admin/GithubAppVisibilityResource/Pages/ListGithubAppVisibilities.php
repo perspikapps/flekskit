@@ -2,6 +2,7 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages;
 
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource;
 
@@ -12,7 +13,7 @@ class ListGithubAppVisibilities extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            \Filament\Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

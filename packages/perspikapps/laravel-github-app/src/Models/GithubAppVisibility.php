@@ -9,6 +9,8 @@
 
 namespace Perspikapps\LaravelGithubApp\Models;
 
+use App\Models\Team;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -63,7 +65,7 @@ class GithubAppVisibility extends Model
      */
     public function tenant(): BelongsTo
     {
-        $tenantModel = config('filament-github-app.tenant_model', config('github-app.tenant_model', \App\Models\Team::class));
+        $tenantModel = config('filament-github-app.tenant_model', config('github-app.tenant_model', Team::class));
 
         return $this->belongsTo($tenantModel, 'tenant_id');
     }
@@ -83,7 +85,7 @@ class GithubAppVisibility extends Model
     /**
      * Get all GitHub Apps visible to a tenant for a specific module.
      *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return Collection
      */
     public static function getVisibleAppsForTenant(string $moduleName, ?int $tenantId = null)
     {

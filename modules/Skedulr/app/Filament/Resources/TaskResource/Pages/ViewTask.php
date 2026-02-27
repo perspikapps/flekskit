@@ -2,12 +2,14 @@
 
 namespace Modules\Skedulr\Filament\Resources\TaskResource\Pages;
 
-use Filament\Actions;
-use Filament\Infolists\Components\Grid;
-use Filament\Infolists\Components\Section;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Infolists\Infolist;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Modules\Skedulr\Filament\Resources\TaskResource;
 
 /**
@@ -22,10 +24,10 @@ class ViewTask extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\EditAction::make(),
-            Actions\DeleteAction::make(),
+            EditAction::make(),
+            DeleteAction::make(),
 
-            Actions\Action::make('mark_completed')
+            Action::make('mark_completed')
                 ->label('Mark Completed')
                 ->icon('heroicon-o-check-circle')
                 ->color('success')
@@ -35,7 +37,7 @@ class ViewTask extends ViewRecord
                 })
                 ->requiresConfirmation(),
 
-            Actions\Action::make('duplicate')
+            Action::make('duplicate')
                 ->label('Duplicate Task')
                 ->icon('heroicon-o-document-duplicate')
                 ->color('gray')
@@ -48,7 +50,7 @@ class ViewTask extends ViewRecord
         ];
     }
 
-    public function infolist(Infolist $infolist): Infolist
+    public function infolist(Schema $schema): Schema
     {
         return $infolist
             ->schema([

@@ -2,6 +2,7 @@
 
 namespace Perspikapps\LaravelGithubApp\Actions;
 
+use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Config;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
@@ -54,7 +55,7 @@ class SyncGithubAppConfig
                 } elseif ($result['action'] === 'updated') {
                     $results['updated']++;
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $results['errors']++;
                 $results['apps'][] = [
                     'key' => $appKey,
@@ -84,7 +85,7 @@ class SyncGithubAppConfig
      * @param  Command|null  $command  Optional command instance for output
      * @return array Result of the sync operation
      *
-     * @throws \Exception If validation fails
+     * @throws Exception If validation fails
      */
     private function syncAppConfig(string $appKey, array $appConfig, ?Command $command = null): array
     {
@@ -92,12 +93,12 @@ class SyncGithubAppConfig
 
         // Validate required configuration
         if (! $this->validateAppConfig($appConfig, $appKey, $command)) {
-            throw new \Exception("Invalid configuration for app '{$appKey}'");
+            throw new Exception("Invalid configuration for app '{$appKey}'");
         }
 
         // client_id is required for all operations
         if (! isset($appConfig['client_id'])) {
-            throw new \Exception("Cannot sync app '{$appKey}': client_id is required");
+            throw new Exception("Cannot sync app '{$appKey}': client_id is required");
         }
 
         $existingApp = GithubApp::where('client_id', $appConfig['client_id'])->first();

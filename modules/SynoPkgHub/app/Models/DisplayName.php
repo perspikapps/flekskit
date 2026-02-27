@@ -3,6 +3,7 @@
 namespace Modules\SynoPkgHub\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Class DisplayName
@@ -32,7 +33,7 @@ class DisplayName extends Model
     /**
      * Get the language associated with the display name.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function language()
     {

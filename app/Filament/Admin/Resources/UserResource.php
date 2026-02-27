@@ -3,12 +3,34 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\UserResource\Pages;
+use App\Filament\Admin\Resources\UserResource\Pages\CreateUser;
+use App\Filament\Admin\Resources\UserResource\Pages\EditUser;
+use App\Filament\Admin\Resources\UserResource\Pages\ListUsers;
+use App\Filament\Admin\Resources\UserResource\Pages\ViewUser;
 use App\Models\Team;
 use App\Models\User;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -37,12 +59,12 @@ class UserResource extends Resource
      * Using a user-related icon to provide clear visual identification
      * in the admin panel navigation.
      */
-    protected static ?string $navigationIcon = 'heroicon-o-users';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
     /**
      * The navigation group for organizing resources.
      */
-    protected static ?string $navigationGroup = null;
+    protected static string|\UnitEnum|null $navigationGroup = null;
 
     /**
      * The navigation sort order.
@@ -76,22 +98,22 @@ class UserResource extends Resource
      * This form follows Laravel and Filament best practices by providing
      * clear field definitions, validation rules, and proper relationships.
      */
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
 
-        return $form
-            ->schema([
-                Forms\Components\Section::make('User Information')
+        return $schema
+            ->components([
+                Section::make('User Information')
                     ->description('Basic user profile information')
                     ->schema([
-                        Forms\Components\TextInput::make('name')
+                        TextInput::make('name')
                             ->label('Full Name')
                             ->required()
                             ->maxLength(255)
                             ->placeholder('Enter full name')
                             ->helperText('The user\'s full name as it will appear throughout the system'),
 
-                        Forms\Components\TextInput::make('email')
+                        TextInput::make('email')
                             ->label('Email Address')
                             ->email()
                             ->required()
@@ -100,7 +122,7 @@ class UserResource extends Resource
                             ->placeholder('user@example.com')
                             ->helperText('A valid email address that will be used for login and notifications'),
 
-                        Forms\Components\DateTimePicker::make('email_verified_at')
+                        DateTimePicker::make('email_verified_at')
                             ->label('Email Verified At')
                             ->placeholder('Select date and time')
                             ->helperText('When the user\'s email was verified (leave empty for unverified)')
@@ -108,10 +130,10 @@ class UserResource extends Resource
                     ])
                     ->columns(2),
 
-                Forms\Components\Section::make('Authentication')
+                Section::make('Authentication')
                     ->description('Password and security settings')
                     ->schema([
-                        Forms\Components\TextInput::make('password')
+                        TextInput::make('password')
                             ->label('Password')
                             ->password()
                             ->required(fn (string $context): bool => $context === 'create')
@@ -120,7 +142,7 @@ class UserResource extends Resource
                             ->placeholder('Enter secure password')
                             ->helperText('Minimum 8 characters recommended. Leave empty to keep current password when editing.'),
 
-                        Forms\Components\DateTimePicker::make('two_factor_confirmed_at')
+                        DateTimePicker::make('two_factor_confirmed_at')
                             ->label('Two Factor Confirmed At')
                             ->placeholder('Select date and time')
                             ->helperText('When two-factor authentication was confirmed (leave empty if not enabled)')
@@ -128,15 +150,15 @@ class UserResource extends Resource
                     ])
                     ->columns(2),
 
-                Forms\Components\Section::make('Team Assignments')
+                Section::make('Team Assignments')
                     ->description('Manage user team memberships and current team')
                     ->schema([
-                        Forms\Components\Select::make('teams')
+                        Select::make('teams')
                             ->label('Team Memberships')
                             ->relationship('teams', 'name')
                             ->multiple()
                             ->options(function () {
-                                $currentTeam = \Filament\Facades\Filament::getTenant();
+                                $currentTeam = Filament::getTenant();
                                 if ($currentTeam) {
                                     return [$currentTeam->id => $currentTeam->name];
                                 }
@@ -144,41 +166,41 @@ class UserResource extends Resource
                                 return Team::all()->pluck('name', 'id');
                             })
                             ->default(function () {
-                                $currentTeam = \Filament\Facades\Filament::getTenant();
+                                $currentTeam = Filament::getTenant();
 
                                 return $currentTeam ? [$currentTeam->id] : [];
                             })
                             ->live()
                             ->required()
                             ->helperText('Teams this user belongs to')
-                            ->afterStateUpdated(function (Forms\Set $set, $state) {
+                            ->afterStateUpdated(function (Set $set, $state) {
                                 $set('current_team_id', $state[0] ?? null);
                             }),
-                        Forms\Components\Select::make('current_team_id')
+                        Select::make('current_team_id')
                             ->label('Current Team')
-                            ->relationship('teams', 'name', modifyQueryUsing: function (Builder $query, Forms\Get $get) {
+                            ->relationship('teams', 'name', modifyQueryUsing: function (Builder $query, Get $get) {
                                 $teams = $get('teams');
 
                                 return empty($teams) ? $query : $query->whereIn('team_id', $get('teams'));
                             })
                             ->default(function () {
-                                $currentTeam = \Filament\Facades\Filament::getTenant();
+                                $currentTeam = Filament::getTenant();
 
                                 return $currentTeam?->id;
                             })
                             ->required()
-                            ->placeholder(fn (Forms\Get $get): string => empty($get('teams')) ? 'First select teams' : 'Select current team')
+                            ->placeholder(fn (Get $get): string => empty($get('teams')) ? 'First select teams' : 'Select current team')
                             ->helperText('The team that is currently active for this user (must be one of the selected teams)')
-                            ->disabled(fn (Forms\Get $get) => empty($get('teams')))
+                            ->disabled(fn (Get $get) => empty($get('teams')))
 
                             ->live(),
                     ])
                     ->columns(2),
 
-                Forms\Components\Section::make('Roles and Permissions')
+                Section::make('Roles and Permissions')
                     ->description('Assign roles and permissions to the user')
                     ->schema([
-                        Forms\Components\CheckboxList::make('roles')
+                        CheckboxList::make('roles')
                             ->relationship(name: 'roles', titleAttribute: 'name')
                             ->saveRelationshipsUsing(function (Model $record, $state) {
                                 $record->roles()->syncWithPivotValues($state, [config('permission.column_names.team_foreign_key') => getPermissionsTeamId()]);
@@ -202,25 +224,25 @@ class UserResource extends Resource
 
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('profile_photo_url')
+                ImageColumn::make('profile_photo_url')
                     ->label('Photo')
                     ->circular()
                     ->defaultImageUrl(function ($record) {
                         return 'https://ui-avatars.com/api/?name='.urlencode($record->name).'&color=7F9CF5&background=EBF4FF';
                     }),
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Name')
                     ->searchable()
                     ->sortable()
                     ->weight('bold'),
-                Tables\Columns\TextColumn::make('email')
+                TextColumn::make('email')
                     ->label('Email')
                     ->searchable()
                     ->sortable()
                     ->copyable()
                     ->copyMessage('Email address copied')
                     ->icon('heroicon-m-envelope'),
-                Tables\Columns\IconColumn::make('email_verified_at')
+                IconColumn::make('email_verified_at')
                     ->label('Verified')
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
@@ -232,7 +254,7 @@ class UserResource extends Resource
                             ? 'Verified on '.$record->email_verified_at->format('M j, Y')
                             : 'Email not verified';
                     }),
-                Tables\Columns\TextColumn::make('currentTeam.name')
+                TextColumn::make('currentTeam.name')
                     ->label('Current Team')
                     ->sortable()
                     ->searchable()
@@ -240,7 +262,7 @@ class UserResource extends Resource
                     ->color('primary')
                     ->default('No team')
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('teams')
+                TextColumn::make('teams')
                     ->label('Teams')
                     ->badge()
                     ->separator(',')
@@ -251,13 +273,13 @@ class UserResource extends Resource
 
                         return count($teams) > 3 ? implode(', ', $teams) : null;
                     }),
-                Tables\Columns\TextColumn::make('tasks_count')
+                TextColumn::make('tasks_count')
                     ->label('Tasks')
                     ->counts('tasks')
                     ->sortable()
                     ->badge()
                     ->color('info'),
-                Tables\Columns\IconColumn::make('two_factor_confirmed_at')
+                IconColumn::make('two_factor_confirmed_at')
                     ->label('2FA')
                     ->boolean()
                     ->trueIcon('heroicon-o-shield-check')
@@ -269,19 +291,19 @@ class UserResource extends Resource
                             ? 'Two-factor authentication enabled'
                             : 'Two-factor authentication disabled';
                     }),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Created')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->label('Updated')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\TernaryFilter::make('email_verified_at')
+                TernaryFilter::make('email_verified_at')
                     ->label('Email Verified')
                     ->placeholder('All users')
                     ->trueLabel('Verified users')
@@ -290,7 +312,7 @@ class UserResource extends Resource
                         true: fn (Builder $query) => $query->whereNotNull('email_verified_at'),
                         false: fn (Builder $query) => $query->whereNull('email_verified_at'),
                     ),
-                Tables\Filters\TernaryFilter::make('two_factor_confirmed_at')
+                TernaryFilter::make('two_factor_confirmed_at')
                     ->label('Two Factor Auth')
                     ->placeholder('All users')
                     ->trueLabel('2FA Enabled')
@@ -299,12 +321,12 @@ class UserResource extends Resource
                         true: fn (Builder $query) => $query->whereNotNull('two_factor_confirmed_at'),
                         false: fn (Builder $query) => $query->whereNull('two_factor_confirmed_at'),
                     ),
-                Tables\Filters\Filter::make('created_at')
-                    ->form([
-                        Forms\Components\DatePicker::make('created_from')
+                Filter::make('created_at')
+                    ->schema([
+                        DatePicker::make('created_from')
                             ->label('Created from')
                             ->placeholder('Select start date'),
-                        Forms\Components\DatePicker::make('created_until')
+                        DatePicker::make('created_until')
                             ->label('Created until')
                             ->placeholder('Select end date'),
                     ])
@@ -320,14 +342,14 @@ class UserResource extends Resource
                             );
                     }),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make()
+            ->recordActions([
+                ViewAction::make()
                     ->label('View')
                     ->icon('heroicon-o-eye'),
-                Tables\Actions\EditAction::make()
+                EditAction::make()
                     ->label('Edit')
                     ->icon('heroicon-o-pencil'),
-                Tables\Actions\DeleteAction::make()
+                DeleteAction::make()
                     ->label('Delete')
                     ->icon('heroicon-o-trash')
                     ->requiresConfirmation()
@@ -336,9 +358,9 @@ class UserResource extends Resource
                     ->modalDescription('Are you sure you want to delete this user? This action cannot be undone.')
                     ->modalSubmitActionLabel('Yes, delete'),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make()
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make()
                         ->requiresConfirmation()
                         ->modalHeading('Delete Selected Users')
                         ->modalDescription('Are you sure you want to delete the selected users? This action cannot be undone.')
@@ -351,15 +373,15 @@ class UserResource extends Resource
     /**
      * Get the pages available for this resource.
      *
-     * @return array<string, \Filament\Resources\Pages\PageRegistration>
+     * @return array<string, PageRegistration>
      */
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListUsers::route('/'),
-            'create' => Pages\CreateUser::route('/create'),
-            'view' => Pages\ViewUser::route('/{record}'),
-            'edit' => Pages\EditUser::route('/{record}/edit'),
+            'index' => ListUsers::route('/'),
+            'create' => CreateUser::route('/create'),
+            'view' => ViewUser::route('/{record}'),
+            'edit' => EditUser::route('/{record}/edit'),
         ];
     }
 }

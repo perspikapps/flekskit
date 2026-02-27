@@ -8,6 +8,8 @@
 
 namespace Perspikapps\LaravelGithubApp;
 
+use Perspikapps\LaravelGithubApp\Filament\Actions\RegisterGithubAppAction;
+use Perspikapps\LaravelGithubApp\Services\EventHandlerService;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
@@ -27,7 +29,7 @@ class GithubAppServiceProvider extends PackageServiceProvider
             ->hasViews()
             ->hasViewComponents(
                 'github-apps',
-                Filament\Actions\RegisterGithubAppAction::class,
+                RegisterGithubAppAction::class,
             )
             ->hasInstallCommand(
                 function (InstallCommand $command) {
@@ -52,7 +54,7 @@ class GithubAppServiceProvider extends PackageServiceProvider
         });
 
         // Register the EventHandlerService
-        $this->app->singleton(Services\EventHandlerService::class);
+        $this->app->singleton(EventHandlerService::class);
     }
 
     /**

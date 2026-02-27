@@ -5,6 +5,7 @@ namespace App\Filament\App\Resources\TaskResource\Pages;
 use App\Filament\App\Resources\TaskResource;
 use App\Filament\App\Widgets\AllTasksOverviewWidget;
 use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 /**
@@ -32,7 +33,7 @@ class ListTasks extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->label('New Task')
                 ->icon('heroicon-o-plus'),
         ];

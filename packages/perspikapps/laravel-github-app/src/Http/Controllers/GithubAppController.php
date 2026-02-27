@@ -8,6 +8,7 @@
 
 namespace Perspikapps\LaravelGithubApp\Http\Controllers;
 
+use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -39,7 +40,7 @@ class GithubAppController extends Controller
             $request->session()->put("github_app_metadata:{$appId}", $metadata);
 
             return redirect()->away($authUrl);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to generate GitHub authorization URL', [
                 'app_id' => $appId,
                 'error' => $e->getMessage(),
@@ -73,7 +74,7 @@ class GithubAppController extends Controller
 
             // Return HTML that closes the window (for OAuth popup flows)
             return response('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Authorized</title></head><body><script>window.close();</script></body></html>');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('GitHub OAuth callback failed', [
                 'state' => $state,
                 'error' => $e->getMessage(),

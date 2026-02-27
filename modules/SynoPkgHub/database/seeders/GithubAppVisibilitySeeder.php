@@ -11,7 +11,9 @@
 
 namespace Modules\SynoPkgHub\Database\Seeders;
 
+use App\Models\Team;
 use Illuminate\Database\Seeder;
+use Log;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 
@@ -29,15 +31,15 @@ class GithubAppVisibilitySeeder extends Seeder
         $synoPkgHubApp = GithubApp::where('name', config('synopkghub.github-app.name', 'SynoPkgHub'))->first();
 
         if (! $synoPkgHubApp) {
-            \Log::warning('SynoPkgHub GitHub App not found. Make sure to run GithubAppSeeder first.');
+            Log::warning('SynoPkgHub GitHub App not found. Make sure to run GithubAppSeeder first.');
 
             return;
         }
 
-        \Log::info('Seeding GithubAppVisibility for SynoPkgHub module');
+        Log::info('Seeding GithubAppVisibility for SynoPkgHub module');
 
         // Get tenant model class from config
-        $tenantModel = config('github-app.tenant_model', \App\Models\Team::class);
+        $tenantModel = config('github-app.tenant_model', Team::class);
 
         // Make the SynoPkgHub app visible to all existing tenants by default
         // In production, you might want to be more selective
@@ -60,10 +62,10 @@ class GithubAppVisibilitySeeder extends Seeder
                     ]
                 );
 
-                \Log::info("Made SynoPkgHub app visible to tenant: {$tenant->name} (ID: {$tenant->id})");
+                Log::info("Made SynoPkgHub app visible to tenant: {$tenant->name} (ID: {$tenant->id})");
             }
         } else {
-            \Log::warning("Tenant model class {$tenantModel} not found. Visibility rules not created.");
+            Log::warning("Tenant model class {$tenantModel} not found. Visibility rules not created.");
         }
 
         // Create a default visibility rule for any new tenants (tenant_id = null means global default)
@@ -83,6 +85,6 @@ class GithubAppVisibilitySeeder extends Seeder
             ]
         );
 
-        \Log::info('Created default visibility rule for SynoPkgHub module');
+        Log::info('Created default visibility rule for SynoPkgHub module');
     }
 }

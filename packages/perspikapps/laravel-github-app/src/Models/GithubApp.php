@@ -8,7 +8,9 @@
 
 namespace Perspikapps\LaravelGithubApp\Models;
 
+use App\Models\Team;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Crypt;
 
@@ -107,11 +109,11 @@ class GithubApp extends Model
     /**
      * The tenant that owns the GitHub App.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function tenant()
     {
-        $tenantModel = config('github-app.tenant_model', \App\Models\Team::class);
+        $tenantModel = config('github-app.tenant_model', Team::class);
 
         return $this->belongsTo($tenantModel, 'tenant_id');
     }

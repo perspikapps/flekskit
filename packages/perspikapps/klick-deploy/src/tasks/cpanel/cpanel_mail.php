@@ -2,6 +2,7 @@
 
 namespace Deployer;
 
+use Exception;
 use Symfony\Component\Console\Input\InputOption;
 
 desc('Configure cPanel mail server with account verification');
@@ -53,7 +54,7 @@ task('cpanel:mail', function () {
             setenv('MAIL_USERNAME', $mailerEmail);
             setenv('MAIL_PASSWORD', $randomPassword);
         } else {
-            throw new \Exception("Failed to create email account {$mailerEmail}: ".($createResult->errors[0] ?? 'Unknown error'));
+            throw new Exception("Failed to create email account {$mailerEmail}: ".($createResult->errors[0] ?? 'Unknown error'));
         }
     } else {
         info("Email account <fg=bright-green>{$mailerEmail}</> already exists");

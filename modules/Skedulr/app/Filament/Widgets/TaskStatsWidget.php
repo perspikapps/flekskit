@@ -14,7 +14,7 @@ use Modules\Skedulr\Models\Task;
  */
 class TaskStatsWidget extends BaseWidget
 {
-    protected static ?string $pollingInterval = '30s';
+    protected ?string $pollingInterval = '30s';
 
     protected function getStats(): array
     {

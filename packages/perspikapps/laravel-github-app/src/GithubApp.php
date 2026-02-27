@@ -9,9 +9,13 @@
 namespace Perspikapps\LaravelGithubApp;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use InvalidArgumentException;
+use Log;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
+use Perspikapps\LaravelGithubApp\Actions\SetWebhookSecret;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
 
@@ -20,14 +24,14 @@ class GithubApp
     /**
      * The Laravel application instance.
      *
-     * @var \Illuminate\Foundation\Application
+     * @var Application
      */
     protected $app;
 
     /**
      * Create a new GithubApp instance.
      *
-     * @param  \Illuminate\Foundation\Application  $app
+     * @param  Application  $app
      * @return void
      */
     public function __construct($app)
@@ -128,7 +132,7 @@ class GithubApp
         // This method registers the module's interest in GitHub Apps
         // For now, this is a placeholder - the actual visibility logic
         // was removed during conflict resolution
-        \Log::info("Registering GitHub App visibility for module: {$moduleName} with key: {$configKey}");
+        Log::info("Registering GitHub App visibility for module: {$moduleName} with key: {$configKey}");
     }
 
     /**
@@ -146,7 +150,7 @@ class GithubApp
     {
         $app = $this->getApp($appId);
         if (! $app) {
-            throw new \InvalidArgumentException("GitHub App with ID {$appId} not found");
+            throw new InvalidArgumentException("GitHub App with ID {$appId} not found");
         }
 
         // TODO: Implement OAuth token exchange with GitHub
@@ -173,7 +177,7 @@ class GithubApp
             return null;
         }
 
-        $action = app(\Perspikapps\LaravelGithubApp\Actions\SetWebhookSecret::class);
+        $action = app(SetWebhookSecret::class);
 
         return $action->handle($installation, $webhookSecret);
     }

@@ -4,6 +4,8 @@ namespace Perspikapps\FilamentGithubApp;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
 
 /**
  * Filament GitHub App Plugin
@@ -27,8 +29,8 @@ class FilamentGithubAppPlugin implements Plugin
             case 'admin':
                 $panel->resources(
                     [
-                        Resources\Admin\GithubAppResource::class,
-                        Resources\Admin\GithubAppInstallResource::class,
+                        GithubAppResource::class,
+                        GithubAppInstallResource::class,
                     ]
                 );
                 break;

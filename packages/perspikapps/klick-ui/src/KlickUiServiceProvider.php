@@ -4,6 +4,7 @@ namespace KlickUi;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use KlickUi\Commands\ImportBladeComponent;
 use Livewire\Livewire;
 use Livewire\Volt\Volt;
 
@@ -85,7 +86,7 @@ class KlickUiServiceProvider extends ServiceProvider
 
         // Registering package commands.
         $this->commands([
-            Commands\ImportBladeComponent::class,
+            ImportBladeComponent::class,
         ]);
     }
 

@@ -2,16 +2,23 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin;
 
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource\Pages;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource\Pages\ListGithubAppInstalls;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource\Pages\ViewGithubAppInstall;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
 
 /**
@@ -24,20 +31,20 @@ class GithubAppInstallResource extends Resource
 {
     protected static ?string $model = GithubAppInstall::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-link';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-link';
 
     protected static ?string $navigationLabel = 'App Installations';
 
-    protected static ?string $navigationGroup = 'GitHub Integration';
+    protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
     protected static ?string $slug = 'github-app-installations';
 
     protected static bool $isScopedToTenant = false;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('id')->disabled(),
                 Select::make('app_id')
                     ->relationship('app', 'name')
@@ -59,18 +66,18 @@ class GithubAppInstallResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('id')->sortable(),
-                Tables\Columns\TextColumn::make('app.name')->label('App')->sortable(),
-                Tables\Columns\TextColumn::make('user_id')->sortable(),
-                Tables\Columns\TextColumn::make('target_type')
+                TextColumn::make('id')->sortable(),
+                TextColumn::make('app.name')->label('App')->sortable(),
+                TextColumn::make('user_id')->sortable(),
+                TextColumn::make('target_type')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'user' => 'info',
                         'organization' => 'warning',
                         default => 'gray',
                     }),
-                Tables\Columns\TextColumn::make('target_id')->sortable(),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('target_id')->sortable(),
+                TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'active' => 'success',
@@ -78,37 +85,37 @@ class GithubAppInstallResource extends Resource
                         'suspended' => 'danger',
                         default => 'gray',
                     }),
-                Tables\Columns\TextColumn::make('installed_at')
+                TextColumn::make('installed_at')
                     ->dateTime()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('uninstalled_at')
+                TextColumn::make('uninstalled_at')
                     ->dateTime()
                     ->sortable()
                     ->placeholder('Still installed'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'active' => 'Active',
                         'pending' => 'Pending',
                         'suspended' => 'Suspended',
                     ]),
-                Tables\Filters\SelectFilter::make('target_type')
+                SelectFilter::make('target_type')
                     ->options([
                         'user' => 'User',
                         'organization' => 'Organization',
                     ]),
-                Tables\Filters\Filter::make('uninstalled')
+                Filter::make('uninstalled')
                     ->query(fn (Builder $query): Builder => $query->whereNotNull('uninstalled_at'))
                     ->label('Uninstalled'),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -123,8 +130,8 @@ class GithubAppInstallResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListGithubAppInstalls::route('/'),
-            'view' => Pages\ViewGithubAppInstall::route('/{record}'),
+            'index' => ListGithubAppInstalls::route('/'),
+            'view' => ViewGithubAppInstall::route('/{record}'),
         ];
     }
 

@@ -3,7 +3,7 @@
 namespace App\Listeners;
 
 use App\Models\Team;
-use Filament\Events\Auth\Registered;
+use Filament\Auth\Events\Registered;
 use Laravel\Jetstream\Features;
 
 class CreatePersonalTeam

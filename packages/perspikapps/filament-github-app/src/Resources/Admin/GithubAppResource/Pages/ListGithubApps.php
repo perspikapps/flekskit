@@ -2,7 +2,7 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages;
 
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
 
@@ -13,7 +13,7 @@ class ListGithubApps extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

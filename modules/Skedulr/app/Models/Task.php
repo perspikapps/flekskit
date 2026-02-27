@@ -12,6 +12,7 @@ namespace Modules\Skedulr\Models;
 
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -368,8 +369,8 @@ class Task extends Model
     /**
      * Scope a query to only include tasks owned by a specific user.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeOwnedBy($query, User $user)
     {
@@ -379,8 +380,8 @@ class Task extends Model
     /**
      * Scope a query to only include tasks assigned to a specific user.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeAssignedTo($query, User $user)
     {
@@ -390,8 +391,8 @@ class Task extends Model
     /**
      * Scope a query to only include overdue tasks.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeOverdue($query)
     {
@@ -402,8 +403,8 @@ class Task extends Model
     /**
      * Scope a query to only include tasks that can be started.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeCanStart($query)
     {

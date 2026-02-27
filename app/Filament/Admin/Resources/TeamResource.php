@@ -3,12 +3,34 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\TeamResource\Pages;
+use App\Filament\Admin\Resources\TeamResource\Pages\CreateTeam;
+use App\Filament\Admin\Resources\TeamResource\Pages\EditTeam;
+use App\Filament\Admin\Resources\TeamResource\Pages\ListTeams;
+use App\Filament\Admin\Resources\TeamResource\Pages\ViewTeam;
 use App\Models\Team;
 use App\Models\User;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -35,12 +57,12 @@ class TeamResource extends Resource
      * Using a team-related icon to provide clear visual identification
      * in the admin panel navigation.
      */
-    protected static ?string $navigationIcon = 'heroicon-o-user-group';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
     /**
      * The navigation group for organizing resources.
      */
-    protected static ?string $navigationGroup = null;
+    protected static string|\UnitEnum|null $navigationGroup = null;
 
     /**
      * The navigation sort order.
@@ -77,14 +99,14 @@ class TeamResource extends Resource
      * This form follows Laravel and Filament best practices by providing
      * clear field definitions, validation rules, and proper relationships.
      */
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make('Team Information')
+        return $schema
+            ->components([
+                Section::make('Team Information')
                     ->description('Basic team information and settings')
                     ->schema([
-                        Forms\Components\TextInput::make('name')
+                        TextInput::make('name')
                             ->label('Team Name')
                             ->required()
                             ->maxLength(255)
@@ -92,7 +114,7 @@ class TeamResource extends Resource
                             ->helperText('The team name as it will appear throughout the system')
                             ->live(onBlur: true),
 
-                        Forms\Components\Select::make('user_id')
+                        Select::make('user_id')
                             ->label('Team Owner')
                             ->relationship('owner', 'name')
                             ->required()
@@ -101,19 +123,19 @@ class TeamResource extends Resource
                             ->placeholder('Select team owner')
                             ->helperText('The user who owns and manages this team'),
 
-                        Forms\Components\Toggle::make('personal_team')
+                        Toggle::make('personal_team')
                             ->label('Personal Team')
                             ->helperText('Whether this is a personal team (only contains the owner)')
                             ->default(false)
                             ->live()
-                            ->disabled(fn (Forms\Get $get) => ! empty($get('users'))),
+                            ->disabled(fn (Get $get) => ! empty($get('users'))),
                     ])
                     ->columns(2),
 
-                Forms\Components\Section::make('Team Members')
+                Section::make('Team Members')
                     ->description('Manage team members and their roles')
                     ->schema([
-                        Forms\Components\Select::make('users')
+                        Select::make('users')
                             ->label('Team Members')
                             ->relationship('users', 'name')
                             ->multiple()
@@ -122,7 +144,7 @@ class TeamResource extends Resource
                             ->placeholder('Select team members')
                             ->helperText('Users who belong to this team')
                             ->live()
-                            ->afterStateUpdated(function (Forms\Set $set, $state, Forms\Get $get) {
+                            ->afterStateUpdated(function (Set $set, $state, Get $get) {
                                 // If members are added and personal_team is true, uncheck it
                                 if (! empty($state) && count($state) > 1 && $get('personal_team')) {
                                     $set('personal_team', false);
@@ -130,24 +152,24 @@ class TeamResource extends Resource
                             }),
                     ])
                     ->columns(1)
-                    ->hidden(fn (Forms\Get $get) => $get('personal_team')),
+                    ->hidden(fn (Get $get) => $get('personal_team')),
 
-                Forms\Components\Section::make('Team Statistics')
+                Section::make('Team Statistics')
                     ->description('Read-only information about team activity')
                     ->schema([
-                        Forms\Components\Placeholder::make('users_count')
+                        Placeholder::make('users_count')
                             ->label('Total Members')
                             ->content(fn (?Team $record): string => $record ? $record->users()->count().' members' : 'N/A'),
 
-                        Forms\Components\Placeholder::make('tasks_count')
+                        Placeholder::make('tasks_count')
                             ->label('Total Tasks')
                             ->content(fn (?Team $record): string => $record ? $record->tasks()->count().' tasks' : 'N/A'),
 
-                        Forms\Components\Placeholder::make('created_at')
+                        Placeholder::make('created_at')
                             ->label('Created At')
                             ->content(fn (?Team $record): string => $record?->created_at?->format('M j, Y g:i A') ?? 'N/A'),
 
-                        Forms\Components\Placeholder::make('updated_at')
+                        Placeholder::make('updated_at')
                             ->label('Last Updated')
                             ->content(fn (?Team $record): string => $record?->updated_at?->format('M j, Y g:i A') ?? 'N/A'),
                     ])
@@ -166,21 +188,21 @@ class TeamResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Team Name')
                     ->searchable()
                     ->sortable()
                     ->weight('bold')
                     ->description(fn (Team $record): string => $record->personal_team ? 'Personal Team' : 'Collaborative Team'),
 
-                Tables\Columns\TextColumn::make('owner.name')
+                TextColumn::make('owner.name')
                     ->label('Owner')
                     ->searchable()
                     ->sortable()
                     ->icon('heroicon-m-user')
                     ->iconColor('primary'),
 
-                Tables\Columns\IconColumn::make('personal_team')
+                IconColumn::make('personal_team')
                     ->label('Type')
                     ->boolean()
                     ->trueIcon('heroicon-o-home')
@@ -191,7 +213,7 @@ class TeamResource extends Resource
                         return $record->personal_team ? 'Personal Team' : 'Collaborative Team';
                     }),
 
-                Tables\Columns\TextColumn::make('users_count')
+                TextColumn::make('users_count')
                     ->label('Members')
                     ->counts('users')
                     ->sortable()
@@ -199,7 +221,7 @@ class TeamResource extends Resource
                     ->color('success')
                     ->icon('heroicon-m-users'),
 
-                Tables\Columns\TextColumn::make('tasks_count')
+                TextColumn::make('tasks_count')
                     ->label('Tasks')
                     ->counts('tasks')
                     ->sortable()
@@ -207,14 +229,14 @@ class TeamResource extends Resource
                     ->color('info')
                     ->icon('heroicon-m-clipboard-document-list'),
 
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Created')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->tooltip(fn ($record) => $record->created_at->format('F j, Y g:i A')),
 
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->label('Updated')
                     ->dateTime()
                     ->sortable()
@@ -222,7 +244,7 @@ class TeamResource extends Resource
                     ->tooltip(fn ($record) => $record->updated_at->format('F j, Y g:i A')),
             ])
             ->filters([
-                Tables\Filters\TernaryFilter::make('personal_team')
+                TernaryFilter::make('personal_team')
                     ->label('Team Type')
                     ->placeholder('All teams')
                     ->trueLabel('Personal teams')
@@ -232,19 +254,19 @@ class TeamResource extends Resource
                         false: fn (Builder $query) => $query->where('personal_team', false),
                     ),
 
-                Tables\Filters\SelectFilter::make('owner')
+                SelectFilter::make('owner')
                     ->label('Team Owner')
                     ->relationship('owner', 'name')
                     ->searchable()
                     ->preload(),
 
-                Tables\Filters\Filter::make('members_count')
-                    ->form([
-                        Forms\Components\TextInput::make('min_members')
+                Filter::make('members_count')
+                    ->schema([
+                        TextInput::make('min_members')
                             ->label('Minimum members')
                             ->numeric()
                             ->placeholder('0'),
-                        Forms\Components\TextInput::make('max_members')
+                        TextInput::make('max_members')
                             ->label('Maximum members')
                             ->numeric()
                             ->placeholder('100'),
@@ -261,12 +283,12 @@ class TeamResource extends Resource
                             );
                     }),
 
-                Tables\Filters\Filter::make('created_at')
-                    ->form([
-                        Forms\Components\DatePicker::make('created_from')
+                Filter::make('created_at')
+                    ->schema([
+                        DatePicker::make('created_from')
                             ->label('Created from')
                             ->placeholder('Select start date'),
-                        Forms\Components\DatePicker::make('created_until')
+                        DatePicker::make('created_until')
                             ->label('Created until')
                             ->placeholder('Select end date'),
                     ])
@@ -282,16 +304,16 @@ class TeamResource extends Resource
                             );
                     }),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make()
+            ->recordActions([
+                ViewAction::make()
                     ->label('View')
                     ->icon('heroicon-o-eye'),
 
-                Tables\Actions\EditAction::make()
+                EditAction::make()
                     ->label('Edit')
                     ->icon('heroicon-o-pencil'),
 
-                Tables\Actions\Action::make('view_members')
+                Action::make('view_members')
                     ->label('Members')
                     ->icon('heroicon-o-users')
                     ->color('info')
@@ -299,14 +321,14 @@ class TeamResource extends Resource
                     ->modalDescription('Team members and their roles')
                     ->modalContent(fn (Team $record) => view('filament.admin.teams.members-modal', ['team' => $record]))
                     ->modalFooterActions([
-                        Tables\Actions\Action::make('close')
+                        Action::make('close')
                             ->label('Close')
                             ->color('gray')
                             ->close(),
                     ])
                     ->disabled(fn (Team $record) => $record->personal_team),
 
-                Tables\Actions\DeleteAction::make()
+                DeleteAction::make()
                     ->label('Delete')
                     ->icon('heroicon-o-trash')
                     ->requiresConfirmation()
@@ -321,9 +343,9 @@ class TeamResource extends Resource
                     ->disabled(fn (Team $record) => $record->personal_team),
             ])
 
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make()
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make()
                         ->requiresConfirmation()
                         ->modalHeading('Delete Selected Teams')
                         ->modalDescription('Are you sure you want to delete the selected teams? This action cannot be undone.')
@@ -338,15 +360,15 @@ class TeamResource extends Resource
     /**
      * Get the pages available for this resource.
      *
-     * @return array<string, \Filament\Resources\Pages\PageRegistration>
+     * @return array<string, PageRegistration>
      */
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListTeams::route('/'),
-            'create' => Pages\CreateTeam::route('/create'),
-            'view' => Pages\ViewTeam::route('/{record}'),
-            'edit' => Pages\EditTeam::route('/{record}/edit'),
+            'index' => ListTeams::route('/'),
+            'create' => CreateTeam::route('/create'),
+            'view' => ViewTeam::route('/{record}'),
+            'edit' => EditTeam::route('/{record}/edit'),
         ];
     }
 
@@ -368,9 +390,9 @@ class TeamResource extends Resource
     public static function getGlobalSearchResultActions(Model $record): array
     {
         return [
-            Tables\Actions\ViewAction::make()
+            ViewAction::make()
                 ->url(static::getUrl('view', ['record' => $record])),
-            Tables\Actions\EditAction::make()
+            EditAction::make()
                 ->url(static::getUrl('edit', ['record' => $record])),
         ];
     }

@@ -9,6 +9,7 @@
 namespace Perspikapps\LaravelGithubApp\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Event;
@@ -23,7 +24,7 @@ class WebhookController extends Controller
     /**
      * The event handler service.
      *
-     * @var \Perspikapps\LaravelGithubApp\Services\EventHandlerService
+     * @var EventHandlerService
      */
     protected $eventHandler;
 
@@ -40,7 +41,7 @@ class WebhookController extends Controller
     /**
      * Handle GitHub webhook events.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function handle(Request $request, int $appId)
     {
@@ -104,7 +105,7 @@ class WebhookController extends Controller
      * This endpoint is designed to work with installation-level webhooks
      * and uses the X-GitHub-Hook-Installation-Target-ID header to identify the installation.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function handleEvent(Request $request)
     {

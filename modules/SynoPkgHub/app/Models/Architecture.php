@@ -3,6 +3,7 @@
 namespace Modules\SynoPkgHub\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * Class Architecture
@@ -31,7 +32,7 @@ class Architecture extends Model
     /**
      * Get the builds associated with the architecture.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * @return BelongsToMany
      */
     public function builds()
     {

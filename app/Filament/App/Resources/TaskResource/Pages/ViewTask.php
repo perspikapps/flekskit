@@ -4,6 +4,8 @@ namespace App\Filament\App\Resources\TaskResource\Pages;
 
 use App\Filament\App\Resources\TaskResource;
 use Filament\Actions;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 /**
@@ -31,10 +33,10 @@ class ViewTask extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\EditAction::make()
+            EditAction::make()
                 ->label('Edit Task')
                 ->icon('heroicon-o-pencil'),
-            Actions\DeleteAction::make()
+            DeleteAction::make()
                 ->label('Delete Task')
                 ->icon('heroicon-o-trash'),
         ];

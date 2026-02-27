@@ -3,6 +3,7 @@
 namespace Modules\SynoPkgHub\Actions;
 
 use Exception;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Modules\SynoPkgHub\Models\Architecture;
@@ -109,7 +110,7 @@ class ImportPackage
     /**
      * Call the GitHub API.
      *
-     * @return \Illuminate\Http\Client\Response
+     * @return Response
      */
     private function callGithubApi(string $path, ?string $token = null)
     {

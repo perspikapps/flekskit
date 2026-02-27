@@ -9,6 +9,7 @@
 namespace Perspikapps\LaravelGithubApp\Actions;
 
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use RuntimeException;
 
 class SetWebhookSecret
 {
@@ -26,7 +27,7 @@ class SetWebhookSecret
             $webhookSecret = bin2hex(random_bytes(24)); // 48 characters
         }
         if (! $webhookSecret) {
-            throw new \RuntimeException('SetWebhookSecret.handle: Failed to generate webhook secret.');
+            throw new RuntimeException('SetWebhookSecret.handle: Failed to generate webhook secret.');
         }
 
         // Save the webhook secret to the installation

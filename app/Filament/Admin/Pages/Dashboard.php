@@ -2,6 +2,9 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Admin\Widgets\TasksWidget;
+use App\Filament\Admin\Widgets\TeamsWidget;
+use App\Filament\Admin\Widgets\UsersWidget;
 use Filament\Pages\Dashboard as BaseDashboard;
 
 /**
@@ -11,16 +14,16 @@ use Filament\Pages\Dashboard as BaseDashboard;
  */
 class Dashboard extends BaseDashboard
 {
-    protected static ?string $navigationIcon = 'heroicon-o-home';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-home';
 
-    protected static string $view = 'filament-panels::pages.dashboard';
+    protected string $view = 'filament-panels::pages.dashboard';
 
     public function getWidgets(): array
     {
         return [
-            \App\Filament\Admin\Widgets\UsersWidget::class,
-            \App\Filament\Admin\Widgets\TeamsWidget::class,
-            \App\Filament\Admin\Widgets\TasksWidget::class,
+            UsersWidget::class,
+            TeamsWidget::class,
+            TasksWidget::class,
         ];
     }
 }

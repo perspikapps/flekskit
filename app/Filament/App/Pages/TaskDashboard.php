@@ -2,7 +2,9 @@
 
 namespace App\Filament\App\Pages;
 
+use App\Filament\App\Resources\TaskResource;
 use App\Filament\App\Widgets\AllTasksOverviewWidget;
+use Filament\Actions\Action;
 use Filament\Pages\Page;
 
 /**
@@ -12,9 +14,9 @@ use Filament\Pages\Page;
  */
 class TaskDashboard extends Page
 {
-    protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
-    protected static string $view = 'filament.app.pages.task-dashboard';
+    protected string $view = 'filament.app.pages.task-dashboard';
 
     protected static ?string $navigationLabel = 'Task Dashboard';
 
@@ -22,7 +24,7 @@ class TaskDashboard extends Page
 
     protected static ?int $navigationSort = 10;
 
-    protected static ?string $navigationGroup = 'Task Management';
+    protected static string|\UnitEnum|null $navigationGroup = 'Task Management';
 
     /**
      * Disable navigation for this page.
@@ -50,16 +52,16 @@ class TaskDashboard extends Page
 
         // Add create task action for base tasks
         if (class_exists('App\Filament\App\Resources\TaskResource')) {
-            $actions[] = \Filament\Actions\Action::make('create_base_task')
+            $actions[] = Action::make('create_base_task')
                 ->label('New Base Task')
                 ->icon('heroicon-o-plus')
                 ->color('primary')
-                ->url(\App\Filament\App\Resources\TaskResource::getUrl('create'));
+                ->url(TaskResource::getUrl('create'));
         }
 
         // Add create Skedulr task action if available
         if (class_exists('Modules\Skedulr\Filament\Resources\TaskResource')) {
-            $actions[] = \Filament\Actions\Action::make('create_skedulr_task')
+            $actions[] = Action::make('create_skedulr_task')
                 ->label('New Skedulr Task')
                 ->icon('heroicon-o-calendar-days')
                 ->color('info')

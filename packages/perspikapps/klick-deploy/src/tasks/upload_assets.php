@@ -2,6 +2,8 @@
 
 namespace Deployer;
 
+use Exception;
+
 // Sets public assets paths. Default to [ 'build', 'dist' , 'js' , 'css' ]
 // These paths represent the directories containing the assets to be uploaded to the remote server.
 set('public_assets_paths', [
@@ -33,7 +35,7 @@ task('deploy:upload_assets', function () {
     if ($local != $remote) {
         $local_ref = runLocally('git rev-parse --abbrev-ref HEAD'); // Get the local branch name
         $remote_ref = run("$git --git-dir=$bare rev-parse --abbrev-ref HEAD"); // Get the remote branch name
-        throw new \Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $remote_ref\nLocal : $local <- $local_ref");
+        throw new Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $remote_ref\nLocal : $local <- $local_ref");
     }
 
     // Log a message indicating that the local repository is aligned with the remote repository
@@ -45,7 +47,7 @@ task('deploy:upload_assets', function () {
         // Check if the asset directory exists locally
         // If it does not exist, throw an exception to notify the user to build the assets first.
         if (runLocally("test -d $path; echo $?") != 0) {
-            throw new \Exception("Directory $path does not exist.\nPlease build the assets first.");
+            throw new Exception("Directory $path does not exist.\nPlease build the assets first.");
         }
 
         // Log a message indicating the upload process for the current directory

@@ -2,6 +2,8 @@
 
 namespace Perspikapps\LaravelGithubApp\Traits;
 
+use App\Models\User;
+
 /**
  * Global Admin Authorization Trait
  *
@@ -31,7 +33,7 @@ trait HasGlobalAdminAuthorization
         // Get the configured user model
         $userModel = config(
             'filament-github-app.auth_provider_model.fqcn',
-            config('github-app.auth_provider_model.fqcn', \App\Models\User::class)
+            config('github-app.auth_provider_model.fqcn', User::class)
         );
 
         if (! $user instanceof $userModel) {
