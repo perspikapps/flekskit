@@ -1,3 +1,5 @@
+@vite(Module::getModulePath('SynoPkgHub') . 'resources/assets/css/app.css')
+
 <div class="flex flex-col min-h-screen text-gray-900">
 
     <!-- Navigation - Fixed Header -->

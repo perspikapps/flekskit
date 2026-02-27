@@ -22,15 +22,14 @@ export default defineConfig({
             publicDirectory: '../../public',
             buildDirectory: 'build-synopghub',
             input: [
-                __dirname + '/resources/assets/sass/app.scss',
                 __dirname + '/resources/assets/css/app.css',
                 __dirname + '/resources/assets/js/app.js',
+                __dirname + '/resources/assets/scss/app.scss',
             ],
             refresh: [
-                __dirname + '/app/Filament/**/*.php',
-                __dirname + '/app/View/**/*.php',
-                __dirname + '/app/Livewire/**/*.php',
+                __dirname + '/app/**/*.php',
                 __dirname + '/resources/views/**/*.blade.php',
+                __dirname + '/resources/assets/**/*.{js,css,scss}',
             ],
         }),
     ],

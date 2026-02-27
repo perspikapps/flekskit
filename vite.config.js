@@ -13,8 +13,9 @@ async function getConfig() {
             laravel({
                 input: allPaths,
                 refresh: [
-                    ...refreshPaths,
+                    ...allPaths,
                     'app/**/*.php',
+                    'resources/views/**/*.blade.php',
                     'modules/**/*.php',
                     'packages/**/*.php',
                 ],
