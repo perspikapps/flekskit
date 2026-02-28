@@ -14,7 +14,6 @@
         }
     ],
     "require": {
-        "php": "^8.3",
         "bezhansalleh/filament-shield": "^4.0",
         "coolsam/modules": "^5.0",
         "filament/filament": "^4.0",
@@ -34,6 +33,7 @@
         "perspikapps/klick-ui": ">=1",
         "perspikapps/laravel-envribbon": ">=1",
         "perspikapps/laravel-github-app": ">=0.1.1",
+        "php": "^8.3",
         "ryangjchandler/orbit": "^1.4",
         "spatie/laravel-package-tools": "^1.92.4",
         "stechstudio/filament-impersonate": "^4.0",
@@ -130,11 +130,18 @@
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi"
         ],
+        "post-install-cmd": [
+            "@php -r \"if ((string) getenv('COMPOSER_DEV_MODE') === '1') { passthru('composer post-install-cmd-dev', $exitCode); exit($exitCode); }\""
+        ],
+        "post-install-cmd-dev": [],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+            "@php -r \"if ((string) getenv('COMPOSER_DEV_MODE') === '1') { passthru('composer post-update-cmd-dev --no-interaction', $exitCode); exit($exitCode); }\""
+        ],
+        "post-update-cmd-dev": [
             "@php artisan boost:update --ansi"
         ],
         "req": [
