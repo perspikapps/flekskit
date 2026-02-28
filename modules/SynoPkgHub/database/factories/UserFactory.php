@@ -68,7 +68,7 @@ class UserFactory extends Factory
     public function maintainer(): static
     {
         return $this->state(fn (array $attributes) => [
-            'name' => $this->faker->name().' (Maintainer)',
+            'display_name' => $this->faker->name().' (Maintainer)',
         ]);
     }
 }

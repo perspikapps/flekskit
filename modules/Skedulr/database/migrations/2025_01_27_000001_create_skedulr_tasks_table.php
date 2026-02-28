@@ -21,6 +21,7 @@ return new class extends Migration
 
             // Informations de base
             $table->string('title');
+            $table->text('details')->nullable();
             $table->text('notes')->nullable();
             $table->foreignId('owner_id')->constrained('users');
             $table->foreignId('assigned_to')->nullable()->constrained('users');
