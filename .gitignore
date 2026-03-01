@@ -43,3 +43,11 @@ obj
 ./.gitattributes
 .artifacts
 .github/workflows/.secrets
+
+## Features
+.github/skills/feature-common-utils
+.github/skills/feature-githooks
+.github/skills/feature-gitutils
+.github/skills/feature-gitversion
+.github/skills/feature-larasets
+.github/skills/feature-act
