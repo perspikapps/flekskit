@@ -623,6 +623,14 @@ class {TestName} extends TestCase
 }
 ```
 
+### Test Placement Rule (Mandatory)
+
+- Tests must be colocated with the package they validate.
+- Package-specific tests must be created under `packages/perspikapps/{package-name}/tests/Feature` or `packages/perspikapps/{package-name}/tests/Unit`.
+- Package-specific fixtures must be stored under `packages/perspikapps/{package-name}/tests/Fixtures`.
+- Root-level `tests/` is reserved for application-level tests and must not contain package-only tests.
+- If tests are moved from root to a package, update any hardcoded fixture paths (for example `base_path(...)`) to package-local paths.
+
 ## Documentation
 
 ### README.md Structure
@@ -817,6 +825,8 @@ A FleksKit package is considered correctly implemented if:
 - [ ] Provides clear configuration options
 - [ ] Includes comprehensive documentation
 - [ ] Has proper testing coverage
+- [ ] Package-specific tests are colocated in the package `tests/` directory
+- [ ] Package-specific fixtures are colocated in the package `tests/Fixtures/` directory
 - [ ] Defines clear contracts/interfaces
 - [ ] Uses appropriate naming conventions
 - [ ] Publishes necessary assets
