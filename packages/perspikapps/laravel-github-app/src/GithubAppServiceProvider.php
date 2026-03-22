@@ -8,7 +8,6 @@
 
 namespace Perspikapps\LaravelGithubApp;
 
-use Perspikapps\LaravelGithubApp\Filament\Actions\RegisterGithubAppAction;
 use Perspikapps\LaravelGithubApp\Services\EventHandlerService;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
 use Spatie\LaravelPackageTools\Package;
@@ -29,8 +28,13 @@ class GithubAppServiceProvider extends PackageServiceProvider
             ->hasViews()
             ->hasViewComponents(
                 'github-apps',
-                RegisterGithubAppAction::class,
+                'Perspikapps\\LaravelGithubApp\\Filament\\Actions\\RegisterGithubAppAction',
             )
+            ->hasCommands([
+                'Perspikapps\\LaravelGithubApp\\Console\\Commands\\CreateGithubAppCommand',
+                'Perspikapps\\LaravelGithubApp\\Console\\Commands\\EnableGithubAppVisibilityCommand',
+                'Perspikapps\\LaravelGithubApp\\Console\\Commands\\DisableGithubAppVisibilityCommand',
+            ])
             ->hasInstallCommand(
                 function (InstallCommand $command) {
                     $command

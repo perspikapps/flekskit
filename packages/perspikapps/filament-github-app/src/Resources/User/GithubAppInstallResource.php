@@ -1,20 +1,22 @@
 <?php
 
-namespace Perspikapps\FilamentGithubApp\Resources\App;
+namespace Perspikapps\FilamentGithubApp\Resources\User;
 
 use Filament\Facades\Filament;
-use Filament\Resources\Resource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource as GithubAppInstallAdminResource;
+use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppInstallResource as CommonGithubAppInstallResource;
+use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource\Pages\CreateGithubAppInstall;
+use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource\Pages\EditGithubAppInstall;
+use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource\Pages\ListGithubAppInstalls;
 
 /**
- * GitHub App Install Resource for Public Panel
+ * GitHub App Install Resource for User Panel
  *
  * This resource is tenant-scoped and allows tenant owners to manage their
  * GitHub App installations within their tenant context.
  */
-class GithubAppInstallResource extends GithubAppInstallAdminResource
+class GithubAppInstallResource extends CommonGithubAppInstallResource
 {
     /**
      * Filter installations to only show those belonging to current tenant
@@ -63,5 +65,14 @@ class GithubAppInstallResource extends GithubAppInstallAdminResource
         $user = Auth::user();
 
         return $tenant && $user && $tenant->owner()->is($user);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListGithubAppInstalls::route('/'),
+            'create' => CreateGithubAppInstall::route('/create'),
+            'edit' => EditGithubAppInstall::route('/{record}/edit'),
+        ];
     }
 }

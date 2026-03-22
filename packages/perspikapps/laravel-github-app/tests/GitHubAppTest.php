@@ -2,11 +2,13 @@
 
 namespace Perspikapps\LaravelGithubApp\Tests;
 
+use Illuminate\Console\Command;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Orchestra\Testbench\TestCase;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
+use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 use Perspikapps\LaravelGithubApp\Models\GithubInstall;
 
 class GithubAppTest extends TestCase
@@ -186,5 +188,130 @@ class GithubAppTest extends TestCase
 
         // Check if installed for user 2 (should not be)
         $this->assertFalse(GithubApp::isInstalled($app->id, 2));
+    }
+
+    /**
+     * Visibility is disabled by default when no rule exists.
+     */
+    public function test_visibility_is_disabled_by_default_when_no_rule_exists(): void
+    {
+        $app = GithubAppModel::create([
+            'name' => 'No Rule App',
+            'client_id' => 'no-rule-app-id',
+            'client_secret' => 'no-rule-secret',
+        ]);
+
+        $isVisible = GithubAppVisibility::isAppVisibleToTenant($app->id, 'SynoPkgHub', 'tenant-a');
+
+        $this->assertFalse($isVisible);
+    }
+
+    /**
+     * Visibility can be managed explicitly through enabled/disabled rules.
+     */
+    public function test_visibility_rules_control_access_for_related_key(): void
+    {
+        $enabledApp = GithubAppModel::create([
+            'name' => 'Enabled App',
+            'client_id' => 'enabled-app-id',
+            'client_secret' => 'enabled-secret',
+        ]);
+
+        $disabledApp = GithubAppModel::create([
+            'name' => 'Disabled App',
+            'client_id' => 'disabled-app-id',
+            'client_secret' => 'disabled-secret',
+        ]);
+
+        GithubAppVisibility::create([
+            'github_app_id' => $enabledApp->id,
+            'module_name' => 'SynoPkgHub',
+            'related_key' => 'tenant-a',
+            'is_enabled' => true,
+        ]);
+
+        GithubAppVisibility::create([
+            'github_app_id' => $disabledApp->id,
+            'module_name' => 'SynoPkgHub',
+            'related_key' => 'tenant-a',
+            'is_enabled' => false,
+        ]);
+
+        $this->assertTrue(
+            GithubAppVisibility::isAppVisibleToTenant($enabledApp->id, 'SynoPkgHub', 'tenant-a')
+        );
+
+        $this->assertFalse(
+            GithubAppVisibility::isAppVisibleToTenant($disabledApp->id, 'SynoPkgHub', 'tenant-a')
+        );
+
+        $visibleApps = GithubAppVisibility::getVisibleAppsForTenant('SynoPkgHub', 'tenant-a');
+
+        $this->assertCount(1, $visibleApps);
+        $this->assertSame($enabledApp->id, $visibleApps->first()->id);
+    }
+
+    /**
+     * Test creating an app and enabling visibility via command.
+     */
+    public function test_create_app_command_with_visibility(): void
+    {
+        $this->artisan('github-app:create-app', [
+            '--name' => 'Command App',
+            '--client-id' => 'command-client-id',
+            '--client-secret' => 'command-client-secret',
+            '--module' => 'SynoPkgHub',
+            '--tenants' => ['tenant-a'],
+        ])->assertExitCode(Command::SUCCESS);
+
+        $this->assertTrue(
+            GithubAppVisibility::query()
+                ->where('module_name', 'SynoPkgHub')
+                ->where('related_key', 'tenant-a')
+                ->where('is_enabled', true)
+                ->exists()
+        );
+    }
+
+    /**
+     * Test enabling and disabling app visibility via CLI commands.
+     */
+    public function test_enable_and_disable_visibility_commands(): void
+    {
+        $app = GithubAppModel::create([
+            'name' => 'Manage Visibility App',
+            'client_id' => 'manage-visibility-client-id',
+            'client_secret' => 'manage-visibility-secret',
+        ]);
+
+        $this->artisan('github-app:enable-app', [
+            '--module' => 'SynoPkgHub',
+            '--app-id' => $app->id,
+            '--tenants' => ['tenant-b'],
+        ])->assertExitCode(Command::SUCCESS);
+
+        $this->assertTrue(
+            GithubAppVisibility::query()
+                ->where('github_app_id', $app->id)
+                ->where('module_name', 'SynoPkgHub')
+                ->where('related_key', 'tenant-b')
+                ->where('is_enabled', true)
+                ->exists()
+        );
+
+        $this->artisan('github-app:disable-app', [
+            '--module' => 'SynoPkgHub',
+            '--app-id' => $app->id,
+            '--tenants' => ['tenant-b'],
+        ])->assertExitCode(Command::SUCCESS);
+
+        $this->assertTrue(
+            GithubAppVisibility::query()
+                ->where('github_app_id', $app->id)
+                ->where('module_name', 'SynoPkgHub')
+                ->where('related_key', 'tenant-b')
+                ->where('is_enabled', false)
+                ->exists()
+        );
     }
 }

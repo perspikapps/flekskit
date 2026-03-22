@@ -40,9 +40,14 @@ The package implements a three-tier architecture:
 - `GithubAppResource`: Full CRUD operations for GitHub Apps (global scope)
 - `GithubAppInstallResource`: View and manage GitHub App installations across all tenants (global scope)
 
-### Tenant/App Panel
+### User Panel
 
+- `GithubAppResource`: Read-only list of available GitHub Apps
 - `GithubAppInstallResource`: Manage GitHub App installations within tenant scope, with visibility filtering
+
+### Admin-only Visibility
+
+- `GithubAppVisibilityResource`: Manage tenant/module visibility rules for GitHub Apps
 
 ## Installation
 
@@ -123,6 +128,21 @@ php artisan github-app:setup --module=YourModule
 ```
 
 For complete setup instructions, see the [Laravel GitHub App Setup Guide](../laravel-github-app/docs/SETUP.md).
+
+### Create App from CLI or File
+
+```bash
+php artisan filament-github-app:create-app \
+    --name="My GitHub App" \
+    --client-id="your-client-id" \
+    --client-secret="your-client-secret"
+```
+
+Or provide a JSON payload file:
+
+```bash
+php artisan filament-github-app:create-app --file=tests/Fixtures/github-app-create.json
+```
 
 ## Documentation
 

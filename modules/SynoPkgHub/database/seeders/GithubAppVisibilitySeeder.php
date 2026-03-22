@@ -13,7 +13,7 @@ namespace Modules\SynoPkgHub\Database\Seeders;
 
 use App\Models\Team;
 use Illuminate\Database\Seeder;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 
@@ -45,13 +45,20 @@ class GithubAppVisibilitySeeder extends Seeder
         // In production, you might want to be more selective
         if (class_exists($tenantModel)) {
             $tenants = $tenantModel::all();
+            $relatedKeyField = config('github-app.visibility.related_key_field', 'name');
 
             foreach ($tenants as $tenant) {
+                $relatedKey = data_get($tenant, $relatedKeyField);
+
+                if (blank($relatedKey)) {
+                    continue;
+                }
+
                 GithubAppVisibility::updateOrCreate(
                     [
                         'github_app_id' => $synoPkgHubApp->id,
                         'module_name' => 'SynoPkgHub',
-                        'tenant_id' => $tenant->id,
+                        'related_key' => $relatedKey,
                     ],
                     [
                         'is_enabled' => true,
@@ -67,24 +74,5 @@ class GithubAppVisibilitySeeder extends Seeder
         } else {
             Log::warning("Tenant model class {$tenantModel} not found. Visibility rules not created.");
         }
-
-        // Create a default visibility rule for any new tenants (tenant_id = null means global default)
-        GithubAppVisibility::updateOrCreate(
-            [
-                'github_app_id' => $synoPkgHubApp->id,
-                'module_name' => 'SynoPkgHub',
-                'tenant_id' => null, // Global default
-            ],
-            [
-                'is_enabled' => true,
-                'metadata' => [
-                    'auto_seeded' => true,
-                    'is_default' => true,
-                    'seeded_at' => now()->toISOString(),
-                ],
-            ]
-        );
-
-        Log::info('Created default visibility rule for SynoPkgHub module');
     }
 }

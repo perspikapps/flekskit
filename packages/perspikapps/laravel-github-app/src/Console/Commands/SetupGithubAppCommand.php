@@ -175,13 +175,20 @@ class SetupGithubAppCommand extends Command
         if ($tenantModel && class_exists($tenantModel)) {
             // Set up visibility for all existing tenants
             $tenants = $tenantModel::all();
+            $relatedKeyField = config('github-app.visibility.related_key_field', 'name');
 
             foreach ($tenants as $tenant) {
+                $relatedKey = data_get($tenant, $relatedKeyField);
+
+                if (blank($relatedKey)) {
+                    continue;
+                }
+
                 GithubAppVisibility::updateOrCreate(
                     [
                         'github_app_id' => $githubApp->id,
                         'module_name' => $moduleName,
-                        'tenant_id' => $tenant->id,
+                        'related_key' => $relatedKey,
                     ],
                     [
                         'is_enabled' => true,

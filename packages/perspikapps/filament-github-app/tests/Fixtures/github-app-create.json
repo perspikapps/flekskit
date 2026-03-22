@@ -1,0 +1,10 @@
+{
+    "name": "File Test App",
+    "client_id": "file-client-id",
+    "client_secret": "file-client-secret",
+    "metadata": {
+        "source": "file"
+    },
+    "private_key": "-----BEGIN PRIVATE KEY-----file-----END PRIVATE KEY-----",
+    "webhook_secret": "file-webhook-secret"
+}

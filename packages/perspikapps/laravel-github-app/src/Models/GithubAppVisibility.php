@@ -13,6 +13,7 @@ use App\Models\Team;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 class GithubAppVisibility extends Model
 {
@@ -66,18 +67,25 @@ class GithubAppVisibility extends Model
     public function tenant(): BelongsTo
     {
         $tenantModel = config('filament-github-app.tenant_model', config('github-app.tenant_model', Team::class));
+        $keyField = config('github-app.visibility.related_key_field', 'name');
 
-        return $this->belongsTo($tenantModel, 'tenant_id');
+        return $this->belongsTo($tenantModel, 'related_key', $keyField);
     }
 
     /**
      * Check if a GitHub App is visible to a specific tenant for a specific module.
      */
-    public static function isAppVisibleToTenant(int $githubAppId, string $moduleName, ?int $tenantId = null): bool
+    public static function isAppVisibleToTenant(int $githubAppId, string $moduleName, int|string|null $tenant = null): bool
     {
+        $relatedKey = static::resolveRelatedKey($tenant);
+
+        if (blank($relatedKey)) {
+            return false;
+        }
+
         return static::where('github_app_id', $githubAppId)
             ->where('module_name', $moduleName)
-            ->where('tenant_id', $tenantId)
+            ->where('related_key', $relatedKey)
             ->where('is_enabled', true)
             ->exists();
     }
@@ -87,16 +95,46 @@ class GithubAppVisibility extends Model
      *
      * @return Collection
      */
-    public static function getVisibleAppsForTenant(string $moduleName, ?int $tenantId = null)
+    public static function getVisibleAppsForTenant(string $moduleName, int|string|null $tenant = null)
     {
+        $relatedKey = static::resolveRelatedKey($tenant);
+
+        if (blank($relatedKey)) {
+            return GithubApp::query()->whereRaw('1 = 0')->get();
+        }
+
         $tableName = config('filament-github-app.visibility.table_name', config('github-app.table_names.visibilities', 'github_app_visibilities'));
 
-        return GithubApp::whereIn('id', function ($query) use ($moduleName, $tenantId, $tableName) {
+        return GithubApp::whereIn('id', function ($query) use ($moduleName, $relatedKey, $tableName) {
             $query->select('github_app_id')
                 ->from($tableName)
                 ->where('module_name', $moduleName)
-                ->where('tenant_id', $tenantId)
+                ->where('related_key', $relatedKey)
                 ->where('is_enabled', true);
         })->get();
+    }
+
+    private static function resolveRelatedKey(int|string|null $tenant): ?string
+    {
+        if (is_string($tenant)) {
+            return $tenant;
+        }
+
+        if ($tenant === null) {
+            return null;
+        }
+
+        $tenantModel = config('filament-github-app.tenant_model', config('github-app.tenant_model', Team::class));
+        $keyField = config('github-app.visibility.related_key_field', 'name');
+
+        if (! $tenantModel || ! class_exists($tenantModel)) {
+            return null;
+        }
+
+        $value = DB::table((new $tenantModel)->getTable())
+            ->where('id', $tenant)
+            ->value($keyField);
+
+        return is_scalar($value) ? (string) $value : null;
     }
 }

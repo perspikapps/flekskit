@@ -1,0 +1,10 @@
+{
+    "name": "File Visibility App",
+    "client_id": "file-visibility-client-id",
+    "client_secret": "file-visibility-client-secret",
+    "visibility": {
+        "enabled": true,
+        "module": "SynoPkgHub",
+        "tenants": ["Tenant C"]
+    }
+}

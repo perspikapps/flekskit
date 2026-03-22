@@ -19,10 +19,10 @@ your_private_key_content_here
 -----END RSA PRIVATE KEY-----"
 ```
 
-2. **Run SynoPkgHub Setup Command**:
+2. **Run GitHub App Create Command**:
 
 ```bash
-php artisan synopkghub:setup-github-app
+php artisan github-app:create-app --name="SynoPkgHub GitHub App" --module=SynoPkgHub
 ```
 
 ## SynoPkgHub-Specific Configuration
@@ -50,9 +50,9 @@ Update `config/synopkghub.php` if needed:
 
 ## Commands
 
-- `php artisan synopkghub:setup-github-app` - Full setup for SynoPkgHub
-- `php artisan synopkghub:setup-github-app --force` - Force re-setup
-- `php artisan synopkghub:setup-github-app --visibility-only` - Update visibility only
+- `php artisan github-app:create-app --name="SynoPkgHub GitHub App" --module=SynoPkgHub` - Create or update app for SynoPkgHub
+- `php artisan github-app:create-app --name="SynoPkgHub GitHub App" --module=SynoPkgHub --force` - Force update existing app
+- `php artisan github-app:enable-app --module=SynoPkgHub --client-id=your-client-id --tenants=TenantName` - Enable visibility for tenant(s)
 
 ## Verification
 

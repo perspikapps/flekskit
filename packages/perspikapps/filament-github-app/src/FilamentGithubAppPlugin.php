@@ -6,6 +6,9 @@ use Filament\Contracts\Plugin;
 use Filament\Panel;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource;
+use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource as UserGithubAppInstallResource;
+use Perspikapps\FilamentGithubApp\Resources\User\GithubAppResource as UserGithubAppResource;
 
 /**
  * Filament GitHub App Plugin
@@ -31,13 +34,15 @@ class FilamentGithubAppPlugin implements Plugin
                     [
                         GithubAppResource::class,
                         GithubAppInstallResource::class,
+                        GithubAppVisibilityResource::class,
                     ]
                 );
                 break;
             default:
                 $panel->resources(
                     [
-                        Resources\App\GithubAppInstallResource::class,
+                        UserGithubAppResource::class,
+                        UserGithubAppInstallResource::class,
                     ]
                 );
                 break;

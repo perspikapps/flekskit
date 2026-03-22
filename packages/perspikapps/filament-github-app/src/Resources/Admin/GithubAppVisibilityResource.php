@@ -79,7 +79,7 @@ class GithubAppVisibilityResource extends Resource
 
                 Toggle::make('is_enabled')
                     ->label('Enabled')
-                    ->default(true)
+                    ->default(false)
                     ->helperText('Whether this app is visible to the related entity for this module'),
             ]);
     }

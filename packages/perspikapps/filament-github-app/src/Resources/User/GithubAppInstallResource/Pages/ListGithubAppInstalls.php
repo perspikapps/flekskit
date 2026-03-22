@@ -1,10 +1,10 @@
 <?php
 
-namespace Perspikapps\FilamentGithubApp\Resources\App\GithubAppInstallResource\Pages;
+namespace Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource\Pages;
 
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
-use Perspikapps\FilamentGithubApp\Resources\App\GithubAppInstallResource;
+use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource;
 
 class ListGithubAppInstalls extends ListRecords
 {
