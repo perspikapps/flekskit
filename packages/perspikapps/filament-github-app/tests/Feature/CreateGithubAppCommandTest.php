@@ -3,18 +3,18 @@
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
-it('creates a github app from cli options', function (TestCase $test) {
-    $test->artisan('filament-github-app:create-app', [
+it('creates a github app from cli options', function () {
+    $this->artisan('filament-github-app:create-app', [
         '--name' => 'CLI Test App',
         '--client-id' => 'cli-client-id',
         '--client-secret' => 'cli-client-secret',
         '--webhook-secret' => 'cli-webhook-secret',
         '--private-key' => '-----BEGIN PRIVATE KEY-----cli-----END PRIVATE KEY-----',
+        '--enabled-domain' => 'cli.test',
         '--metadata' => json_encode(['source' => 'cli']),
     ])->assertSuccessful();
 
@@ -30,11 +30,12 @@ it('creates a github app from cli options', function (TestCase $test) {
     expect(GithubApp::query()->where('client_id', 'cli-client-id')->exists())->toBeTrue();
 });
 
-it('creates a github app from a json file payload', function (TestCase $test) {
+it('creates a github app from a json file payload', function () {
     $payloadFile = base_path('packages/perspikapps/filament-github-app/tests/Fixtures/github-app-create.json');
 
-    $test->artisan('filament-github-app:create-app', [
+    $this->artisan('filament-github-app:create-app', [
         '--file' => $payloadFile,
+        '--enabled-domain' => 'file.test',
     ])->assertSuccessful();
 
     $appsTable = config('github-app.table_names.apps', 'github_apps');
@@ -47,44 +48,26 @@ it('creates a github app from a json file payload', function (TestCase $test) {
     )->toBeTrue();
 });
 
-it('creates app and enables visibility when tenants are provided', function (TestCase $test) {
-    $test->artisan('filament-github-app:create-app', [
-        '--name' => 'Visibility CLI App',
-        '--client-id' => 'visibility-cli-client-id',
-        '--client-secret' => 'visibility-cli-client-secret',
-        '--module' => 'SynoPkgHub',
-        '--tenants' => ['Tenant A', 'Tenant B'],
-    ])->assertSuccessful();
-
-    expect(
-        GithubAppVisibility::query()
-            ->where('module_name', 'SynoPkgHub')
-            ->where('related_key', 'Tenant A')
-            ->where('is_enabled', true)
-            ->exists()
-    )->toBeTrue();
-
-    expect(
-        GithubAppVisibility::query()
-            ->where('module_name', 'SynoPkgHub')
-            ->where('related_key', 'Tenant B')
-            ->where('is_enabled', true)
-            ->exists()
-    )->toBeTrue();
+it('requires enabled-domain when creating an app', function () {
+    $this->artisan('filament-github-app:create-app', [
+        '--name' => 'Missing Domain App',
+        '--client-id' => 'missing-domain-client-id',
+        '--client-secret' => 'missing-domain-client-secret',
+    ])->assertFailed();
 });
 
-it('creates app and enables visibility via file payload', function (TestCase $test) {
-    $payloadFile = base_path('packages/perspikapps/filament-github-app/tests/Fixtures/github-app-create-with-visibility.json');
+it('creates app via file payload when enabled-domain is provided', function () {
+    $payloadFile = base_path('packages/perspikapps/filament-github-app/tests/Fixtures/github-app-create.json');
 
-    $test->artisan('filament-github-app:create-app', [
+    $this->artisan('filament-github-app:create-app', [
         '--file' => $payloadFile,
+        '--enabled-domain' => 'payload.test',
     ])->assertSuccessful();
 
     expect(
-        GithubAppVisibility::query()
-            ->where('module_name', 'SynoPkgHub')
-            ->where('related_key', 'Tenant C')
-            ->where('is_enabled', true)
+        GithubApp::query()
+            ->where('client_id', 'file-client-id')
+            ->where('metadata->enabled_domain', 'payload.test')
             ->exists()
     )->toBeTrue();
 });

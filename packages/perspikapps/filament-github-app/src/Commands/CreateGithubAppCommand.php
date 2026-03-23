@@ -20,10 +20,9 @@ class CreateGithubAppCommand extends Command
                             {--client-secret= : GitHub App OAuth client secret}
                             {--webhook-secret= : GitHub App webhook secret}
                             {--private-key= : GitHub App private key in PEM format}
+                            {--enabled-domain= : Domain where this app is enabled}
                             {--metadata= : JSON string metadata payload}
                             {--file= : Path to JSON file containing app payload}
-                            {--module= : Module name used for visibility rules}
-                            {--tenants=* : Tenant identifiers (related keys or tenant IDs)}
                             {--force : Update existing app when client ID already exists}';
 
     /**
@@ -44,10 +43,9 @@ class CreateGithubAppCommand extends Command
             '--client-secret' => $this->option('client-secret'),
             '--webhook-secret' => $this->option('webhook-secret'),
             '--private-key' => $this->option('private-key'),
+            '--enabled-domain' => $this->option('enabled-domain'),
             '--metadata' => $this->option('metadata'),
             '--file' => $this->option('file'),
-            '--module' => $this->option('module'),
-            '--tenants' => $this->option('tenants') ?: [],
             '--force' => (bool) $this->option('force'),
         ];
 

@@ -53,7 +53,10 @@ class GithubAppInstallResource extends CommonGithubAppInstallResource
         $tenant = Filament::getTenant();
         $user = Auth::user();
 
-        return $tenant && $user && $tenant->owner()->is($user);
+        return $tenant
+            && $user
+            && $tenant->owner()->is($user)
+            && (int) $record->tenant_id === (int) $tenant->id;
     }
 
     /**
@@ -64,7 +67,17 @@ class GithubAppInstallResource extends CommonGithubAppInstallResource
         $tenant = Filament::getTenant();
         $user = Auth::user();
 
-        return $tenant && $user && $tenant->owner()->is($user);
+        return $tenant
+            && $user
+            && $tenant->owner()->is($user)
+            && (int) $record->tenant_id === (int) $tenant->id;
+    }
+
+    public static function canView($record): bool
+    {
+        $tenant = Filament::getTenant();
+
+        return $tenant && (int) $record->tenant_id === (int) $tenant->id;
     }
 
     public static function getPages(): array

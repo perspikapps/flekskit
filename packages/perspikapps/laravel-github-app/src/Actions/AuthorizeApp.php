@@ -12,6 +12,7 @@ use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
@@ -27,7 +28,7 @@ class AuthorizeApp
      *
      * @throws Exception
      */
-    public function handle(string $code, string $state, User $user, array $metadata = []): void
+    public function handle(string $code, string $state, User $user, array $metadata = [], ?int $tenantId = null): void
     {
         // Retrieve appId from session using the registration token (state)
         $registration = session()->get("github_app_registration_token:{$state}");
@@ -92,24 +93,41 @@ class AuthorizeApp
             $expiresAt = now()->addSeconds((int) $tokenData['expires_in']);
         }
 
+        $tenantId = filled($tenantId) ? (int) $tenantId : null;
+
+        $installTable = (new GithubAppInstall)->getTable();
+        $supportsTenantColumn = Schema::hasColumn($installTable, 'tenant_id');
+
         // Create or update the installation record
+        $attributes = [
+            'app_id' => $app->id,
+            'user_id' => $user->id,
+        ];
+
+        if ($supportsTenantColumn && $tenantId !== null) {
+            $attributes['tenant_id'] = $tenantId;
+        }
+
+        $values = [
+            'app_id' => $app->id,
+            'user_id' => $user->id,
+            'access_token' => $tokenData['access_token'],
+            'refresh_token' => $tokenData['refresh_token'] ?? null,
+            'token_expires_at' => $expiresAt,
+            'target_type' => 'user',
+            'target_id' => $userData['id'] ?? null,
+            'metadata' => $metadata,
+            'status' => 'active',
+            'installed_at' => now(),
+        ];
+
+        if ($supportsTenantColumn) {
+            $values['tenant_id'] = $tenantId;
+        }
+
         $inst = GithubAppInstall::updateOrCreate(
-            [
-                'app_id' => $app->id,
-                'user_id' => $user->id,
-            ],
-            [
-                'app_id' => $app->id,
-                'user_id' => $user->id,
-                'access_token' => $tokenData['access_token'],
-                'refresh_token' => $tokenData['refresh_token'] ?? null,
-                'token_expires_at' => $expiresAt,
-                'target_type' => 'user',
-                'target_id' => $userData['id'] ?? null,
-                'metadata' => $metadata,
-                'status' => 'active',
-                'installed_at' => now(),
-            ]
+            $attributes,
+            $values
         );
 
         if ($inst) {

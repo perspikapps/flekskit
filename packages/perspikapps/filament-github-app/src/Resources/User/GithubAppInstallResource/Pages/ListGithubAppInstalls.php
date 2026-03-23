@@ -2,7 +2,6 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource\Pages;
 
-use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource;
 
@@ -14,8 +13,6 @@ class ListGithubAppInstalls extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [
-            CreateAction::make(),
-        ];
+        return [];
     }
 }

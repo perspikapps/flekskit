@@ -8,9 +8,11 @@
 
 namespace Perspikapps\LaravelGithubApp\Models;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Config;
 
 class GithubAppInstall extends Model
 {
@@ -23,6 +25,7 @@ class GithubAppInstall extends Model
      */
     protected $fillable = [
         'app_id',
+        'tenant_id',
         'user_id',
         'install_id',
         'access_token',
@@ -64,5 +67,13 @@ class GithubAppInstall extends Model
         return $this->belongsTo(GithubApp::class, 'app_id', 'id');
     }
 
-    // ...existing code from GithubAppInstall...
+    /**
+     * Get the user that created this installation.
+     */
+    public function user(): BelongsTo
+    {
+        $userModel = Config::get('auth.providers.users.model', User::class);
+
+        return $this->belongsTo($userModel, 'user_id', 'id');
+    }
 }

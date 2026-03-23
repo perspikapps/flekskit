@@ -33,6 +33,14 @@ abstract class GithubAppResource extends Resource
 
     protected static bool $isScopedToTenant = false;
 
+    /**
+     * Get the navigation badge showing total GitHub Apps count.
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -56,10 +64,11 @@ abstract class GithubAppResource extends Resource
                     ->required()
                     ->maxLength(65535)
                     ->helperText('The private key should be in PEM format.'),
-                TextInput::make('metadata')
-                    ->nullable()
-                    ->maxLength(65535)
-                    ->helperText('Optional metadata in JSON format.'),
+                TextInput::make('metadata.enabled_domain')
+                    ->label('Enabled Domain')
+                    ->required()
+                    ->maxLength(255)
+                    ->helperText('Single domain where this app is visible (example: app.example.com).'),
             ]);
     }
 
@@ -84,6 +93,11 @@ abstract class GithubAppResource extends Resource
                     ->label('Installations')
                     ->counts('installs')
                     ->sortable(),
+                IconColumn::make('visible_on_current_domain')
+                    ->label('Visible on Current Domain')
+                    ->getStateUsing(fn (GithubAppModel $record) => $record->isVisibleOnCurrentDomain())
+                    ->boolean()
+                    ->sortable(false),
             ])
             ->filters([
                 TernaryFilter::make('is_active')
@@ -99,6 +113,7 @@ abstract class GithubAppResource extends Resource
                     ->openUrlInNewTab()
                     ->icon('heroicon-o-check')
                     ->color('success')
+                    ->visible(fn (GithubAppModel $record): bool => $record->isVisibleOnCurrentDomain())
                     ->requiresConfirmation()
                     ->label('Authorize'),
             ])

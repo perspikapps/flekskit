@@ -63,13 +63,34 @@ class GithubAppController extends Controller
         $code = $validated['code'];
         $state = $validated['state'];
 
+        $registration = $request->session()->get("github_app_registration_token:{$state}", []);
+        $appId = data_get($registration, 'app_id');
+
+        $metadata = [];
+
+        if (filled($appId)) {
+            $metadata = $request->session()->get("github_app_metadata:{$appId}", []);
+        }
+
+        if (! is_array($metadata)) {
+            $metadata = [];
+        }
+
+        unset($metadata['tenant_id']);
+
+        $tenantId = $request->input('tenant_id')
+            ?? data_get(auth()->user(), 'current_team_id');
+
+        $tenantId = filled($tenantId) ? (int) $tenantId : null;
+
         try {
             // Delegate to business logic (GithubApp facade)
-            $installation = $authorizeApp->handle(
+            $authorizeApp->handle(
                 $code,
                 $state,
                 auth()->user(), // Retrieve the authenticated user
-                [] // Pass the current team ID as metadata
+                $metadata,
+                $tenantId
             );
 
             // Return HTML that closes the window (for OAuth popup flows)

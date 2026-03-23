@@ -5,7 +5,6 @@ namespace Perspikapps\FilamentGithubApp;
 use Perspikapps\FilamentGithubApp\Commands\CreateGithubAppCommand;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource;
 use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource as UserGithubAppInstallResource;
 use Perspikapps\FilamentGithubApp\Resources\User\GithubAppResource as UserGithubAppResource;
 use Spatie\LaravelPackageTools\Package;
@@ -23,7 +22,6 @@ class FilamentGithubAppServiceProvider extends PackageServiceProvider
     protected array $resources = [
         GithubAppResource::class,
         GithubAppInstallResource::class,
-        GithubAppVisibilityResource::class,
         UserGithubAppResource::class,
         UserGithubAppInstallResource::class,
     ];

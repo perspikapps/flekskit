@@ -45,10 +45,6 @@ The package implements a three-tier architecture:
 - `GithubAppResource`: Read-only list of available GitHub Apps
 - `GithubAppInstallResource`: Manage GitHub App installations within tenant scope, with visibility filtering
 
-### Admin-only Visibility
-
-- `GithubAppVisibilityResource`: Manage tenant/module visibility rules for GitHub Apps
-
 ## Installation
 
 This package is designed to be used within the FleksKit ecosystem and is automatically discovered through the service provider.
@@ -57,7 +53,7 @@ This package is designed to be used within the FleksKit ecosystem and is automat
 
 ### Basic Usage
 
-Resources are automatically registered when the package is installed. The visibility system works automatically based on `GithubAppVisibility` records.
+Resources are automatically registered when the package is installed. App availability is filtered by each app's configured `enabled_domain`.
 
 ### Extending Resources
 

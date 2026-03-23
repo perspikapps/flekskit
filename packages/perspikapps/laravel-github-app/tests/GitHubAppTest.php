@@ -252,66 +252,34 @@ class GithubAppTest extends TestCase
     }
 
     /**
-     * Test creating an app and enabling visibility via command.
+     * Test creating an app via command with enabled domain.
      */
-    public function test_create_app_command_with_visibility(): void
+    public function test_create_app_command_with_enabled_domain(): void
     {
         $this->artisan('github-app:create-app', [
             '--name' => 'Command App',
             '--client-id' => 'command-client-id',
             '--client-secret' => 'command-client-secret',
-            '--module' => 'SynoPkgHub',
-            '--tenants' => ['tenant-a'],
+            '--enabled-domain' => 'tenant-a.example.test',
         ])->assertExitCode(Command::SUCCESS);
 
         $this->assertTrue(
-            GithubAppVisibility::query()
-                ->where('module_name', 'SynoPkgHub')
-                ->where('related_key', 'tenant-a')
-                ->where('is_enabled', true)
+            GithubAppModel::query()
+                ->where('client_id', 'command-client-id')
+                ->where('metadata->enabled_domain', 'tenant-a.example.test')
                 ->exists()
         );
     }
 
     /**
-     * Test enabling and disabling app visibility via CLI commands.
+     * Test create command requires enabled domain.
      */
-    public function test_enable_and_disable_visibility_commands(): void
+    public function test_create_app_command_requires_enabled_domain(): void
     {
-        $app = GithubAppModel::create([
-            'name' => 'Manage Visibility App',
-            'client_id' => 'manage-visibility-client-id',
-            'client_secret' => 'manage-visibility-secret',
-        ]);
-
-        $this->artisan('github-app:enable-app', [
-            '--module' => 'SynoPkgHub',
-            '--app-id' => $app->id,
-            '--tenants' => ['tenant-b'],
-        ])->assertExitCode(Command::SUCCESS);
-
-        $this->assertTrue(
-            GithubAppVisibility::query()
-                ->where('github_app_id', $app->id)
-                ->where('module_name', 'SynoPkgHub')
-                ->where('related_key', 'tenant-b')
-                ->where('is_enabled', true)
-                ->exists()
-        );
-
-        $this->artisan('github-app:disable-app', [
-            '--module' => 'SynoPkgHub',
-            '--app-id' => $app->id,
-            '--tenants' => ['tenant-b'],
-        ])->assertExitCode(Command::SUCCESS);
-
-        $this->assertTrue(
-            GithubAppVisibility::query()
-                ->where('github_app_id', $app->id)
-                ->where('module_name', 'SynoPkgHub')
-                ->where('related_key', 'tenant-b')
-                ->where('is_enabled', false)
-                ->exists()
-        );
+        $this->artisan('github-app:create-app', [
+            '--name' => 'Invalid Missing Domain App',
+            '--client-id' => 'missing-domain-command-client-id',
+            '--client-secret' => 'missing-domain-command-secret',
+        ])->assertExitCode(Command::FAILURE);
     }
 }

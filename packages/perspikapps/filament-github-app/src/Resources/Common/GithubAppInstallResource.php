@@ -35,6 +35,14 @@ abstract class GithubAppInstallResource extends Resource
 
     protected static bool $isScopedToTenant = false;
 
+    /**
+     * Get the navigation badge showing total GitHub App Installations count.
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -62,7 +70,11 @@ abstract class GithubAppInstallResource extends Resource
             ->columns([
                 TextColumn::make('id')->sortable(),
                 TextColumn::make('app.name')->label('App')->sortable(),
-                TextColumn::make('user_id')->sortable(),
+                TextColumn::make('user.name')
+                    ->label('User')
+                    ->placeholder('N/A')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('target_type')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
