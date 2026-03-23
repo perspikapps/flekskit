@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\Team;
-use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -13,21 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $tenantModel = config('github-app.tenant_model', Team::class);
-        $tenantTable = class_exists($tenantModel)
-            ? (new $tenantModel)->getTable()
-            : 'teams';
-
-        $userModel = config('auth.providers.users.model', User::class);
-        $userTable = class_exists($userModel)
-            ? (new $userModel)->getTable()
-            : 'users';
-
-        Schema::create(config('github-app.table_names.installs', 'github_app_installs'), function (Blueprint $table) use ($tenantTable, $userTable) {
+        Schema::create(config('github-app.table_names.installs', 'github_app_installs'), function (Blueprint $table) {
             $table->id();
             $table->foreignId('app_id')->constrained(config('github-app.table_names.apps', 'github_apps'))->onDelete('cascade');
-            $table->foreignId('tenant_id')->nullable()->constrained($tenantTable)->nullOnDelete();
-            $table->foreignId('user_id')->nullable()->constrained($userTable)->nullOnDelete();
+            $table->foreignId('tenant_id')->nullable();
+            $table->foreignId('user_id')->nullable();
             $table->text('access_token')->nullable();
             $table->text('refresh_token')->nullable();
             $table->timestamp('token_expires_at')->nullable();

@@ -45,6 +45,7 @@ return [
     'table_names' => [
         'apps' => 'github_apps',
         'installs' => 'github_app_installs',
+        'visibilities' => 'github_app_visibilities',
     ],
 
     /*

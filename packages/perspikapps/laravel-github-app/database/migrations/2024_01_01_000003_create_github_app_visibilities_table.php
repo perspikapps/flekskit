@@ -11,7 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('github_app_visibilities', function (Blueprint $table) {
+        $visibilitiesTable = config('github-app.table_names.visibilities', 'github_app_visibilities');
+        $appsTable = config('github-app.table_names.apps', 'github_apps');
+
+        Schema::create($visibilitiesTable, function (Blueprint $table) use ($appsTable) {
             $table->id();
             $table->unsignedBigInteger('github_app_id');
             $table->string('module_name');
@@ -25,7 +28,7 @@ return new class extends Migration
             $table->index(['related_key', 'is_enabled'], 'related_key_enabled_apps');
 
             // Foreign key constraints
-            $table->foreign('github_app_id')->references('id')->on('github_apps')->onDelete('cascade');
+            $table->foreign('github_app_id')->references('id')->on($appsTable)->onDelete('cascade');
 
             // Unique constraint to prevent duplicate visibility rules
             $table->unique(['github_app_id', 'module_name', 'related_key'], 'unique_app_module_related');
@@ -37,6 +40,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('github_app_visibilities');
+        Schema::dropIfExists(config('github-app.table_names.visibilities', 'github_app_visibilities'));
     }
 };

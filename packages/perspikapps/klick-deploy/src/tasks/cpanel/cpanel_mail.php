@@ -13,8 +13,17 @@ option('default-user-name', null, InputOption::VALUE_OPTIONAL, 'Default user nam
 // Define a task to configure mail server and ensure mailer account exists
 task('cpanel:mail', function () {
 
-    $servers = uapi('Chkservd', 'get_exim_ports', null);
     $appDomain = get('alias');
+    $clientSettings = uapi('Email', 'get_client_settings', null);
+    $smtpHost = $clientSettings->data->smtp_host ?? $appDomain;
+    $smtpPort = $clientSettings->data->smtp_port ?? null;
+
+    if (empty($smtpPort)) {
+        $servers = uapi('Chkservd', 'get_exim_ports', null);
+        $smtpPort = $servers->data->ports[0] ?? 25;
+        warning('Could not resolve SMTP port from Email::get_client_settings, falling back to Exim port lookup.');
+    }
+
     $mailerEmail = 'mailer@'.$appDomain;
 
     // Check if mailer email account exists
@@ -67,15 +76,15 @@ task('cpanel:mail', function () {
 
     // Set environment variables for the smtp server
     setenv('MAIL_MAILER', 'smtp');
-    setenv('MAIL_HOST', $appDomain);
-    setenv('MAIL_PORT', $servers->data->ports[0]);
+    setenv('MAIL_HOST', $smtpHost);
+    setenv('MAIL_PORT', $smtpPort);
     setenv('MAIL_ENCRYPTION', null);
 
     // Email config
     setenv('DEFAULT_USER_MAIL', ! empty(input()->getOption('default-user-mail')) ? input()->getOption('default-user-mail') : getenv('DEFAULT_USER_MAIL'));
     setenv('DEFAULT_USER_NAME', ! empty(input()->getOption('default-user-name')) ? input()->getOption('default-user-name') : getenv('DEFAULT_USER_NAME'));
 
-    info('Mail server <fg=bright-magenta>'.$appDomain.':'.$servers->data->ports[0].'</> configured with account <fg=bright-green>'.$mailerEmail.'</>');
+    info('Mail server <fg=bright-magenta>'.$smtpHost.':'.$smtpPort.'</> configured with account <fg=bright-green>'.$mailerEmail.'</>');
 })->select('type=cpanel&mail=smtp');
 
 // Ensure the mail task runs after the release task

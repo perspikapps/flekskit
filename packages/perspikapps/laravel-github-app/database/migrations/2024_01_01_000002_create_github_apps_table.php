@@ -11,7 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create(config('github-app.table_names.apps', 'github_apps'), function (Blueprint $table) {
+        $appsTable = config('github-app.table_names.apps', 'github_apps');
+
+        if (Schema::hasTable($appsTable)) {
+            return;
+        }
+
+        Schema::create($appsTable, function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('tenant_id')->nullable();
             $table->string('name');
