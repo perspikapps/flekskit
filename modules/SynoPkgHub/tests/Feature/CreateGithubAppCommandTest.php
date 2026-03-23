@@ -2,18 +2,16 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
-it('creates synopkghub app via generic command and can enable visibility', function () {
+it('creates synopkghub app via generic command with enabled domain', function () {
     $this->artisan('github-app:create-app', [
         '--name' => 'SynoPkgHub GitHub App',
-        '--module' => 'SynoPkgHub',
         '--client-id' => 'synopkg-client-id',
         '--client-secret' => 'synopkg-client-secret',
-        '--tenants' => ['Tenant Z'],
+        '--enabled-domain' => 'synopkghub.test',
     ])->assertSuccessful();
 
     $appsTable = config('github-app.table_names.apps', 'github_apps');
@@ -26,10 +24,9 @@ it('creates synopkghub app via generic command and can enable visibility', funct
     )->toBeTrue();
 
     expect(
-        GithubAppVisibility::query()
-            ->where('module_name', 'SynoPkgHub')
-            ->where('related_key', 'Tenant Z')
-            ->where('is_enabled', true)
+        DB::table($appsTable)
+            ->where('client_id', 'synopkg-client-id')
+            ->where('metadata', 'like', '%"enabled_domain":"synopkghub.test"%')
             ->exists()
     )->toBeTrue();
 });
@@ -38,10 +35,9 @@ it('creates synopkghub app from module config via install command', function () 
     config()->set('synopkghub.github-app.name', 'SynoPkgHub Config App');
     config()->set('synopkghub.github-app.client_id', 'synopkg-config-client-id');
     config()->set('synopkghub.github-app.client_secret', 'synopkg-config-client-secret');
+    config()->set('synopkghub.github-app.enabled_domain', 'config.synopkghub.test');
 
-    $this->artisan('synopkghub:install', [
-        '--tenants' => ['Tenant Install'],
-    ])->assertSuccessful();
+    $this->artisan('synopkghub:install')->assertSuccessful();
 
     $appsTable = config('github-app.table_names.apps', 'github_apps');
 
@@ -53,10 +49,9 @@ it('creates synopkghub app from module config via install command', function () 
     )->toBeTrue();
 
     expect(
-        GithubAppVisibility::query()
-            ->where('module_name', 'SynoPkgHub')
-            ->where('related_key', 'Tenant Install')
-            ->where('is_enabled', true)
+        DB::table($appsTable)
+            ->where('client_id', 'synopkg-config-client-id')
+            ->where('metadata', 'like', '%"enabled_domain":"config.synopkghub.test"%')
             ->exists()
     )->toBeTrue();
 });

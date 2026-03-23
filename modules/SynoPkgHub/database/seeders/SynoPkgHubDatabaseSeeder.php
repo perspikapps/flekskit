@@ -15,10 +15,7 @@ class SynoPkgHubDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Seed GitHub Apps first
+        // Seed GitHub Apps for configured domain visibility
         $this->call(GithubAppSeeder::class);
-
-        // Then configure visibility for the SynoPkgHub module
-        $this->call(GithubAppVisibilitySeeder::class);
     }
 }
