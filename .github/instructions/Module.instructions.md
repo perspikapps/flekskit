@@ -1,3 +1,7 @@
+---
+applyTo: 'Modules/**'
+---
+
 <!-- @format -->
 
 # Module Development Guide for FleksKit

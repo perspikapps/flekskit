@@ -1,3 +1,7 @@
+---
+applyTo: 'Packages/**'
+---
+
 <!-- @format -->
 
 # Package Development Guide for FleksKit
