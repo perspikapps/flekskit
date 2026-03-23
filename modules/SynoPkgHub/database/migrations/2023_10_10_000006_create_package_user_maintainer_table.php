@@ -24,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('package_user_maintainer');
+        Schema::dropIfExists('synopkg_user_maintainer');
     }
 };
