@@ -24,7 +24,7 @@ task('cpanel:mail', function () {
         warning('Could not resolve SMTP port from Email::get_client_settings, falling back to Exim port lookup.');
     }
 
-    $mailerEmail = 'mailer@'.$appDomain;
+    $mailerEmail = 'no-reply@'.$appDomain;
 
     // Check if mailer email account exists
     info("Checking if email account <fg=bright-cyan>{$mailerEmail}</> exists...");
@@ -34,6 +34,7 @@ task('cpanel:mail', function () {
     if (isset($emailAccounts->data)) {
         info('Found <fg=bright-yellow>'.count($emailAccounts->data)."</> email accounts for domain <fg=bright-cyan>{$appDomain}</>");
         foreach ($emailAccounts->data as $account) {
+
             if ($account->email === $mailerEmail) {
                 $mailerExists = true;
                 info("Found existing mailer account: <fg=bright-green>{$mailerEmail}</>");
@@ -41,44 +42,57 @@ task('cpanel:mail', function () {
             }
         }
         if (! $mailerExists) {
-            info("Mailer account <fg=bright-cyan>{$mailerEmail}</> not found in existing accounts");
+            warning("Mailer account <fg=bright-cyan>{$mailerEmail}</> not found in existing accounts");
         }
     } else {
-        info("No email accounts found for domain <fg=bright-cyan>{$appDomain}</>");
+        warning("No email accounts found for domain <fg=bright-cyan>{$appDomain}</>");
     }
+
+    // Generate a random password for the mailer account
+    $randomPassword = bin2hex(random_bytes(16)); // Generate random 32-character password
+    // Set environment variables for the smtp server
+    setenv('MAIL_USERNAME', $mailerEmail);
+    setenv('MAIL_PASSWORD', $randomPassword);
+    setenv('MAIL_MAILER', 'smtp');
+    setenv('MAIL_HOST', $smtpHost);
+    setenv('MAIL_PORT', $smtpPort);
+    setenv('MAIL_ENCRYPTION', null);
 
     // Create mailer account if it doesn't exist
     if (! $mailerExists) {
-        $randomPassword = bin2hex(random_bytes(16)); // Generate random 32-character password
 
         $createResult = uapi('Email', 'add_pop', [
             'domain' => $appDomain,
-            'email' => 'mailer',
+            'email' => 'no-reply',
             'password' => $randomPassword,
             'quota' => 0, // Unlimited quota
         ]);
 
         if ($createResult->status === 1) {
             info("Created email account <fg=bright-green>{$mailerEmail}</> with random password");
-            setenv('MAIL_USERNAME', $mailerEmail);
-            setenv('MAIL_PASSWORD', $randomPassword);
         } else {
             throw new Exception("Failed to create email account {$mailerEmail}: ".($createResult->errors[0] ?? 'Unknown error'));
         }
     } else {
         info("Email account <fg=bright-green>{$mailerEmail}</> already exists");
-        setenv('MAIL_USERNAME', $mailerEmail);
-        // Password should be retrieved from existing env or manually configured
-        if (! getenv('MAIL_PASSWORD')) {
-            warning("MAIL_PASSWORD not set for existing account {$mailerEmail}. Please configure manually.");
-        }
+
+        $updateResult = uapi('Email', 'passwd_pop ', [
+            'domain' => $appDomain,
+            'email' => 'no-reply',
+            'password' => $randomPassword,
+        ]);
     }
 
-    // Set environment variables for the smtp server
-    setenv('MAIL_MAILER', 'smtp');
-    setenv('MAIL_HOST', $smtpHost);
-    setenv('MAIL_PORT', $smtpPort);
-    setenv('MAIL_ENCRYPTION', null);
+    // Suspend incoming mail
+    $suspendResult = uapi('Email', 'suspend_incoming', [
+        'email' => $mailerEmail,
+    ]);
+
+    if ($suspendResult->status === 1) {
+        info("Suspended incoming mail for <fg=bright-green>{$mailerEmail}</>");
+    } else {
+        warning("Failed to suspend incoming mail for {$mailerEmail}: ".($suspendResult->errors[0] ?? 'Unknown error'));
+    }
 
     // Email config
     setenv('DEFAULT_USER_MAIL', ! empty(input()->getOption('default-user-mail')) ? input()->getOption('default-user-mail') : getenv('DEFAULT_USER_MAIL'));
