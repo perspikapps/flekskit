@@ -13,7 +13,6 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
-use Log;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
 use Perspikapps\LaravelGithubApp\Actions\SetWebhookSecret;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
@@ -132,7 +131,6 @@ class GithubApp
         // This method registers the module's interest in GitHub Apps
         // For now, this is a placeholder - the actual visibility logic
         // was removed during conflict resolution
-        Log::info("Registering GitHub App visibility for module: {$moduleName} with key: {$configKey}");
     }
 
     /**
