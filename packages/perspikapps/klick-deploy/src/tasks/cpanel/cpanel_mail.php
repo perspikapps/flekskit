@@ -95,8 +95,8 @@ task('cpanel:mail', function () {
     }
 
     // Email config
-    setenv('DEFAULT_USER_MAIL', ! empty(input()->getOption('default-user-mail')) ? input()->getOption('default-user-mail') : getenv('DEFAULT_USER_MAIL'));
-    setenv('DEFAULT_USER_NAME', ! empty(input()->getOption('default-user-name')) ? input()->getOption('default-user-name') : getenv('DEFAULT_USER_NAME'));
+    setenv('MAIL_FROM_ADDRESS', $mailerEmail);
+    setenv('MAIL_FROM_NAME', 'Mailer');
 
     info('Mail server <fg=bright-magenta>'.$smtpHost.':'.$smtpPort.'</> configured with account <fg=bright-green>'.$mailerEmail.'</>');
 })->select('type=cpanel&mail=smtp');
