@@ -65,3 +65,18 @@ jobs:
           selector: alias=${{ matrix.hosts.host }}\&${{ vars.SELECTOR || 'all'}}
           default-user-mail: ${{ secrets.DEFAULT_USER_MAIL }}
           default-user-name: ${{ secrets.DEFAULT_USER_NAME }}
+      - name: Tag Deployed Version
+        uses: actions/github-script@v3
+        with:
+          script: |
+            github.git.createRef({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: "refs/tags/deployed_${{ vars.ENVIRONMENT }}_${{ matrix.hosts.host }}",
+              sha: context.sha,
+            }) || github.git.updateRef({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: "refs/tags/deployed_${{ vars.ENVIRONMENT }}_${{ matrix.hosts.host }}",
+              sha: context.sha,
+            })
