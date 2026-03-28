@@ -25,6 +25,7 @@ jobs:
           labels: runner
   deploy-hosts:
     cancel-timeout-minutes: 30
+    concurrency: deploy-${{ matrix.hosts.host }}
     runs-on: ${{  matrix.hosts.runner || 'ubuntu-latest'  }}
     strategy:
       fail-fast: false
