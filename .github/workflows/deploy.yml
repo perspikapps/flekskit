@@ -24,6 +24,7 @@ jobs:
           environment: ${{ vars.ENVIRONMENT }}
           labels: runner
   deploy-hosts:
+    cancel-timeout-minutes: 30
     runs-on: ${{  matrix.hosts.runner || 'ubuntu-latest'  }}
     strategy:
       fail-fast: false
@@ -66,17 +67,7 @@ jobs:
           default-user-mail: ${{ secrets.DEFAULT_USER_MAIL }}
           default-user-name: ${{ secrets.DEFAULT_USER_NAME }}
       - name: Tag Deployed Version
-        uses: actions/github-script@v3
+        uses: ./packages/perspikapps/klick-deploy/actions/create-or-replace-ref
         with:
-          script: |
-            github.git.createRef({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref: "refs/tags/deployed_${{ vars.ENVIRONMENT }}_${{ matrix.hosts.host }}",
-              sha: context.sha,
-            }) || github.git.updateRef({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref: "refs/tags/deployed_${{ vars.ENVIRONMENT }}_${{ matrix.hosts.host }}",
-              sha: context.sha,
-            })
+          ref: refs/tags/deploy/${{ matrix.hosts.host }}
+          sha: ${{ github.sha }}
