@@ -34,18 +34,18 @@ task('cpanel:database', function () {
     // Build the database name
     $db_name = $user.'_'.strtolower($name).'_'.strtolower($env);
 
+    // Set environment variables for the database
+    setenv('DB_CONNECTION', 'mysql');
+    setenv('DB_HOST', 'localhost');
+    setenv('DB_PORT', '3306');
+    setenv('DB_DATABASE', $db_name);
+
     // Check if the database exists
     $bases = uapi('Mysql', 'list_databases', null);
     if (! in_array($db_name, array_column($bases->data, 'database'))) {
         // Create the database if it does not exist
         info('Create database <fg=bright-magenta>'.$db_name.'</>');
         uapi('Mysql', 'create_database', ['name' => $db_name]);
-
-        // Set environment variables for the database
-        setenv('DB_CONNECTION', 'mysql');
-        setenv('DB_HOST', 'localhost');
-        setenv('DB_PORT', '3306');
-        setenv('DB_DATABASE', $db_name);
     } else {
         info('Database <fg=bright-magenta>'.$db_name.'</> already exists');
     }
