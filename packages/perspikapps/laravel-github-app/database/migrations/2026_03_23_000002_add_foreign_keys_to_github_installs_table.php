@@ -40,21 +40,21 @@ return new class extends Migration
         });
 
         if (Schema::hasTable($tenantTable) && Schema::hasColumn($tableName, 'tenant_id')) {
-            Schema::table($tableName, function (Blueprint $table) use ($tenantTable) {
-                try {
+            try {
+                Schema::table($tableName, function (Blueprint $table) use ($tenantTable) {
                     $table->foreign('tenant_id')->references('id')->on($tenantTable)->nullOnDelete();
-                } catch (Throwable $e) {
-                }
-            });
+                });
+            } catch (Throwable $e) {
+            }
         }
 
         if (Schema::hasTable($userTable) && Schema::hasColumn($tableName, 'user_id')) {
-            Schema::table($tableName, function (Blueprint $table) use ($userTable) {
-                try {
+            try {
+                Schema::table($tableName, function (Blueprint $table) use ($userTable) {
                     $table->foreign('user_id')->references('id')->on($userTable)->nullOnDelete();
-                } catch (Throwable $e) {
-                }
-            });
+                });
+            } catch (Throwable $e) {
+            }
         }
     }
 
@@ -69,20 +69,22 @@ return new class extends Migration
             return;
         }
 
-        Schema::table($tableName, function (Blueprint $table) use ($tableName) {
-            if (Schema::hasColumn($tableName, 'tenant_id')) {
-                try {
+        if (Schema::hasColumn($tableName, 'tenant_id')) {
+            try {
+                Schema::table($tableName, function (Blueprint $table) {
                     $table->dropForeign(['tenant_id']);
-                } catch (Throwable $e) {
-                }
+                });
+            } catch (Throwable $e) {
             }
+        }
 
-            if (Schema::hasColumn($tableName, 'user_id')) {
-                try {
+        if (Schema::hasColumn($tableName, 'user_id')) {
+            try {
+                Schema::table($tableName, function (Blueprint $table) {
                     $table->dropForeign(['user_id']);
-                } catch (Throwable $e) {
-                }
+                });
+            } catch (Throwable $e) {
             }
-        });
+        }
     }
 };
