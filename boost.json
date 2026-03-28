@@ -6,6 +6,7 @@
     "nightwatch_mcp": false,
     "sail": true,
     "skills": [
+        "laravel-best-practices",
         "livewire-development",
         "volt-development",
         "pest-testing",
