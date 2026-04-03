@@ -2,8 +2,10 @@
 
 namespace App\Filament\App\Pages;
 
+use App\Models\Team;
 use Filament\Facades\Filament;
 use Filament\Pages\Tenancy\EditTenantProfile;
+use Illuminate\Database\Eloquent\Model;
 
 class EditTeam extends EditTenantProfile
 {
@@ -14,6 +16,17 @@ class EditTeam extends EditTenantProfile
     public static function getLabel(): string
     {
         return 'Team Settings';
+    }
+
+    public static function canView(Model $tenant): bool
+    {
+        if (! $tenant instanceof Team) {
+            return false;
+        }
+
+        $user = Filament::auth()->user();
+
+        return filled($user) && $user->belongsToTeam($tenant);
     }
 
     protected function getViewData(): array
