@@ -41,7 +41,7 @@
             </x-slot>
 
             <x-slot name="content">
-                {{ __('Are you sure you want to transfer your super admin rights? You will lose your super admin privileges immediately and cannot undo this action without the new super admin\'s help.') }}
+                {{ __("Are you sure you want to transfer your super admin rights? You will lose your super admin privileges immediately and cannot undo this action without the new super admin's help.") }}
             </x-slot>
 
             <x-slot name="footer">

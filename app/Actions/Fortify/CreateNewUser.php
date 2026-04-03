@@ -54,7 +54,12 @@ class CreateNewUser implements CreatesNewUsers
     }
 
     /**
-     * Assign the super-admin role to the user if they are the first registered user.
+     * Assign the super-admin role to the user if no super-admin exists yet.
+     *
+     * This method is always called from within a DB transaction in `create()`.
+     * The `sharedLock()` prevents a race condition where two concurrent first
+     * registrations could each pass the `doesntExist()` check before either
+     * transaction commits.
      */
     protected function assignSuperAdminIfFirstUser(User $user): void
     {
@@ -65,7 +70,9 @@ class CreateNewUser implements CreatesNewUsers
             'guard_name' => 'web',
         ]);
 
-        if (! User::role($superAdminRoleName)->exists()) {
+        $alreadyHasSuperAdmin = User::role($superAdminRoleName)->sharedLock()->exists();
+
+        if (! $alreadyHasSuperAdmin) {
             $user->assignRole($superAdminRole);
         }
     }
