@@ -13,10 +13,11 @@
         </div>
 
         <div class="mt-5 col-span-6 sm:col-span-4">
-            <x-label for="selectedUserId" value="{{ __('Select User') }}" />
+            <x-label id="selectedUserId-label" for="selectedUserId" value="{{ __('Select User') }}" />
             <select
                 id="selectedUserId"
                 class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm"
+                aria-labelledby="selectedUserId-label"
                 wire:model="selectedUserId"
             >
                 <option value="">{{ __('— Select a user —') }}</option>

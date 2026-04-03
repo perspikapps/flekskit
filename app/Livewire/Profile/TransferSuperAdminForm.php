@@ -5,6 +5,8 @@ namespace App\Livewire\Profile;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 /**
@@ -25,7 +27,7 @@ class TransferSuperAdminForm extends Component
     public function confirmTransfer(): void
     {
         $this->validateOnly('selectedUserId', [
-            'selectedUserId' => ['required', 'integer', 'exists:users,id'],
+            'selectedUserId' => ['required', 'integer', 'exists:users,id', 'not_in:'.Auth::id()],
         ]);
 
         $this->confirmingTransfer = true;
@@ -37,7 +39,7 @@ class TransferSuperAdminForm extends Component
     public function transfer(): void
     {
         $this->validate([
-            'selectedUserId' => ['required', 'integer', 'exists:users,id'],
+            'selectedUserId' => ['required', 'integer', 'exists:users,id', 'not_in:'.Auth::id()],
         ]);
 
         /** @var User $currentUser */
@@ -45,12 +47,20 @@ class TransferSuperAdminForm extends Component
 
         $superAdminRoleName = config('filament-shield.super_admin.name', 'super-admin');
 
+        if (! $currentUser->hasRole($superAdminRoleName)) {
+            throw ValidationException::withMessages([
+                'selectedUserId' => [__('You are not the super admin.')],
+            ]);
+        }
+
         $newSuperAdmin = User::findOrFail($this->selectedUserId);
 
         $superAdminRole = Role::where('name', $superAdminRoleName)->firstOrFail();
 
-        $newSuperAdmin->assignRole($superAdminRole);
-        $currentUser->removeRole($superAdminRole);
+        DB::transaction(function () use ($currentUser, $newSuperAdmin, $superAdminRole) {
+            $newSuperAdmin->assignRole($superAdminRole);
+            $currentUser->removeRole($superAdminRole);
+        });
 
         $this->confirmingTransfer = false;
         $this->selectedUserId = null;

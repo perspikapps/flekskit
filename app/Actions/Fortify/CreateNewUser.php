@@ -58,12 +58,14 @@ class CreateNewUser implements CreatesNewUsers
      */
     protected function assignSuperAdminIfFirstUser(User $user): void
     {
-        if (User::count() === 1) {
-            $superAdminRole = Role::firstOrCreate([
-                'name' => config('filament-shield.super_admin.name', 'super-admin'),
-                'guard_name' => 'web',
-            ]);
+        $superAdminRoleName = config('filament-shield.super_admin.name', 'super-admin');
 
+        $superAdminRole = Role::firstOrCreate([
+            'name' => $superAdminRoleName,
+            'guard_name' => 'web',
+        ]);
+
+        if (! User::role($superAdminRoleName)->exists()) {
             $user->assignRole($superAdminRole);
         }
     }

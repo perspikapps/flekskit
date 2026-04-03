@@ -4,8 +4,10 @@ use App\Livewire\Profile\TransferSuperAdminForm;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Jetstream\Features;
+use Laravel\Fortify\Features as FortifyFeatures;
+use Laravel\Jetstream\Features as JetstreamFeatures;
 use Laravel\Jetstream\Http\Livewire\DeleteUserForm;
+use Laravel\Jetstream\Jetstream;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -26,7 +28,7 @@ function createSuperAdminRole(): Role
 // ─── First-user registration ────────────────────────────────────────────────
 
 it('assigns super-admin role to the first registered user', function () {
-    if (! Features::enabled(Features::registration())) {
+    if (! FortifyFeatures::enabled(FortifyFeatures::registration())) {
         $this->markTestSkipped('Registration support is not enabled.');
     }
 
@@ -37,7 +39,7 @@ it('assigns super-admin role to the first registered user', function () {
         'email' => 'first@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
-        'terms' => false,
+        'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature(),
     ]);
 
     $user = User::where('email', 'first@example.com')->first();
@@ -47,7 +49,7 @@ it('assigns super-admin role to the first registered user', function () {
 });
 
 it('does not assign super-admin role to subsequent registered users', function () {
-    if (! Features::enabled(Features::registration())) {
+    if (! FortifyFeatures::enabled(FortifyFeatures::registration())) {
         $this->markTestSkipped('Registration support is not enabled.');
     }
 
@@ -59,7 +61,7 @@ it('does not assign super-admin role to subsequent registered users', function (
         'email' => 'first@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
-        'terms' => false,
+        'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature(),
     ]);
 
     auth()->logout();
@@ -70,7 +72,7 @@ it('does not assign super-admin role to subsequent registered users', function (
         'email' => 'second@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
-        'terms' => false,
+        'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature(),
     ]);
 
     $secondUser = User::where('email', 'second@example.com')->first();
@@ -129,7 +131,7 @@ it('requires a user to be selected before transferring', function () {
 // ─── Delete account guard ────────────────────────────────────────────────────
 
 it('prevents super-admin from deleting their account', function () {
-    if (! Features::hasAccountDeletionFeatures()) {
+    if (! JetstreamFeatures::hasAccountDeletionFeatures()) {
         $this->markTestSkipped('Account deletion is not enabled.');
     }
 

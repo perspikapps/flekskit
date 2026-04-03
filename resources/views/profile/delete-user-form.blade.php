@@ -13,12 +13,12 @@
         </div>
 
         @if (auth()->user()->hasRole(config('filament-shield.super_admin.name', 'super-admin')))
-            <div class="mt-5 max-w-xl text-sm text-red-600 dark:text-red-400">
+            <div id="super-admin-delete-warning" class="mt-5 max-w-xl text-sm text-red-600 dark:text-red-400">
                 {{ __('You must transfer your super admin rights to another user before deleting your account.') }}
             </div>
 
             <div class="mt-3">
-                <x-danger-button disabled class="opacity-25 cursor-not-allowed">
+                <x-danger-button disabled aria-disabled="true" aria-describedby="super-admin-delete-warning" class="opacity-25 cursor-not-allowed">
                     {{ __('Delete Account') }}
                 </x-danger-button>
             </div>
