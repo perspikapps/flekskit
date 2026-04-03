@@ -33,6 +33,14 @@
                 @livewire('profile.logout-other-browser-sessions-form')
             </div>
 
+            @if (auth()->user()->hasRole(config('filament-shield.super_admin.name', 'super-admin')))
+                <x-section-border />
+
+                <div class="mt-10 sm:mt-0">
+                    @livewire(\App\Livewire\Profile\TransferSuperAdminForm::class)
+                </div>
+            @endif
+
             @if (Laravel\Jetstream\Jetstream::hasAccountDeletionFeatures())
                 <x-section-border />
 

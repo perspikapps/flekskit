@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Models\Role;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,7 @@ class CreateNewUser implements CreatesNewUsers
                 'password' => Hash::make($input['password']),
             ]), function (User $user) {
                 $this->createTeam($user);
+                $this->assignSuperAdminIfFirstUser($user);
             });
         });
     }
@@ -49,5 +51,20 @@ class CreateNewUser implements CreatesNewUsers
             'name' => explode(' ', $user->name, 2)[0]."'s Team",
             'personal_team' => true,
         ]));
+    }
+
+    /**
+     * Assign the super-admin role to the user if they are the first registered user.
+     */
+    protected function assignSuperAdminIfFirstUser(User $user): void
+    {
+        if (User::count() === 1) {
+            $superAdminRole = Role::firstOrCreate([
+                'name' => config('filament-shield.super_admin.name', 'super-admin'),
+                'guard_name' => 'web',
+            ]);
+
+            $user->assignRole($superAdminRole);
+        }
     }
 }
