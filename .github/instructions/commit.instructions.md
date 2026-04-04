@@ -12,7 +12,7 @@ Commit message titles must follow [Conventional Commits](https://www.conventiona
 
 - **Scope is required** — commitlint enforces `scope-enum: always`
 - **Summary**: imperative mood, lowercase start, no period at the end (e.g. `add`, not `Added` or `ADDS`)
-- **No emoji** in the title — added automatically by devmoji based on type
+- **emoji** in the title must be devmoji compliant, and must be followed by a space (e.g. `feat(gateway): 🚀 add new API endpoint`)
 
 ## Allowed Types
 
