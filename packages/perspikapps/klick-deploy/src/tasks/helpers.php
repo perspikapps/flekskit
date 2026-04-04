@@ -3,9 +3,9 @@
 namespace Deployer;
 
 /**
- * Returns true when the current host is labelled as an alpha environment.
+ * Returns true when the current host is labelled as an unstable environment.
  */
-function isAlpha(): bool
+function isUnstable(): bool
 {
-    return (currentHost()->getLabels()['env'] ?? 'production') === 'alpha';
+    return (currentHost()->getLabels()['env'] ?? 'production') === 'unstable';
 }
