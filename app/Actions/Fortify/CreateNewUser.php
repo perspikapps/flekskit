@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Models\Role;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,7 @@ class CreateNewUser implements CreatesNewUsers
                 'password' => Hash::make($input['password']),
             ]), function (User $user) {
                 $this->createTeam($user);
+                $this->assignSuperAdminIfFirstUser($user);
             });
         });
     }
@@ -49,5 +51,29 @@ class CreateNewUser implements CreatesNewUsers
             'name' => explode(' ', $user->name, 2)[0]."'s Team",
             'personal_team' => true,
         ]));
+    }
+
+    /**
+     * Assign the super-admin role to the user if no super-admin exists yet.
+     *
+     * This method is always called from within a DB transaction in `create()`.
+     * The `sharedLock()` prevents a race condition where two concurrent first
+     * registrations could each pass the `doesntExist()` check before either
+     * transaction commits.
+     */
+    protected function assignSuperAdminIfFirstUser(User $user): void
+    {
+        $superAdminRoleName = config('filament-shield.super_admin.name', 'super-admin');
+
+        $superAdminRole = Role::firstOrCreate([
+            'name' => $superAdminRoleName,
+            'guard_name' => 'web',
+        ]);
+
+        $alreadyHasSuperAdmin = User::role($superAdminRoleName)->sharedLock()->exists();
+
+        if (! $alreadyHasSuperAdmin) {
+            $user->assignRole($superAdminRole);
+        }
     }
 }
