@@ -55,7 +55,7 @@ class TransferSuperAdminForm extends Component
 
         $newSuperAdmin = User::findOrFail($this->selectedUserId);
 
-        $superAdminRole = Role::where('name', $superAdminRoleName)->firstOrFail();
+        $superAdminRole = Role::findByName($superAdminRoleName, 'web');
 
         DB::transaction(function () use ($currentUser, $newSuperAdmin, $superAdminRole) {
             $newSuperAdmin->assignRole($superAdminRole);
