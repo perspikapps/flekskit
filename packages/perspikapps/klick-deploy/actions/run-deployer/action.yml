@@ -93,13 +93,6 @@ runs:
       if: ${{ github.event_name == 'pull_request' && github.event.action == 'review_requested' }}
       shell: sh
       run: |
-        echo "Running Deployer command: ${{ inputs.dep }} with selector ${{ inputs.selector || 'all' }} and environment ${{ inputs.environment || 'alpha' }}"
-        $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} --  ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'alpha'}}
-
-    - name: Run Deployer on develop/feature branches
-      if: ${{ startsWith(github.ref, 'refs/heads/develop') || startsWith(github.ref, 'refs/heads/feature') }}
-      shell: sh
-      run: |
         echo "Running Deployer command: ${{ inputs.dep }} with selector ${{ inputs.selector || 'all' }} and environment ${{ inputs.environment || 'unstable' }}"
         $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} --  ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'unstable'}}
 
