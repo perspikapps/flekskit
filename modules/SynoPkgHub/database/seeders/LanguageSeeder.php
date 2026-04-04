@@ -14,8 +14,7 @@ class LanguageSeeder extends Seeder
      */
     public function run()
     {
-        DB::table('synopkg_languages')->truncate();
-        DB::table('synopkg_languages')->insert([
+        DB::table('synopkg_languages')->upsert([
             ['code' => 'enu', 'description' => 'English'],
             ['code' => 'cht', 'description' => 'Traditional Chinese'],
             ['code' => 'chs', 'description' => 'Simplified Chinese'],
@@ -36,6 +35,6 @@ class LanguageSeeder extends Seeder
             ['code' => 'hun', 'description' => 'Hungarian'],
             ['code' => 'trk', 'description' => 'Turkish'],
             ['code' => 'csy', 'description' => 'Czech'],
-        ]);
+        ], ['code'], ['description']);
     }
 }

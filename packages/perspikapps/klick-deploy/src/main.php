@@ -18,3 +18,6 @@ set('source_path', './');
 
 // Enable SSH agent forwarding for secure connections
 set('forwardAgent', 'true');
+
+// Run database seeding after every migration
+after('artisan:migrate', 'artisan:db:seed');

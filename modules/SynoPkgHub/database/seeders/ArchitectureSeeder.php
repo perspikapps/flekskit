@@ -14,8 +14,7 @@ class ArchitectureSeeder extends Seeder
      */
     public function run()
     {
-        DB::table('synopkg_architectures')->truncate();
-        DB::table('synopkg_architectures')->insert([
+        DB::table('synopkg_architectures')->upsert([
             ['code' => 'noarch', 'family' => 'all platforms'],
             ['code' => 'apollolake', 'family' => 'x86_64'],
             ['code' => 'avoton', 'family' => 'x86_64'],
@@ -42,6 +41,6 @@ class ArchitectureSeeder extends Seeder
             ['code' => 'armada37xx', 'family' => 'armv8'],
             ['code' => 'rtd1619', 'family' => 'armv8'],
             ['code' => 'rtd1619b', 'family' => 'armv8'],
-        ]);
+        ], ['code'], ['family']);
     }
 }
