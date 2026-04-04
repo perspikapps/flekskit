@@ -7,7 +7,10 @@ on:
     branches:
       - main
       - develop
-run-name: Publish on ${{ github.ref_name }}
+  pull_request:
+    types:
+      - review_requested
+run-name: ${{ github.event_name == 'pull_request' && format('Publish alpha for PR #{0}', github.event.pull_request.number) || format('Publish on {0}', github.ref_name) }}
 jobs:
   list-hosts:
     runs-on: ubuntu-latest
