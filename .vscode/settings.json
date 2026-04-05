@@ -1,5 +1,11 @@
 {
     "$schema": "https://raw.githubusercontent.com/wraith13/vscode-schemas/refs/heads/master/en/latest/schemas/settings/user.json",
+    "conventionalCommits.gitmoji": false,
+    "github.copilot.chat.commitMessageGeneration.instructions": [
+        {
+            "file": ".github/instructions/commit.instructions.md"
+        }
+    ],
     "doppler.autocomplete.enable": true,
     "doppler.hover.enable": true,
     "workbench.colorCustomizations": {
