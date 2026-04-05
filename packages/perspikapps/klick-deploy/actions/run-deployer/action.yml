@@ -96,8 +96,8 @@ runs:
         echo "Running Deployer command: ${{ inputs.dep }} with selector ${{ inputs.selector || 'all' }} and environment ${{ inputs.environment || 'unstable' }}"
         $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} --  ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'unstable'}}
 
-    - name: Run Deployer on main/release branches
-      if: ${{ startsWith(github.ref, 'refs/heads/main') || startsWith(github.ref, 'refs/heads/release') }}
+    - name: Run Deployer on main/release branches or deploy/unstable tags
+      if: ${{ startsWith(github.ref, 'refs/heads/main') || startsWith(github.ref, 'refs/heads/release') || startsWith(github.ref, 'refs/tags/deploy/unstable') }}
       shell: sh
       run: |
         echo "Running Deployer command: ${{ inputs.dep }} with selector ${{ inputs.selector || 'all' }} and environment ${{ inputs.environment || 'staging' }}"
