@@ -1,0 +1,4 @@
+#!/bin/sh
+
+# Apply commitlint rules to the commit message
+npx --yes commitlint --edit "$1"
