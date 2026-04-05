@@ -51,18 +51,33 @@ abstract class GithubAppResource extends Resource
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
                 TextInput::make('client_secret')
-                    ->required()
-                    ->maxLength(255),
+                    ->password()
+                    ->revealable()
+                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->afterStateHydrated(fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
+                    ->maxLength(255)
+                    ->placeholder(fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : ''),
                 TextInput::make('webhook_secret')
-                    ->required()
-                    ->maxLength(255),
+                    ->password()
+                    ->revealable()
+                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->afterStateHydrated(fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
+                    ->maxLength(255)
+                    ->placeholder(fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : ''),
                 TextInput::make('id')
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
                 TextInput::make('private_key')
-                    ->required()
+                    ->password()
+                    ->revealable()
+                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->afterStateHydrated(fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
                     ->maxLength(65535)
+                    ->placeholder(fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : '')
                     ->helperText('The private key should be in PEM format.'),
             ]);
     }

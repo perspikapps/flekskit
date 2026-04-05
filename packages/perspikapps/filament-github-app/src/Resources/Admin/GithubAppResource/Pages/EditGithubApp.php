@@ -18,9 +18,25 @@ class EditGithubApp extends EditRecord
         ];
     }
 
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        $data['client_secret'] = null;
+        $data['webhook_secret'] = null;
+        $data['private_key'] = null;
+
+        return $data;
+    }
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
         $data['sync_status'] = SyncStatus::Overwritten->value;
+
+        // Remove fields left blank so the model retains the existing encrypted values
+        foreach (['client_secret', 'webhook_secret', 'private_key'] as $field) {
+            if (blank($data[$field] ?? null)) {
+                unset($data[$field]);
+            }
+        }
 
         return $data;
     }
