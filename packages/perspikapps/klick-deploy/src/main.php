@@ -9,6 +9,7 @@ require_once __DIR__.'/tasks/cpanel.php'; // Tasks related to cPanel configurati
 require_once __DIR__.'/tasks/set_env.php'; // Tasks for setting environment variables
 require_once __DIR__.'/tasks/set_version.php'; // Tasks for setting application version
 require_once __DIR__.'/tasks/upload_assets.php'; // Tasks for uploading assets
+require_once __DIR__.'/tasks/db_reset.php'; // Override artisan:migrate for alpha env reset
 
 // Set the number of releases to keep on the server
 set('keep_releases', 2);

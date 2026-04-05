@@ -15,8 +15,8 @@ class FirmwareSeeder extends Seeder
     public function run()
     {
         Firmware::updateOrCreate(
-            ['version' => '7.2', 'build' => 72806],
-            ['type' => 'release']
+            ['build' => 72806],
+            ['version' => '7.2', 'type' => 'release']
         );
 
         // Add more seed data as needed
