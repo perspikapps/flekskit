@@ -109,17 +109,22 @@ class SyncGithubAppConfig
 
         $existingApp = GithubApp::where('client_id', $appConfig['client_id'])->first();
 
-        // If the record has been overwritten by an admin, skip unless --force is used
-        if ($existingApp && $existingApp->sync_status === SyncStatus::Overwritten && ! $force) {
+        // Sync is only allowed on non-existent apps (first sync) or apps with 'synced' status.
+        // Apps with 'overwritten' or null (manually created) status are skipped unless --force is used.
+        if ($existingApp && $existingApp->sync_status !== SyncStatus::Synced && ! $force) {
             if ($command) {
-                $command->warn("Skipping GitHub App '{$appName}': status is 'overwritten' by admin. Use --force to override.");
+                if ($existingApp->sync_status === SyncStatus::Overwritten) {
+                    $command->warn("Skipping GitHub App '{$appName}': status is 'overwritten' by admin. Use --force to override.");
+                } else {
+                    $command->warn("Skipping GitHub App '{$appName}': app was manually created and cannot be synced. Use --force to override.");
+                }
             }
 
             return [
                 'key' => $appKey,
                 'name' => $appName,
                 'action' => 'skipped',
-                'reason' => 'overwritten',
+                'reason' => $existingApp->sync_status === SyncStatus::Overwritten ? 'overwritten' : 'manual',
             ];
         }
 
@@ -255,7 +260,7 @@ class SyncGithubAppConfig
         $command->line("Updated: {$results['updated']}");
 
         if ($results['skipped'] > 0) {
-            $command->warn("Skipped (overwritten): {$results['skipped']}");
+            $command->warn("Skipped (overwritten or manual): {$results['skipped']}");
         }
 
         if ($results['errors'] > 0) {
