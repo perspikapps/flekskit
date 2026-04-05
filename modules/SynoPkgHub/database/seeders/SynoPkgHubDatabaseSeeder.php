@@ -15,6 +15,11 @@ class SynoPkgHubDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Seed static reference data required in all environments
+        $this->call(ArchitectureSeeder::class);
+        $this->call(LanguageSeeder::class);
+        $this->call(FirmwareSeeder::class);
+
         // Seed GitHub Apps for configured domain visibility
         $this->call(GithubAppSeeder::class);
     }
