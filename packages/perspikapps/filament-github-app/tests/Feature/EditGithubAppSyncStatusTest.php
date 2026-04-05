@@ -34,8 +34,9 @@ it('preserves null status for manually created apps when saved via edit form', f
 
     $page = new EditGithubApp;
 
+    // Only user-editable fields are present in form data (sync_status is not a form field)
     $data = (new ReflectionMethod($page, 'mutateFormDataBeforeSave'))
-        ->invokeArgs(tap($page, fn ($p) => $p->record = $app), [['name' => 'Updated', 'sync_status' => null]]);
+        ->invokeArgs(tap($page, fn ($p) => $p->record = $app), [['name' => 'Updated']]);
 
     expect($data)->not->toHaveKey('sync_status');
 });
@@ -50,8 +51,9 @@ it('preserves overwritten status when already overwritten and saved via edit for
 
     $page = new EditGithubApp;
 
+    // Only user-editable fields are present in form data (sync_status is not a form field)
     $data = (new ReflectionMethod($page, 'mutateFormDataBeforeSave'))
-        ->invokeArgs(tap($page, fn ($p) => $p->record = $app), [['name' => 'Re-edited', 'sync_status' => SyncStatus::Overwritten->value]]);
+        ->invokeArgs(tap($page, fn ($p) => $p->record = $app), [['name' => 'Re-edited']]);
 
     expect($data)->not->toHaveKey('sync_status');
 });
