@@ -6,7 +6,9 @@ on:
   push:
     branches:
       - main
-      - develop
+      - release/*
+    tags:
+      - deploy/unstable
   pull_request:
     types:
       - review_requested
