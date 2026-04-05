@@ -131,33 +131,4 @@ class GithubApp extends Model
     {
         return $this->installs()->count() > 0;
     }
-
-    /**
-     * Get the enabled domain for this app.
-     */
-    public function getEnabledDomain(): ?string
-    {
-        $value = data_get($this->metadata, 'enabled_domain');
-
-        return is_string($value) && filled($value) ? $value : null;
-    }
-
-    /**
-     * Check if the app is visible on the current domain.
-     */
-    public function isVisibleOnCurrentDomain(): bool
-    {
-        $enabledDomain = $this->getEnabledDomain();
-
-        if (blank($enabledDomain)) {
-            return false;
-        }
-
-        $requestHost = request()->getHost();
-        $currentDomain = filled($requestHost)
-            ? $requestHost
-            : (parse_url(config('app.url'), PHP_URL_HOST) ?: null);
-
-        return filled($currentDomain) && $enabledDomain === $currentDomain;
-    }
 }

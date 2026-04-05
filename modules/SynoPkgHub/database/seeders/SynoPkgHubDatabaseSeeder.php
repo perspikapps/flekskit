@@ -19,8 +19,5 @@ class SynoPkgHubDatabaseSeeder extends Seeder
         $this->call(ArchitectureSeeder::class);
         $this->call(LanguageSeeder::class);
         $this->call(FirmwareSeeder::class);
-
-        // Seed GitHub Apps for configured domain visibility
-        $this->call(GithubAppSeeder::class);
     }
 }

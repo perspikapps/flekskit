@@ -2,6 +2,7 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin;
 
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -9,6 +10,9 @@ use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages\Create
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages\EditGithubApp;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages\ListGithubApps;
 use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppResource as CommonGithubAppResource;
+use Perspikapps\LaravelGithubApp\Actions\SyncGithubAppConfig;
+use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
+use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 
 /**
  * GitHub App Resource for Admin Panel
@@ -18,20 +22,26 @@ use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppResource as CommonGi
  */
 class GithubAppResource extends CommonGithubAppResource
 {
-    /**
-     * Admin panel does not expose the authorize action because tenant context is unknown.
-     */
     public static function table(Table $table): Table
     {
         return parent::table($table)
             ->recordActions([
                 EditAction::make(),
+                Action::make('resetSync')
+                    ->label('Reset Sync')
+                    ->icon('heroicon-o-arrow-path')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->modalHeading('Reset sync status')
+                    ->modalDescription('This will restore the sync status to "Synced" and re-apply the config file values to this record.')
+                    ->visible(fn (GithubAppModel $record): bool => $record->sync_status === SyncStatus::Overwritten)
+                    ->action(function (GithubAppModel $record): void {
+                        $record->update(['sync_status' => SyncStatus::Synced]);
+                        (new SyncGithubAppConfig)->handle(force: true);
+                    }),
             ]);
     }
 
-    /**
-     * Admin panel must always list all apps, regardless of domain visibility.
-     */
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->withCount('installs');
@@ -46,9 +56,6 @@ class GithubAppResource extends CommonGithubAppResource
         ];
     }
 
-    /**
-     * Only global admin can access this resource
-     */
     public static function canAccess(): bool
     {
         return true;

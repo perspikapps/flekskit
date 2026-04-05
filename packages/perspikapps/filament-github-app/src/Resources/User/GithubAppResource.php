@@ -13,18 +13,7 @@ class GithubAppResource extends CommonGithubAppResource
 {
     public static function getEloquentQuery(): Builder
     {
-        $host = request()->getHost();
-        $currentDomain = filled($host)
-            ? $host
-            : (parse_url(config('app.url'), PHP_URL_HOST) ?: null);
-
-        if (blank($currentDomain)) {
-            return parent::getEloquentQuery()->whereRaw('1 = 0');
-        }
-
-        return parent::getEloquentQuery()
-            ->withCount('installs')
-            ->where('metadata->enabled_domain', $currentDomain);
+        return parent::getEloquentQuery()->withCount('installs');
     }
 
     public static function canCreate(): bool

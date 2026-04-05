@@ -2,19 +2,27 @@
 
 namespace Perspikapps\LaravelGithubApp\Enums;
 
-enum SyncStatus: string
+use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasLabel;
+
+enum SyncStatus: string implements HasColor, HasLabel
 {
     case Synced = 'synced';
     case Overwritten = 'overwritten';
 
-    /**
-     * Human-readable label for the status.
-     */
-    public function label(): string
+    public function getLabel(): string
     {
         return match ($this) {
             SyncStatus::Synced => 'Synced',
             SyncStatus::Overwritten => 'Overwritten',
+        };
+    }
+
+    public function getColor(): string
+    {
+        return match ($this) {
+            SyncStatus::Synced => 'success',
+            SyncStatus::Overwritten => 'warning',
         };
     }
 
