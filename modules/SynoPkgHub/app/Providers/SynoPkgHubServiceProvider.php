@@ -8,7 +8,6 @@ use Filament\Support\Facades\FilamentColor;
 use Illuminate\Support\Facades\Blade;
 use Nwidart\Modules\Facades\Module;
 use Nwidart\Modules\Traits\PathNamespace;
-use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -83,8 +82,6 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
                 'success' => Color::Green,
                 'warning' => Color::Amber,
             ]);
-
-            GithubApp::register('synopkghub', 'SynoPkgHub');
         }
     }
 }

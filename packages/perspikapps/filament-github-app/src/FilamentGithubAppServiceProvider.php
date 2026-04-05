@@ -2,7 +2,6 @@
 
 namespace Perspikapps\FilamentGithubApp;
 
-use Perspikapps\FilamentGithubApp\Commands\CreateGithubAppCommand;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
 use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource as UserGithubAppInstallResource;
@@ -30,10 +29,7 @@ class FilamentGithubAppServiceProvider extends PackageServiceProvider
     {
         $package
             ->name(static::$name)
-            ->hasConfigFile()
-            ->hasCommands([
-                CreateGithubAppCommand::class,
-            ]);
+            ->hasConfigFile();
     }
 
     public function packageRegistered(): void

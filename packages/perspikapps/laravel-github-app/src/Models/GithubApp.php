@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Crypt;
+use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
 
 class GithubApp extends Model
 {
@@ -29,6 +30,7 @@ class GithubApp extends Model
         'private_key',
         'is_active',
         'metadata',
+        'sync_status',
     ];
 
     /**
@@ -36,10 +38,14 @@ class GithubApp extends Model
      *
      * @var array<string, string>
      */
-    protected $casts = [
-        'metadata' => 'array',
-        'is_active' => 'boolean',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'metadata' => 'array',
+            'is_active' => 'boolean',
+            'sync_status' => SyncStatus::class,
+        ];
+    }
 
     /**
      * Get the table associated with the model.

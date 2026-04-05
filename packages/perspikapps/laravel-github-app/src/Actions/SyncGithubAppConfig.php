@@ -5,6 +5,7 @@ namespace Perspikapps\LaravelGithubApp\Actions;
 use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Config;
+use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 
 /**
@@ -18,15 +19,17 @@ class SyncGithubAppConfig
      * Sync GitHub App configurations from config to database.
      *
      * @param  Command|null  $command  Optional command instance for output
-     * @return array Summary of the sync operation
+     * @param  bool  $force  Force sync even for overwritten records
+     * @return array<string, mixed> Summary of the sync operation
      */
-    public function handle(?Command $command = null): array
+    public function handle(?Command $command = null, bool $force = false): array
     {
         $appsConfig = Config::get('github-app.app', []);
         $results = [
             'total' => 0,
             'created' => 0,
             'updated' => 0,
+            'skipped' => 0,
             'errors' => 0,
             'apps' => [],
         ];
@@ -47,13 +50,15 @@ class SyncGithubAppConfig
 
         foreach ($appsConfig as $appKey => $appConfig) {
             try {
-                $result = $this->syncAppConfig($appKey, $appConfig, $command);
+                $result = $this->syncAppConfig($appKey, $appConfig, $command, $force);
                 $results['apps'][] = $result;
 
                 if ($result['action'] === 'created') {
                     $results['created']++;
                 } elseif ($result['action'] === 'updated') {
                     $results['updated']++;
+                } elseif ($result['action'] === 'skipped') {
+                    $results['skipped']++;
                 }
             } catch (Exception $e) {
                 $results['errors']++;
@@ -81,13 +86,14 @@ class SyncGithubAppConfig
      * Sync a single app configuration to the database.
      *
      * @param  string  $appKey  The configuration key for the app
-     * @param  array  $appConfig  The app configuration array
+     * @param  array<string, mixed>  $appConfig  The app configuration array
      * @param  Command|null  $command  Optional command instance for output
-     * @return array Result of the sync operation
+     * @param  bool  $force  Force sync even for overwritten records
+     * @return array<string, mixed> Result of the sync operation
      *
      * @throws Exception If validation fails
      */
-    private function syncAppConfig(string $appKey, array $appConfig, ?Command $command = null): array
+    private function syncAppConfig(string $appKey, array $appConfig, ?Command $command = null, bool $force = false): array
     {
         $appName = $appConfig['name'] ?? $appKey;
 
@@ -102,6 +108,21 @@ class SyncGithubAppConfig
         }
 
         $existingApp = GithubApp::where('client_id', $appConfig['client_id'])->first();
+
+        // If the record has been overwritten by an admin, skip unless --force is used
+        if ($existingApp && $existingApp->sync_status === SyncStatus::Overwritten && ! $force) {
+            if ($command) {
+                $command->warn("Skipping GitHub App '{$appName}': status is 'overwritten' by admin. Use --force to override.");
+            }
+
+            return [
+                'key' => $appKey,
+                'name' => $appName,
+                'action' => 'skipped',
+                'reason' => 'overwritten',
+            ];
+        }
+
         $action = $existingApp ? 'updated' : 'created';
 
         $appData = [
@@ -110,6 +131,7 @@ class SyncGithubAppConfig
             'permissions' => $appConfig['permissions'] ?? [],
             'events' => $appConfig['events'] ?? [],
             'metadata' => $this->buildMetadata($appKey, $appConfig),
+            'sync_status' => SyncStatus::Synced->value,
         ];
 
         // Only update sensitive data if explicitly provided
@@ -222,7 +244,7 @@ class SyncGithubAppConfig
      * Output summary of the sync operation.
      *
      * @param  Command  $command  The command instance
-     * @param  array  $results  The sync results
+     * @param  array<string, mixed>  $results  The sync results
      */
     private function outputSummary(Command $command, array $results): void
     {
@@ -231,6 +253,10 @@ class SyncGithubAppConfig
         $command->line("Total apps: {$results['total']}");
         $command->line("Created: {$results['created']}");
         $command->line("Updated: {$results['updated']}");
+
+        if ($results['skipped'] > 0) {
+            $command->warn("Skipped (overwritten): {$results['skipped']}");
+        }
 
         if ($results['errors'] > 0) {
             $command->error("Errors: {$results['errors']}");

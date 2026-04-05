@@ -121,19 +121,6 @@ class GithubApp
     }
 
     /**
-     * Register module visibility for GitHub Apps.
-     *
-     * @param  string  $configKey  The configuration key
-     * @param  string  $moduleName  The module name
-     */
-    public function register(string $configKey, string $moduleName): void
-    {
-        // This method registers the module's interest in GitHub Apps
-        // For now, this is a placeholder - the actual visibility logic
-        // was removed during conflict resolution
-    }
-
-    /**
      * Generate the authorization URL for a given GitHub App ID.
      */
     public function getAuthorizationUrl(int $appId, ?string $state = null, ?array $scopes = null, ?string $redirectUrl = null): string

@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Team;
+use Nwidart\Modules\Module;
+
 /**
  * Laravel GitHub App configuration
  */
@@ -15,10 +18,10 @@ return [
     'app' => [
         'synopkghub' => [
             'name' => 'SynoPkgHub GitHub App',
-            'client_id' => env('GITHUB_CLIENT_ID'),
-            'client_secret' => env('GITHUB_CLIENT_SECRET'),
-            'webhook_secret' => env('GITHUB_APP_WEBHOOK_SECRET'),
-            'private_key' => env('GITHUB_APP_PRIVATE_KEY'),
+            'client_id' => env('SYNOPKGHUB_APP_CLIENT_ID'),
+            'client_secret' => env('SYNOPKGHUB_APP_CLIENT_SECRET'),
+            'webhook_secret' => env('SYNOPKGHUB_APP_WEBHOOK_SECRET'),
+            'private_key' => env('SYNOPKGHUB_APP_PRIVATE_KEY'),
             'permissions' => [
                 'contents' => 'write',
                 'issues' => 'write',
@@ -100,7 +103,7 @@ return [
     | You can override this to use a different model if needed.
     | Use null to disable multi-tenancy.
     */
-    'tenant_model' => App\Models\Team::class,
+    'tenant_model' => Team::class,
 
     /*
     |--------------------------------------------------------------------------
@@ -113,7 +116,7 @@ return [
     */
     'visibility' => [
         'related_type' => 'module',
-        'related_model' => \Nwidart\Modules\Module::class,
+        'related_model' => Module::class,
         'related_key_field' => 'name', // Use module name as the key
         'table_name' => 'github_app_visibilities',
     ],
