@@ -32,10 +32,16 @@ task('deploy:upload_assets', function () {
 
     // Ensure the local and remote repositories are aligned
     // If they are not aligned, throw an exception to prevent uploading mismatched assets.
+    // On unstable environments, CI pipelines check out a PR merge commit (heads/pull/N/merge)
+    // whose hash never matches the target branch commit on the remote — skip the check.
     if ($local != $remote) {
         $local_ref = runLocally('git rev-parse --abbrev-ref HEAD'); // Get the local branch name
         $remote_ref = run("$git --git-dir=$bare rev-parse --abbrev-ref HEAD"); // Get the remote branch name
-        throw new Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $remote_ref\nLocal : $local <- $local_ref");
+        if (isUnstable()) {
+            warning("Unstable environment — skipping tree mismatch check.\nRemote: $remote <- $remote_ref\nLocal : $local <- $local_ref");
+        } else {
+            throw new Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $remote_ref\nLocal : $local <- $local_ref");
+        }
     }
 
     // Log a message indicating that the local repository is aligned with the remote repository
