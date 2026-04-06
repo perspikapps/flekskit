@@ -29,22 +29,22 @@ outputs:
 runs:
   using: composite
   steps:
-    # Detect if the action is running in an unstable environment (PR review requested or deploy/unstable tag)
-    - if: ${{ (github.event_name == 'pull_request' && github.event.action == 'review_requested') || startsWith(github.ref, 'refs/heads/develop') || startsWith(github.ref, 'refs/heads/feature') || github.ref == 'refs/tags/deploy/unstable' }}
+    # PR review → unstable (alpha URL, fresh DB)
+    - if: ${{ github.event_name == 'pull_request' && github.event.action == 'review_requested' }}
       id: unstable
       shell: sh
       run: |
         echo "Running in an unstable environment"
         echo "selector=${{ inputs.selector}}\&env=${{ inputs.environment || 'unstable' }}" >> $GITHUB_OUTPUT
-    # Detect if the action is running in a staging environment (release branches)
+    # Release branches → staging (beta URL, migration-based)
     - if: ${{ startsWith(github.ref, 'refs/heads/release') }}
       id: staging
       shell: sh
       run: |
-        echo "Running in a beta/staging environment"
+        echo "Running in a staging environment"
         echo "selector=${{ inputs.selector}}\&env=${{ inputs.environment || 'staging' }}" >> $GITHUB_OUTPUT
-    # Detect if the action is running in a production environment (main branch or release tags)
-    - if: ${{ github.ref == 'refs/heads/main' || (startsWith(github.ref, 'refs/tags/') && github.ref != 'refs/tags/deploy/unstable') }}
+    # Main branch → production
+    - if: ${{ github.ref == 'refs/heads/main' }}
       id: prod
       shell: sh
       run: |
