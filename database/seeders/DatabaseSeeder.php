@@ -25,14 +25,14 @@ class DatabaseSeeder extends Seeder
         $this->call(ShieldSeeder::class);
         $this->call(ImpersonateSeeder::class);
 
-        // Seed users, teams, and tasks only in local environment
-        if (app()->environment('local')) {
-            $this->command->info('Running development seeders (local environment only)...');
+        // Seed users, teams, and tasks only in local and unstable environments
+        if (app()->environment('local', 'unstable')) {
+            $this->command->info('Running development seeders (local/unstable environment)...');
             $this->call(UserSeeder::class);
             $this->call(TeamSeeder::class);
             $this->call(TaskSeeder::class);
         } else {
-            $this->command->info('Skipping development seeders (not in local environment)');
+            $this->command->info('Skipping development seeders (not in local/unstable environment)');
         }
 
         // for each active module, call its main seeder
