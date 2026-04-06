@@ -22,26 +22,20 @@ set('public_assets_paths', [
 desc('Upload public assets');
 task('deploy:upload_assets', function () {
 
-    // Get the git binary path and deployment paths
-    $git = get('bin/git'); // Path to the git binary
-    $bare = parse('{{deploy_path}}/.dep/repo'); // Path to the bare repository on the remote server
     $local = runLocally('git rev-parse HEAD'); // Get the local commit hash
 
-    // Get the remote commit hash
-    $remote = run("$git --git-dir=$bare rev-parse HEAD");
+    // Get the deployed commit hash from the REVISION file written by deploy:update_code.
+    // This accurately reflects the commit that was deployed, even when the bare repository's
+    // HEAD points to the default branch rather than the exact ref that was deployed
+    // (e.g. a CI-generated PR merge commit from refs/pull/N/merge).
+    $remote = run("cat {{release_or_current_path}}/REVISION");
 
     // Ensure the local and remote repositories are aligned
     // If they are not aligned, throw an exception to prevent uploading mismatched assets.
-    // On unstable environments, CI pipelines check out a PR merge commit (heads/pull/N/merge)
-    // whose hash never matches the target branch commit on the remote — skip the check.
     if ($local != $remote) {
-        $local_ref = runLocally('git rev-parse --abbrev-ref HEAD'); // Get the local branch name
-        $remote_ref = run("$git --git-dir=$bare rev-parse --abbrev-ref HEAD"); // Get the remote branch name
-        if (isUnstable()) {
-            warning("Unstable environment — skipping tree mismatch check.\nRemote: $remote <- $remote_ref\nLocal : $local <- $local_ref");
-        } else {
-            throw new Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $remote_ref\nLocal : $local <- $local_ref");
-        }
+        $local_ref = runLocally('git log --format="%D" -1') ?: runLocally('git rev-parse --abbrev-ref HEAD'); // Get the local branch/ref name
+        $remote_ref = get('target'); // The configured deployment target
+        throw new Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $remote_ref\nLocal : $local <- $local_ref");
     }
 
     // Log a message indicating that the local repository is aligned with the remote repository

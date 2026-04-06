@@ -38,6 +38,7 @@ hosts:
       mail: smtp
     deploy_path: /home/qrbz9399/addon_taskadabra_alpha
     remote_user: qrbz9399
+    branch: refs/tags/deploy/taskadabra-alpha.perspikapps.fr
     modules: Taskadabra Workflow
   taskadabra-beta.perspikapps.fr:
     hostname: basalte.o2switch.net
@@ -51,6 +52,7 @@ hosts:
       mail: smtp
     deploy_path: /home/qrbz9399/addon_taskadabra_beta
     remote_user: qrbz9399
+    branch: refs/tags/deploy/taskadabra-beta.perspikapps.fr
     modules: Taskadabra Workflow
   synopkghub.perspikapps.eu:
     hostname: lt1.eu.cpanel.hostens.cloud
@@ -77,6 +79,7 @@ hosts:
       mail: smtp
     deploy_path: /var/home/perspika/addon_synopkg_alpha
     remote_user: perspika
+    branch: refs/tags/deploy/synopkghub-alpha.perspikapps.eu
     modules: SynoPkgHub
   synopkghub-beta.perspikapps.eu:
     hostname: lt1.eu.cpanel.hostens.cloud
@@ -90,4 +93,5 @@ hosts:
       mail: smtp
     deploy_path: /var/home/perspika/addon_synopkg_beta
     remote_user: perspika
+    branch: refs/tags/deploy/synopkghub-beta.perspikapps.eu
     modules: SynoPkgHub
