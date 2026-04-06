@@ -59,11 +59,6 @@ jobs:
         run: npm install
       - name: Node Build Assets
         run: npm run build
-      - name: Tag Deployed Version
-        uses: ./packages/perspikapps/klick-deploy/actions/create-or-replace-ref
-        with:
-          ref: refs/tags/deploy/${{ matrix.hosts.host }}
-          sha: ${{ github.sha }}
       - name: Deploy with perspikapps/klick-deploy
         uses: ./packages/perspikapps/klick-deploy/actions/deploy
         with:
@@ -77,3 +72,8 @@ jobs:
           selector: alias=${{ matrix.hosts.host }}\&${{ vars.SELECTOR || 'all'}}
           default-user-mail: ${{ secrets.DEFAULT_USER_MAIL }}
           default-user-name: ${{ secrets.DEFAULT_USER_NAME }}
+      - name: Tag Deployed Version
+        uses: ./packages/perspikapps/klick-deploy/actions/create-or-replace-ref
+        with:
+          ref: refs/tags/deploy/${{ matrix.hosts.host }}
+          sha: ${{ github.sha }}
