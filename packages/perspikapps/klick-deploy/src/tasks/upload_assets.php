@@ -27,13 +27,6 @@ task('deploy:upload_assets', function () {
     $bare = parse('{{deploy_path}}/.dep/repo'); // Path to the bare repository on the remote server
     $local = runLocally('git rev-parse HEAD'); // Get the local commit hash
 
-    // Align the bare repo HEAD to the currently deployed SHA written by deploy:update_code.
-    // The bare repo HEAD normally points to the default branch symref; updating it to the
-    // deployed SHA ensures the comparison below reflects what was actually extracted to the
-    // release path rather than what branch the mirror happens to track.
-    $deployed = run("cat {{release_or_current_path}}/REVISION");
-    run("$git --git-dir=$bare update-ref --no-deref HEAD $deployed");
-
     // Get the remote commit hash
     $remote = run("$git --git-dir=$bare rev-parse HEAD");
 
