@@ -94,25 +94,23 @@ runs:
       shell: sh
       run: |
         echo "Running Deployer command: ${{ inputs.dep }} with selector ${{ inputs.selector || 'all' }} and environment ${{ inputs.environment || 'unstable' }}"
-        $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} -o branch=${{ github.head_ref }} --  ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'unstable'}}
+        $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} --branch=${{ github.head_ref }} --  ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'unstable'}}
 
     - name: Run Deployer on main/release branches
-      if: ${{ startsWith(github.ref, 'refs/heads/main') || startsWith(github.ref, 'refs/heads/release') }}
+      if: ${{ startsWith(github.ref, 'refs/heads/release') }}
       shell: sh
       run: |
         echo "Running Deployer command: ${{ inputs.dep }} with selector ${{ inputs.selector || 'all' }} and environment ${{ inputs.environment || 'staging' }}"
-        $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} -o branch=${{ github.ref_name }} --  ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'staging'}}
-
-    - name: Run Deployer on deploy/unstable tags
-      if: ${{ startsWith(github.ref, 'refs/tags/deploy/unstable') }}
+        $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} --branch=${{ github.ref_name }} --  ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'staging'}}
+    - name: Run Deployer on tags with pre-release identifiers
+      if: ${{ startsWith(github.ref, 'refs/tags/') && contains(github.ref_name, '-') }}
       shell: sh
       run: |
         echo "Running Deployer command: ${{ inputs.dep }} with selector ${{ inputs.selector || 'all' }} and environment ${{ inputs.environment || 'staging' }}"
-        $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} --  ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'staging'}}
-
-    - name: Run Deployer on tags
-      if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} --tag=${{ github.ref_name }} -- ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'staging'}}
+    - name: Run Deployer on tags without pre-release identifiers
+      if: ${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name, '-') }}
       shell: sh
       run: |
         echo "Running Deployer command: ${{ inputs.dep }} with selector ${{ inputs.selector || 'all' }} and environment ${{ inputs.environment || 'production' }}"
-        $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} --  ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'production'}}
+        $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} --tag=${{ github.ref_name }} -- ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'production'}}
