@@ -30,7 +30,7 @@ class EditGithubApp extends EditRecord
     protected function mutateFormDataBeforeSave(array $data): array
     {
         // Only mark as overwritten when the app was previously synced from config.
-        // Manually-created apps (null status) keep their empty status forever.
+        // Manually-created apps (null status) keep that status when saved via this edit form.
         if ($this->record->sync_status === SyncStatus::Synced) {
             $data['sync_status'] = SyncStatus::Overwritten->value;
         } else {
