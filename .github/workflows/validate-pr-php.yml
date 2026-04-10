@@ -42,11 +42,34 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-composer-
 
+      - name: Check PHP version eligibility
+        id: check-eligibility
+        run: |
+          ELIGIBLE=$(php -r "
+            \$json = json_decode(file_get_contents('composer.json'), true);
+            \$constraint = \$json['require']['php'] ?? '';
+            if (empty(\$constraint)) { echo 'true'; exit; }
+            \$current = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
+            if (preg_match('/(\d+\.\d+)/', \$constraint, \$m)) {
+              echo version_compare(\$current, \$m[1], '>=') ? 'true' : 'false';
+            } else {
+              echo 'true';
+            }
+          ")
+          echo "eligible=${ELIGIBLE}" >> $GITHUB_OUTPUT
+          if [ "${ELIGIBLE}" = "false" ]; then
+            echo "⏭️ PHP ${{ matrix.php-version }} does not meet project requirements — skipping checks"
+          else
+            echo "✅ PHP ${{ matrix.php-version }} is eligible for validation"
+          fi
+
       - name: Install Composer dependencies
+        if: steps.check-eligibility.outputs.eligible != 'false'
         run: composer install --prefer-dist --no-progress --no-suggest --no-dev
 
       - name: Validate composer.json and composer.lock
         id: composer-validate
+        if: steps.check-eligibility.outputs.eligible != 'false'
         continue-on-error: true
         run: |
           set -o pipefail
@@ -54,6 +77,7 @@ jobs:
 
       - name: Check PHP syntax
         id: php-syntax
+        if: steps.check-eligibility.outputs.eligible != 'false'
         continue-on-error: true
         run: |
           set -o pipefail
@@ -61,6 +85,7 @@ jobs:
 
       - name: Run Laravel Pint (Code Style)
         id: pint
+        if: steps.check-eligibility.outputs.eligible != 'false'
         continue-on-error: true
         run: |
           set -o pipefail
@@ -72,6 +97,7 @@ jobs:
 
       - name: Run PHPStan (Static Analysis)
         id: phpstan
+        if: steps.check-eligibility.outputs.eligible != 'false'
         continue-on-error: true
         run: |
           set -o pipefail
@@ -82,16 +108,19 @@ jobs:
           fi
 
       - name: Set up Node.js
+        if: steps.check-eligibility.outputs.eligible != 'false'
         uses: actions/setup-node@v3
         with:
           node-version: '18'
           cache: 'npm'
 
       - name: Install Node.js dependencies
+        if: steps.check-eligibility.outputs.eligible != 'false'
         run: npm ci
 
       - name: Compile assets
         id: compile-assets
+        if: steps.check-eligibility.outputs.eligible != 'false'
         continue-on-error: true
         run: |
           set -o pipefail
@@ -99,6 +128,7 @@ jobs:
 
       - name: Run JavaScript/CSS linting
         id: js-lint
+        if: steps.check-eligibility.outputs.eligible != 'false'
         continue-on-error: true
         run: |
           {
@@ -127,6 +157,23 @@ jobs:
 
             const icon = (outcome) =>
               ({ success: '✅', failure: '❌', skipped: '⏭️', cancelled: '🚫' }[outcome] ?? '⚠️');
+
+            const eligible = '${{ steps.check-eligibility.outputs.eligible }}';
+
+            if (eligible === 'false') {
+              const body = [
+                `## PHP Validation — PHP \`${{ matrix.php-version }}\``,
+                '',
+                '⏭️ **Not eligible** — PHP `${{ matrix.php-version }}` does not meet this project\'s version requirements. All checks skipped.',
+              ].join('\n');
+              await github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body,
+              });
+              return;
+            }
 
             const checks = [
               { name: 'Composer Validate',  outcome: '${{ steps.composer-validate.outcome }}', file: '/tmp/composer-validate.txt' },
@@ -211,19 +258,44 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-composer-
 
+      - name: Check PHP version eligibility
+        id: check-eligibility
+        run: |
+          ELIGIBLE=$(php -r "
+            \$json = json_decode(file_get_contents('composer.json'), true);
+            \$constraint = \$json['require']['php'] ?? '';
+            if (empty(\$constraint)) { echo 'true'; exit; }
+            \$current = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
+            if (preg_match('/(\d+\.\d+)/', \$constraint, \$m)) {
+              echo version_compare(\$current, \$m[1], '>=') ? 'true' : 'false';
+            } else {
+              echo 'true';
+            }
+          ")
+          echo "eligible=${ELIGIBLE}" >> $GITHUB_OUTPUT
+          if [ "${ELIGIBLE}" = "false" ]; then
+            echo "⏭️ PHP ${{ matrix.php-version }} does not meet project requirements — skipping tests"
+          else
+            echo "✅ PHP ${{ matrix.php-version }} is eligible for testing"
+          fi
+
       - name: Install Composer dependencies
+        if: steps.check-eligibility.outputs.eligible != 'false'
         run: composer install --prefer-dist --no-progress --no-suggest
 
       - name: Copy environment file
+        if: steps.check-eligibility.outputs.eligible != 'false'
         run: cp .env.example .env || cp .env.testing .env || echo "No environment file template found"
 
       - name: Generate application key
+        if: steps.check-eligibility.outputs.eligible != 'false'
         run: |
           if [ -f "artisan" ]; then
               php artisan key:generate --ansi
           fi
 
       - name: Clear and cache config
+        if: steps.check-eligibility.outputs.eligible != 'false'
         run: |
           if [ -f "artisan" ]; then
               php artisan config:clear
@@ -231,6 +303,7 @@ jobs:
           fi
 
       - name: Run database migrations
+        if: steps.check-eligibility.outputs.eligible != 'false'
         run: |
           if [ -f "artisan" ]; then
               php artisan migrate --force
@@ -245,6 +318,7 @@ jobs:
 
       - name: Run Pest/PHPUnit tests
         id: tests
+        if: steps.check-eligibility.outputs.eligible != 'false'
         continue-on-error: true
         run: |
           set -o pipefail
@@ -257,6 +331,7 @@ jobs:
           fi
 
       - name: Upload coverage to Codecov
+        if: steps.check-eligibility.outputs.eligible != 'false'
         uses: codecov/codecov-action@v3
         with:
           file: ./coverage.xml
@@ -278,6 +353,23 @@ jobs:
               try { return fs.readFileSync(path, 'utf8').trim() || '(no output)'; }
               catch (error) { core.warning(`Could not read ${path}: ${error.message}`); return '(output not captured)'; }
             };
+
+            const eligible = '${{ steps.check-eligibility.outputs.eligible }}';
+
+            if (eligible === 'false') {
+              const body = [
+                `## Test Suite — PHP \`${{ matrix.php-version }}\``,
+                '',
+                '⏭️ **Not eligible** — PHP `${{ matrix.php-version }}` does not meet this project\'s version requirements. Tests skipped.',
+              ].join('\n');
+              await github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body,
+              });
+              return;
+            }
 
             const outcome = '${{ steps.tests.outcome }}';
             const icon = outcome === 'success' ? '✅' : outcome === 'failure' ? '❌' : '⚠️';
