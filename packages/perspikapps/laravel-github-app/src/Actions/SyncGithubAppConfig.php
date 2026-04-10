@@ -20,11 +20,21 @@ class SyncGithubAppConfig
      *
      * @param  Command|null  $command  Optional command instance for output
      * @param  bool  $force  Force sync even for overwritten records
+     * @param  string|null  $clientId  When set, only sync the app matching this client_id
      * @return array<string, mixed> Summary of the sync operation
      */
-    public function handle(?Command $command = null, bool $force = false): array
+    public function handle(?Command $command = null, bool $force = false, ?string $clientId = null): array
     {
         $appsConfig = Config::get('github-app.app', []);
+
+        // Narrow to a single app when a client_id filter is provided
+        if ($clientId !== null) {
+            $appsConfig = array_filter(
+                $appsConfig,
+                fn (array $appConfig) => ($appConfig['client_id'] ?? null) === $clientId
+            );
+        }
+
         $results = [
             'total' => 0,
             'created' => 0,

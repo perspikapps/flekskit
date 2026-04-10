@@ -2,7 +2,6 @@
 
 namespace Perspikapps\LaravelGithubApp\Tests;
 
-use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Orchestra\Testbench\TestCase;
@@ -163,5 +162,32 @@ class SyncGithubAppConfigTest extends TestCase
         $this->assertEquals(1, $results['updated']);
         $this->assertEquals(0, $results['skipped']);
         $this->assertEquals(SyncStatus::Synced, GithubApp::where('client_id', 'test-client-id')->first()->sync_status);
+    }
+
+    /**
+     * Passing a clientId filter only syncs the matching app, leaving others untouched.
+     */
+    public function test_client_id_filter_scopes_sync_to_single_app(): void
+    {
+        // Two apps in config
+        Config::set('github-app.app', [
+            'app-one' => [
+                'name' => 'App One',
+                'client_id' => 'client-one',
+                'client_secret' => 'secret-one',
+            ],
+            'app-two' => [
+                'name' => 'App Two',
+                'client_id' => 'client-two',
+                'client_secret' => 'secret-two',
+            ],
+        ]);
+
+        $results = (new SyncGithubAppConfig)->handle(clientId: 'client-one');
+
+        $this->assertEquals(1, $results['total']);
+        $this->assertEquals(1, $results['created']);
+        $this->assertNotNull(GithubApp::where('client_id', 'client-one')->first());
+        $this->assertNull(GithubApp::where('client_id', 'client-two')->first());
     }
 }

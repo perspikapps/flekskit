@@ -37,7 +37,7 @@ class GithubAppResource extends CommonGithubAppResource
                     ->visible(fn (GithubAppModel $record): bool => $record->sync_status === SyncStatus::Overwritten)
                     ->action(function (GithubAppModel $record): void {
                         $record->update(['sync_status' => SyncStatus::Synced]);
-                        (new SyncGithubAppConfig)->handle();
+                        (new SyncGithubAppConfig)->handle(clientId: $record->client_id);
                     }),
             ]);
     }
