@@ -89,7 +89,7 @@ jobs:
 
       - name: Run Laravel Pint with reviewdog
         if: steps.check-eligibility.outputs.eligible != 'false'
-        uses: MikeWhileCoding/action-pint@v1
+        uses: MikeWhileCoding/action-pint@v0.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review
