@@ -24,3 +24,10 @@ set('forwardAgent', 'true');
 
 // Run database seeding after every migration
 after('artisan:migrate', 'artisan:db:seed');
+
+// On unstable deployments, install dev dependencies so factories and seeders work
+before('deploy:vendors', function () {
+    if (isUnstable()) {
+        set('composer_options', '--verbose --prefer-dist --no-progress --no-interaction --optimize-autoloader');
+    }
+});

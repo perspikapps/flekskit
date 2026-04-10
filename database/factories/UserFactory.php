@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\Team;
 use App\Models\User;
-use Faker\Generator;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
@@ -27,11 +26,6 @@ class UserFactory extends Factory
      * The current password being used by the factory.
      */
     protected static ?string $password;
-
-    protected function withFaker(): Generator
-    {
-        return \Faker\Factory::create(config('app.faker_locale', \Faker\Factory::DEFAULT_LOCALE));
-    }
 
     /**
      * Define the model's default state.
