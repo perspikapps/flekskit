@@ -3,6 +3,7 @@
 namespace Modules\SynoPkgHub\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Perspikapps\LaravelGithubApp\Database\Seeders\GithubAppConfigSeeder;
 
 class SynoPkgHubDatabaseSeeder extends Seeder
 {
@@ -19,5 +20,6 @@ class SynoPkgHubDatabaseSeeder extends Seeder
         $this->call(ArchitectureSeeder::class);
         $this->call(LanguageSeeder::class);
         $this->call(FirmwareSeeder::class);
+        $this->call(GithubAppConfigSeeder::class);
     }
 }

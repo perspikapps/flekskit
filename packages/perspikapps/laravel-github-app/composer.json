@@ -30,7 +30,8 @@
     "prefer-stable": true,
     "autoload": {
         "psr-4": {
-            "Perspikapps\\LaravelGithubApp\\": "src/"
+            "Perspikapps\\LaravelGithubApp\\": "src/",
+            "Perspikapps\\LaravelGithubApp\\Database\\Seeders\\": "database/seeders/"
         }
     },
     "autoload-dev": {
