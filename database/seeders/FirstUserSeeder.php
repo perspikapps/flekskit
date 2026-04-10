@@ -20,9 +20,7 @@ class FirstUserSeeder extends Seeder
         // Get tld from APP_URL and set as localhost if not set
         $tld = parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST);
 
-        // Try to get commit author email
-        $commitAuthorEmail = trim(shell_exec('git config --get user.email'));
-        $defaultEmail = $commitAuthorEmail ?: env('DEFAULT_USER_MAIL', 'admin@'.$tld);
+        $defaultEmail = env('DEFAULT_USER_MAIL', 'admin@'.$tld);
 
         if (! $user) {
             // Create default user
