@@ -30,8 +30,11 @@ task('deploy:upload_assets', function () {
     // The bare repo HEAD always points to its default branch, so we must compare
     // the specific target ref on both sides instead of HEAD.
     $target = get('target') ?: 'HEAD';
-    $local = runLocally("git rev-parse $target"); // Get the local SHA for the target
-    $remote = run("$git --git-dir=$bare rev-parse $target"); // Get the remote SHA for the same target
+    $escapedTarget = escapeshellarg($target);
+    $escapedBare = escapeshellarg($bare);
+    $escapedGit = escapeshellarg($git);
+    $local = runLocally("git rev-parse $escapedTarget"); // Get the local SHA for the target
+    $remote = run("$escapedGit --git-dir=$escapedBare rev-parse $escapedTarget"); // Get the remote SHA for the same target
 
     // Ensure the local and remote repositories are aligned
     // If they are not aligned, throw an exception to prevent uploading mismatched assets.
