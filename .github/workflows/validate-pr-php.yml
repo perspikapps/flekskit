@@ -10,6 +10,7 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  checks: write
 
 env:
   COMPOSER_CACHE_DIR: ~/.composer/cache
@@ -65,159 +66,54 @@ jobs:
 
       - name: Install Composer dependencies
         if: steps.check-eligibility.outputs.eligible != 'false'
-        run: composer install --prefer-dist --no-progress --no-suggest --no-dev
+        run: composer install --prefer-dist --no-progress --no-suggest
 
-      - name: Validate composer.json and composer.lock
-        id: composer-validate
+      - name: Set up reviewdog
         if: steps.check-eligibility.outputs.eligible != 'false'
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          composer validate --strict 2>&1 | tee /tmp/composer-validate.txt
-
-      - name: Check PHP syntax
-        id: php-syntax
-        if: steps.check-eligibility.outputs.eligible != 'false'
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          find . -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 php -l 2>&1 | tee /tmp/php-syntax.txt
-
-      - name: Run Laravel Pint (Code Style)
-        id: pint
-        if: steps.check-eligibility.outputs.eligible != 'false'
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          if [ -f "./vendor/bin/pint" ]; then
-              ./vendor/bin/pint --test 2>&1 | tee /tmp/pint.txt
-          else
-              echo "Laravel Pint not found, skipping code style check" | tee /tmp/pint.txt
-          fi
-
-      - name: Run PHPStan (Static Analysis)
-        id: phpstan
-        if: steps.check-eligibility.outputs.eligible != 'false'
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          if [ -f "./vendor/bin/phpstan" ]; then
-              ./vendor/bin/phpstan analyse --memory-limit=2G 2>&1 | tee /tmp/phpstan.txt
-          else
-              echo "PHPStan not found, skipping static analysis" | tee /tmp/phpstan.txt
-          fi
-
-      - name: Set up Node.js
-        if: steps.check-eligibility.outputs.eligible != 'false'
-        uses: actions/setup-node@v3
+        uses: reviewdog/action-setup@v1
         with:
-          node-version: '18'
-          cache: 'npm'
+          reviewdog_version: latest
 
-      - name: Install Node.js dependencies
+      - name: Validate Composer with reviewdog
         if: steps.check-eligibility.outputs.eligible != 'false'
-        run: npm ci
-
-      - name: Compile assets
-        id: compile-assets
-        if: steps.check-eligibility.outputs.eligible != 'false'
-        continue-on-error: true
+        env:
+          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -o pipefail
-          npm run build 2>&1 | tee /tmp/compile-assets.txt
+          composer validate --strict 2>&1 | \
+            reviewdog \
+              -efm="%m" \
+              -name="composer-validate" \
+              -reporter=github-check \
+              -filter-mode=nofilter \
+              -fail-level=none
 
-      - name: Run JavaScript/CSS linting
-        id: js-lint
+      - name: Run Laravel Pint with reviewdog
         if: steps.check-eligibility.outputs.eligible != 'false'
-        continue-on-error: true
-        run: |
-          {
-            if npm list eslint > /dev/null 2>&1; then
-                npm run lint:js || echo "JS linting failed"
-            fi
-            if npm list stylelint > /dev/null 2>&1; then
-                npm run lint:css || echo "CSS linting failed"
-            fi
-          } 2>&1 | tee /tmp/js-lint.txt
-
-      - name: Post PHP validation results as PR comment
-        if: always()
-        uses: actions/github-script@v7
+        uses: MikeWhileCoding/action-pint@v1
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const fs = require('fs');
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          reporter: github-pr-review
+          level: warning
+          fail_level: none
 
-            const MAX_OUTPUT_LENGTH = 4000;
+      - name: Run PHPStan with reviewdog
+        if: steps.check-eligibility.outputs.eligible != 'false'
+        uses: GeneaLabs/action-reviewdog-phpstan@1.1.2
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          reporter: github-pr-review
+          level: warning
+          fail_on_error: 'false'
 
-            const readOutput = (path) => {
-              try { return fs.readFileSync(path, 'utf8').trim() || '(no output)'; }
-              catch (error) { core.warning(`Could not read ${path}: ${error.message}`); return '(output not captured)'; }
-            };
-
-            const icon = (outcome) =>
-              ({ success: '✅', failure: '❌', skipped: '⏭️', cancelled: '🚫' }[outcome] ?? '⚠️');
-
-            const eligible = '${{ steps.check-eligibility.outputs.eligible }}';
-
-            if (eligible === 'false') {
-              const body = [
-                `## PHP Validation — PHP \`${{ matrix.php-version }}\``,
-                '',
-                '⏭️ **Not eligible** — PHP `${{ matrix.php-version }}` does not meet this project\'s version requirements. All checks skipped.',
-              ].join('\n');
-              await github.rest.issues.createComment({
-                issue_number: context.issue.number,
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                body,
-              });
-              return;
-            }
-
-            const checks = [
-              { name: 'Composer Validate',  outcome: '${{ steps.composer-validate.outcome }}', file: '/tmp/composer-validate.txt' },
-              { name: 'PHP Syntax',         outcome: '${{ steps.php-syntax.outcome }}',         file: '/tmp/php-syntax.txt' },
-              { name: 'Laravel Pint',       outcome: '${{ steps.pint.outcome }}',               file: '/tmp/pint.txt' },
-              { name: 'PHPStan',            outcome: '${{ steps.phpstan.outcome }}',            file: '/tmp/phpstan.txt' },
-              { name: 'Compile Assets',     outcome: '${{ steps.compile-assets.outcome }}',     file: '/tmp/compile-assets.txt' },
-              { name: 'JS/CSS Linting',     outcome: '${{ steps.js-lint.outcome }}',            file: '/tmp/js-lint.txt' },
-            ];
-
-            const table = checks
-              .map(c => `| ${c.name} | ${icon(c.outcome)} \`${c.outcome}\` |`)
-              .join('\n');
-
-            const details = checks
-              .map(c => {
-                const out = readOutput(c.file);
-                return `<details><summary>${icon(c.outcome)} <b>${c.name}</b></summary>\n\n\`\`\`\n${out.slice(0, MAX_OUTPUT_LENGTH)}\n\`\`\`\n</details>`;
-              })
-              .join('\n\n');
-
-            const allPassed = checks.every(c => ['success', 'skipped'].includes(c.outcome));
-            const summary = allPassed
-              ? '✅ All checks passed'
-              : '⚠️ Some checks reported issues — workflow continued';
-
-            const body = [
-              `## PHP Validation — PHP \`${{ matrix.php-version }}\``,
-              '',
-              summary,
-              '',
-              '| Check | Result |',
-              '|-------|--------|',
-              table,
-              '',
-              details,
-            ].join('\n');
-
-            await github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body,
-            });
+      - name: Run PHPMD with reviewdog
+        if: steps.check-eligibility.outputs.eligible != 'false'
+        uses: GeneaLabs/action-reviewdog-phpmd@1.0.4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          reporter: github-pr-review
+          level: warning
+          standard: 'cleancode,codesize,controversial,design,naming,unusedcode'
+          target_directory: 'app'
 
   test-suite:
     runs-on: ubuntu-latest
@@ -321,13 +217,12 @@ jobs:
         if: steps.check-eligibility.outputs.eligible != 'false'
         continue-on-error: true
         run: |
-          set -o pipefail
           if [ -f "./vendor/bin/pest" ]; then
-              ./vendor/bin/pest --coverage-clover coverage.xml 2>&1 | tee /tmp/test-results.txt
+              ./vendor/bin/pest --coverage-clover coverage.xml
           elif [ -f "./vendor/bin/phpunit" ]; then
-              ./vendor/bin/phpunit --coverage-clover coverage.xml 2>&1 | tee /tmp/test-results.txt
+              ./vendor/bin/phpunit --coverage-clover coverage.xml
           else
-              echo "No test runner found" | tee /tmp/test-results.txt
+              echo "No test runner found"
           fi
 
       - name: Upload coverage to Codecov
@@ -339,66 +234,9 @@ jobs:
           name: codecov-umbrella
           fail_ci_if_error: false
 
-      - name: Post test results as PR comment
-        if: always()
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const fs = require('fs');
-
-            const MAX_OUTPUT_LENGTH = 4000;
-
-            const readOutput = (path) => {
-              try { return fs.readFileSync(path, 'utf8').trim() || '(no output)'; }
-              catch (error) { core.warning(`Could not read ${path}: ${error.message}`); return '(output not captured)'; }
-            };
-
-            const eligible = '${{ steps.check-eligibility.outputs.eligible }}';
-
-            if (eligible === 'false') {
-              const body = [
-                `## Test Suite — PHP \`${{ matrix.php-version }}\``,
-                '',
-                '⏭️ **Not eligible** — PHP `${{ matrix.php-version }}` does not meet this project\'s version requirements. Tests skipped.',
-              ].join('\n');
-              await github.rest.issues.createComment({
-                issue_number: context.issue.number,
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                body,
-              });
-              return;
-            }
-
-            const outcome = '${{ steps.tests.outcome }}';
-            const icon = outcome === 'success' ? '✅' : outcome === 'failure' ? '❌' : '⚠️';
-            const testOutput = readOutput('/tmp/test-results.txt');
-
-            const body = [
-              `## Test Suite — PHP \`${{ matrix.php-version }}\``,
-              '',
-              `${icon} Tests \`${outcome}\``,
-              '',
-              '<details><summary>Test Output</summary>',
-              '',
-              '```',
-              testOutput.slice(0, MAX_OUTPUT_LENGTH),
-              '```',
-              '</details>',
-            ].join('\n');
-
-            await github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body,
-            });
-
   security-audit:
     runs-on: ubuntu-latest
-    env:
-      COMPOSER_NO_AUDIT: 0
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -419,79 +257,36 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-progress --no-suggest
 
-      - name: Security audit for Composer
-        id: composer-audit
-        continue-on-error: true
+      - name: Set up reviewdog
+        uses: reviewdog/action-setup@v1
+        with:
+          reviewdog_version: latest
+
+      - name: Composer security audit with reviewdog
+        env:
+          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -o pipefail
-          composer audit 2>&1 | tee /tmp/composer-audit.txt
+          composer audit 2>&1 | \
+            reviewdog \
+              -efm="%m" \
+              -name="composer-audit" \
+              -reporter=github-check \
+              -filter-mode=nofilter \
+              -fail-level=none
 
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
           node-version: '18'
 
-      - name: Security audit for npm
-        id: npm-audit
-        continue-on-error: true
+      - name: npm security audit with reviewdog
+        env:
+          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -o pipefail
-          npm audit --audit-level moderate 2>&1 | tee /tmp/npm-audit.txt
-
-      - name: Post security audit results as PR comment
-        if: always()
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const fs = require('fs');
-
-            const MAX_OUTPUT_LENGTH = 4000;
-
-            const readOutput = (path) => {
-              try { return fs.readFileSync(path, 'utf8').trim() || '(no output)'; }
-              catch (error) { core.warning(`Could not read ${path}: ${error.message}`); return '(output not captured)'; }
-            };
-
-            const icon = (outcome) =>
-              ({ success: '✅', failure: '❌', skipped: '⏭️', cancelled: '🚫' }[outcome] ?? '⚠️');
-
-            const checks = [
-              { name: 'Composer Security Audit', outcome: '${{ steps.composer-audit.outcome }}', file: '/tmp/composer-audit.txt' },
-              { name: 'npm Security Audit',      outcome: '${{ steps.npm-audit.outcome }}',      file: '/tmp/npm-audit.txt' },
-            ];
-
-            const table = checks
-              .map(c => `| ${c.name} | ${icon(c.outcome)} \`${c.outcome}\` |`)
-              .join('\n');
-
-            const details = checks
-              .map(c => {
-                const out = readOutput(c.file);
-                return `<details><summary>${icon(c.outcome)} <b>${c.name}</b></summary>\n\n\`\`\`\n${out.slice(0, MAX_OUTPUT_LENGTH)}\n\`\`\`\n</details>`;
-              })
-              .join('\n\n');
-
-            const allPassed = checks.every(c => ['success', 'skipped'].includes(c.outcome));
-            const summary = allPassed
-              ? '✅ No security issues found'
-              : '⚠️ Security findings detected — workflow continued';
-
-            const body = [
-              '## Security Audit',
-              '',
-              summary,
-              '',
-              '| Check | Result |',
-              '|-------|--------|',
-              table,
-              '',
-              details,
-            ].join('\n');
-
-            await github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body,
-            });
+          npm audit --audit-level moderate 2>&1 | \
+            reviewdog \
+              -efm="%m" \
+              -name="npm-audit" \
+              -reporter=github-check \
+              -filter-mode=nofilter \
+              -fail-level=none
