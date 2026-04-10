@@ -25,17 +25,21 @@ task('deploy:upload_assets', function () {
     // Get the git binary path and deployment paths
     $git = get('bin/git'); // Path to the git binary
     $bare = parse('{{deploy_path}}/.dep/repo'); // Path to the bare repository on the remote server
-    $local = runLocally('git rev-parse HEAD'); // Get the local commit hash
 
-    // Get the remote commit hash
-    $remote = run("$git --git-dir=$bare rev-parse HEAD");
+    // Resolve the target ref (branch, tag, or revision) being deployed.
+    // The bare repo HEAD always points to its default branch, so we must compare
+    // the specific target ref on both sides instead of HEAD.
+    $target = get('target') ?: 'HEAD';
+    $escapedTarget = escapeshellarg($target);
+    $escapedBare = escapeshellarg($bare);
+    $escapedGit = escapeshellarg($git);
+    $local = runLocally("git rev-parse $escapedTarget"); // Get the local SHA for the target
+    $remote = run("$escapedGit --git-dir=$escapedBare rev-parse $escapedTarget"); // Get the remote SHA for the same target
 
     // Ensure the local and remote repositories are aligned
     // If they are not aligned, throw an exception to prevent uploading mismatched assets.
     if ($local != $remote) {
-        $local_ref = runLocally('git rev-parse --abbrev-ref HEAD'); // Get the local branch name
-        $remote_ref = run("$git --git-dir=$bare rev-parse --abbrev-ref HEAD"); // Get the remote branch name
-        throw new Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $remote_ref\nLocal : $local <- $local_ref");
+        throw new Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $target\nLocal : $local <- $target");
     }
 
     // Log a message indicating that the local repository is aligned with the remote repository

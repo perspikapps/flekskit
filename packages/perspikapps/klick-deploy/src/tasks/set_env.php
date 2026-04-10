@@ -83,6 +83,20 @@ task('deploy:set_env', function () {
             setenv('APP_DEBUG', 'false');
     }
 
+    // Set DEFAULT_USER_MAIL from the --default-user-mail deployer option
+    $defaultUserMail = input()->getOption('default-user-mail');
+    if (! empty($defaultUserMail)) {
+        info('Apply <fg=bright-magenta>DEFAULT_USER_MAIL='.$defaultUserMail.'</>');
+        setenv('DEFAULT_USER_MAIL', $defaultUserMail);
+    }
+
+    // Set DEFAULT_USER_NAME from the --default-user-name deployer option
+    $defaultUserName = input()->getOption('default-user-name');
+    if (! empty($defaultUserName)) {
+        info('Apply <fg=bright-magenta>DEFAULT_USER_NAME='.$defaultUserName.'</>');
+        setenv('DEFAULT_USER_NAME', $defaultUserName);
+    }
+
     writeln('');
 })->addAfter('artisan:key:generate');
 
