@@ -8,7 +8,7 @@ on:
       - main
       - release/*
     tags:
-      - deploy/unstable
+      - '*'
   pull_request:
     types:
       - review_requested
