@@ -94,9 +94,9 @@ runs:
       shell: sh
       run: |
         echo "Running Deployer command: ${{ inputs.dep }} with selector ${{ inputs.selector || 'all' }} and environment ${{ inputs.environment || 'unstable' }}"
-        $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} --branch=${{ github.head_ref }} --  ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'unstable'}}
+        $HOME/.composer/vendor/bin/dep ${{ inputs.dep }} ${{ inputs.options }} --branch=${{ github.sha  }} --  ${{ inputs.selector || 'all' }}\&env=${{ inputs.environment || 'unstable'}}
 
-    - name: Run Deployer on main/release branches
+    - name: Run Deployer on release branches
       if: ${{ startsWith(github.ref, 'refs/heads/release') }}
       shell: sh
       run: |
