@@ -43,39 +43,15 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-composer-
 
-      - name: Check PHP version eligibility
-        id: check-eligibility
-        run: |
-          ELIGIBLE=$(php -r "
-            \$json = json_decode(file_get_contents('composer.json'), true);
-            \$constraint = \$json['require']['php'] ?? '';
-            if (empty(\$constraint)) { echo 'true'; exit; }
-            \$current = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
-            if (preg_match('/(\d+\.\d+)/', \$constraint, \$m)) {
-              echo version_compare(\$current, \$m[1], '>=') ? 'true' : 'false';
-            } else {
-              echo 'true';
-            }
-          ")
-          echo "eligible=${ELIGIBLE}" >> $GITHUB_OUTPUT
-          if [ "${ELIGIBLE}" = "false" ]; then
-            echo "⏭️ PHP ${{ matrix.php-version }} does not meet project requirements — skipping checks"
-          else
-            echo "✅ PHP ${{ matrix.php-version }} is eligible for validation"
-          fi
-
       - name: Install Composer dependencies
-        if: steps.check-eligibility.outputs.eligible != 'false'
         run: composer install --prefer-dist --no-progress --no-suggest
 
       - name: Set up reviewdog
-        if: steps.check-eligibility.outputs.eligible != 'false'
         uses: reviewdog/action-setup@v1
         with:
           reviewdog_version: latest
 
       - name: Validate Composer with reviewdog
-        if: steps.check-eligibility.outputs.eligible != 'false'
         env:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -88,7 +64,6 @@ jobs:
               -fail-level=none
 
       - name: Run Laravel Pint with reviewdog
-        if: steps.check-eligibility.outputs.eligible != 'false'
         uses: MikeWhileCoding/action-pint@v0.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -97,7 +72,6 @@ jobs:
           fail_level: none
 
       - name: Run PHPStan with reviewdog
-        if: steps.check-eligibility.outputs.eligible != 'false'
         uses: GeneaLabs/action-reviewdog-phpstan@1.1.2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -106,7 +80,6 @@ jobs:
           fail_on_error: 'false'
 
       - name: Run PHPMD with reviewdog
-        if: steps.check-eligibility.outputs.eligible != 'false'
         uses: GeneaLabs/action-reviewdog-phpmd@1.0.4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -154,44 +127,19 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-composer-
 
-      - name: Check PHP version eligibility
-        id: check-eligibility
-        run: |
-          ELIGIBLE=$(php -r "
-            \$json = json_decode(file_get_contents('composer.json'), true);
-            \$constraint = \$json['require']['php'] ?? '';
-            if (empty(\$constraint)) { echo 'true'; exit; }
-            \$current = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
-            if (preg_match('/(\d+\.\d+)/', \$constraint, \$m)) {
-              echo version_compare(\$current, \$m[1], '>=') ? 'true' : 'false';
-            } else {
-              echo 'true';
-            }
-          ")
-          echo "eligible=${ELIGIBLE}" >> $GITHUB_OUTPUT
-          if [ "${ELIGIBLE}" = "false" ]; then
-            echo "⏭️ PHP ${{ matrix.php-version }} does not meet project requirements — skipping tests"
-          else
-            echo "✅ PHP ${{ matrix.php-version }} is eligible for testing"
-          fi
-
       - name: Install Composer dependencies
-        if: steps.check-eligibility.outputs.eligible != 'false'
         run: composer install --prefer-dist --no-progress --no-suggest
 
       - name: Copy environment file
-        if: steps.check-eligibility.outputs.eligible != 'false'
         run: cp .env.example .env || cp .env.testing .env || echo "No environment file template found"
 
       - name: Generate application key
-        if: steps.check-eligibility.outputs.eligible != 'false'
         run: |
           if [ -f "artisan" ]; then
               php artisan key:generate --ansi
           fi
 
       - name: Clear and cache config
-        if: steps.check-eligibility.outputs.eligible != 'false'
         run: |
           if [ -f "artisan" ]; then
               php artisan config:clear
@@ -199,7 +147,6 @@ jobs:
           fi
 
       - name: Run database migrations
-        if: steps.check-eligibility.outputs.eligible != 'false'
         run: |
           if [ -f "artisan" ]; then
               php artisan migrate --force
@@ -214,7 +161,6 @@ jobs:
 
       - name: Run Pest/PHPUnit tests
         id: tests
-        if: steps.check-eligibility.outputs.eligible != 'false'
         continue-on-error: true
         run: |
           if [ -f "./vendor/bin/pest" ]; then
@@ -226,7 +172,6 @@ jobs:
           fi
 
       - name: Upload coverage to Codecov
-        if: steps.check-eligibility.outputs.eligible != 'false'
         uses: codecov/codecov-action@v3
         with:
           file: ./coverage.xml
