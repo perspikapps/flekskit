@@ -57,6 +57,23 @@ runs:
       run: |
         # Build the selector string
         selector='${{steps.unstable.outputs.selector}}${{steps.staging.outputs.selector}}${{steps.prod.outputs.selector}}'
+
+        # Validate: at least one environment-detection step must have produced a selector,
+        # or inputs.environment must be explicitly provided.
+        if [ -z "$selector" ]; then
+          if [ -z "${{ inputs.environment }}" ]; then
+            echo "Error: No deployment environment detected. The workflow is not running on a pull_request review_requested event, a release/* branch, or the main branch. Provide the 'environment' input to override." >&2
+            exit 1
+          fi
+          # Build a fallback selector from the provided environment input
+          selector="env=${{ inputs.environment }}"
+          # Prepend any extra criteria from inputs.selector, but skip 'all' (the default
+          # no-op value) to avoid injecting a spurious key into the awk selector array.
+          if [ "${{ inputs.selector }}" != "all" ] && [ -n "${{ inputs.selector }}" ]; then
+            selector="${{ inputs.selector }}&$selector"
+          fi
+        fi
+
         echo "Parsing deploy file: ${{ inputs.deploy-file }} with selector: $selector and labels: ${{ inputs.labels }}" 
         hosts=$(awk -v selector="$selector" -v labels=${{ inputs.labels }} -f ${{ github.action_path }}/selector.awk ${{ inputs.deploy-file }})
         echo "Selected hosts: $hosts"
