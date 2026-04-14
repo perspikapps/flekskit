@@ -64,7 +64,7 @@ jobs:
           MODULE_PACKAGE_SOURCE=$(echo "$CHANGED" | grep -E '^(modules|packages)/.*\.php$' | grep -vE '(tests?/|Tests?/|migrations?/|config/)' || true)
 
           # Find docs changed (any .md in docs/ subfolder under a module or package)
-          DOCS_FILES=$(echo "$CHANGED" | grep -iE '^(modules|packages)/[^/]+/.*/docs?/.*\.md$' || true)
+          DOCS_FILES=$(echo "$CHANGED" | grep -iE '^(modules|packages)/[^/]+/docs/.*\.md$' || true)
 
           echo "Module/Package source files changed:"
           echo "$MODULE_PACKAGE_SOURCE"
@@ -87,25 +87,33 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          BODY="## ⚠️ PR Validation: Docs & Tests\n\n"
+          {
+            echo "## ⚠️ PR Validation: Docs & Tests"
+            echo ""
 
-          if [ "${{ steps.check-tests.outputs.has_test_issue }}" == "true" ]; then
-            BODY+="### ❌ Missing Test Updates\n\n"
-            BODY+="PHP source files were modified without corresponding test updates.\n"
-            BODY+="Please add or update tests in the colocated \`tests/\` directory of the affected module or package.\n\n"
-          fi
+            if [ "${{ steps.check-tests.outputs.has_test_issue }}" == "true" ]; then
+              echo "### ❌ Missing Test Updates"
+              echo ""
+              echo "PHP source files were modified without corresponding test updates."
+              echo "Please add or update tests in the colocated \`tests/\` directory of the affected module or package."
+              echo ""
+            fi
 
-          if [ "${{ steps.check-docs.outputs.has_docs_issue }}" == "true" ]; then
-            BODY+="### ❌ Missing Documentation Updates\n\n"
-            BODY+="Module or package source files were modified without updating the colocated \`docs/\` folder.\n"
-            BODY+="Please update \`docs/FUNCTIONAL.md\` (or \`docs/README.md\`) for the affected module or package.\n\n"
-          fi
+            if [ "${{ steps.check-docs.outputs.has_docs_issue }}" == "true" ]; then
+              echo "### ❌ Missing Documentation Updates"
+              echo ""
+              echo "Module or package source files were modified without updating the colocated \`docs/\` folder."
+              echo "Please update \`docs/FUNCTIONAL.md\` (or \`docs/README.md\`) for the affected module or package."
+              echo ""
+            fi
 
-          BODY+="---\n*Automated check by [validate-pr-docs](.github/workflows/validate-pr-docs.yml)*"
+            echo "---"
+            echo "*Automated check by [validate-pr-docs](.github/workflows/validate-pr-docs.yml)*"
+          } > /tmp/pr_comment.md
 
           gh pr comment "${{ github.event.pull_request.number }}" \
             --repo "${{ github.repository }}" \
-            --body "$(printf '%b' "$BODY")"
+            --body-file /tmp/pr_comment.md
 
       - name: Fail if issues found
         if: steps.check-tests.outputs.has_test_issue == 'true' || steps.check-docs.outputs.has_docs_issue == 'true'
