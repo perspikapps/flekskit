@@ -597,6 +597,17 @@ Composer.json structure for packages:
 
 ## Testing Structure
 
+### Agent Responsibilities
+
+The agent **must** both generate and run tests:
+
+1. **Generate** tests for every new class, service, or command.
+2. **Run** the affected tests immediately: `vendor/bin/sail artisan test --compact --filter=testName`.
+3. **Fix** any failures before marking the task done.
+4. **Run the full suite** once individual tests pass: `vendor/bin/sail artisan test --compact`.
+
+### Test Structure
+
 Comprehensive testing with complete PHPDoc:
 
 ```php
@@ -635,7 +646,21 @@ class {TestName} extends TestCase
 - Root-level `tests/` is reserved for application-level tests and must not contain package-only tests.
 - If tests are moved from root to a package, update any hardcoded fixture paths (for example `base_path(...)`) to package-local paths.
 
-## Documentation
+## Functional Requirements Documentation
+
+Each package **must** maintain a `docs/` subfolder containing its functional requirements:
+
+- `docs/README.md` — package overview, purpose, and high-level capabilities
+- `docs/FUNCTIONAL.md` — detailed functional requirements, use cases, and acceptance criteria
+- `docs/SETUP.md` — setup and configuration guide (optional but recommended)
+- `docs/QUICK_REFERENCE.md` — developer quick-reference (optional but recommended)
+
+### Rules
+
+- When adding a new feature, update `docs/FUNCTIONAL.md` to describe the new requirement.
+- When modifying existing behaviour, update the relevant section in `docs/FUNCTIONAL.md`.
+- The `docs/` folder is the single source of truth for what the package is supposed to do.
+- Do **not** place package docs in the root `docs/` directory — keep them colocated under the package.
 
 ### README.md Structure
 
@@ -828,9 +853,10 @@ A FleksKit package is considered correctly implemented if:
 - [ ] Uses Spatie Laravel Package Tools
 - [ ] Provides clear configuration options
 - [ ] Includes comprehensive documentation
-- [ ] Has proper testing coverage
-- [ ] Package-specific tests are colocated in the package `tests/` directory
+- [ ] Tests generated and colocated in the package `tests/` directory
+- [ ] Tests run and pass (no red tests left behind)
 - [ ] Package-specific fixtures are colocated in the package `tests/Fixtures/` directory
+- [ ] `docs/FUNCTIONAL.md` created or updated for every feature change
 - [ ] Defines clear contracts/interfaces
 - [ ] Uses appropriate naming conventions
 - [ ] Publishes necessary assets

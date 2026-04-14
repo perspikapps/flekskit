@@ -53,7 +53,11 @@ modules/{ModuleName}/
 │   └── api.php             # API routes with prefix
 ├── tests/
 │   ├── Feature/            # Feature tests
-│   └── Unit/               # Unit tests
+│   ├── Unit/               # Unit tests
+│   └── Fixtures/           # Test fixtures colocated with tests
+├── docs/                   # Functional requirements & documentation
+│   ├── README.md           # Module overview
+│   └── FUNCTIONAL.md       # Functional requirements
 ├── composer.json           # Module dependencies
 ├── package.json            # NPM assets for module
 ├── vite.config.js          # Vite configuration
@@ -372,6 +376,24 @@ export default defineConfig({
 
 ## Tests
 
+### Test Placement Rule (Mandatory)
+
+- Tests must be colocated with the module they validate.
+- Module-specific tests must be created under `modules/{ModuleName}/tests/Feature` or `modules/{ModuleName}/tests/Unit`.
+- Module-specific fixtures must be stored under `modules/{ModuleName}/tests/Fixtures`.
+- Root-level `tests/` is reserved for application-level tests and must not contain module-only tests.
+
+### Agent Responsibilities
+
+The agent **must** both generate and run tests:
+
+1. **Generate** tests for every new Action, controller, or feature change.
+2. **Run** the affected tests immediately: `vendor/bin/sail artisan test --compact --filter=testName`.
+3. **Fix** any failures before marking the task done.
+4. **Run the full suite** once individual tests pass: `vendor/bin/sail artisan test --compact`.
+
+### Test Structure
+
 Test structure with complete PHPDoc:
 
 ```php
@@ -400,6 +422,20 @@ class {TestName} extends TestCase
     }
 }
 ```
+
+## Functional Requirements Documentation
+
+Each module **must** maintain a `docs/` subfolder containing its functional requirements:
+
+- `docs/README.md` — module overview, purpose, and high-level capabilities
+- `docs/FUNCTIONAL.md` — detailed functional requirements, use cases, and acceptance criteria
+
+### Rules
+
+- When adding a new feature, update `docs/FUNCTIONAL.md` to describe the new requirement.
+- When modifying existing behaviour, update the relevant section in `docs/FUNCTIONAL.md`.
+- The `docs/` folder is the single source of truth for what the module is supposed to do.
+- Do **not** place module docs in the root `docs/` directory — keep them colocated under the module.
 
 ## Activation/Deactivation
 
@@ -503,9 +539,11 @@ A FleksKit module is considered correctly implemented if:
 - [ ] Filament plugin configured
 - [ ] Tables with correct prefixes
 - [ ] Actions for business logic
-- [ ] Basic tests present
+- [ ] Tests generated and colocated in `modules/{ModuleName}/tests/`
+- [ ] Tests run and pass (no red tests left behind)
 - [ ] Assets compilable via Vite
 - [ ] Complete PHPDoc documentation
+- [ ] `docs/FUNCTIONAL.md` created or updated for every feature change
 - [ ] Activation/deactivation functional
 - [ ] **All views are fully responsive** (mobile-first, tested at 320px, 768px, 1024px, 1440px)
 - [ ] **Responsive layouts** use flexbox/grid with breakpoint variants

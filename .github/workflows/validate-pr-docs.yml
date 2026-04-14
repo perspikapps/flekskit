@@ -1,0 +1,114 @@
+# @format
+
+name: Validate PR Docs & Tests
+
+on:
+  pull_request:
+    types:
+      - review_requested
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  validate-docs-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get changed files
+        id: changed
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.event.pull_request.head.sha }}"
+          git diff --name-only "$BASE" "$HEAD" > /tmp/changed_files.txt
+          echo "Changed files:"
+          cat /tmp/changed_files.txt
+
+      - name: Check for test updates
+        id: check-tests
+        run: |
+          CHANGED=$(cat /tmp/changed_files.txt)
+
+          # Find PHP source files changed (excluding tests, migrations, config)
+          SOURCE_FILES=$(echo "$CHANGED" | grep -E '\.php$' | grep -vE '(tests?/|Tests?/|migrations?/|config/)' || true)
+
+          # Find test files changed
+          TEST_FILES=$(echo "$CHANGED" | grep -iE '(tests?/|Tests?/).*\.php$' || true)
+
+          echo "Source PHP files changed:"
+          echo "$SOURCE_FILES"
+          echo ""
+          echo "Test files changed:"
+          echo "$TEST_FILES"
+
+          if [ -n "$SOURCE_FILES" ] && [ -z "$TEST_FILES" ]; then
+            echo "❌ PHP source files were modified but no test files were updated."
+            echo "   Every code change must be accompanied by a test update."
+            echo "   Add or update tests in the colocated tests/ directory."
+            echo "has_test_issue=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "✅ Test coverage check passed."
+            echo "has_test_issue=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check for docs updates
+        id: check-docs
+        run: |
+          CHANGED=$(cat /tmp/changed_files.txt)
+
+          # Find source files changed in modules or packages
+          MODULE_PACKAGE_SOURCE=$(echo "$CHANGED" | grep -E '^(modules|packages)/.*\.php$' | grep -vE '(tests?/|Tests?/|migrations?/|config/)' || true)
+
+          # Find docs changed (any .md in docs/ subfolder under a module or package)
+          DOCS_FILES=$(echo "$CHANGED" | grep -iE '^(modules|packages)/[^/]+/.*/docs?/.*\.md$' || true)
+
+          echo "Module/Package source files changed:"
+          echo "$MODULE_PACKAGE_SOURCE"
+          echo ""
+          echo "Docs files changed:"
+          echo "$DOCS_FILES"
+
+          if [ -n "$MODULE_PACKAGE_SOURCE" ] && [ -z "$DOCS_FILES" ]; then
+            echo "❌ Module/Package source files were modified but no docs were updated."
+            echo "   Every feature change must be reflected in the colocated docs/ directory."
+            echo "   Update docs/FUNCTIONAL.md (or docs/README.md) for the affected module/package."
+            echo "has_docs_issue=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "✅ Documentation check passed."
+            echo "has_docs_issue=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Post PR comment on issues
+        if: steps.check-tests.outputs.has_test_issue == 'true' || steps.check-docs.outputs.has_docs_issue == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BODY="## ⚠️ PR Validation: Docs & Tests\n\n"
+
+          if [ "${{ steps.check-tests.outputs.has_test_issue }}" == "true" ]; then
+            BODY+="### ❌ Missing Test Updates\n\n"
+            BODY+="PHP source files were modified without corresponding test updates.\n"
+            BODY+="Please add or update tests in the colocated \`tests/\` directory of the affected module or package.\n\n"
+          fi
+
+          if [ "${{ steps.check-docs.outputs.has_docs_issue }}" == "true" ]; then
+            BODY+="### ❌ Missing Documentation Updates\n\n"
+            BODY+="Module or package source files were modified without updating the colocated \`docs/\` folder.\n"
+            BODY+="Please update \`docs/FUNCTIONAL.md\` (or \`docs/README.md\`) for the affected module or package.\n\n"
+          fi
+
+          BODY+="---\n*Automated check by [validate-pr-docs](.github/workflows/validate-pr-docs.yml)*"
+
+          gh pr comment "${{ github.event.pull_request.number }}" \
+            --repo "${{ github.repository }}" \
+            --body "$(printf '%b' "$BODY")"
+
+      - name: Fail if issues found
+        if: steps.check-tests.outputs.has_test_issue == 'true' || steps.check-docs.outputs.has_docs_issue == 'true'
+        run: |
+          echo "❌ PR validation failed. See comments above for details."
+          exit 1

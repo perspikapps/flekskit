@@ -14,16 +14,37 @@ metadata:
 
 Use `search-docs` for detailed Pest 4 patterns and documentation.
 
+## Agent Responsibilities
+
+The agent **must** both generate tests AND run them before finalising any task:
+
+1. **Generate** tests covering the new or modified code (see Test Placement below).
+2. **Run** the affected tests immediately after writing them: `vendor/bin/sail artisan test --compact --filter=testName`.
+3. **Fix** any failures before marking the task done — do not leave red tests.
+4. **Run the full suite** once all individual tests pass: `vendor/bin/sail artisan test --compact`.
+
 ## Basic Usage
 
 ### Creating Tests
 
 All tests must be written using Pest. Use `vendor/bin/sail artisan make:test --pest {name}`.
 
+### Test Placement (Mandatory)
+
+Tests **must be colocated** with the code they validate:
+
+- **Module tests**: `modules/{ModuleName}/tests/Feature/` or `modules/{ModuleName}/tests/Unit/`
+- **Package tests**: `packages/perspikapps/{package-name}/tests/Feature/` or `packages/perspikapps/{package-name}/tests/Unit/`
+- **Application-level tests** only: root `tests/Feature/` and `tests/Unit/`
+- **Browser tests**: `tests/Browser/` (application-level only)
+- **Fixtures**: colocated under the same `tests/Fixtures/` directory as the tests that use them
+
+Do **not** place module- or package-specific tests in the root `tests/` directory.
+
 ### Test Organization
 
-- Unit/Feature tests: `tests/Feature` and `tests/Unit` directories.
-- Browser tests: `tests/Browser/` directory.
+- Unit/Feature tests: colocated `tests/Feature` and `tests/Unit` per module/package.
+- Browser tests: `tests/Browser/` directory (application level).
 - Do NOT remove tests without approval - these are core application code.
 
 ### Basic Test Structure
