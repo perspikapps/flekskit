@@ -57,7 +57,9 @@ modules/{ModuleName}/
 │   └── Fixtures/           # Test fixtures colocated with tests
 ├── docs/                   # Functional requirements & documentation
 │   ├── README.md           # Module overview
-│   └── FUNCTIONAL.md       # Functional requirements
+│   ├── {Concept}.md        # One file per top-level concept
+│   └── {Concept}/          # Sub-concept folder (same name as parent file)
+│       └── {SubConcept}.md # One file per sub-concept
 ├── composer.json           # Module dependencies
 ├── package.json            # NPM assets for module
 ├── vite.config.js          # Vite configuration
@@ -425,15 +427,31 @@ class {TestName} extends TestCase
 
 ## Functional Requirements Documentation
 
-Each module **must** maintain a `docs/` subfolder containing its functional requirements:
+Each module **must** maintain a `docs/` subfolder containing its functional requirements.
 
-- `docs/README.md` — module overview, purpose, and high-level capabilities
-- `docs/FUNCTIONAL.md` — detailed functional requirements, use cases, and acceptance criteria
+### Naming Convention
+
+- Documentation files are named after the **concept** they describe, in PascalCase (e.g., `PackageManagement.md`, `Authentication.md`).
+- Sub-concept documentation goes in a folder with the **same name** as the parent concept file (e.g., `PackageManagement/Installation.md`).
+- `docs/README.md` is reserved for the module overview and index of all concepts.
+- Do **not** use generic names like `FUNCTIONAL.md` — name the file after what it describes.
+
+### Example structure
+
+```
+docs/
+├── README.md                        # Module overview & concept index
+├── PackageManagement.md             # Top-level concept
+├── PackageManagement/               # Sub-concepts folder (same name as parent)
+│   ├── Installation.md
+│   └── Versioning.md
+└── Authentication.md                # Another top-level concept
+```
 
 ### Rules
 
-- When adding a new feature, update `docs/FUNCTIONAL.md` to describe the new requirement.
-- When modifying existing behaviour, update the relevant section in `docs/FUNCTIONAL.md`.
+- When adding a new feature, create or update the concept-named file in `docs/` that best describes it.
+- When modifying existing behaviour, update the relevant concept doc in `docs/`.
 - The `docs/` folder is the single source of truth for what the module is supposed to do.
 - Do **not** place module docs in the root `docs/` directory — keep them colocated under the module.
 
@@ -543,7 +561,7 @@ A FleksKit module is considered correctly implemented if:
 - [ ] Tests run and pass (no red tests left behind)
 - [ ] Assets compilable via Vite
 - [ ] Complete PHPDoc documentation
-- [ ] `docs/FUNCTIONAL.md` created or updated for every feature change
+- [ ] `docs/{Concept}.md` created or updated for every feature change
 - [ ] Activation/deactivation functional
 - [ ] **All views are fully responsive** (mobile-first, tested at 320px, 768px, 1024px, 1440px)
 - [ ] **Responsive layouts** use flexbox/grid with breakpoint variants

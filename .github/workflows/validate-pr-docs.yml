@@ -75,7 +75,8 @@ jobs:
           if [ -n "$MODULE_PACKAGE_SOURCE" ] && [ -z "$DOCS_FILES" ]; then
             echo "❌ Module/Package source files were modified but no docs were updated."
             echo "   Every feature change must be reflected in the colocated docs/ directory."
-            echo "   Update docs/FUNCTIONAL.md (or docs/README.md) for the affected module/package."
+            echo "   Add or update a concept-named doc (e.g., docs/PackageManagement.md) for the affected module/package."
+            echo "   Sub-concept docs go in a folder with the same name as the parent concept (e.g., docs/PackageManagement/Installation.md)."
             echo "has_docs_issue=true" >> "$GITHUB_OUTPUT"
           else
             echo "✅ Documentation check passed."
@@ -103,7 +104,8 @@ jobs:
               echo "### ❌ Missing Documentation Updates"
               echo ""
               echo "Module or package source files were modified without updating the colocated \`docs/\` folder."
-              echo "Please update \`docs/FUNCTIONAL.md\` (or \`docs/README.md\`) for the affected module or package."
+              echo "Please add or update a concept-named doc in \`docs/\` (e.g., \`docs/PackageManagement.md\`)."
+              echo "Sub-concept docs go in a folder with the same name as the parent concept (e.g., \`docs/PackageManagement/Installation.md\`)."
               echo ""
             fi
 

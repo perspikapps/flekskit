@@ -56,9 +56,10 @@ packages/perspikapps/{PackageName}/
 │   ├── Feature/            # Feature tests
 │   └── Unit/               # Unit tests
 ├── docs/                   # Package documentation
-│   ├── README.md           # Main documentation
-│   ├── SETUP.md            # Setup guide
-│   └── QUICK_REFERENCE.md  # Developer reference
+│   ├── README.md           # Package overview & concept index
+│   ├── {Concept}.md        # One file per top-level concept
+│   └── {Concept}/          # Sub-concept folder (same name as parent file)
+│       └── {SubConcept}.md # One file per sub-concept
 ├── stubs/                  # Template files for publishing
 ├── composer.json           # Package dependencies
 ├── package.json            # NPM assets (if needed)
@@ -648,17 +649,32 @@ class {TestName} extends TestCase
 
 ## Functional Requirements Documentation
 
-Each package **must** maintain a `docs/` subfolder containing its functional requirements:
+Each package **must** maintain a `docs/` subfolder containing its functional requirements.
 
-- `docs/README.md` — package overview, purpose, and high-level capabilities
-- `docs/FUNCTIONAL.md` — detailed functional requirements, use cases, and acceptance criteria
-- `docs/SETUP.md` — setup and configuration guide (optional but recommended)
-- `docs/QUICK_REFERENCE.md` — developer quick-reference (optional but recommended)
+### Naming Convention
+
+- Documentation files are named after the **concept** they describe, in PascalCase (e.g., `Setup.md`, `PermissionModel.md`, `WebhookHandling.md`).
+- Sub-concept documentation goes in a folder with the **same name** as the parent concept file (e.g., `WebhookHandling/Payloads.md`).
+- `docs/README.md` is reserved for the package overview and index of all concepts.
+- Do **not** use generic names like `FUNCTIONAL.md` — name the file after what it describes.
+
+### Example structure
+
+```
+docs/
+├── README.md                        # Package overview & concept index
+├── Setup.md                         # Top-level concept
+├── PermissionModel.md               # Another top-level concept
+├── PermissionModel/                 # Sub-concepts folder (same name as parent)
+│   ├── Roles.md
+│   └── Scopes.md
+└── WebhookHandling.md               # Another top-level concept
+```
 
 ### Rules
 
-- When adding a new feature, update `docs/FUNCTIONAL.md` to describe the new requirement.
-- When modifying existing behaviour, update the relevant section in `docs/FUNCTIONAL.md`.
+- When adding a new feature, create or update the concept-named file in `docs/` that best describes it.
+- When modifying existing behaviour, update the relevant concept doc in `docs/`.
 - The `docs/` folder is the single source of truth for what the package is supposed to do.
 - Do **not** place package docs in the root `docs/` directory — keep them colocated under the package.
 
@@ -856,7 +872,7 @@ A FleksKit package is considered correctly implemented if:
 - [ ] Tests generated and colocated in the package `tests/` directory
 - [ ] Tests run and pass (no red tests left behind)
 - [ ] Package-specific fixtures are colocated in the package `tests/Fixtures/` directory
-- [ ] `docs/FUNCTIONAL.md` created or updated for every feature change
+- [ ] `docs/{Concept}.md` created or updated for every feature change
 - [ ] Defines clear contracts/interfaces
 - [ ] Uses appropriate naming conventions
 - [ ] Publishes necessary assets
