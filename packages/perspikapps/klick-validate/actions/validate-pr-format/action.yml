@@ -1,0 +1,27 @@
+# @format
+
+name: Validate PR Format
+description: Validate and optionally normalize pull request title format.
+
+inputs:
+  github-token:
+    description: GitHub token used to update PR title when needed.
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+
+    - name: Validate PR title
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR_TITLE: ${{ github.event.pull_request.title }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+        HEAD_REPO_FULL_NAME: ${{ github.event.pull_request.head.repo.full_name }}
+      run: bash "${{ github.action_path }}/validate.sh"

@@ -1,0 +1,122 @@
+# @format
+
+name: Validate Pull Request
+
+on:
+  pull_request:
+    types:
+      - review_requested
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+env:
+  COMPOSER_CACHE_DIR: ~/.composer/cache
+  NODE_ENV: test
+
+jobs:
+  validate-pr-format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate PR title
+        uses: ./packages/perspikapps/klick-validate/actions/validate-pr-format
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  validate-pr-secret:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate PR secrets
+        uses: ./packages/perspikapps/klick-validate/actions/validate-pr-secret
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          gitleaks-license: ${{ secrets.GITLEAKS_LICENSE }}
+
+  validate-pr-php-code:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.1', '8.2', '8.3']
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate PHP code
+        uses: ./packages/perspikapps/klick-validate/actions/validate-pr-php-lint
+        with:
+          php-version: ${{ matrix.php-version }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  test-suite:
+    runs-on: ubuntu-latest
+    needs:
+      - validate-pr-format
+      - validate-pr-secret
+      - validate-pr-php-code
+    if: always()
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: yes
+          MYSQL_DATABASE: testing
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.1', '8.2', '8.3']
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: testing
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Pest/PHPUnit tests
+        id: tests
+        continue-on-error: true
+        uses: ./packages/perspikapps/klick-validate/actions/validate-pr-test
+        with:
+          php-version: ${{ matrix.php-version }}
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./coverage.xml
+          flags: unittests
+          name: codecov-umbrella
+          fail_ci_if_error: false
+
+  security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run security audit
+        uses: ./packages/perspikapps/klick-validate/actions/validate-pr-security
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
