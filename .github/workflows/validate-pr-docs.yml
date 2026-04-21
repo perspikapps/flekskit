@@ -122,6 +122,8 @@ jobs:
 
           gh pr comment "${{ github.event.pull_request.number }}" \
             --repo "${{ github.repository }}" \
+            --edit-last \
+            --create-if-none \
             --body-file /tmp/pr_comment.md
 
       - name: Fail if issues found
