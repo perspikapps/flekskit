@@ -1,19 +1,22 @@
 {
     "name": "perspikapps/klick-validate",
-    "description": "GitHub Actions composite actions for PR validation (docs & tests gates)",
+    "description": "Validation and CI actions for the FleksKit monorepo",
     "license": "MIT",
     "type": "library",
     "version": "1.0.0",
     "keywords": [
         "laravel",
         "github-actions",
+        "validate",
         "validation",
-        "ci"
+        "ci",
+        "monorepo",
+        "split"
     ],
     "authors": [
         {
             "name": "@tomgrv",
-            "email": "tomgrv@users.perpikapps.fr"
+            "email": "tomgrv@users.perspikapps.fr"
         }
     ],
     "homepage": "https://github.com/perspikapps/klick-validate",
@@ -31,3 +34,4 @@
         "sort-packages": true
     }
 }
+
