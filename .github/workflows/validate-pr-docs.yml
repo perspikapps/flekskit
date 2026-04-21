@@ -64,13 +64,16 @@ jobs:
         run: |
           CHANGED=$(cat /tmp/changed_files.txt)
 
-          # Find source files changed in modules or packages
-          MODULE_PACKAGE_SOURCE=$(echo "$CHANGED" | grep -E '^(modules|packages)/.*\.php$' | grep -vE '(tests?/|Tests?/|migrations?/|config/)' || true)
+          # Find source files changed in modules or packages (any type, excluding tests, docs, vendor, lock files)
+          MODULE_PACKAGE_SOURCE=$(echo "$CHANGED" | \
+            grep -E '^(modules/[^/]+|packages/[^/]+/[^/]+)/' | \
+            grep -vE '/(tests?|Tests?|docs|vendor|node_modules)/' | \
+            grep -vE '\.(md|lock|log|txt)$' || true)
 
           # Find docs changed (any .md in docs/ subfolder under a module or package)
           DOCS_FILES=$(echo "$CHANGED" | grep -iE '^(modules/[^/]+|packages/[^/]+/[^/]+)/docs/.*\.md$' || true)
 
-          echo "Module/Package source files changed:"
+          echo "Module/Package source files changed (any type, excl. tests/docs/vendor):"
           echo "$MODULE_PACKAGE_SOURCE"
           echo ""
           echo "Docs files changed:"
