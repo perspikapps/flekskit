@@ -1,0 +1,33 @@
+{
+    "name": "perspikapps/klick-validate",
+    "description": "GitHub Actions composite actions for PR validation (docs & tests gates)",
+    "license": "MIT",
+    "type": "library",
+    "version": "1.0.0",
+    "keywords": [
+        "laravel",
+        "github-actions",
+        "validation",
+        "ci"
+    ],
+    "authors": [
+        {
+            "name": "@tomgrv",
+            "email": "tomgrv@users.perpikapps.fr"
+        }
+    ],
+    "homepage": "https://github.com/perspikapps/klick-validate",
+    "support": {
+        "issues": "https://github.com/perspikapps/klick-validate/issues",
+        "source": "https://github.com/perspikapps/klick-validate"
+    },
+    "require": {
+        "php": "^8.1"
+    },
+    "prefer-stable": true,
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    }
+}
