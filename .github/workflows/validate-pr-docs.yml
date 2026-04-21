@@ -68,7 +68,7 @@ jobs:
           MODULE_PACKAGE_SOURCE=$(echo "$CHANGED" | grep -E '^(modules|packages)/.*\.php$' | grep -vE '(tests?/|Tests?/|migrations?/|config/)' || true)
 
           # Find docs changed (any .md in docs/ subfolder under a module or package)
-          DOCS_FILES=$(echo "$CHANGED" | grep -iE '^(modules|packages)/[^/]+/docs/.*\.md$' || true)
+          DOCS_FILES=$(echo "$CHANGED" | grep -iE '^(modules/[^/]+|packages/[^/]+/[^/]+)/docs/.*\.md$' || true)
 
           echo "Module/Package source files changed:"
           echo "$MODULE_PACKAGE_SOURCE"
