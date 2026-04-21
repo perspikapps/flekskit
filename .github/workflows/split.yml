@@ -23,28 +23,20 @@ jobs:
         id: packages
         shell: sh
         run: |
-          packages=$(python3 -c "
-          import json, os, sys, glob as g
-          result = []
-          for f in sorted(g.glob('packages/perspikapps/*/composer.json')):
-              with open(f) as fp:
-                  try:
-                      data = json.load(fp)
-                  except json.JSONDecodeError as e:
-                      print(f'Warning: failed to parse {f}: {e}', file=sys.stderr)
-                      continue
-              name = data.get('name', '')
-              source = (data.get('support') or {}).get('source') or data.get('homepage', '')
-              if name and '/' in name and source:
-                  org, pkg = name.split('/', 1)
-                  result.append({
-                      'org': org,
-                      'name': pkg,
-                      'path': os.path.relpath(os.path.dirname(f)),
-                      'source': source,
-                  })
-          print(json.dumps(result))
-          ")
+          packages='[]'
+          for f in $(ls packages/perspikapps/*/composer.json 2>/dev/null | sort); do
+            pkg_name=$(jq -r '.name // ""' "$f")
+            source=$(jq -r '(.support.source // .homepage // "")' "$f")
+            if [ -n "$pkg_name" ] && [ -n "$source" ] && printf '%s' "$pkg_name" | grep -q '/'; then
+              org=$(printf '%s' "$pkg_name" | cut -d/ -f1)
+              name=$(printf '%s' "$pkg_name" | cut -d/ -f2-)
+              path=$(dirname "$f")
+              packages=$(printf '%s' "$packages" | jq -c \
+                --arg org "$org" --arg name "$name" \
+                --arg path "$path" --arg source "$source" \
+                '. + [{org: $org, name: $name, path: $path, source: $source}]')
+            fi
+          done
           echo "Selected packages: $packages"
           echo "packages=$packages" >> $GITHUB_OUTPUT
 
