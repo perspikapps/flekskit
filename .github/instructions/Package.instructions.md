@@ -54,7 +54,8 @@ packages/perspikapps/{PackageName}/
 │   └── console.php         # Console routes (if needed)
 ├── tests/
 │   ├── Feature/            # Feature tests
-│   └── Unit/               # Unit tests
+│   ├── Unit/               # Unit tests
+│   └── Fixtures/          # Test fixtures
 ├── docs/                   # Package documentation
 │   ├── README.md           # Package overview & concept index
 │   ├── {Concept}.md        # One file per top-level concept
