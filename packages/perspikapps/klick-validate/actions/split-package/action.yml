@@ -1,0 +1,65 @@
+# @format
+
+name: 'Split Package and Create PR'
+description: 'Splits a monorepo package and opens a pull request on its origin repository'
+branding:
+  icon: 'git-merge'
+  color: 'green'
+
+inputs:
+  package_directory:
+    description: 'Relative path to the package directory from the repository root'
+    required: true
+  repository_organization:
+    description: 'GitHub organization or user that owns the origin repository'
+    required: true
+  repository_name:
+    description: 'Name of the origin repository'
+    required: true
+  user_name:
+    description: 'Git author name used for the split commit'
+    required: true
+  user_email:
+    description: 'Git author email used for the split commit'
+    required: true
+  token:
+    description: 'GitHub token with contents write and pull_requests write permissions'
+    required: true
+  target_branch:
+    description: 'Branch to target in the PR on the origin repository'
+    required: false
+    default: 'main'
+  sync_branch:
+    description: 'Branch name pushed to the origin repository'
+    required: false
+    default: 'sync/from-monorepo'
+
+runs:
+  using: composite
+  steps:
+    - name: Configure git
+      shell: bash
+      run: |
+        git config user.name "${{ inputs.user_name }}"
+        git config user.email "${{ inputs.user_email }}"
+
+    - name: Install splitsh-lite
+      shell: bash
+      run: |
+        if [ ! -f /tmp/splitsh-lite ]; then
+          curl -sL "https://github.com/splitsh/lite/releases/download/v1.0.1/lite_linux_amd64.tar.gz" \
+            | tar -xz -C /tmp
+          chmod +x /tmp/splitsh-lite
+        fi
+
+    - name: Split package and create PR
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        PACKAGE_DIR: ${{ inputs.package_directory }}
+        REPO_ORG: ${{ inputs.repository_organization }}
+        REPO_NAME: ${{ inputs.repository_name }}
+        TOKEN: ${{ inputs.token }}
+        TARGET_BRANCH: ${{ inputs.target_branch }}
+        SYNC_BRANCH: ${{ inputs.sync_branch }}
+      run: bash "${{ github.action_path }}/split.sh"
