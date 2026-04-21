@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Split a monorepo package subtree and open a PR on its origin repository.
 # Environment variables (all required):
 #   PACKAGE_DIR    - relative path to the package from the repo root
@@ -9,13 +9,13 @@
 #   SYNC_BRANCH    - branch to push on the origin repo (e.g. "sync/from-monorepo")
 #   GH_TOKEN       - same token, consumed by the gh CLI
 
-set -euo pipefail
+set -eu
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
 
 # Normalise to a path relative to the repo root so splitsh-lite is happy.
 case "${PACKAGE_DIR}" in
-  /*) REL_DIR="${PACKAGE_DIR#"${REPO_ROOT}/"}" ;;
+  /*) REL_DIR="${PACKAGE_DIR#${REPO_ROOT}/}" ;;
   *)  REL_DIR="${PACKAGE_DIR}" ;;
 esac
 

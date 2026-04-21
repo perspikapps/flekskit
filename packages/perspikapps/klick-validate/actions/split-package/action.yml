@@ -38,13 +38,13 @@ runs:
   using: composite
   steps:
     - name: Configure git
-      shell: bash
+      shell: sh
       run: |
         git config user.name "${{ inputs.user_name }}"
         git config user.email "${{ inputs.user_email }}"
 
     - name: Install splitsh-lite
-      shell: bash
+      shell: sh
       run: |
         if [ ! -f /tmp/splitsh-lite ]; then
           curl -sL "https://github.com/splitsh/lite/releases/download/v1.0.1/lite_linux_amd64.tar.gz" \
@@ -53,7 +53,7 @@ runs:
         fi
 
     - name: Split package and create PR
-      shell: bash
+      shell: sh
       env:
         GH_TOKEN: ${{ inputs.token }}
         PACKAGE_DIR: ${{ inputs.package_directory }}
@@ -62,4 +62,4 @@ runs:
         TOKEN: ${{ inputs.token }}
         TARGET_BRANCH: ${{ inputs.target_branch }}
         SYNC_BRANCH: ${{ inputs.sync_branch }}
-      run: bash "${{ github.action_path }}/split.sh"
+      run: sh "${{ github.action_path }}/split.sh"
