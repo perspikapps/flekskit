@@ -22,7 +22,7 @@ esac
 echo "Splitting '${REL_DIR}' → ${REPO_ORG}/${REPO_NAME}"
 
 # Run splitsh-lite; it outputs the SHA of the tip of the extracted subtree.
-SPLIT_SHA=$(/tmp/splitsh-lite --prefix="${REL_DIR}" 2>/dev/null || true)
+SPLIT_SHA=$(/tmp/splitsh-lite --prefix="${REL_DIR}" || true)
 
 if [ -z "${SPLIT_SHA}" ]; then
   echo "No commits found for '${REL_DIR}', skipping."
@@ -35,10 +35,14 @@ MONOREPO_SHA=$(git rev-parse HEAD)
 MONOREPO_SHORT=$(git rev-parse --short HEAD)
 MONOREPO_REPO="${GITHUB_REPOSITORY:-perspikapps/flekskit}"
 
-REMOTE_URL="https://x-access-token:${TOKEN}@github.com/${REPO_ORG}/${REPO_NAME}.git"
+# Configure a credential helper so the token never appears in logged remote URLs.
+git config --global credential.helper store
+printf 'https://x-access-token:%s@github.com\n' "${TOKEN}" >> ~/.git-credentials
+
+REMOTE_URL="https://github.com/${REPO_ORG}/${REPO_NAME}.git"
 
 # Push the split branch to the origin repository (force so repeated runs update it).
-if ! git push "${REMOTE_URL}" "${SPLIT_SHA}:refs/heads/${SYNC_BRANCH}" --force 2>&1; then
+if ! git push "${REMOTE_URL}" "${SPLIT_SHA}:refs/heads/${SYNC_BRANCH}" --force; then
   echo "::warning::Could not push to ${REPO_ORG}/${REPO_NAME}. The repository may not exist yet, skipping PR creation."
   exit 0
 fi
@@ -66,6 +70,9 @@ if [ -n "${EXISTING_PR}" ]; then
     --body "${PR_BODY}"
 else
   echo "Creating PR: ${SYNC_BRANCH} → ${TARGET_BRANCH} in ${REPO_ORG}/${REPO_NAME}"
+  # Try with an explicit base branch first; fall back without --base so that gh
+  # picks the repository default branch when the target branch name differs
+  # (e.g. "master" vs "main").
   gh pr create \
     --repo "${REPO_ORG}/${REPO_NAME}" \
     --head "${SYNC_BRANCH}" \

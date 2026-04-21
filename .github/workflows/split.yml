@@ -24,13 +24,14 @@ jobs:
         shell: bash
         run: |
           packages=$(python3 -c "
-          import json, os, glob as g
+          import json, os, sys, glob as g
           result = []
           for f in sorted(g.glob('packages/perspikapps/*/composer.json')):
               with open(f) as fp:
                   try:
                       data = json.load(fp)
-                  except Exception:
+                  except json.JSONDecodeError as e:
+                      print(f'Warning: failed to parse {f}: {e}', file=sys.stderr)
                       continue
               name = data.get('name', '')
               source = (data.get('support') or {}).get('source') or data.get('homepage', '')
