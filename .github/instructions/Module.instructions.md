@@ -56,9 +56,10 @@ modules/{ModuleName}/
 │   ├── Unit/               # Unit tests
 │   └── Fixtures/           # Test fixtures colocated with tests
 ├── docs/                   # Functional requirements & documentation
-│   ├── README.md           # Module overview
+│   ├── README.md           # Index of all top-level concepts
 │   ├── {Concept}.md        # One file per top-level concept
 │   └── {Concept}/          # Sub-concept folder (same name as parent file)
+│       ├── README.md       # Index of sub-concepts in this folder
 │       └── {SubConcept}.md # One file per sub-concept
 ├── composer.json           # Module dependencies
 ├── package.json            # NPM assets for module
@@ -433,16 +434,17 @@ Each module **must** maintain a `docs/` subfolder containing its functional requ
 
 - Documentation files are named after the **concept** they describe, in PascalCase (e.g., `PackageManagement.md`, `Authentication.md`).
 - Sub-concept documentation goes in a folder with the **same name** as the parent concept file (e.g., `PackageManagement/Installation.md`).
-- `docs/README.md` is reserved for the module overview and index of all concepts.
+- `README.md` is the main index file at every level: `docs/README.md` indexes all top-level concepts; `docs/{Concept}/README.md` indexes sub-concepts within that concept folder.
 - Do **not** use generic names like `FUNCTIONAL.md` — name the file after what it describes.
 
 ### Example structure
 
 ```
 docs/
-├── README.md                        # Module overview & concept index
+├── README.md                        # Index of all top-level concepts
 ├── PackageManagement.md             # Top-level concept
 ├── PackageManagement/               # Sub-concepts folder (same name as parent)
+│   ├── README.md                    # Index of PackageManagement sub-concepts
 │   ├── Installation.md
 │   └── Versioning.md
 └── Authentication.md                # Another top-level concept

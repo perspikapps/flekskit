@@ -57,9 +57,10 @@ packages/perspikapps/{PackageName}/
 │   ├── Unit/               # Unit tests
 │   └── Fixtures/           # Test fixtures colocated with tests
 ├── docs/                   # Package documentation
-│   ├── README.md           # Package overview & concept index
+│   ├── README.md           # Index of all top-level concepts
 │   ├── {Concept}.md        # One file per top-level concept
 │   └── {Concept}/          # Sub-concept folder (same name as parent file)
+│       ├── README.md       # Index of sub-concepts in this folder
 │       └── {SubConcept}.md # One file per sub-concept
 ├── stubs/                  # Template files for publishing
 ├── composer.json           # Package dependencies
@@ -656,17 +657,18 @@ Each package **must** maintain a `docs/` subfolder containing its functional req
 
 - Documentation files are named after the **concept** they describe, in PascalCase (e.g., `Setup.md`, `PermissionModel.md`, `WebhookHandling.md`).
 - Sub-concept documentation goes in a folder with the **same name** as the parent concept file (e.g., `WebhookHandling/Payloads.md`).
-- `docs/README.md` is reserved for the package overview and index of all concepts.
+- `README.md` is the main index file at every level: `docs/README.md` indexes all top-level concepts; `docs/{Concept}/README.md` indexes sub-concepts within that concept folder.
 - Do **not** use generic names like `FUNCTIONAL.md` — name the file after what it describes.
 
 ### Example structure
 
 ```
 docs/
-├── README.md                        # Package overview & concept index
+├── README.md                        # Index of all top-level concepts
 ├── Setup.md                         # Top-level concept
 ├── PermissionModel.md               # Another top-level concept
 ├── PermissionModel/                 # Sub-concepts folder (same name as parent)
+│   ├── README.md                    # Index of PermissionModel sub-concepts
 │   ├── Roles.md
 │   └── Scopes.md
 └── WebhookHandling.md               # Another top-level concept
