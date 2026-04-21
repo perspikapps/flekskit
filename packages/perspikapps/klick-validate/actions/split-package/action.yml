@@ -33,6 +33,18 @@ inputs:
     description: 'Branch name pushed to the origin repository'
     required: false
     default: 'sync/from-monorepo'
+  splitsh_version:
+    description: 'splitsh-lite release tag to install'
+    required: false
+    default: 'v1.0.1'
+  splitsh_arch:
+    description: 'Target platform archive name for splitsh-lite (e.g. linux_amd64)'
+    required: false
+    default: 'linux_amd64'
+  splitsh_checksum:
+    description: 'Expected SHA-256 of the splitsh-lite archive; leave empty to skip verification'
+    required: false
+    default: '2539301ce5e21d0ca44b689d0dd2c1b20d9f9e996c1fe6c462afb8af4e7141cc'
 
 runs:
   using: composite
@@ -44,13 +56,12 @@ runs:
         git config user.email "${{ inputs.user_email }}"
 
     - name: Install splitsh-lite
-      shell: sh
-      run: |
-        if [ ! -f /tmp/splitsh-lite ]; then
-          curl -sL "https://github.com/splitsh/lite/releases/download/v1.0.1/lite_linux_amd64.tar.gz" \
-            | tar -xz -C /tmp
-          chmod +x /tmp/splitsh-lite
-        fi
+      id: splitsh
+      uses: ./packages/perspikapps/klick-validate/actions/install-splitsh
+      with:
+        version: ${{ inputs.splitsh_version }}
+        arch: ${{ inputs.splitsh_arch }}
+        checksum: ${{ inputs.splitsh_checksum }}
 
     - name: Split package and create PR
       shell: sh
@@ -62,4 +73,5 @@ runs:
         TOKEN: ${{ inputs.token }}
         TARGET_BRANCH: ${{ inputs.target_branch }}
         SYNC_BRANCH: ${{ inputs.sync_branch }}
+        SPLITSH_BIN: ${{ steps.splitsh.outputs.binary }}
       run: sh "${{ github.action_path }}/split.sh"

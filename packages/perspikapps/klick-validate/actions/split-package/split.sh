@@ -7,9 +7,11 @@
 #   TOKEN          - GitHub token (contents + pull_requests write)
 #   TARGET_BRANCH  - branch to target in the PR (e.g. "main")
 #   SYNC_BRANCH    - branch to push on the origin repo (e.g. "sync/from-monorepo")
-#   GH_TOKEN       - same token, consumed by the gh CLI
+#   SPLITSH_BIN    - absolute path to the splitsh-lite binary
 
 set -eu
+
+SPLITSH_BIN="${SPLITSH_BIN:-/tmp/splitsh-lite}"
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
 
@@ -22,7 +24,7 @@ esac
 echo "Splitting '${REL_DIR}' → ${REPO_ORG}/${REPO_NAME}"
 
 # Run splitsh-lite; it outputs the SHA of the tip of the extracted subtree.
-SPLIT_SHA=$(/tmp/splitsh-lite --prefix="${REL_DIR}" || true)
+SPLIT_SHA=$("${SPLITSH_BIN}" --prefix="${REL_DIR}" || true)
 
 if [ -z "${SPLIT_SHA}" ]; then
   echo "No commits found for '${REL_DIR}', skipping."
