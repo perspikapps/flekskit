@@ -1,0 +1,68 @@
+# @format
+
+name: 'Install splitsh-lite'
+description: 'Downloads, verifies, and installs splitsh-lite on the runner'
+branding:
+  icon: 'download'
+  color: 'blue'
+
+inputs:
+  version:
+    description: 'splitsh-lite release tag to install (e.g. v1.0.1)'
+    required: false
+    default: 'v1.0.1'
+  arch:
+    description: 'Target platform archive name (e.g. linux_amd64)'
+    required: false
+    default: 'linux_amd64'
+  install_path:
+    description: 'Directory where the splitsh-lite binary is placed'
+    required: false
+    default: '/tmp'
+  checksum:
+    description: 'Expected SHA-256 of the downloaded archive; leave empty to skip verification'
+    required: false
+    default: '2539301ce5e21d0ca44b689d0dd2c1b20d9f9e996c1fe6c462afb8af4e7141cc'
+
+outputs:
+  binary:
+    description: 'Absolute path to the installed splitsh-lite binary'
+    value: ${{ steps.install.outputs.binary }}
+
+runs:
+  using: composite
+  steps:
+    - name: Download and install
+      id: install
+      shell: sh
+      env:
+        SPLITSH_VERSION: ${{ inputs.version }}
+        SPLITSH_ARCH: ${{ inputs.arch }}
+        SPLITSH_INSTALL_PATH: ${{ inputs.install_path }}
+        SPLITSH_CHECKSUM: ${{ inputs.checksum }}
+      run: |
+        BINARY="${SPLITSH_INSTALL_PATH}/splitsh-lite"
+
+        if [ -f "${BINARY}" ]; then
+          echo "splitsh-lite already installed at ${BINARY}"
+          printf 'binary=%s\n' "${BINARY}" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        ARCHIVE_NAME="lite_${SPLITSH_ARCH}.tar.gz"
+        ARCHIVE_URL="https://github.com/splitsh/lite/releases/download/${SPLITSH_VERSION}/${ARCHIVE_NAME}"
+        ARCHIVE_TMP="${SPLITSH_INSTALL_PATH}/${ARCHIVE_NAME}"
+
+        echo "Downloading splitsh-lite ${SPLITSH_VERSION} (${SPLITSH_ARCH}) …"
+        curl -fsSL "${ARCHIVE_URL}" -o "${ARCHIVE_TMP}"
+
+        if [ -n "${SPLITSH_CHECKSUM}" ]; then
+          printf '%s  %s\n' "${SPLITSH_CHECKSUM}" "${ARCHIVE_TMP}" | sha256sum -c -
+        fi
+
+        tar -xzf "${ARCHIVE_TMP}" -C "${SPLITSH_INSTALL_PATH}"
+        rm -f "${ARCHIVE_TMP}"
+        chmod +x "${BINARY}"
+
+        echo "splitsh-lite installed at ${BINARY}"
+        printf 'binary=%s\n' "${BINARY}" >> "$GITHUB_OUTPUT"

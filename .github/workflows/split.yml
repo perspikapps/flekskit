@@ -18,20 +18,18 @@ jobs:
       packages: ${{ steps.packages.outputs.packages }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
-      - name: Install Composer Dependencies
+      - name: Install Composer dependencies
         uses: ramsey/composer-install@v3
         with:
           composer-options: '--no-dev --no-scripts'
       - name: Generate package matrix
         id: packages
         shell: sh
-        run: |
-          packages=$(composer show --direct --path --format=json | jq -c --arg pwd "$(pwd)/packages" '[.installed[] | select((.path | startswith($pwd)) and (.source != null)) | {org: (.name | split("/") | .[0]), name: (.name | split("/") | .[1]), path: .path, source: .source}]')
-          echo "Selected packages: $packages"
-          echo "packages=$packages" >> $GITHUB_OUTPUT
+        run: sh .github/scripts/list-packages.sh
+
   split-packages:
     name: Split packages
     runs-on: ubuntu-latest
@@ -39,7 +37,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # define package to repository map
         package: ${{ fromJson(needs.list-packages.outputs.packages) }}
     steps:
       - name: Generate a token
@@ -48,43 +45,40 @@ jobs:
         with:
           app-id: ${{ secrets.KLICKSPLIT_APP_ID }}
           private-key: ${{ secrets.KLICKSPLIT_APP_KEY }}
-      - uses: actions/checkout@v2
-      # no tag
-      - if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: danharrin/monorepo-split-github-action@v2.3.0
-        env:
-          GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
+
+      - name: Checkout with full history
+        uses: actions/checkout@v4
         with:
-          # Split the package directory based on the matrix
-          package_directory: '${{ matrix.package.path }}'
+          fetch-depth: 0
 
-          # Use the current organization as the repository organization
-          repository_organization: '${{ github.actor }}'
-
-          # Use the source field from the matrix as the repository name
-          repository_name: '${{ matrix.package.name }}'
-
-          # Use the current committer's username and email for the split commit
-          user_name: '${{ github.actor }}'
-          user_email: '${{github.actor_id }}+${{ github.actor }}@users.noreply.github.com'
-
-      # with tag
+      # On a tag push: push the tag directly to the origin repository
       - if: ${{ startsWith(github.ref, 'refs/tags/') }}
         uses: danharrin/monorepo-split-github-action@v2.3.0
         env:
           GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
         with:
-          tag: ${GITHUB_REF#refs/tags/}
+          tag: ${{ github.ref_name }}
 
           # Split the package directory based on the matrix
-          package_directory: 'packages/${{ matrix.package.local_path }}'
+          package_directory: '${{ matrix.package.path }}'
 
-          # Use the current organization as the repository organization
-          repository_organization: '${{ github.actor }}'
+          # Use the organization from the matrix
+          repository_organization: '${{ matrix.package.org }}'
 
-          # Use the split repository field from the matrix as the repository name
+          # Use the name from the matrix
           repository_name: '${{ matrix.package.name }}'
 
           # Use the current committer's username and email for the split commit
           user_name: '${{ github.actor }}'
-          user_email: '${{github.actor_id }}+${{ github.actor }}@users.noreply.github.com'
+          user_email: '${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com'
+
+      # On a push to main or workflow_dispatch: split and open a PR on the origin repository
+      - if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: ./packages/perspikapps/klick-validate/actions/split-package
+        with:
+          package_directory: '${{ matrix.package.path }}'
+          repository_organization: '${{ matrix.package.org }}'
+          repository_name: '${{ matrix.package.name }}'
+          user_name: '${{ github.actor }}'
+          user_email: '${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com'
+          token: ${{ steps.generate-token.outputs.token }}
