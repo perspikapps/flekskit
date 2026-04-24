@@ -38,12 +38,6 @@ runs:
       with:
         composer-options: '--no-progress --prefer-dist --no-suggest'
 
-    - name: Install PHP analysis tools
-      shell: sh
-      run: |
-        [ -f vendor/bin/phpstan ] || composer require --dev phpstan/phpstan --no-interaction --no-progress --quiet
-        [ -f vendor/bin/phpmd ]   || composer require --dev phpmd/phpmd --no-interaction --no-progress --quiet
-
     - name: Set up reviewdog
       uses: reviewdog/action-setup@v1
       with:
@@ -54,6 +48,12 @@ runs:
       env:
         REVIEWDOG_GITHUB_API_TOKEN: ${{ inputs.github-token }}
       run: sh "${{ github.action_path }}/run-composer-validate.sh"
+
+    - name: Install PHP analysis tools
+      shell: sh
+      run: |
+        [ -f vendor/bin/phpstan ] || composer require --dev phpstan/phpstan --no-interaction --no-progress --quiet
+        [ -f vendor/bin/phpmd ]   || composer require --dev phpmd/phpmd --no-interaction --no-progress --quiet
 
     - name: Run Laravel Pint with reviewdog
       shell: sh
