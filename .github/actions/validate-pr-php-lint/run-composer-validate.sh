@@ -7,6 +7,8 @@ set -e
 
 { composer validate --strict 2>&1 || true; } | \
   grep -v Xdebug | \
+  grep -v '^See https://' | \
+  grep -v '^# ' | \
   jq -R -s -f "$(dirname "$0")/composer-validate-to-rdjson.jq" | \
   reviewdog \
     -f=rdjson \
