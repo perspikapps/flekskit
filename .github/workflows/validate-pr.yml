@@ -109,13 +109,24 @@ jobs:
           name: codecov-umbrella
           fail_ci_if_error: false
 
-  security-audit:
+  security-audit-composer:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Run security audit
-        uses: ./.github/actions/validate-pr-security
+      - name: Run composer security audit
+        uses: ./.github/actions/validate-pr-security-composer
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  security-audit-npm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run npm security audit
+        uses: ./.github/actions/validate-pr-security-npm
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
