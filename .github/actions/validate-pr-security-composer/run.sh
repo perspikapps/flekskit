@@ -26,7 +26,7 @@ if [ -z "${REVIEWDOG_GITHUB_API_TOKEN:-}" ]; then
   export REVIEWDOG_GITHUB_API_TOKEN="${GITHUB_TOKEN}"
 fi
 
-{ composer audit --locked --quiet 2>/dev/null || true; } | \
+{ composer audit --locked --quiet 2>&1 || true; } | \
   grep -v Xdebug | \
   reviewdog \
     -efm="%m" \
