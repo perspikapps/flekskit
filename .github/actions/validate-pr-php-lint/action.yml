@@ -43,29 +43,22 @@ runs:
       shell: bash
       env:
         REVIEWDOG_GITHUB_API_TOKEN: ${{ inputs.github-token }}
-      run: bash "${{ github.action_path }}/run.sh"
+      run: bash "${{ github.action_path }}/run-composer-validate.sh"
 
     - name: Run Laravel Pint with reviewdog
-      uses: MikeWhileCoding/action-pint@v0.1.0
-      with:
-        github_token: ${{ inputs.github-token }}
-        reporter: github-pr-review
-        level: warning
-        fail_level: none
+      shell: bash
+      env:
+        REVIEWDOG_GITHUB_API_TOKEN: ${{ inputs.github-token }}
+      run: bash "${{ github.action_path }}/run-pint.sh"
 
     - name: Run PHPStan with reviewdog
-      uses: GeneaLabs/action-reviewdog-phpstan@1.1.2
-      with:
-        github_token: ${{ inputs.github-token }}
-        reporter: github-pr-review
-        level: warning
-        fail_on_error: 'false'
+      shell: bash
+      env:
+        REVIEWDOG_GITHUB_API_TOKEN: ${{ inputs.github-token }}
+      run: bash "${{ github.action_path }}/run-phpstan.sh"
 
     - name: Run PHPMD with reviewdog
-      uses: GeneaLabs/action-reviewdog-phpmd@1.0.4
-      with:
-        github_token: ${{ inputs.github-token }}
-        reporter: github-pr-review
-        level: warning
-        standard: 'cleancode,codesize,controversial,design,naming,unusedcode'
-        target_directory: 'app'
+      shell: bash
+      env:
+        REVIEWDOG_GITHUB_API_TOKEN: ${{ inputs.github-token }}
+      run: bash "${{ github.action_path }}/run-phpmd.sh"
