@@ -143,7 +143,7 @@
             "@php -r \"if ((string) getenv('COMPOSER_DEV_MODE') === '1') { passthru('composer post-update-cmd-dev --no-interaction', $exitCode); exit($exitCode); }\""
         ],
         "post-update-cmd-dev": [
-            "@php artisan boost:update --ansi || true"
+            "@php artisan boost:update --ansi"
         ],
         "req": [
             "@base require",
