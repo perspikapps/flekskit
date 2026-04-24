@@ -1,9 +1,0 @@
-{
-    "name": "@perspikapps/klick-validate",
-    "repository": {
-        "url": "https://github.com/perspikapps/klick-validate.git"
-    },
-    "scripts": {
-        "test": "echo \"Warning: no test specified\""
-    }
-}
