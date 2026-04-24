@@ -1,0 +1,31 @@
+{
+    "name": "perspikapps/klick-validate",
+    "description": "Validation and CI actions for the FleksKit monorepo",
+    "license": "MIT",
+    "type": "library",
+    "version": "1.0.0",
+    "keywords": [
+        "laravel",
+        "validate",
+        "ci",
+        "monorepo",
+        "split"
+    ],
+    "authors": [
+        {
+            "name": "@tomgrv",
+            "email": "tomgrv@users.perspikapps.fr"
+        }
+    ],
+    "homepage": "https://github.com/perspikapps/klick-validate",
+    "support": {
+        "issues": "https://github.com/perspikapps/klick-validate/issues",
+        "source": "https://github.com/perspikapps/klick-validate"
+    },
+    "require": {
+        "php": "^8.1"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
