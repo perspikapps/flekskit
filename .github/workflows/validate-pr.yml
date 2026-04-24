@@ -66,7 +66,7 @@ jobs:
       - validate-pr-format
       - validate-pr-secret
       - validate-pr-php-code
-    if: always()
+    if: needs.validate-pr-format.result == 'success' && needs.validate-pr-secret.result == 'success'
 
     services:
       mysql:
