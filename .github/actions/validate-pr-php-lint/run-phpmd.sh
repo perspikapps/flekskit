@@ -10,8 +10,8 @@ if ! command -v phpmd >/dev/null 2>&1 && [ ! -f vendor/bin/phpmd ]; then
   exit 0
 fi
 
-bin="phpmd"
-[ -f vendor/bin/phpmd ] && bin="vendor/bin/phpmd"
+bin="vendor/bin/phpmd"
+command -v phpmd >/dev/null 2>&1 && bin="phpmd"
 
 { "$bin" app xml cleancode,codesize,controversial,design,naming,unusedcode 2>&1 || true; } | \
   grep -v Xdebug | \

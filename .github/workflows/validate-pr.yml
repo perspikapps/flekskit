@@ -46,10 +46,6 @@ jobs:
 
   validate-pr-php-code:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        php-version: ['8.3']
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -57,7 +53,6 @@ jobs:
       - name: Validate PHP code
         uses: ./.github/actions/validate-pr-php-lint
         with:
-          php-version: ${{ matrix.php-version }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   test-suite:

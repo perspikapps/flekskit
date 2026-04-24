@@ -4,9 +4,6 @@ name: Validate PR PHP Lint
 description: Run PHP linters and static analyzers for pull requests.
 
 inputs:
-  php-version:
-    description: PHP version to validate.
-    required: true
   github-token:
     description: GitHub token for reviewdog reporting.
     required: true
@@ -14,10 +11,17 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Extract PHP version from composer.json
+      id: php-version
+      shell: sh
+      run: |
+        version=$(jq -r '.require.php // empty' composer.json | sed 's/[^0-9.]//g' | cut -d. -f1,2)
+        echo "version=${version:-8.3}" >> "$GITHUB_OUTPUT"
+
     - name: Set up PHP
       uses: shivammathur/setup-php@v2
       with:
-        php-version: ${{ inputs.php-version }}
+        php-version: ${{ steps.php-version.outputs.version }}
         extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, mysql, pgsql
         coverage: xdebug
 
@@ -33,6 +37,12 @@ runs:
       uses: ramsey/composer-install@v3
       with:
         composer-options: '--no-progress --prefer-dist --no-suggest'
+
+    - name: Install PHP analysis tools
+      shell: sh
+      run: |
+        [ -f vendor/bin/phpstan ] || composer require --dev phpstan/phpstan --no-interaction --no-progress --quiet
+        [ -f vendor/bin/phpmd ]   || composer require --dev phpmd/phpmd --no-interaction --no-progress --quiet
 
     - name: Set up reviewdog
       uses: reviewdog/action-setup@v1
