@@ -97,7 +97,6 @@ jobs:
 
       - name: Run Pest/PHPUnit tests
         id: tests
-        continue-on-error: true
         uses: ./.github/actions/validate-pr-test
         with:
           php-version: ${{ matrix.php-version }}
