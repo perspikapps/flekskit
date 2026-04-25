@@ -14,7 +14,7 @@ class CreateTeamTest extends TestCase
 
     public function test_teams_can_be_created(): void
     {
-        $this->actingAs($user = User::factory()->withPersonalTeam()->create());
+        $this->actingAs($user = User::factory()->withPersonalTeam()->create(['is_admin' => true]));
 
         Livewire::test(CreateTeamForm::class)
             ->set(['state' => ['name' => 'Test Team']])
