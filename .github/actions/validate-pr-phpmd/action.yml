@@ -29,10 +29,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Set up PHP toolchain
-      id: setup-php
-      uses: ./.github/actions/setup-php
-
     - name: Ensure PHPMD is installed
       shell: sh
       run: |
