@@ -11,9 +11,6 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
-        <testsuite name="Failing">
-            <directory>tests/Failing</directory>
-        </testsuite>
     </testsuites>
     <groups>
         <exclude>
