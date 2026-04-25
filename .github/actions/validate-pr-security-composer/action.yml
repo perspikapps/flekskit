@@ -18,6 +18,8 @@ runs:
   using: composite
   steps:
     - name: Set up PHP toolchain
+      id: setup-php
+      if: steps.setup-php.outputs.php-version == ''
       uses: ./.github/actions/setup-php
 
     - name: Set up reviewdog

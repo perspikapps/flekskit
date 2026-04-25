@@ -17,11 +17,16 @@ inputs:
     description: reviewdog version to install.
     required: false
     default: v0.20.3
+  paths:
+    description: Paths to analyze with PHPStan, comma-separated. Defaults to `app`
+    required: false
+    default: app
 
 runs:
   using: composite
   steps:
     - name: Set up PHP toolchain
+      id: setup-php
       uses: ./.github/actions/setup-php
 
     - name: Ensure PHPStan is installed
@@ -38,4 +43,4 @@ runs:
       shell: sh
       env:
         REVIEWDOG_GITHUB_API_TOKEN: ${{ inputs.github-token }}
-      run: sh "${{ github.action_path }}/run.sh"
+      run: sh -c "${{ github.action_path }}/run.sh ${{inputs.paths}}"

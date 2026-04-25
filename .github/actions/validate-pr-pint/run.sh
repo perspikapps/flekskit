@@ -11,11 +11,11 @@ if [ -z "${REVIEWDOG_GITHUB_API_TOKEN:-}" ]; then
   export REVIEWDOG_GITHUB_API_TOKEN="${GITHUB_TOKEN}"
 fi
 
-{ vendor/bin/pint --test --format=checkstyle 2>&1 || true; } | \
-  grep -v Xdebug | \
+echo "Running Pint analysis on: ${1:-app}"
+
+{ vendor/bin/pint --test --no-interaction --format=checkstyle -- $(echo ${1:-app} | tr ',' ' ') 2>/dev/null || true; } | \
   reviewdog \
     -f=checkstyle \
     -name="pint" \
-    -reporter=github-pr-review \
-    -filter-mode=diff_context \
+    -reporter=${REVIEWDOG_REPORTER:-github-pr-review} \
     -fail-level=none

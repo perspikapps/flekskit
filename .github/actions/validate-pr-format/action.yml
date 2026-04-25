@@ -18,6 +18,8 @@ runs:
   using: composite
   steps:
     - name: Set up Node.js
+      id: setup-node
+      if: steps.setup-node.outputs.node-version == ''
       uses: actions/setup-node@v3
       with:
         node-version: '24'
@@ -30,4 +32,4 @@ runs:
         PR_NUMBER: ${{ github.event.pull_request.number }}
         REPO: ${{ github.repository }}
         HEAD_REPO_FULL_NAME: ${{ github.event.pull_request.head.repo.full_name }}
-      run: sh "${{ github.action_path }}/validate.sh"
+      run: sh "${{ github.action_path }}/run.sh"

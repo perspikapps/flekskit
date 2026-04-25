@@ -9,6 +9,14 @@ branding:
   icon: check-circle
   color: blue
 
+outputs:
+  php-version:
+    description: Detected PHP version from composer.json, or default.
+    value: ${{ steps.php-version.outputs.version }}
+  php-extensions:
+    description: Detected PHP extensions from composer.json, or empty.
+    value: ${{ steps.php-extensions.outputs.extensions }}
+
 runs:
   using: composite
   steps:
@@ -21,9 +29,10 @@ runs:
 
     - name: Extract php extensions from composer.json
       id: php-extensions
+      if: steps.php-extensions.outputs.extensions == ''
       shell: sh
       run: |
-        extensions=$(jq -r '.require | to_entries[] | select(.key | startsWith("ext-")) | .key[4:]' composer.json | paste -sd "," -)
+        extensions=$(sh "${{ github.action_path }}/run.sh")
         echo "extensions=${extensions}" >> "$GITHUB_OUTPUT"
 
     - name: Set up PHP

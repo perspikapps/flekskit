@@ -65,7 +65,7 @@ class TaskDashboard extends Page
                 ->label('New Skedulr Task')
                 ->icon('heroicon-o-calendar-days')
                 ->color('info')
-                ->url('Modules\Skedulr\Filament\Resources\TaskResource'::getUrl('create'));
+                ->url(\Modules\Skedulr\Filament\Resources\TaskResource::getUrl('create'));
         }
 
         return $actions;

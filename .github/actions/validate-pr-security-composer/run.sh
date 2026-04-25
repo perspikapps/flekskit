@@ -21,11 +21,11 @@ if ! command -v composer >/dev/null 2>&1; then
   exit 1
 fi
 
-{ composer audit --locked --quiet 2>&1 || true; } | \
+{ composer audit --locked --quiet 2>/dev/null || true; } | \
   grep -v Xdebug | \
   reviewdog \
     -efm="%m" \
     -name="composer-audit" \
-    -reporter=github-check \
+    -reporter=${REVIEWDOG_REPORTER:-github-pr-check} \
     -filter-mode=nofilter \
     -fail-level=none

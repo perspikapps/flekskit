@@ -17,11 +17,20 @@ inputs:
     description: reviewdog version to install.
     required: false
     default: v0.20.3
+  paths:
+    description: Paths to analyze with PHPMD, comma-separated. Defaults to `app`
+    required: false
+    default: app
+  ruleset:
+    description: PHPMD ruleset to use, comma-separated. Defaults to `cleancode,controversial,naming,unusedcode`
+    required: false
+    default: cleancode,controversial,naming,unusedcode
 
 runs:
   using: composite
   steps:
     - name: Set up PHP toolchain
+      id: setup-php
       uses: ./.github/actions/setup-php
 
     - name: Ensure PHPMD is installed
@@ -38,4 +47,4 @@ runs:
       shell: sh
       env:
         REVIEWDOG_GITHUB_API_TOKEN: ${{ inputs.github-token }}
-      run: sh "${{ github.action_path }}/run.sh"
+      run: sh -c "${{ github.action_path }}/run.sh ${{inputs.paths}} ${{inputs.ruleset}}"

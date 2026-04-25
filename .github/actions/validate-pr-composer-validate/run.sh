@@ -11,7 +11,7 @@ if [ -z "${REVIEWDOG_GITHUB_API_TOKEN:-}" ]; then
   export REVIEWDOG_GITHUB_API_TOKEN="${GITHUB_TOKEN}"
 fi
 
-{ composer validate --strict 2>&1 || true; } | \
+{ composer validate --strict 2>/dev/null || true; } | \
   grep -v Xdebug | \
   grep -v '^See https://' | \
   grep -v '^# ' | \
@@ -19,6 +19,6 @@ fi
   reviewdog \
     -f=rdjson \
     -name="composer-validate" \
-    -reporter=github-check \
+    -reporter=${REVIEWDOG_REPORTER:-github-pr-check} \
     -filter-mode=nofilter \
     -fail-level=none

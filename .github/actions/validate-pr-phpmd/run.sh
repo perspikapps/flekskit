@@ -11,14 +11,12 @@ if [ -z "${REVIEWDOG_GITHUB_API_TOKEN:-}" ]; then
   export REVIEWDOG_GITHUB_API_TOKEN="${GITHUB_TOKEN}"
 fi
 
-bin="vendor/bin/phpmd"
-command -v phpmd >/dev/null 2>&1 && bin="phpmd"
+echo "Running PHPmd analysis on: $1 with ruleset: $2"
 
-{ "$bin" app xml cleancode,codesize,controversial,design,naming,unusedcode 2>&1 || true; } | \
-  grep -v Xdebug | \
+{ vendor/bin/phpmd "${1:-app}" sarif "${2:-cleancode,controversial,naming,unusedcode}" 2>/dev/null || true; } | \
   reviewdog \
-    -f=phpmd \
+    -f=sarif \
     -name="phpmd" \
-    -reporter=github-pr-review \
-    -filter-mode=diff_context \
+    -reporter=${REVIEWDOG_REPORTER:-github-pr-review} \
+    -filter-mode=nofilter \
     -fail-level=none

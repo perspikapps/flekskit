@@ -1,6 +1,6 @@
-#!/usr/bin/env bash
+#!/usr/bin/sh
 
-set -euo pipefail
+set -e
 
 if [ -n "${GITHUB_WORKSPACE:-}" ]; then
   cd "${GITHUB_WORKSPACE}" || exit 1
@@ -13,16 +13,16 @@ fi
 
 cp .env.example .env || cp .env.testing .env || echo "No environment file template found"
 
-if [[ -f "artisan" ]]; then
+if [ -f "artisan" ]; then
   php artisan key:generate --ansi
   php artisan config:clear
   php artisan config:cache
   php artisan migrate --force
 fi
 
-if [[ -f "./vendor/bin/pest" ]]; then
+if [ -f "./vendor/bin/pest" ]; then
   ./vendor/bin/pest --coverage-clover coverage.xml
-elif [[ -f "./vendor/bin/phpunit" ]]; then
+elif [ -f "./vendor/bin/phpunit" ]; then
   ./vendor/bin/phpunit --coverage-clover coverage.xml
 else
   echo "No test runner found" >&2
