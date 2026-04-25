@@ -11,7 +11,7 @@ if [ -z "${REVIEWDOG_GITHUB_API_TOKEN:-}" ]; then
   export REVIEWDOG_GITHUB_API_TOKEN="${GITHUB_TOKEN}"
 fi
 
-cp .env.example .env || cp .env.testing .env || echo "No environment file template found"
+cp .env.example .env || cp .env.testing .env || touch .env
 
 if [ -f "artisan" ]; then
   php artisan key:generate --ansi
