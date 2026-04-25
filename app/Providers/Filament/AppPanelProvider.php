@@ -46,80 +46,102 @@ class AppPanelProvider extends PanelProvider
             ->passwordReset()
             ->emailVerification()
             ->viteTheme('resources/css/app.css')
-            ->userMenuItems([
-                MenuItem::make()
-                    ->label('Profile')
-                    ->icon('heroicon-o-user-circle')
-                    ->url(fn () => $this->shouldRegisterMenuItem()
-                        ? url(EditProfile::getUrl())
-                        : url($panel->getPath())),
-                MenuItem::make()
-                    ->label('Admin')
-                    ->icon('heroicon-o-wrench-screwdriver')
-                    ->url('/admin')
-                    ->visible(fn (): bool => auth()->user()->is_admin),
+            ->userMenuItems(
+                [
+                    MenuItem::make()
+                        ->label('Profile')
+                        ->icon('heroicon-o-user-circle')
+                        ->url(
+                            fn () => $this->shouldRegisterMenuItem()
+                            ? url(EditProfile::getUrl())
+                            : url($panel->getPath())
+                        ),
+                    MenuItem::make()
+                        ->label('Admin')
+                        ->icon('heroicon-o-wrench-screwdriver')
+                        ->url('/admin')
+                        ->visible(fn (): bool => auth()->user()->is_admin),
 
-            ])
+                ]
+            )
             ->discoverResources(in: app_path('Filament/App/Resources'), for: 'App\\Filament\\App\\Resources')
             ->discoverPages(in: app_path('Filament/App/Pages'), for: 'App\\Filament\\App\\Pages')
-            ->pages([
-                Pages\Dashboard::class,
-                EditProfile::class,
-                ApiTokens::class,
-            ])
+            ->pages(
+                [
+                    Pages\Dashboard::class,
+                    EditProfile::class,
+                    ApiTokens::class,
+                ]
+            )
             ->discoverWidgets(in: app_path('Filament/App/Widgets'), for: 'App\\Filament\\App\\Widgets')
-            ->widgets([
-                Widgets\AccountWidget::class,
-                Widgets\FilamentInfoWidget::class,
-            ])
+            ->widgets(
+                [
+                    Widgets\AccountWidget::class,
+                    Widgets\FilamentInfoWidget::class,
+                ]
+            )
             ->plugins(
                 [
                     ModulesPlugin::make(),
                     FilamentShieldPlugin::make(),
                 ]
             )
-            ->middleware([
-                EncryptCookies::class,
-                AddQueuedCookiesToResponse::class,
-                StartSession::class,
-                AuthenticateSession::class,
-                ShareErrorsFromSession::class,
-                VerifyCsrfToken::class,
-                SubstituteBindings::class,
-                DisableBladeIconComponents::class,
-                DispatchServingFilamentEvent::class,
-            ])
-            ->authMiddleware([
-                Authenticate::class,
-            ]);
+            ->middleware(
+                [
+                    EncryptCookies::class,
+                    AddQueuedCookiesToResponse::class,
+                    StartSession::class,
+                    AuthenticateSession::class,
+                    ShareErrorsFromSession::class,
+                    VerifyCsrfToken::class,
+                    SubstituteBindings::class,
+                    DisableBladeIconComponents::class,
+                    DispatchServingFilamentEvent::class,
+                ]
+            )
+            ->authMiddleware(
+                [
+                    Authenticate::class,
+                ]
+            );
 
         if (Features::hasApiFeatures()) {
-            $panel->userMenuItems([
-                MenuItem::make()
-                    ->label('API Tokens')
-                    ->icon('heroicon-o-key')
-                    ->url(fn () => $this->shouldRegisterMenuItem()
-                        ? url(ApiTokens::getUrl())
-                        : url($panel->getPath())),
-            ]);
+            $panel->userMenuItems(
+                [
+                    MenuItem::make()
+                        ->label('API Tokens')
+                        ->icon('heroicon-o-key')
+                        ->url(
+                            fn () => $this->shouldRegisterMenuItem()
+                            ? url(ApiTokens::getUrl())
+                            : url($panel->getPath())
+                        ),
+                ]
+            );
         }
 
         if (Features::hasTeamFeatures()) {
             $panel
                 ->tenant(Team::class, ownershipRelationship: 'team') // , slugAttribute: 'slug')
-                ->tenantMiddleware([
-                    SyncShieldTenant::class,
-                ], isPersistent: true)
+                ->tenantMiddleware(
+                    [
+                        SyncShieldTenant::class,
+                    ], isPersistent: true
+                )
                 ->tenantRegistration(CreateTeam::class)
                 ->tenantProfile(EditTeam::class)
-                ->userMenuItems([
-                    MenuItem::make()
-                        ->label('Team Settings')
-                        ->icon('heroicon-o-cog-6-tooth')
-                        ->url(fn () => $this->shouldRegisterMenuItem()
-                            ? url(EditTeam::getUrl())
-                            : url($panel->getPath())),
-                ]);
+                ->userMenuItems(
+                    [
+                        MenuItem::make()
+                            ->label('Team Settings')
+                            ->icon('heroicon-o-cog-6-tooth')
+                            ->url(
+                                fn () => $this->shouldRegisterMenuItem()
+                                ? url(EditTeam::getUrl())
+                                : url($panel->getPath())
+                            ),
+                    ]
+                );
         }
 
         return $panel;

@@ -32,8 +32,10 @@ class AppServiceProvider extends ServiceProvider
         ModuleMacros::register();
 
         // Register a global gate for super admin access
-        Gate::before(function ($user, $ability) {
-            return $user->hasRole(config('filament-shield.super_admin.name', 'super-admin')) ? true : null;
-        });
+        Gate::before(
+            function ($user, $ability) {
+                return $user->hasRole(config('filament-shield.super_admin.name', 'super-admin')) ? true : null;
+            }
+        );
     }
 }

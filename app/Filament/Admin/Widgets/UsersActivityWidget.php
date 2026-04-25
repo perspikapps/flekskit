@@ -12,13 +12,17 @@ class UsersActivityWidget extends BaseWidget
 
     protected function getStats(): array
     {
-        $activeThisWeek = User::whereHas('tasks', function ($q) {
-            $q->where('created_at', '>=', now()->subDays(7));
-        })->count();
+        $activeThisWeek = User::whereHas(
+            'tasks', function ($q) {
+                $q->where('created_at', '>=', now()->subDays(7));
+            }
+        )->count();
 
-        $activeToday = User::whereHas('tasks', function ($q) {
-            $q->where('created_at', '>=', now()->startOfDay());
-        })->count();
+        $activeToday = User::whereHas(
+            'tasks', function ($q) {
+                $q->where('created_at', '>=', now()->startOfDay());
+            }
+        )->count();
 
         return [
             Stat::make('Active This Week', $activeThisWeek)

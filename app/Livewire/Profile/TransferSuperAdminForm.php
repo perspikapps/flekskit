@@ -27,9 +27,11 @@ class TransferSuperAdminForm extends Component
      */
     public function confirmTransfer(): void
     {
-        $this->validateOnly('selectedUserId', [
-            'selectedUserId' => ['required', 'integer', 'exists:users,id', 'not_in:'.Auth::id()],
-        ]);
+        $this->validateOnly(
+            'selectedUserId', [
+                'selectedUserId' => ['required', 'integer', 'exists:users,id', 'not_in:'.Auth::id()],
+            ]
+        );
 
         $this->confirmingTransfer = true;
     }
@@ -39,29 +41,37 @@ class TransferSuperAdminForm extends Component
      */
     public function transfer(): void
     {
-        $this->validate([
-            'selectedUserId' => ['required', 'integer', 'exists:users,id', 'not_in:'.Auth::id()],
-        ]);
+        $this->validate(
+            [
+                'selectedUserId' => ['required', 'integer', 'exists:users,id', 'not_in:'.Auth::id()],
+            ]
+        );
 
-        /** @var User $currentUser */
+        /**
+         * @var User $currentUser
+         */
         $currentUser = Auth::user();
 
         $superAdminRoleName = config('filament-shield.super_admin.name', 'super-admin');
 
         if (! $currentUser->hasRole($superAdminRoleName)) {
-            throw ValidationException::withMessages([
-                'selectedUserId' => [__('You are not the super admin.')],
-            ]);
+            throw ValidationException::withMessages(
+                [
+                    'selectedUserId' => [__('You are not the super admin.')],
+                ]
+            );
         }
 
         $newSuperAdmin = User::findOrFail($this->selectedUserId);
 
         $superAdminRole = Role::findByName($superAdminRoleName, 'web');
 
-        DB::transaction(function () use ($currentUser, $newSuperAdmin, $superAdminRole) {
-            $newSuperAdmin->assignRole($superAdminRole);
-            $currentUser->removeRole($superAdminRole);
-        });
+        DB::transaction(
+            function () use ($currentUser, $newSuperAdmin, $superAdminRole) {
+                $newSuperAdmin->assignRole($superAdminRole);
+                $currentUser->removeRole($superAdminRole);
+            }
+        );
 
         $this->confirmingTransfer = false;
         $this->selectedUserId = null;

@@ -17,9 +17,11 @@ class CreateTeam extends RegisterTenant
     public function form(Schema $schema): Schema
     {
         return $schema
-            ->components([
-                TextInput::make('name'),
-            ]);
+            ->components(
+                [
+                    TextInput::make('name'),
+                ]
+            );
     }
 
     protected function handleRegistration(array $data): Model

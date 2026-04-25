@@ -45,12 +45,14 @@ class EditTeam extends EditRecord
                 ->modalHeading(fn () => "Members of {$this->getRecord()->name}")
                 ->modalDescription('Team members and their roles')
                 ->modalContent(fn () => view('filament.admin.teams.members-modal', ['team' => $this->getRecord()]))
-                ->modalFooterActions([
-                    Action::make('close')
-                        ->label('Close')
-                        ->color('gray')
-                        ->close(),
-                ]),
+                ->modalFooterActions(
+                    [
+                        Action::make('close')
+                            ->label('Close')
+                            ->color('gray')
+                            ->close(),
+                    ]
+                ),
 
             DeleteAction::make()
                 ->label('Delete Team')
@@ -74,11 +76,13 @@ class EditTeam extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         // Update basic team information
-        $record->update([
-            'name' => $data['name'],
-            'user_id' => $data['user_id'],
-            'personal_team' => $data['personal_team'] ?? false,
-        ]);
+        $record->update(
+            [
+                'name' => $data['name'],
+                'user_id' => $data['user_id'],
+                'personal_team' => $data['personal_team'] ?? false,
+            ]
+        );
 
         // Handle team members
         if ($data['personal_team'] ?? false) {

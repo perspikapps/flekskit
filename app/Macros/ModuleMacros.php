@@ -20,12 +20,20 @@ class ModuleMacros
     public static function register(): void
     {
         // Macro to get the highest priority module with a welcome route
-        Module::macro('getHighestPriorityModule', function () {
-            return Cache::remember('welcomeModuleName', 1800, function () {
-                return optional(Arr::first(Module::getOrdered('desc'), function ($value, $key) {
-                    return Route::getRoutes()->hasNamedRoute(strtolower($key).'.welcome');
-                }))->getLowerName();
-            });
-        });
+        Module::macro(
+            'getHighestPriorityModule', function () {
+                return Cache::remember(
+                    'welcomeModuleName', 1800, function () {
+                        return optional(
+                            Arr::first(
+                                Module::getOrdered('desc'), function ($value, $key) {
+                                    return Route::getRoutes()->hasNamedRoute(strtolower($key).'.welcome');
+                                }
+                            )
+                        )->getLowerName();
+                    }
+                );
+            }
+        );
     }
 }
