@@ -23,14 +23,10 @@ return [
             'webhook_secret' => env('SYNOPKGHUB_APP_WEBHOOK_SECRET'),
             'private_key' => env('SYNOPKGHUB_APP_PRIVATE_KEY'),
             'permissions' => [
-                'contents' => 'write',
-                'issues' => 'write',
-                'pull_requests' => 'write',
+                'contents' => 'read',
             ],
             'events' => [
-                'push',
-                'pull_request',
-                'issues',
+                'release',
             ],
         ],
     ],

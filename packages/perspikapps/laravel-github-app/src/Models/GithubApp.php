@@ -105,6 +105,14 @@ class GithubApp extends Model
     }
 
     /**
+     * Get the app installations (alias for installs()).
+     */
+    public function installations(): HasMany
+    {
+        return $this->installs();
+    }
+
+    /**
      * Get the app installations.
      */
     public function installs(): HasMany

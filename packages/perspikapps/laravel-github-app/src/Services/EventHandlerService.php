@@ -15,6 +15,7 @@ use Perspikapps\LaravelGithubApp\Events\GitHubWebhookEvent;
 use Perspikapps\LaravelGithubApp\Events\IssueEvent;
 use Perspikapps\LaravelGithubApp\Events\PullRequestEvent;
 use Perspikapps\LaravelGithubApp\Events\PushEvent;
+use Perspikapps\LaravelGithubApp\Events\ReleaseEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
 
@@ -30,6 +31,7 @@ class EventHandlerService
         'pull_request' => PullRequestEvent::class,
         'issues' => IssueEvent::class,
         'installation' => GithubAppInstallEvent::class,
+        'release' => ReleaseEvent::class,
     ];
 
     /**

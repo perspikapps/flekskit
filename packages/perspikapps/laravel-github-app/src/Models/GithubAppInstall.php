@@ -25,9 +25,9 @@ class GithubAppInstall extends Model
      */
     protected $fillable = [
         'app_id',
+        'installation_id',
         'tenant_id',
         'user_id',
-        'install_id',
         'access_token',
         'refresh_token',
         'token_expires_at',
