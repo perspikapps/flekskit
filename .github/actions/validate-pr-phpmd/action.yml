@@ -39,6 +39,14 @@ runs:
       with:
         reviewdog_version: ${{ inputs.reviewdog-version }}
 
+    - name: Cache baseline report
+      uses: actions/cache@v3
+      with:
+        path: .phpmd.result-cache.php
+        key: ${{ runner.os }}-phpmd
+        restore-keys: |
+          ${{ runner.os }}-phpmd-
+
     - name: Run PHPMD
       shell: sh
       env:
