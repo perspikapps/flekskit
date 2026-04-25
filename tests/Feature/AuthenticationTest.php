@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Filament\Auth\Pages\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -21,22 +23,23 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->withPersonalTeam()->create();
 
-        $this->post('/app/logout');
-
-        $response = $this->actingAs($user)->get(route('dashboard', absolute: false));
+        Livewire::test(Login::class)
+            ->set('data.email', $user->email)
+            ->set('data.password', 'password')
+            ->call('authenticate');
 
         $this->assertAuthenticated();
-        $response->assertRedirect();
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
     {
         $user = User::factory()->create();
 
-        $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'wrong-password',
-        ]);
+        Livewire::test(Login::class)
+            ->set('data.email', $user->email)
+            ->set('data.password', 'wrong-password')
+            ->call('authenticate')
+            ->assertHasErrors(['data.email']);
 
         $this->assertGuest();
     }

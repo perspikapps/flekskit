@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Filament\Auth\Pages\Register;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -38,11 +41,15 @@ class RegistrationTest extends TestCase
             $this->markTestSkipped('Registration support is not enabled.');
         }
 
-        // Registration is handled by Filament's auth system via Livewire components.
-        // The /register route redirects to /app/register (GET only).
-        // Assert that the registration page is accessible.
-        $response = $this->get('/app/register');
+        Livewire::test(Register::class)
+            ->set('data.name', 'Test User')
+            ->set('data.email', 'test@example.com')
+            ->set('data.password', 'Password1!')
+            ->set('data.passwordConfirmation', 'Password1!')
+            ->call('register')
+            ->assertHasNoErrors();
 
-        $response->assertStatus(200);
+        $this->assertTrue(User::where('email', 'test@example.com')->exists());
+        $this->assertAuthenticated();
     }
 }

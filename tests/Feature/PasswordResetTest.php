@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Password;
 use Laravel\Fortify\Features;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
@@ -30,10 +32,12 @@ class PasswordResetTest extends TestCase
             $this->markTestSkipped('Password updates are not enabled.');
         }
 
-        // Password reset request is handled by Filament's Livewire components.
-        $response = $this->get('/app/password-reset/request');
+        $user = User::factory()->create();
 
-        $response->assertStatus(200);
+        Livewire::test(RequestPasswordReset::class)
+            ->set('data.email', $user->email)
+            ->call('request')
+            ->assertHasNoErrors();
     }
 
     public function test_reset_password_screen_can_be_rendered(): void
