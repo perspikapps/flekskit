@@ -102,80 +102,90 @@ class TeamResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
-            ->components([
-                Section::make('Team Information')
-                    ->description('Basic team information and settings')
-                    ->schema([
-                        TextInput::make('name')
-                            ->label('Team Name')
-                            ->required()
-                            ->maxLength(255)
-                            ->placeholder('Enter team name')
-                            ->helperText('The team name as it will appear throughout the system')
-                            ->live(onBlur: true),
+            ->components(
+                [
+                    Section::make('Team Information')
+                        ->description('Basic team information and settings')
+                        ->schema(
+                            [
+                                TextInput::make('name')
+                                    ->label('Team Name')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Enter team name')
+                                    ->helperText('The team name as it will appear throughout the system')
+                                    ->live(onBlur: true),
 
-                        Select::make('user_id')
-                            ->label('Team Owner')
-                            ->relationship('owner', 'name')
-                            ->required()
-                            ->searchable()
-                            ->preload()
-                            ->placeholder('Select team owner')
-                            ->helperText('The user who owns and manages this team'),
+                                Select::make('user_id')
+                                    ->label('Team Owner')
+                                    ->relationship('owner', 'name')
+                                    ->required()
+                                    ->searchable()
+                                    ->preload()
+                                    ->placeholder('Select team owner')
+                                    ->helperText('The user who owns and manages this team'),
 
-                        Toggle::make('personal_team')
-                            ->label('Personal Team')
-                            ->helperText('Whether this is a personal team (only contains the owner)')
-                            ->default(false)
-                            ->live()
-                            ->disabled(fn (Get $get) => ! empty($get('users'))),
-                    ])
-                    ->columns(2),
+                                Toggle::make('personal_team')
+                                    ->label('Personal Team')
+                                    ->helperText('Whether this is a personal team (only contains the owner)')
+                                    ->default(false)
+                                    ->live()
+                                    ->disabled(fn (Get $get) => ! empty($get('users'))),
+                            ]
+                        )
+                        ->columns(2),
 
-                Section::make('Team Members')
-                    ->description('Manage team members and their roles')
-                    ->schema([
-                        Select::make('users')
-                            ->label('Team Members')
-                            ->relationship('users', 'name')
-                            ->multiple()
-                            ->searchable()
-                            ->preload()
-                            ->placeholder('Select team members')
-                            ->helperText('Users who belong to this team')
-                            ->live()
-                            ->afterStateUpdated(function (Set $set, $state, Get $get) {
-                                // If members are added and personal_team is true, uncheck it
-                                if (! empty($state) && count($state) > 1 && $get('personal_team')) {
-                                    $set('personal_team', false);
-                                }
-                            }),
-                    ])
-                    ->columns(1)
-                    ->hidden(fn (Get $get) => $get('personal_team')),
+                    Section::make('Team Members')
+                        ->description('Manage team members and their roles')
+                        ->schema(
+                            [
+                                Select::make('users')
+                                    ->label('Team Members')
+                                    ->relationship('users', 'name')
+                                    ->multiple()
+                                    ->searchable()
+                                    ->preload()
+                                    ->placeholder('Select team members')
+                                    ->helperText('Users who belong to this team')
+                                    ->live()
+                                    ->afterStateUpdated(
+                                        function (Set $set, $state, Get $get) {
+                                            // If members are added and personal_team is true, uncheck it
+                                            if (! empty($state) && count($state) > 1 && $get('personal_team')) {
+                                                $set('personal_team', false);
+                                            }
+                                        }
+                                    ),
+                            ]
+                        )
+                        ->columns(1)
+                        ->hidden(fn (Get $get) => $get('personal_team')),
 
-                Section::make('Team Statistics')
-                    ->description('Read-only information about team activity')
-                    ->schema([
-                        Placeholder::make('users_count')
-                            ->label('Total Members')
-                            ->content(fn (?Team $record): string => $record ? $record->users()->count().' members' : 'N/A'),
+                    Section::make('Team Statistics')
+                        ->description('Read-only information about team activity')
+                        ->schema(
+                            [
+                                Placeholder::make('users_count')
+                                    ->label('Total Members')
+                                    ->content(fn (?Team $record): string => $record ? $record->users()->count().' members' : 'N/A'),
 
-                        Placeholder::make('tasks_count')
-                            ->label('Total Tasks')
-                            ->content(fn (?Team $record): string => $record ? $record->tasks()->count().' tasks' : 'N/A'),
+                                Placeholder::make('tasks_count')
+                                    ->label('Total Tasks')
+                                    ->content(fn (?Team $record): string => $record ? $record->tasks()->count().' tasks' : 'N/A'),
 
-                        Placeholder::make('created_at')
-                            ->label('Created At')
-                            ->content(fn (?Team $record): string => $record?->created_at?->format('M j, Y g:i A') ?? 'N/A'),
+                                Placeholder::make('created_at')
+                                    ->label('Created At')
+                                    ->content(fn (?Team $record): string => $record?->created_at?->format('M j, Y g:i A') ?? 'N/A'),
 
-                        Placeholder::make('updated_at')
-                            ->label('Last Updated')
-                            ->content(fn (?Team $record): string => $record?->updated_at?->format('M j, Y g:i A') ?? 'N/A'),
-                    ])
-                    ->columns(2)
-                    ->hiddenOn('create'),
-            ]);
+                                Placeholder::make('updated_at')
+                                    ->label('Last Updated')
+                                    ->content(fn (?Team $record): string => $record?->updated_at?->format('M j, Y g:i A') ?? 'N/A'),
+                            ]
+                        )
+                        ->columns(2)
+                        ->hiddenOn('create'),
+                ]
+            );
     }
 
     /**
@@ -187,171 +197,193 @@ class TeamResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->columns([
-                TextColumn::make('name')
-                    ->label('Team Name')
-                    ->searchable()
-                    ->sortable()
-                    ->weight('bold')
-                    ->description(fn (Team $record): string => $record->personal_team ? 'Personal Team' : 'Collaborative Team'),
+            ->columns(
+                [
+                    TextColumn::make('name')
+                        ->label('Team Name')
+                        ->searchable()
+                        ->sortable()
+                        ->weight('bold')
+                        ->description(fn (Team $record): string => $record->personal_team ? 'Personal Team' : 'Collaborative Team'),
 
-                TextColumn::make('owner.name')
-                    ->label('Owner')
-                    ->searchable()
-                    ->sortable()
-                    ->icon('heroicon-m-user')
-                    ->iconColor('primary'),
+                    TextColumn::make('owner.name')
+                        ->label('Owner')
+                        ->searchable()
+                        ->sortable()
+                        ->icon('heroicon-m-user')
+                        ->iconColor('primary'),
 
-                IconColumn::make('personal_team')
-                    ->label('Type')
-                    ->boolean()
-                    ->trueIcon('heroicon-o-home')
-                    ->falseIcon('heroicon-o-user-group')
-                    ->trueColor('info')
-                    ->falseColor('primary')
-                    ->tooltip(function ($record) {
-                        return $record->personal_team ? 'Personal Team' : 'Collaborative Team';
-                    }),
+                    IconColumn::make('personal_team')
+                        ->label('Type')
+                        ->boolean()
+                        ->trueIcon('heroicon-o-home')
+                        ->falseIcon('heroicon-o-user-group')
+                        ->trueColor('info')
+                        ->falseColor('primary')
+                        ->tooltip(
+                            function ($record) {
+                                return $record->personal_team ? 'Personal Team' : 'Collaborative Team';
+                            }
+                        ),
 
-                TextColumn::make('users_count')
-                    ->label('Members')
-                    ->counts('users')
-                    ->sortable()
-                    ->badge()
-                    ->color('success')
-                    ->icon('heroicon-m-users'),
+                    TextColumn::make('users_count')
+                        ->label('Members')
+                        ->counts('users')
+                        ->sortable()
+                        ->badge()
+                        ->color('success')
+                        ->icon('heroicon-m-users'),
 
-                TextColumn::make('tasks_count')
-                    ->label('Tasks')
-                    ->counts('tasks')
-                    ->sortable()
-                    ->badge()
-                    ->color('info')
-                    ->icon('heroicon-m-clipboard-document-list'),
+                    TextColumn::make('tasks_count')
+                        ->label('Tasks')
+                        ->counts('tasks')
+                        ->sortable()
+                        ->badge()
+                        ->color('info')
+                        ->icon('heroicon-m-clipboard-document-list'),
 
-                TextColumn::make('created_at')
-                    ->label('Created')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true)
-                    ->tooltip(fn ($record) => $record->created_at->format('F j, Y g:i A')),
+                    TextColumn::make('created_at')
+                        ->label('Created')
+                        ->dateTime()
+                        ->sortable()
+                        ->toggleable(isToggledHiddenByDefault: true)
+                        ->tooltip(fn ($record) => $record->created_at->format('F j, Y g:i A')),
 
-                TextColumn::make('updated_at')
-                    ->label('Updated')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true)
-                    ->tooltip(fn ($record) => $record->updated_at->format('F j, Y g:i A')),
-            ])
-            ->filters([
-                TernaryFilter::make('personal_team')
-                    ->label('Team Type')
-                    ->placeholder('All teams')
-                    ->trueLabel('Personal teams')
-                    ->falseLabel('Collaborative teams')
-                    ->queries(
-                        true: fn (Builder $query) => $query->where('personal_team', true),
-                        false: fn (Builder $query) => $query->where('personal_team', false),
-                    ),
+                    TextColumn::make('updated_at')
+                        ->label('Updated')
+                        ->dateTime()
+                        ->sortable()
+                        ->toggleable(isToggledHiddenByDefault: true)
+                        ->tooltip(fn ($record) => $record->updated_at->format('F j, Y g:i A')),
+                ]
+            )
+            ->filters(
+                [
+                    TernaryFilter::make('personal_team')
+                        ->label('Team Type')
+                        ->placeholder('All teams')
+                        ->trueLabel('Personal teams')
+                        ->falseLabel('Collaborative teams')
+                        ->queries(
+                            true: fn (Builder $query) => $query->where('personal_team', true),
+                            false: fn (Builder $query) => $query->where('personal_team', false),
+                        ),
 
-                SelectFilter::make('owner')
-                    ->label('Team Owner')
-                    ->relationship('owner', 'name')
-                    ->searchable()
-                    ->preload(),
+                    SelectFilter::make('owner')
+                        ->label('Team Owner')
+                        ->relationship('owner', 'name')
+                        ->searchable()
+                        ->preload(),
 
-                Filter::make('members_count')
-                    ->schema([
-                        TextInput::make('min_members')
-                            ->label('Minimum members')
-                            ->numeric()
-                            ->placeholder('0'),
-                        TextInput::make('max_members')
-                            ->label('Maximum members')
-                            ->numeric()
-                            ->placeholder('100'),
-                    ])
-                    ->query(function (Builder $query, array $data): Builder {
-                        return $query
-                            ->when(
-                                $data['min_members'],
-                                fn (Builder $query, $min): Builder => $query->has('users', '>=', $min),
-                            )
-                            ->when(
-                                $data['max_members'],
-                                fn (Builder $query, $max): Builder => $query->has('users', '<=', $max),
-                            );
-                    }),
+                    Filter::make('members_count')
+                        ->schema(
+                            [
+                                TextInput::make('min_members')
+                                    ->label('Minimum members')
+                                    ->numeric()
+                                    ->placeholder('0'),
+                                TextInput::make('max_members')
+                                    ->label('Maximum members')
+                                    ->numeric()
+                                    ->placeholder('100'),
+                            ]
+                        )
+                        ->query(
+                            function (Builder $query, array $data): Builder {
+                                return $query
+                                    ->when(
+                                        $data['min_members'],
+                                        fn (Builder $query, $min): Builder => $query->has('users', '>=', $min),
+                                    )
+                                    ->when(
+                                        $data['max_members'],
+                                        fn (Builder $query, $max): Builder => $query->has('users', '<=', $max),
+                                    );
+                            }
+                        ),
 
-                Filter::make('created_at')
-                    ->schema([
-                        DatePicker::make('created_from')
-                            ->label('Created from')
-                            ->placeholder('Select start date'),
-                        DatePicker::make('created_until')
-                            ->label('Created until')
-                            ->placeholder('Select end date'),
-                    ])
-                    ->query(function (Builder $query, array $data): Builder {
-                        return $query
-                            ->when(
-                                $data['created_from'],
-                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
-                            )
-                            ->when(
-                                $data['created_until'],
-                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
-                            );
-                    }),
-            ])
-            ->recordActions([
-                ViewAction::make()
-                    ->label('View')
-                    ->icon('heroicon-o-eye'),
+                    Filter::make('created_at')
+                        ->schema(
+                            [
+                                DatePicker::make('created_from')
+                                    ->label('Created from')
+                                    ->placeholder('Select start date'),
+                                DatePicker::make('created_until')
+                                    ->label('Created until')
+                                    ->placeholder('Select end date'),
+                            ]
+                        )
+                        ->query(
+                            function (Builder $query, array $data): Builder {
+                                return $query
+                                    ->when(
+                                        $data['created_from'],
+                                        fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
+                                    )
+                                    ->when(
+                                        $data['created_until'],
+                                        fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
+                                    );
+                            }
+                        ),
+                ]
+            )
+            ->recordActions(
+                [
+                    ViewAction::make()
+                        ->label('View')
+                        ->icon('heroicon-o-eye'),
 
-                EditAction::make()
-                    ->label('Edit')
-                    ->icon('heroicon-o-pencil'),
+                    EditAction::make()
+                        ->label('Edit')
+                        ->icon('heroicon-o-pencil'),
 
-                Action::make('view_members')
-                    ->label('Members')
-                    ->icon('heroicon-o-users')
-                    ->color('info')
-                    ->modalHeading(fn (Team $record) => "Members of {$record->name}")
-                    ->modalDescription('Team members and their roles')
-                    ->modalContent(fn (Team $record) => view('filament.admin.teams.members-modal', ['team' => $record]))
-                    ->modalFooterActions([
-                        Action::make('close')
-                            ->label('Close')
-                            ->color('gray')
-                            ->close(),
-                    ])
-                    ->disabled(fn (Team $record) => $record->personal_team),
+                    Action::make('view_members')
+                        ->label('Members')
+                        ->icon('heroicon-o-users')
+                        ->color('info')
+                        ->modalHeading(fn (Team $record) => "Members of {$record->name}")
+                        ->modalDescription('Team members and their roles')
+                        ->modalContent(fn (Team $record) => view('filament.admin.teams.members-modal', ['team' => $record]))
+                        ->modalFooterActions(
+                            [
+                                Action::make('close')
+                                    ->label('Close')
+                                    ->color('gray')
+                                    ->close(),
+                            ]
+                        )
+                        ->disabled(fn (Team $record) => $record->personal_team),
 
-                DeleteAction::make()
-                    ->label('Delete')
-                    ->icon('heroicon-o-trash')
-                    ->requiresConfirmation()
-                    ->modalHeading('Delete Team')
-                    ->modalDescription(
-                        fn (Team $record) => $record->personal_team
-                            ? 'Are you sure you want to delete this personal team? This will affect the owner\'s account settings.'
-                            : 'Are you sure you want to delete this team? All team members will lose access to team resources.'
-                    )
-                    ->modalSubmitActionLabel('Yes, delete')
-                    ->successNotificationTitle('Team deleted successfully')
-                    ->disabled(fn (Team $record) => $record->personal_team),
-            ])
-
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make()
+                    DeleteAction::make()
+                        ->label('Delete')
+                        ->icon('heroicon-o-trash')
                         ->requiresConfirmation()
-                        ->modalHeading('Delete Selected Teams')
-                        ->modalDescription('Are you sure you want to delete the selected teams? This action cannot be undone.')
-                        ->modalSubmitActionLabel('Yes, delete all'),
-                ]),
-            ])
+                        ->modalHeading('Delete Team')
+                        ->modalDescription(
+                            fn (Team $record) => $record->personal_team
+                                ? 'Are you sure you want to delete this personal team? This will affect the owner\'s account settings.'
+                                : 'Are you sure you want to delete this team? All team members will lose access to team resources.'
+                        )
+                        ->modalSubmitActionLabel('Yes, delete')
+                        ->successNotificationTitle('Team deleted successfully')
+                        ->disabled(fn (Team $record) => $record->personal_team),
+                ]
+            )
+
+            ->toolbarActions(
+                [
+                    BulkActionGroup::make(
+                        [
+                            DeleteBulkAction::make()
+                                ->requiresConfirmation()
+                                ->modalHeading('Delete Selected Teams')
+                                ->modalDescription('Are you sure you want to delete the selected teams? This action cannot be undone.')
+                                ->modalSubmitActionLabel('Yes, delete all'),
+                        ]
+                    ),
+                ]
+            )
             ->defaultSort('created_at', 'desc')
             ->striped()
             ->paginated([10, 25, 50, 100]);

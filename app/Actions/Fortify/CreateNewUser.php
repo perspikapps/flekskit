@@ -22,23 +22,31 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
-        Validator::make($input, [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => $this->passwordRules(),
-            'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
-        ])->validate();
+        Validator::make(
+            $input, [
+                'name' => ['required', 'string', 'max:255'],
+                'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+                'password' => $this->passwordRules(),
+                'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
+            ]
+        )->validate();
 
-        return DB::transaction(function () use ($input) {
-            return tap(User::create([
-                'name' => $input['name'],
-                'email' => $input['email'],
-                'password' => Hash::make($input['password']),
-            ]), function (User $user) {
-                $this->createTeam($user);
-                $this->assignSuperAdminIfFirstUser($user);
-            });
-        });
+        return DB::transaction(
+            function () use ($input) {
+                return tap(
+                    User::create(
+                        [
+                            'name' => $input['name'],
+                            'email' => $input['email'],
+                            'password' => Hash::make($input['password']),
+                        ]
+                    ), function (User $user) {
+                        $this->createTeam($user);
+                        $this->assignSuperAdminIfFirstUser($user);
+                    }
+                );
+            }
+        );
     }
 
     /**
@@ -46,11 +54,15 @@ class CreateNewUser implements CreatesNewUsers
      */
     protected function createTeam(User $user): void
     {
-        $user->ownedTeams()->save(Team::forceCreate([
-            'user_id' => $user->id,
-            'name' => explode(' ', $user->name, 2)[0]."'s Team",
-            'personal_team' => true,
-        ]));
+        $user->ownedTeams()->save(
+            Team::forceCreate(
+                [
+                    'user_id' => $user->id,
+                    'name' => explode(' ', $user->name, 2)[0]."'s Team",
+                    'personal_team' => true,
+                ]
+            )
+        );
     }
 
     /**
@@ -65,10 +77,12 @@ class CreateNewUser implements CreatesNewUsers
     {
         $superAdminRoleName = config('filament-shield.super_admin.name', 'super-admin');
 
-        $superAdminRole = Role::firstOrCreate([
-            'name' => $superAdminRoleName,
-            'guard_name' => 'web',
-        ]);
+        $superAdminRole = Role::firstOrCreate(
+            [
+                'name' => $superAdminRoleName,
+                'guard_name' => 'web',
+            ]
+        );
 
         $alreadyHasSuperAdmin = User::role($superAdminRoleName)->sharedLock()->exists();
 

@@ -22,17 +22,21 @@ class DeleteUser implements DeletesUsers
     public function delete(User $user): void
     {
         if ($user->hasRole(config('filament-shield.super_admin.name', 'super-admin'))) {
-            throw ValidationException::withMessages([
-                'password' => [__('You must transfer your super admin rights before deleting your account.')],
-            ]);
+            throw ValidationException::withMessages(
+                [
+                    'password' => [__('You must transfer your super admin rights before deleting your account.')],
+                ]
+            );
         }
 
-        DB::transaction(function () use ($user) {
-            $this->deleteTeams($user);
-            $user->deleteProfilePhoto();
-            $user->tokens->each->delete();
-            $user->delete();
-        });
+        DB::transaction(
+            function () use ($user) {
+                $this->deleteTeams($user);
+                $user->deleteProfilePhoto();
+                $user->tokens->each->delete();
+                $user->delete();
+            }
+        );
     }
 
     /**
@@ -42,8 +46,10 @@ class DeleteUser implements DeletesUsers
     {
         $user->teams()->detach();
 
-        $user->ownedTeams->each(function (Team $team) {
-            $this->deletesTeams->delete($team);
-        });
+        $user->ownedTeams->each(
+            function (Team $team) {
+                $this->deletesTeams->delete($team);
+            }
+        );
     }
 }

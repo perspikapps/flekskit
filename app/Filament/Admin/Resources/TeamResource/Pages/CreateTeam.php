@@ -48,11 +48,13 @@ class CreateTeam extends CreateRecord
             $data['users'] = [$data['user_id']];
         }
 
-        $record = static::getModel()::create([
-            'name' => $data['name'],
-            'user_id' => $data['user_id'],
-            'personal_team' => $data['personal_team'] ?? false,
-        ]);
+        $record = static::getModel()::create(
+            [
+                'name' => $data['name'],
+                'user_id' => $data['user_id'],
+                'personal_team' => $data['personal_team'] ?? false,
+            ]
+        );
 
         // Attach users to the team if specified
         if (! empty($data['users'])) {

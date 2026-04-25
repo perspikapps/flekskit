@@ -63,16 +63,19 @@ jobs:
         uses: ./.github/actions/validate-pr-pint
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          paths: app,config,database,resources,routes,tests,modules,packages
 
       - name: Run PHPStan
         uses: ./.github/actions/validate-pr-phpstan
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          paths: app,config,database,resources,routes,tests,modules,packages
 
       - name: Run PHPMD
         uses: ./.github/actions/validate-pr-phpmd
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          paths: app,config,database,resources,routes,tests,modules,packages
           priority: min
 
   test-suite:

@@ -32,50 +32,60 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->viteTheme('resources/css/app.css')
-            ->userMenuItems([
-                MenuItem::make()
-                    ->label('Back to App')
-                    ->icon('heroicon-o-home')
-                    ->url('/app'),
-            ])
+            ->userMenuItems(
+                [
+                    MenuItem::make()
+                        ->label('Back to App')
+                        ->icon('heroicon-o-home')
+                        ->url('/app'),
+                ]
+            )
             ->favicon(asset('images/favicon.ico'))
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
+            ->pages(
+                [
+                    Dashboard::class,
+                ]
+            )
             ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\\Filament\\Admin\\Widgets')
-            ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
-            ])
+            ->widgets(
+                [
+                    AccountWidget::class,
+                    FilamentInfoWidget::class,
+                ]
+            )
             ->plugins(
                 [
                     ModulesPlugin::make(),
                     FilamentShieldPlugin::make(),
                 ]
             )
-            ->navigationItems([
-                NavigationItem::make()
-                    ->group(RoleResource::getNavigationGroup())
-                    ->label(RoleResource::getNavigationLabel())
-                    ->icon(RoleResource::getNavigationIcon())
-                    ->url(fn (): string => RoleResource::getUrl('index'))
-                    ->sort(RoleResource::getNavigationSort())
-                    ->badge(fn (): ?string => RoleResource::getNavigationBadge())
-                    ->visible(fn (): bool => Auth::user() && Auth::user()->is_admin),
-            ])
-            ->middleware([
-                EncryptCookies::class,
-                AddQueuedCookiesToResponse::class,
-                StartSession::class,
-                AuthenticateSession::class,
-                ShareErrorsFromSession::class,
-                VerifyCsrfToken::class,
-                SubstituteBindings::class,
-                DisableBladeIconComponents::class,
-                DispatchServingFilamentEvent::class,
-                VerifyIsAdmin::class,
-            ]);
+            ->navigationItems(
+                [
+                    NavigationItem::make()
+                        ->group(RoleResource::getNavigationGroup())
+                        ->label(RoleResource::getNavigationLabel())
+                        ->icon(RoleResource::getNavigationIcon())
+                        ->url(fn (): string => RoleResource::getUrl('index'))
+                        ->sort(RoleResource::getNavigationSort())
+                        ->badge(fn (): ?string => RoleResource::getNavigationBadge())
+                        ->visible(fn (): bool => Auth::user() && Auth::user()->is_admin),
+                ]
+            )
+            ->middleware(
+                [
+                    EncryptCookies::class,
+                    AddQueuedCookiesToResponse::class,
+                    StartSession::class,
+                    AuthenticateSession::class,
+                    ShareErrorsFromSession::class,
+                    VerifyCsrfToken::class,
+                    SubstituteBindings::class,
+                    DisableBladeIconComponents::class,
+                    DispatchServingFilamentEvent::class,
+                    VerifyIsAdmin::class,
+                ]
+            );
     }
 }

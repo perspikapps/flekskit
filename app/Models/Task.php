@@ -168,11 +168,15 @@ class Task extends Model
      */
     public function scopeForUserTeams($query, User $user)
     {
-        return $query->whereHas('team', function ($query) use ($user) {
-            $query->whereHas('users', function ($query) use ($user) {
-                $query->where('users.id', $user->id);
-            });
-        });
+        return $query->whereHas(
+            'team', function ($query) use ($user) {
+                $query->whereHas(
+                    'users', function ($query) use ($user) {
+                        $query->where('users.id', $user->id);
+                    }
+                );
+            }
+        );
     }
 
     /**
@@ -188,15 +192,21 @@ class Task extends Model
      */
     public function scopeAccessibleToUser($query, User $user)
     {
-        return $query->where(function ($query) use ($user) {
-            // Tasks assigned directly to the user
-            $query->where('user_id', $user->id)
+        return $query->where(
+            function ($query) use ($user) {
+                // Tasks assigned directly to the user
+                $query->where('user_id', $user->id)
                 // OR tasks from teams the user belongs to
-                ->orWhereHas('team', function ($query) use ($user) {
-                    $query->whereHas('users', function ($query) use ($user) {
-                        $query->where('users.id', $user->id);
-                    });
-                });
-        });
+                    ->orWhereHas(
+                        'team', function ($query) use ($user) {
+                            $query->whereHas(
+                                'users', function ($query) use ($user) {
+                                    $query->where('users.id', $user->id);
+                                }
+                            );
+                        }
+                    );
+            }
+        );
     }
 }

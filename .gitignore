@@ -41,6 +41,7 @@ obj
 /public/hot
 /public/css
 /public/js
+/public/fonts/
 ./.gitattributes
 .artifacts
 .github/workflows/.secrets
@@ -52,4 +53,4 @@ obj
 .github/skills/feature-gitversion
 .github/skills/feature-larasets
 .github/skills/feature-act
-/public/fonts/
+.phpmd.result-cache.php
