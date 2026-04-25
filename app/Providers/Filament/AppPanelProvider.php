@@ -9,6 +9,7 @@ use App\Filament\App\Pages\EditTeam;
 use App\Listeners\SwitchTeam;
 use App\Models\Team;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
+use BezhanSalleh\FilamentShield\Middleware\SyncShieldTenant;
 use Coolsam\Modules\ModulesPlugin;
 use Filament\Events\TenantSet;
 use Filament\Facades\Filament;
@@ -107,7 +108,7 @@ class AppPanelProvider extends PanelProvider
             $panel
                 ->tenant(Team::class, ownershipRelationship: 'team') // , slugAttribute: 'slug')
                 ->tenantMiddleware([
-                    \BezhanSalleh\FilamentShield\Middleware\SyncShieldTenant::class,
+                    SyncShieldTenant::class,
                 ], isPersistent: true)
                 ->tenantRegistration(CreateTeam::class)
                 ->tenantProfile(EditTeam::class)

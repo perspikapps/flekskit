@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 use Livewire\Component;
 
 /**
@@ -68,7 +69,7 @@ class TransferSuperAdminForm extends Component
         $this->dispatch('super-admin-transferred');
     }
 
-    public function render(): \Illuminate\View\View
+    public function render(): View
     {
         $users = User::where('id', '!=', Auth::id())->orderBy('name')->get();
 

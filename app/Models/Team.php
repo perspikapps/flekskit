@@ -21,7 +21,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $personal_team
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \App\Models\TFactory|null $use_factory
+ * @property-read TFactory|null $use_factory
  * @property-read User|null $owner
  * @property-read Collection<int, TeamInvitation> $teamInvitations
  * @property-read int|null $team_invitations_count

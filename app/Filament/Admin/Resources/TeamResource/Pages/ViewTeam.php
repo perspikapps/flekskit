@@ -28,7 +28,7 @@ class ViewTeam extends ViewRecord
     /**
      * Get the header actions for this page.
      *
-     * @return array<Actions\Action>
+     * @return array<Action>
      */
     protected function getHeaderActions(): array
     {

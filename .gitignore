@@ -51,3 +51,4 @@ obj
 .github/skills/feature-gitversion
 .github/skills/feature-larasets
 .github/skills/feature-act
+.phpmd.result-cache.php

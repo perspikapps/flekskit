@@ -3,7 +3,12 @@
 namespace Tests\Failing\Models;
 
 use App\Models\User;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasTenants;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 /**
@@ -121,7 +126,7 @@ class UserTest extends TestCase
         $email = 'test@example.com';
         User::factory()->create(['email' => $email]);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         User::factory()->create(['email' => $email]);
     }
 
@@ -134,7 +139,7 @@ class UserTest extends TestCase
         $user = User::factory()->create(['password' => bcrypt($password)]);
 
         $this->assertNotEquals($password, $user->password);
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check($password, $user->password));
+        $this->assertTrue(Hash::check($password, $user->password));
     }
 
     /**
@@ -196,8 +201,8 @@ class UserTest extends TestCase
     {
         $user = new User;
 
-        $this->assertInstanceOf(\Filament\Models\Contracts\FilamentUser::class, $user);
-        $this->assertInstanceOf(\Filament\Models\Contracts\HasTenants::class, $user);
-        $this->assertInstanceOf(\Illuminate\Contracts\Auth\MustVerifyEmail::class, $user);
+        $this->assertInstanceOf(FilamentUser::class, $user);
+        $this->assertInstanceOf(HasTenants::class, $user);
+        $this->assertInstanceOf(MustVerifyEmail::class, $user);
     }
 }

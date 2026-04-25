@@ -43,7 +43,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $two_factor_recovery_codes
  * @property string|null $two_factor_confirmed_at
  * @property-read Team|null $currentTeam
- * @property-read \App\Models\TFactory|null $use_factory
+ * @property-read TFactory|null $use_factory
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Team> $ownedTeams
