@@ -15,6 +15,7 @@ _ide_helper.php
 
 ## DotEnv
 .env*
+!.env.example
 !.env.project
 !.env.vault
 
