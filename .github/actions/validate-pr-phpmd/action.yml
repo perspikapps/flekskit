@@ -1,0 +1,41 @@
+# @format
+
+# @package perspikapps/validate-pr-phpmd
+
+name: Validate PR PHPMD
+description: Run PHPMD with reviewdog.
+author: Perspikapps
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  github-token:
+    description: GitHub token for reviewdog reporting.
+    required: true
+  reviewdog-version:
+    description: reviewdog version to install.
+    required: false
+    default: v0.20.3
+
+runs:
+  using: composite
+  steps:
+    - name: Set up PHP toolchain
+      uses: ./.github/actions/setup-php
+
+    - name: Ensure PHPMD is installed
+      shell: sh
+      run: |
+        [ -f vendor/bin/phpmd ] || composer require --dev phpmd/phpmd --no-interaction --no-progress --quiet
+
+    - name: Set up reviewdog
+      uses: reviewdog/action-setup@v1
+      with:
+        reviewdog_version: ${{ inputs.reviewdog-version }}
+
+    - name: Run PHPMD
+      shell: sh
+      env:
+        REVIEWDOG_GITHUB_API_TOKEN: ${{ inputs.github-token }}
+      run: sh "${{ github.action_path }}/run.sh"

@@ -1,7 +1,13 @@
 # @format
 
+# @package perspikapps/validate-pr-security-npm
+
 name: Validate PR Security NPM
 description: Run npm dependency security audit and report via reviewdog.
+author: Perspikapps
+branding:
+  icon: check-circle
+  color: blue
 
 inputs:
   github-token:

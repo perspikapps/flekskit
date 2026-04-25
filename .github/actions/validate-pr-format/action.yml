@@ -1,7 +1,13 @@
 # @format
 
+# @package perspikapps/validate-pr-format
+
 name: Validate PR Format
 description: Validate and optionally normalize pull request title format.
+author: Perspikapps
+branding:
+  icon: check-circle
+  color: blue
 
 inputs:
   github-token:
@@ -17,11 +23,11 @@ runs:
         node-version: '24'
 
     - name: Validate PR title
-      shell: bash
+      shell: sh
       env:
         GH_TOKEN: ${{ inputs.github-token }}
         PR_TITLE: ${{ github.event.pull_request.title }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         REPO: ${{ github.repository }}
         HEAD_REPO_FULL_NAME: ${{ github.event.pull_request.head.repo.full_name }}
-      run: bash "${{ github.action_path }}/validate.sh"
+      run: sh "${{ github.action_path }}/validate.sh"

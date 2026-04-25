@@ -1,7 +1,13 @@
 # @format
 
+# @package perspikapps/validate-pr-security-composer
+
 name: Validate PR Security Composer
 description: Run Composer dependency security audit and report via reviewdog.
+author: Perspikapps
+branding:
+  icon: check-circle
+  color: blue
 
 inputs:
   github-token:
@@ -11,23 +17,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Set up PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: '8.3'
-
-    - name: Cache Composer packages
-      uses: actions/cache@v3
-      with:
-        path: ~/.composer/cache
-        key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-composer-
-
-    - name: Install Composer dependencies
-      uses: ramsey/composer-install@v3
-      with:
-        composer-options: '--no-progress --prefer-dist --no-suggest'
+    - name: Set up PHP toolchain
+      uses: ./.github/actions/setup-php
 
     - name: Set up reviewdog
       uses: reviewdog/action-setup@v1

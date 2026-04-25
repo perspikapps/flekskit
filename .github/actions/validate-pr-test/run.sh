@@ -2,6 +2,15 @@
 
 set -euo pipefail
 
+if [ -n "${GITHUB_WORKSPACE:-}" ]; then
+  cd "${GITHUB_WORKSPACE}" || exit 1
+  git config --global --add safe.directory "${GITHUB_WORKSPACE}" || exit 1
+fi
+
+if [ -z "${REVIEWDOG_GITHUB_API_TOKEN:-}" ]; then
+  export REVIEWDOG_GITHUB_API_TOKEN="${GITHUB_TOKEN}"
+fi
+
 cp .env.example .env || cp .env.testing .env || echo "No environment file template found"
 
 if [[ -f "artisan" ]]; then

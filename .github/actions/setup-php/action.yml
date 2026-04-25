@@ -1,0 +1,50 @@
+# @format
+
+# @package perspikapps/setup-php
+
+name: Setup php
+description: Shared PHP and Composer setup for PR validation actions.
+author: Perspikapps
+branding:
+  icon: check-circle
+  color: blue
+
+runs:
+  using: composite
+  steps:
+    - name: Extract PHP version from composer.json
+      id: php-version
+      shell: sh
+      run: |
+        version=$(jq -r '.require.php // empty' composer.json | sed 's/[^0-9.]//g' | cut -d. -f1,2)
+        echo "version=${version:-8.3}" >> "$GITHUB_OUTPUT"
+
+    - name: Extract php extensions from composer.json
+      id: php-extensions
+      shell: sh
+      run: |
+        extensions=$(jq -r '.require | to_entries[] | select(.key | startsWith("ext-")) | .key[4:]' composer.json | paste -sd "," -)
+        echo "extensions=${extensions}" >> "$GITHUB_OUTPUT"
+
+    - name: Set up PHP
+      uses: shivammathur/setup-php@v2
+      id: php-setup
+      with:
+        php-version: ${{ steps.php-version.outputs.version }}
+        extensions: ${{ steps.php-extensions.outputs.extensions }}
+        coverage: xdebug
+
+    - name: Cache Composer packages
+      uses: actions/cache@v3
+      id: composer-cache
+      with:
+        path: ~/.composer/cache
+        key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-composer-
+
+    - name: Install Composer dependencies
+      uses: ramsey/composer-install@v3
+      id: composer-install
+      with:
+        composer-options: '--no-progress --prefer-dist --no-suggest'

@@ -50,8 +50,23 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Validate PHP code
-        uses: ./.github/actions/validate-pr-php-lint
+      - name: Validate composer
+        uses: ./.github/actions/validate-pr-composer-validate
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Pint
+        uses: ./.github/actions/validate-pr-pint
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run PHPStan
+        uses: ./.github/actions/validate-pr-phpstan
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run PHPMD
+        uses: ./.github/actions/validate-pr-phpmd
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 

@@ -1,35 +1,19 @@
 # @format
 
+# @package perspikapps/validate-pr-test
+
 name: Validate PR Test Suite
 description: Run pull request test suite for a PHP matrix version.
-
-inputs:
-  php-version:
-    description: PHP version to run tests with.
-    required: true
+author: Perspikapps
+branding:
+  icon: check-circle
+  color: blue
 
 runs:
   using: composite
   steps:
-    - name: Set up PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: ${{ inputs.php-version }}
-        extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, mysql, pgsql
-        coverage: xdebug
-
-    - name: Cache Composer packages
-      uses: actions/cache@v3
-      with:
-        path: ~/.composer/cache
-        key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-composer-
-
-    - name: Install Composer dependencies
-      uses: ramsey/composer-install@v3
-      with:
-        composer-options: '--no-progress --prefer-dist --no-suggest'
+    - name: Set up PHP toolchain
+      uses: ./.github/actions/setup-php
 
     - name: Run test suite
       shell: bash

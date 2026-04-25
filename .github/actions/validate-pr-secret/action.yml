@@ -1,7 +1,13 @@
 # @format
 
+# @package perspikapps/validate-pr-secret
+
 name: Validate PR Secrets
 description: Scan pull request changes for secrets.
+author: Perspikapps
+branding:
+  icon: check-circle
+  color: blue
 
 inputs:
   github-token:

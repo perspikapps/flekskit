@@ -2,12 +2,13 @@
 
 set -e
 
-# shellcheck source=reviewdog-env.sh
-. "$(dirname "$0")/reviewdog-env.sh"
+if [ -n "${GITHUB_WORKSPACE:-}" ]; then
+  cd "${GITHUB_WORKSPACE}" || exit 1
+  git config --global --add safe.directory "${GITHUB_WORKSPACE}" || exit 1
+fi
 
-if ! command -v phpmd >/dev/null 2>&1 && [ ! -f vendor/bin/phpmd ]; then
-  echo "phpmd could not be found. Skipping."
-  exit 0
+if [ -z "${REVIEWDOG_GITHUB_API_TOKEN:-}" ]; then
+  export REVIEWDOG_GITHUB_API_TOKEN="${GITHUB_TOKEN}"
 fi
 
 bin="vendor/bin/phpmd"
