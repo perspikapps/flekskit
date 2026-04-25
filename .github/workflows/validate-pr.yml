@@ -1,0 +1,140 @@
+# @format
+
+name: Validate Pull Request
+
+on:
+  pull_request:
+    types:
+      - review_requested
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+env:
+  COMPOSER_CACHE_DIR: ~/.composer/cache
+  NODE_ENV: test
+
+jobs:
+  validate-pr-format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate PR title
+        uses: ./.github/actions/validate-pr-format
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  validate-pr-secret:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate PR secrets
+        uses: ./.github/actions/validate-pr-secret
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          gitleaks-license: ${{ secrets.GITLEAKS_LICENSE }}
+
+  validate-pr-php-code:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP toolchain
+        id: setup-php
+        uses: ./.github/actions/setup-php
+
+      - name: Validate composer
+        uses: ./.github/actions/validate-pr-composer-validate
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Pint
+        uses: ./.github/actions/validate-pr-pint
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run PHPStan
+        uses: ./.github/actions/validate-pr-phpstan
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run PHPMD
+        uses: ./.github/actions/validate-pr-phpmd
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          priority: min
+
+  test-suite:
+    runs-on: ubuntu-latest
+    needs:
+      - validate-pr-format
+      - validate-pr-secret
+      - validate-pr-php-code
+    if: always() && needs.validate-pr-format.result == 'success' && needs.validate-pr-secret.result == 'success'
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: yes
+          MYSQL_DATABASE: testing
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: testing
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Pest/PHPUnit tests
+        id: tests
+        uses: ./.github/actions/validate-pr-test
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./coverage.xml
+          flags: unittests
+          name: codecov-umbrella
+          fail_ci_if_error: false
+
+  security-audit-composer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run composer security audit
+        uses: ./.github/actions/validate-pr-security-composer
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  security-audit-npm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run npm security audit
+        uses: ./.github/actions/validate-pr-security-npm
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
