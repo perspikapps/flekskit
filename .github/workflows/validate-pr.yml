@@ -73,6 +73,7 @@ jobs:
         uses: ./.github/actions/validate-pr-phpmd
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          priority: min
 
   test-suite:
     runs-on: ubuntu-latest

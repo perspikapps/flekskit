@@ -17,6 +17,7 @@ echo "Running PHPStan analysis on: $1"
   reviewdog \
     -f=checkstyle \
     -name="phpstan" \
-    -reporter=${REVIEWDOG_REPORTER:-github-pr-review}\
-    -filter-mode=nofilter \
+    -reporter=${REVIEWDOG_REPORTER:-github-pr-review} \
+    -filter-mode=diff_context \
     -fail-level=none
+

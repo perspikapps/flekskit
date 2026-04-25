@@ -22,9 +22,13 @@ inputs:
     required: false
     default: app
   ruleset:
-    description: PHPMD ruleset to use, comma-separated. Defaults to `cleancode,controversial,naming,unusedcode`
+    description: PHPMD ruleset to use, comma-separated. Defaults to `cleancode,codesize,controversial,design,naming,unusedcode`
     required: false
-    default: cleancode,controversial,naming,unusedcode
+    default: cleancode,codesize,controversial,design,naming,unusedcode
+  priority:
+    description: Priority of issues to report (min/max). Defaults to max.
+    required: false
+    default: max
 
 runs:
   using: composite
@@ -51,4 +55,4 @@ runs:
       shell: sh
       env:
         REVIEWDOG_GITHUB_API_TOKEN: ${{ inputs.github-token }}
-      run: sh -c "${{ github.action_path }}/run.sh ${{inputs.paths}} ${{inputs.ruleset}}"
+      run: sh -c "${{ github.action_path }}/run.sh ${{inputs.paths}} ${{inputs.ruleset}} ${{inputs.priority}}"
