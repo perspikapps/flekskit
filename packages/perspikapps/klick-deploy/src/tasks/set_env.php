@@ -98,34 +98,14 @@ function resolveHostSecrets(array $definitions, ?callable $resolver = null): arr
                 $resolvedValue = $resolver($source);
 
                 if ($resolvedValue === false) {
-                    throw new RuntimeException("Missing environment variable [{$source}] for host secret [{$secretKey}].");
+                    warning("Missing environment variable [{$source}] for host secret [{$secretKey}].");
+
+                    continue;
                 }
 
                 $resolved[$secretKey] = ['value' => $resolvedValue, 'encrypted' => false, 'source' => $source];
 
                 continue;
-            }
-
-            if (preg_match('/^%env\(([^)]+)\)%$/', $trimmedValue, $matches) === 1) {
-                $source = trim($matches[1]);
-
-                if ($source === '') {
-                    throw new RuntimeException("Invalid %env() reference for host secret [{$secretKey}].");
-                }
-
-                $resolvedValue = $resolver($source);
-
-                if ($resolvedValue === false) {
-                    throw new RuntimeException("Missing environment variable [{$source}] for host secret [{$secretKey}].");
-                }
-
-                $resolved[$secretKey] = ['value' => $resolvedValue, 'encrypted' => false, 'source' => $source];
-
-                continue;
-            }
-
-            if (str_starts_with($trimmedValue, '%env(')) {
-                throw new RuntimeException("Invalid %env() reference for host secret [{$secretKey}].");
             }
 
             if (str_starts_with($trimmedValue, '%')) {
