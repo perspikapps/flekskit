@@ -33,6 +33,8 @@ class ShieldSeeder extends Seeder
                 $role = $roleModel::firstOrCreate([
                     'name' => $rolePlusPermission['name'],
                     'guard_name' => $rolePlusPermission['guard_name'],
+                ], [
+                    'description' => static::formatRoleDescription($rolePlusPermission['name']),
                 ]);
 
                 if (! blank($rolePlusPermission['permissions'])) {
@@ -47,6 +49,11 @@ class ShieldSeeder extends Seeder
                 }
             }
         }
+    }
+
+    protected static function formatRoleDescription(string $roleName): string
+    {
+        return ucwords(str_replace(['-', '_'], ' ', $roleName));
     }
 
     public static function makeDirectPermissions(string $directPermissions): void
