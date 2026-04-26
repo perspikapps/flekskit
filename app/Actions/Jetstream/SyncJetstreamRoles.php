@@ -45,12 +45,16 @@ class SyncJetstreamRoles
         $tenantClassName = class_basename($tenantModel);
 
         // Get all roles ending with the tenant class name (e.g., 'Team')
-        $spatieRoles->filter(function ($role) use ($tenantClassName) {
-            return str_starts_with($role, $tenantClassName);
-        })->each(function ($role) {
-            // Ensure the role name ends with the tenant class name
-            $this->convertSpatieToJetstreamRole($role);
-        });
+        $spatieRoles->filter(
+            function ($role) use ($tenantClassName) {
+                return str_starts_with($role, $tenantClassName);
+            }
+        )->each(
+            function ($role) {
+                // Ensure the role name ends with the tenant class name
+                $this->convertSpatieToJetstreamRole($role);
+            }
+        );
     }
 
     /**

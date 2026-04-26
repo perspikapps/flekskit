@@ -6,6 +6,7 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Task Factory
@@ -16,14 +17,14 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  *
  * @description Factory for creating Task model instances with realistic test data
  *
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Task>
+ * @extends Factory<Task>
  */
 class TaskFactory extends Factory
 {
     /**
      * The name of the factory's corresponding model.
      *
-     * @var class-string<\Illuminate\Database\Eloquent\Model>
+     * @var class-string<Model>
      */
     protected $model = Task::class;
 
@@ -88,7 +89,7 @@ class TaskFactory extends Factory
     /**
      * Create a task for a specific team.
      *
-     * @param  int|\App\Models\Team  $team
+     * @param  int|Team  $team
      */
     public function forTeam($team): static
     {
@@ -102,7 +103,7 @@ class TaskFactory extends Factory
     /**
      * Create a task for a specific user.
      *
-     * @param  int|\App\Models\User  $user
+     * @param  int|User  $user
      */
     public function forUser($user): static
     {

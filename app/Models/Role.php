@@ -43,7 +43,9 @@ use Spatie\Permission\Models\Role as SpatieRole;
 class Role extends SpatieRole
 {
     //
-    /** @return BelongsTo<Team, self> */
+    /**
+     * @return BelongsTo<Team, self>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Jetstream::teamModel());

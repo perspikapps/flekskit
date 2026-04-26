@@ -28,7 +28,7 @@ class ViewTeam extends ViewRecord
     /**
      * Get the header actions for this page.
      *
-     * @return array<Actions\Action>
+     * @return array<Action>
      */
     protected function getHeaderActions(): array
     {
@@ -44,12 +44,14 @@ class ViewTeam extends ViewRecord
                 ->modalHeading(fn () => "Members of {$this->getRecord()->name}")
                 ->modalDescription('Team members and their roles')
                 ->modalContent(fn () => view('filament.admin.teams.members-modal', ['team' => $this->getRecord()]))
-                ->modalFooterActions([
-                    Action::make('close')
-                        ->label('Close')
-                        ->color('gray')
-                        ->close(),
-                ]),
+                ->modalFooterActions(
+                    [
+                        Action::make('close')
+                            ->label('Close')
+                            ->color('gray')
+                            ->close(),
+                    ]
+                ),
 
             DeleteAction::make()
                 ->label('Delete Team')

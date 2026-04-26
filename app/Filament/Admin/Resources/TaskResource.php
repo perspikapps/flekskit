@@ -61,111 +61,127 @@ class TaskResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
-            ->components([
-                TextInput::make('name')
-                    ->label('Task Name')
-                    ->required()
-                    ->maxLength(255)
-                    ->columnSpan(2),
+            ->components(
+                [
+                    TextInput::make('name')
+                        ->label('Task Name')
+                        ->required()
+                        ->maxLength(255)
+                        ->columnSpan(2),
 
-                Textarea::make('description')
-                    ->label('Description')
-                    ->columnSpan(2)
-                    ->rows(3),
+                    Textarea::make('description')
+                        ->label('Description')
+                        ->columnSpan(2)
+                        ->rows(3),
 
-                Select::make('user_id')
-                    ->label('Assigned To')
-                    ->relationship('user', 'name')
-                    ->searchable()
-                    ->preload()
-                    ->nullable(),
+                    Select::make('user_id')
+                        ->label('Assigned To')
+                        ->relationship('user', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->nullable(),
 
-                Select::make('team_id')
-                    ->label('Team')
-                    ->relationship('team', 'name')
-                    ->searchable()
-                    ->preload()
-                    ->nullable(),
-            ])
+                    Select::make('team_id')
+                        ->label('Team')
+                        ->relationship('team', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->nullable(),
+                ]
+            )
             ->columns(2);
     }
 
     public static function table(Table $table): Table
     {
         return $table
-            ->columns([
-                TextColumn::make('id')
-                    ->label('ID')
-                    ->sortable()
-                    ->searchable(),
+            ->columns(
+                [
+                    TextColumn::make('id')
+                        ->label('ID')
+                        ->sortable()
+                        ->searchable(),
 
-                TextColumn::make('name')
-                    ->label('Task Name')
-                    ->searchable()
-                    ->sortable()
-                    ->limit(50)
-                    ->tooltip(function (TextColumn $column): ?string {
-                        $state = $column->getState();
+                    TextColumn::make('name')
+                        ->label('Task Name')
+                        ->searchable()
+                        ->sortable()
+                        ->limit(50)
+                        ->tooltip(
+                            function (TextColumn $column): ?string {
+                                $state = $column->getState();
 
-                        return strlen($state) > 50 ? $state : null;
-                    }),
+                                return strlen($state) > 50 ? $state : null;
+                            }
+                        ),
 
-                TextColumn::make('description')
-                    ->label('Description')
-                    ->limit(100)
-                    ->tooltip(function (TextColumn $column): ?string {
-                        $state = $column->getState();
+                    TextColumn::make('description')
+                        ->label('Description')
+                        ->limit(100)
+                        ->tooltip(
+                            function (TextColumn $column): ?string {
+                                $state = $column->getState();
 
-                        return strlen($state) > 100 ? $state : null;
-                    })
-                    ->placeholder('No description'),
+                                return strlen($state) > 100 ? $state : null;
+                            }
+                        )
+                        ->placeholder('No description'),
 
-                TextColumn::make('user.name')
-                    ->label('Assigned To')
-                    ->searchable()
-                    ->sortable()
-                    ->placeholder('Unassigned'),
+                    TextColumn::make('user.name')
+                        ->label('Assigned To')
+                        ->searchable()
+                        ->sortable()
+                        ->placeholder('Unassigned'),
 
-                TextColumn::make('team.name')
-                    ->label('Team')
-                    ->searchable()
-                    ->sortable()
-                    ->placeholder('No team'),
+                    TextColumn::make('team.name')
+                        ->label('Team')
+                        ->searchable()
+                        ->sortable()
+                        ->placeholder('No team'),
 
-                TextColumn::make('created_at')
-                    ->label('Created')
-                    ->dateTime()
-                    ->sortable(),
+                    TextColumn::make('created_at')
+                        ->label('Created')
+                        ->dateTime()
+                        ->sortable(),
 
-                TextColumn::make('updated_at')
-                    ->label('Updated')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-            ])
-            ->filters([
-                SelectFilter::make('user_id')
-                    ->label('Assigned To')
-                    ->relationship('user', 'name')
-                    ->searchable()
-                    ->preload(),
+                    TextColumn::make('updated_at')
+                        ->label('Updated')
+                        ->dateTime()
+                        ->sortable()
+                        ->toggleable(isToggledHiddenByDefault: true),
+                ]
+            )
+            ->filters(
+                [
+                    SelectFilter::make('user_id')
+                        ->label('Assigned To')
+                        ->relationship('user', 'name')
+                        ->searchable()
+                        ->preload(),
 
-                SelectFilter::make('team_id')
-                    ->label('Team')
-                    ->relationship('team', 'name')
-                    ->searchable()
-                    ->preload(),
-            ])
-            ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
-                DeleteAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
-            ])
+                    SelectFilter::make('team_id')
+                        ->label('Team')
+                        ->relationship('team', 'name')
+                        ->searchable()
+                        ->preload(),
+                ]
+            )
+            ->recordActions(
+                [
+                    ViewAction::make(),
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ]
+            )
+            ->toolbarActions(
+                [
+                    BulkActionGroup::make(
+                        [
+                            DeleteBulkAction::make(),
+                        ]
+                    ),
+                ]
+            )
             ->defaultSort('created_at', 'desc');
     }
 

@@ -4,6 +4,7 @@ namespace Tests\Failing\Modules\Skedulr\Models;
 
 use App\Models\Task as BaseTask;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Skedulr\Models\Task;
 use Tests\TestCase;
@@ -237,8 +238,8 @@ class TaskTest extends TestCase
             'progress_percentage' => 50,
         ]);
 
-        $this->assertInstanceOf(\Carbon\Carbon::class, $task->start_date);
-        $this->assertInstanceOf(\Carbon\Carbon::class, $task->end_date);
+        $this->assertInstanceOf(Carbon::class, $task->start_date);
+        $this->assertInstanceOf(Carbon::class, $task->end_date);
         $this->assertIsArray($task->tags);
         $this->assertEquals(['important', 'urgent'], $task->tags);
         $this->assertIsInt($task->progress_percentage);

@@ -1,5 +1,7 @@
 <?php
 
+use Nwidart\Modules\Facades\Module;
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -15,7 +17,7 @@ return [
     'name' => env('APP_NAME') ?: (function () {
         // Use the Module macro if APP_NAME is not set
         if (class_exists('Nwidart\\Modules\\Facades\\Module') && method_exists('Nwidart\\Modules\\Facades\\Module', 'getHighestPriorityModule')) {
-            $module = Nwidart\Modules\Facades\Module::getHighestPriorityModule();
+            $module = Module::getHighestPriorityModule();
             if ($module) {
                 return ucfirst($module);
             }

@@ -12,9 +12,11 @@ class TeamsTasksWidget extends BaseWidget
 
     protected function getStats(): array
     {
-        $teamsWithRecentTasks = Team::whereHas('tasks', function ($q) {
-            $q->where('created_at', '>=', now()->subDays(7));
-        })->count();
+        $teamsWithRecentTasks = Team::whereHas(
+            'tasks', function ($q) {
+                $q->where('created_at', '>=', now()->subDays(7));
+            }
+        )->count();
 
         $teamsWithActiveTasks = Team::whereHas('tasks')->count();
 

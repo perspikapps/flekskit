@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -15,6 +16,16 @@ class InviteTeamMemberTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function createSuperAdminUser(): User
+    {
+        $superAdminRole = Role::firstOrCreate(['name' => config('filament-shield.super_admin.name', 'super-admin'), 'guard_name' => 'web']);
+        $user = User::factory()->withPersonalTeam()->create();
+        setPermissionsTeamId($user->currentTeam->id);
+        $user->assignRole($superAdminRole);
+
+        return $user;
+    }
+
     public function test_team_members_can_be_invited_to_team(): void
     {
         if (! Features::sendsTeamInvitations()) {
@@ -23,7 +34,7 @@ class InviteTeamMemberTest extends TestCase
 
         Mail::fake();
 
-        $this->actingAs($user = User::factory()->withPersonalTeam()->create());
+        $this->actingAs($user = $this->createSuperAdminUser());
 
         Livewire::test(TeamMemberManager::class, ['team' => $user->currentTeam])
             ->set('addTeamMemberForm', [
@@ -44,7 +55,7 @@ class InviteTeamMemberTest extends TestCase
 
         Mail::fake();
 
-        $this->actingAs($user = User::factory()->withPersonalTeam()->create());
+        $this->actingAs($user = $this->createSuperAdminUser());
 
         // Add the team member...
         $component = Livewire::test(TeamMemberManager::class, ['team' => $user->currentTeam])
