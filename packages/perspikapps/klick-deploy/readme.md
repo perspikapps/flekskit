@@ -54,7 +54,27 @@ config:
         - storage/logs
     log_files:
         - storage/logs/*.log
+
+hosts:
+    example.com:
+        hostname: ssh.example.com
+        labels:
+            env: production
+        secrets:
+            APP_KEY: ENCRYPTED_APP_KEY
+            DB_PASSWORD: ENCRYPTED_DB_PASSWORD
+            MAIL_PASSWORD:
 ```
+
+Host entries may define a `secrets` map. Each key is the environment variable name that should be written to the remote `.env` file.
+
+Supported value formats are:
+
+- `APP_KEY: %APP_KEY%` uses the current process environment variable `APP_KEY` without decryption.
+- `APP_KEY: ENCRYPTED_APP_KEY` decrypts the inline value remotely with the `decrypt` helper.
+- `APP_KEY: { secret: ENCRYPTED_APP_KEY, env: APP_KEY }` uses explicit encrypted value with optional env fallback when `secret` is empty.
+
+This keeps secret values out of the repository while still letting each host declare exactly which secrets it needs.
 
 ### .hostname
 
