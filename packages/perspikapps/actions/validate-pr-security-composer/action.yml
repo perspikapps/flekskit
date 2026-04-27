@@ -1,6 +1,6 @@
 # @format
 
-# @package perspikapps/validate-pr-security-composer
+# @package tomgrv/actions/validate-pr-security-composer
 
 name: Validate PR Security Composer
 description: Run Composer dependency security audit and report via reviewdog.
@@ -20,7 +20,7 @@ runs:
     - name: Set up PHP toolchain
       id: setup-php
       if: steps.setup-php.outputs.php-version == ''
-      uses: ./.github/actions/setup-php
+      uses: ./packages/perspikapps/actions/setup-php
 
     - name: Set up reviewdog
       uses: reviewdog/action-setup@v1

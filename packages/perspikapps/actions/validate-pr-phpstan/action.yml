@@ -1,6 +1,6 @@
 # @format
 
-# @package perspikapps/validate-pr-phpstan
+# @package tomgrv/actions/validate-pr-phpstan
 
 name: Validate PR PHPStan
 description: Run PHPStan with reviewdog.

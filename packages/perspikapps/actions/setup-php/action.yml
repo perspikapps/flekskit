@@ -1,6 +1,6 @@
 # @format
 
-# @package perspikapps/setup-php
+# @package tomgrv/actions/setup-php
 
 name: Setup php
 description: Shared PHP and Composer setup for PR validation actions.

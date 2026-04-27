@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
 
       - name: Validate PR title
-        uses: ./.github/actions/validate-pr-format
+        uses: ./packages/perspikapps/actions/validate-pr-format
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -39,7 +39,7 @@ jobs:
           fetch-depth: 0
 
       - name: Validate PR secrets
-        uses: ./.github/actions/validate-pr-secret
+        uses: ./packages/perspikapps/actions/validate-pr-secret
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           gitleaks-license: ${{ secrets.GITLEAKS_LICENSE }}
@@ -52,27 +52,27 @@ jobs:
 
       - name: Set up PHP toolchain
         id: setup-php
-        uses: ./.github/actions/setup-php
+        uses: ./packages/perspikapps/actions/setup-php
 
       - name: Validate composer
-        uses: ./.github/actions/validate-pr-composer-validate
+        uses: ./packages/perspikapps/actions/validate-pr-composer-validate
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run Pint
-        uses: ./.github/actions/validate-pr-pint
+        uses: ./packages/perspikapps/actions/validate-pr-pint
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           paths: app,config,database,resources,routes,tests,modules,packages
 
       - name: Run PHPStan
-        uses: ./.github/actions/validate-pr-phpstan
+        uses: ./packages/perspikapps/actions/validate-pr-phpstan
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           paths: app,config,database,resources,routes,tests,modules,packages
 
       - name: Run PHPMD
-        uses: ./.github/actions/validate-pr-phpmd
+        uses: ./packages/perspikapps/actions/validate-pr-phpmd
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           paths: app,config,database,resources,routes,tests,modules,packages
@@ -110,7 +110,7 @@ jobs:
 
       - name: Run Pest/PHPUnit tests
         id: tests
-        uses: ./.github/actions/validate-pr-test
+        uses: ./packages/perspikapps/actions/validate-pr-test
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v3
@@ -127,7 +127,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run composer security audit
-        uses: ./.github/actions/validate-pr-security-composer
+        uses: ./packages/perspikapps/actions/validate-pr-security-composer
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -138,6 +138,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run npm security audit
-        uses: ./.github/actions/validate-pr-security-npm
+        uses: ./packages/perspikapps/actions/validate-pr-security-npm
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}

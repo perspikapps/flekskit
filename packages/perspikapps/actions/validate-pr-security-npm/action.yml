@@ -1,6 +1,6 @@
 # @format
 
-# @package perspikapps/validate-pr-security-npm
+# @package tomgrv/actions/validate-pr-security-npm
 
 name: Validate PR Security NPM
 description: Run npm dependency security audit and report via reviewdog.

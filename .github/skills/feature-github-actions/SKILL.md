@@ -35,14 +35,14 @@ Use this feature when creating or editing GitHub Actions for this repository, es
 - Add `README.md` for every action folder.
 - Add `LICENCE` for standalone reusable actions where this repo expects one.
 - In `action.yml`, line 1 must be `# @format`.
-- In `action.yml`, include `# @package perspikapps/<action-name>` near the top.
+- In `action.yml`, include `# @package tomgrv/actions/<action-name>` near the top.
 - In `action.yml`, include a `author` and a `branding` block.
 - README usage examples should use the action package name from `@package` in the `uses:` line.
 - Prefer `shell: sh` and `#!/usr/bin/sh` unless a Bash-only feature is required.
 
 ## PHP Action Conventions
 
-- Reuse `./.github/actions/setup-php` for shared PHP setup.
+- Reuse `./packages/perspikapps/actions/setup-php` for shared PHP setup.
 - Shared PHP setup should extract the PHP version from `composer.json`.
 - Prefer Composer cache + `ramsey/composer-install@v3` for dependency installation.
 - For reviewdog setup, expose `reviewdog-version` as an input with a default.

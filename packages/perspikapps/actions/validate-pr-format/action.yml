@@ -1,6 +1,6 @@
 # @format
 
-# @package perspikapps/validate-pr-format
+# @package tomgrv/actions/validate-pr-format
 
 name: Validate PR Format
 description: Validate and optionally normalize pull request title format.

@@ -1,9 +1,9 @@
 # @format
 
-# @package perspikapps/validate-pr-pint
+# @package tomgrv/actions/validate-pr-composer-validate
 
-name: Validate PR Pint
-description: Run Laravel Pint with reviewdog.
+name: Validate PR Composer Validate
+description: Run composer validate with reviewdog.
 author: Perspikapps
 branding:
   icon: check-circle
@@ -17,26 +17,17 @@ inputs:
     description: reviewdog version to install.
     required: false
     default: v0.20.3
-  paths:
-    description: Comma-separated list of paths to analyze with Pint.
-    required: false
-    default: app
 
 runs:
   using: composite
   steps:
-    - name: Ensure Pint is installed
-      shell: sh
-      run: |
-        [ -f vendor/bin/pint ] || composer require --dev laravel/pint --no-interaction --no-progress --quiet
-
     - name: Set up reviewdog
       uses: reviewdog/action-setup@v1
       with:
         reviewdog_version: ${{ inputs.reviewdog-version }}
 
-    - name: Run Pint
+    - name: Run composer validate
       shell: sh
       env:
         REVIEWDOG_GITHUB_API_TOKEN: ${{ inputs.github-token }}
-      run: sh -c "${{ github.action_path }}/run.sh ${{inputs.paths}}"
+      run: sh "${{ github.action_path }}/run.sh"

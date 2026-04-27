@@ -13,7 +13,8 @@
     "containerEnv": {
         "APP_PORT": "8000",
         "DOPPLER_CONFIG": "devpmt_personal",
-        "DOPPLER_PROJECT": "flekskit"
+        "DOPPLER_PROJECT": "flekskit",
+        "XDEBUG_MODE": "off"
     },
     "remoteEnv": {
         "DOPPLER_TOKEN": "${localEnv:DOPPLER_PERSONAL_TOKEN}",

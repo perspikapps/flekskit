@@ -1,6 +1,6 @@
 # @format
 
-# @package perspikapps/validate-pr-secret
+# @package tomgrv/actions/validate-pr-secret
 
 name: Validate PR Secrets
 description: Scan pull request changes for secrets.

@@ -1,6 +1,6 @@
 # @format
 
-# @package perspikapps/validate-pr-phpmd
+# @package tomgrv/actions/validate-pr-phpmd
 
 name: Validate PR PHPMD
 description: Run PHPMD with reviewdog.
