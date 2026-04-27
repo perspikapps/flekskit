@@ -1,30 +1,103 @@
 #!/bin/sh
-# Discover packages via `composer show` and emit a JSON array suitable
-# for use as a GitHub Actions matrix value.
+# Discover packages via Composer and npm workspaces, then emit a JSON array
+# suitable for use as a GitHub Actions matrix value.
 #
-# Requires: composer (installed), jq
+# Requires: jq
 #
 # Output format:
-#   [{"org":"…","name":"…","path":"…","source":"…"}, …]
+#   [{"org":"…","name":"…","path":"…","repository":"…"}, …]
 #
 # Writes to $GITHUB_OUTPUT when that variable is set; always prints to stdout.
 
 set -eu
 
-packages=$(composer show --direct --path --format=json \
-    | jq -c --arg pwd "$(pwd)/packages" \
-        '[.installed[]
-          | select((.path | startswith($pwd)) and (.source != null))
-          | {
-              org:    (.name | split("/") | .[0]),
-              name:   (.name | split("/") | .[1]),
-              path:   .path,
-              source: .source
-            }
-        ]')
+composer_packages='[]'
+node_packages='[]'
 
-printf 'Selected packages: %s\n' "$packages"
+if command -v composer >/dev/null 2>&1; then
+    composer_packages=$(composer show --direct --path --format=json \
+        | jq -c --arg pwd "$(pwd)/packages" \
+            '[.installed[]
+              | select((.path | startswith($pwd)) and (.source != null))
+              | . as $package
+              | ($package.source) as $source
+              | {
+                  org:        ($package.name | split("/") | .[0]),
+                  name:       ($package.name | split("/") | .[1]),
+                  path:       $package.path,
+                  repository: (
+                      if ($source | type) == "object" then
+                          ($source.url // $source.reference // "")
+                      elif ($source | type) == "string" then
+                          $source
+                      else
+                          ""
+                      end
+                  )
+                }
+              | select(.repository != "")
+            ]')
+fi
+
+if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
+    node_packages=$(npm query .workspace --json \
+        | jq -r '.[] | select(.name != null and .path != null and .private != true) | [.name, .path] | @tsv' \
+        | while IFS="$(printf '\t')" read -r package_name package_path; do
+            repository=''
+
+            if [ -f "$package_path/package.json" ]; then
+                repository=$(jq -r '
+                    .repository // empty
+                    | if type == "string" then
+                        .
+                      elif type == "object" then
+                        (.url // "")
+                      else
+                        ""
+                      end
+                ' "$package_path/package.json")
+            fi
+
+            if [ -z "$repository" ]; then
+                continue
+            fi
+
+            normalized_name=${package_name#@}
+            org=${normalized_name%%/*}
+
+            if [ "$org" = "$normalized_name" ]; then
+                name=$org
+            else
+                name=${normalized_name#*/}
+            fi
+
+            jq -cn \
+                --arg org "$org" \
+                --arg name "$name" \
+                --arg path "$package_path" \
+                --arg repository "$repository" \
+                '{org: $org, name: $name, path: $path, repository: $repository}'
+        done \
+        | jq -cs '.')
+fi
+
+packages=$(jq -cn \
+    --argjson composer "$composer_packages" \
+    --argjson node "$node_packages" '
+        def normalize_repository:
+            .
+            | sub("^git@github\\.com:"; "https://github.com/")
+            | sub("^ssh://git@github\\.com/"; "https://github.com/")
+            | sub("\\.git$"; "")
+            | sub("/$"; "");
+
+        ($composer + $node)
+        | map(.repository |= normalize_repository)
+        | unique_by(.repository)
+    ')
 
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
     printf 'packages=%s\n' "$packages" >> "$GITHUB_OUTPUT"
+else
+    echo "$packages"
 fi
