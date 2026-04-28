@@ -5476,7 +5476,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-pages",
-                "reference": "2c131c4035d119200fd0806f071c07feacf90ead"
+                "reference": "aa980f47a8d4dfb1ab8bbad7cf95b547399b65e9"
             },
             "require": {
                 "filament/filament": "^4.0",
@@ -5603,10 +5603,6 @@
                 "laravel",
                 "perspikapps"
             ],
-            "support": {
-                "issues": "https://github.com/perspikapps/klick-pages/issues",
-                "source": "https://github.com/perspikapps/klick-pages"
-            },
             "abandoned": true,
             "transport-options": {
                 "relative": true
@@ -5618,7 +5614,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-ui",
-                "reference": "8d217e5efeab69e3ddd715217d1739b8588a1616"
+                "reference": "f430a68f577c89f704320197b08d52d9834eec0f"
             },
             "require": {
                 "blade-ui-kit/blade-heroicons": "^2.0",
@@ -5754,10 +5750,6 @@
                 "UI",
                 "Volt"
             ],
-            "support": {
-                "issues": "https://github.com/perspikapps/klick-ui/issues",
-                "source": "https://github.com/perspikapps/klick-ui"
-            },
             "abandoned": true,
             "transport-options": {
                 "relative": true
@@ -5913,7 +5905,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/laravel-github-app",
-                "reference": "763b877e11233d00f5278972f90430756ce6d698"
+                "reference": "eb054e768055691901c6f88326489014b93c56e4"
             },
             "require": {
                 "illuminate/broadcasting": "^10.0|^11.0|^12.0",
@@ -5960,6 +5952,11 @@
                 }
             ],
             "description": "A Laravel package for GitHub App registration and management",
+            "homepage": "https://github.com/perspikapps/laravel-github-app",
+            "support": {
+                "issues": "https://github.com/perspikapps/laravel-github-app/issues",
+                "source": "https://github.com/perspikapps/laravel-github-app"
+            },
             "transport-options": {
                 "relative": true
             }
