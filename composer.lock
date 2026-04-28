@@ -5476,7 +5476,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-pages",
-                "reference": "786c08c8c3bc8f3ce54c899da70595d4c90c4d8e"
+                "reference": "2c131c4035d119200fd0806f071c07feacf90ead"
             },
             "require": {
                 "filament/filament": "^4.0",
@@ -5607,6 +5607,7 @@
                 "issues": "https://github.com/perspikapps/klick-pages/issues",
                 "source": "https://github.com/perspikapps/klick-pages"
             },
+            "abandoned": true,
             "transport-options": {
                 "relative": true
             }
@@ -5617,7 +5618,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-ui",
-                "reference": "afcb134ded2daffb577dd0ac50f5669360062dcb"
+                "reference": "8d217e5efeab69e3ddd715217d1739b8588a1616"
             },
             "require": {
                 "blade-ui-kit/blade-heroicons": "^2.0",
@@ -5757,6 +5758,7 @@
                 "issues": "https://github.com/perspikapps/klick-ui/issues",
                 "source": "https://github.com/perspikapps/klick-ui"
             },
+            "abandoned": true,
             "transport-options": {
                 "relative": true
             }
@@ -5911,7 +5913,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/laravel-github-app",
-                "reference": "4a80117bd7d85c2592527481b8be8b1cf0f8b1e3"
+                "reference": "763b877e11233d00f5278972f90430756ce6d698"
             },
             "require": {
                 "illuminate/broadcasting": "^10.0|^11.0|^12.0",
@@ -5939,7 +5941,8 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Perspikapps\\LaravelGithubApp\\": "src/"
+                    "Perspikapps\\LaravelGithubApp\\": "src/",
+                    "Perspikapps\\LaravelGithubApp\\Database\\Seeders\\": "database/seeders/"
                 }
             },
             "autoload-dev": {

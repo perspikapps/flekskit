@@ -19,16 +19,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up PHP
-        uses: shivammathur/setup-php@v2
-      - name: Install Composer dependencies
-        uses: ramsey/composer-install@v3
+        uses: ./packages/tomgrv/actions/setup-php
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
         with:
-          composer-options: '--no-dev --no-scripts'
-      - name: Generate package matrix
+          node-version: 24
+
+      - name: List packages
         id: packages
-        shell: sh
-        run: sh .github/scripts/list-packages.sh
+        uses: ./packages/tomgrv/actions/list-packages
 
   split-packages:
     name: Split packages
@@ -40,11 +42,19 @@ jobs:
         package: ${{ fromJson(needs.list-packages.outputs.packages) }}
     steps:
       - name: Generate a token
-        id: generate-token
-        uses: actions/create-github-app-token@v2
+        id: app-token
+        uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ secrets.KLICKSPLIT_APP_ID }}
+          client-id: ${{ secrets.KLICKSPLIT_CLIENT_ID }}
           private-key: ${{ secrets.KLICKSPLIT_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ matrix.package.name }}
+
+      - name: Get GitHub App User ID
+        id: get-user-id
+        run: echo "user-id=$(gh api "/users/${{ steps.app-token.outputs.app-slug }}[bot]" --jq .id)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
 
       - name: Checkout with full history
         uses: actions/checkout@v4
@@ -55,7 +65,7 @@ jobs:
       - if: ${{ startsWith(github.ref, 'refs/tags/') }}
         uses: danharrin/monorepo-split-github-action@v2.3.0
         env:
-          GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
         with:
           tag: ${{ github.ref_name }}
 
@@ -69,16 +79,14 @@ jobs:
           repository_name: '${{ matrix.package.name }}'
 
           # Use the current committer's username and email for the split commit
-          user_name: '${{ github.actor }}'
-          user_email: '${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com'
+          user_name: '${{ steps.app-token.outputs.app-slug }}[bot]'
+          user_email: '${{ steps.get-user-id.outputs.user-id }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com'
 
       # On a push to main or workflow_dispatch: split and open a PR on the origin repository
       - if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: ./packages/perspikapps/klick-validate/actions/split-package
+        uses: ./packages/tomgrv/actions/split-package
         with:
           package_directory: '${{ matrix.package.path }}'
           repository_organization: '${{ matrix.package.org }}'
           repository_name: '${{ matrix.package.name }}'
-          user_name: '${{ github.actor }}'
-          user_email: '${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com'
-          token: ${{ steps.generate-token.outputs.token }}
+          github_token: '${{ steps.app-token.outputs.token }}'

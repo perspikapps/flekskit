@@ -24,6 +24,7 @@
             "path": "@commitlint/cz-commitlint"
         }
     },
+    "private": true,
     "prettier": {
         "insertPragma": true,
         "overrides": [

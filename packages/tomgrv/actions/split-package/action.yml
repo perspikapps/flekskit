@@ -1,0 +1,82 @@
+# @format
+
+name: 'Split Package and Create PR'
+description: 'Splits a monorepo package and opens a pull request on its origin repository'
+branding:
+  icon: 'git-merge'
+  color: 'green'
+
+inputs:
+  package_directory:
+    description: 'Relative path to the package directory from the repository root'
+    required: true
+  repository_organization:
+    description: 'GitHub organization or user that owns the origin repository'
+    required: true
+  repository_name:
+    description: 'Name of the origin repository'
+    required: true
+  sync_branch:
+    description: 'Branch to target in the PR on the origin repository'
+    required: false
+    default: 'main'
+  github_token:
+    description: 'GitHub token with permissions to create PRs on the origin repository'
+    required: false
+  splitsh_version:
+    description: 'Version of splitsh-lite to use for splitting the repository'
+    required: false
+    default: 'v1.0.1'
+
+runs:
+  using: composite
+  steps:
+    - name: Cache splitsh-lite
+      id: cache-splitsh
+      uses: actions/cache@v3
+      with:
+        path: /usr/local/bin/splitsh-lite
+        key: splitsh-lite-${{ inputs.splitsh_version }}-linux-amd64
+        restore-keys: |
+          splitsh-lite-${{ inputs.splitsh_version }}-linux-amd64
+
+    - name: Install splitsh-lite
+      id: setup-splitsh
+      if: steps.cache-splitsh.outputs.cache-hit != 'true'
+      shell: sh
+      env:
+        SPLITSH_VERSION: ${{ inputs.splitsh_version }}
+        SPLITSH_ARCH: linux_amd64
+      run: |
+        sh -c "${{ github.action_path }}/setup.sh"
+
+    - name: Checkout origin repository
+      uses: actions/checkout@v6
+      with:
+        token: ${{ inputs.github_token }}
+        repository: ${{ inputs.repository_organization }}/${{ inputs.repository_name }}
+        path: ${{ github.action_path }}/origin
+
+    - name: Split package
+      id: split-package
+      shell: sh
+      env:
+        PACKAGE_DIR: ${{ inputs.package_directory }}
+        REPO_ORG: ${{ inputs.repository_organization }}
+        REPO_NAME: ${{ inputs.repository_name }}
+        GITHUB_ACTOR: ${{ github.actor }}
+        GITHUB_EMAIL: ${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+        SYNCH_BRANCH: ${{ inputs.sync_branch }}
+        PR_TITLE: 'sync: import from monorepo ${{ github.repository }}'
+        PR_BODY: |
+          ### Automated sync from monorepo [${{ github.repository }}](${{ github.server_url }}/${{ github.repository }})
+
+          * at commit [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
+          * by splitting directory [${{ github.repository }}/${{ inputs.repository_organization }}/${{ inputs.repository_name }}](${{ github.server_url }}/${{ github.repository }}/tree/${{ github.ref_name }}/${{ inputs.package_directory }}).
+
+          If there are any issues with this PR, please check the split commit directly for troubleshooting.
+
+          ---
+          _This pull request was created automatically by [tomgrv/actions/split-package](https://github.com/tomgrv/actions/split-package)_
+      run: sh -c "${{ github.action_path }}/run.sh"

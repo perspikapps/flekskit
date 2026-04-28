@@ -3,6 +3,7 @@
     "description": "This is my package klick-pages",
     "license": "MIT",
     "type": "library",
+    "abandoned": true,
     "version": "4.0.0",
     "keywords": [
         "perspikapps",
