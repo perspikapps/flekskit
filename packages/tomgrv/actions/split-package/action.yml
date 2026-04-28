@@ -73,7 +73,7 @@ runs:
           ### Automated sync from monorepo [${{ github.repository }}](${{ github.server_url }}/${{ github.repository }})
 
           * at commit [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
-          * by splitting directory [${{ github.repository }}/${{ inputs.repository_organization }}/${{ inputs.repository_name }}](${{ github.server_url }}/${{ github.repository }}/tree/${{ github.ref_name }}/${{ inputs.package_directory }}).
+          * by splitting directory [${{ github.repository }}](${{ github.server_url }}/${{ github.repository }}/tree/${{ github.ref_name }}).
 
           If there are any issues with this PR, please check the split commit directly for troubleshooting.
 

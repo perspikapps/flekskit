@@ -120,7 +120,7 @@ if [ -n "${GITHUB_OUTPUT:-}" ]; then
   echo "split_sha=${SPLIT_SHA}" >>"${GITHUB_OUTPUT}"
 fi  
 
-PR_TITLE=${PR_TITLE:-"sync: Split from monorepo ${CURRENT_ORG}/${CURRENT_REPO}@${SPLIT_SHA}"}
+PR_TITLE=${PR_TITLE:-"sync: Split from monorepo ${CURRENT_ORG}/${CURRENT_REPO}"}
 PR_BODY=${PR_BODY:-"### Automated split from monorepo [${CURRENT_ORG}/${CURRENT_REPO}](${CURRENT_URL})"}
 
 # Add the split commit as a new commit on the split branch, then push to the fork.
