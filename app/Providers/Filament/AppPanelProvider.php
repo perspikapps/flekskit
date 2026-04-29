@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers\Filament;
 
 use App\Filament\App\Pages\ApiTokens;
@@ -60,7 +62,7 @@ class AppPanelProvider extends PanelProvider
                         ->label('Admin')
                         ->icon('heroicon-o-wrench-screwdriver')
                         ->url('/admin')
-                        ->visible(fn (): bool => auth()->user()->is_admin),
+                        ->visible(static fn (): bool => auth()->user()->is_admin),
 
                 ]
             )
@@ -126,7 +128,8 @@ class AppPanelProvider extends PanelProvider
                 ->tenantMiddleware(
                     [
                         SyncShieldTenant::class,
-                    ], isPersistent: true
+                    ],
+                    isPersistent: true
                 )
                 ->tenantRegistration(CreateTeam::class)
                 ->tenantProfile(EditTeam::class)
@@ -147,7 +150,7 @@ class AppPanelProvider extends PanelProvider
         return $panel;
     }
 
-    public function boot()
+    public function boot(): void
     {
         /**
          * Disable Fortify routes

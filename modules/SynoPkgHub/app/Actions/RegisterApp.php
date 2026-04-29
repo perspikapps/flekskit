@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Handle the GitHub OAuth registration and token exchange for a user.
  *
@@ -13,7 +15,6 @@ namespace Modules\SynoPkgHub\Actions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Modules\SynoPkgHub\Models\SynoPkgHubAppInstallation;
-use Modules\SynoPkgHub\Models\User;
 
 class RegisterApp
 {

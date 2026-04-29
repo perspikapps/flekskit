@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
@@ -16,6 +18,7 @@ use Spatie\Permission\Models\Role as SpatieRole;
  * @property string $guard_name
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @property-read Collection<int, Permission> $permissions
  * @property-read int|null $permissions_count
  * @property-read Team|null $team
@@ -42,7 +45,6 @@ use Spatie\Permission\Models\Role as SpatieRole;
  */
 class Role extends SpatieRole
 {
-    //
     /**
      * @return BelongsTo<Team, self>
      */

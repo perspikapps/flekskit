@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -14,17 +16,13 @@ class DisplayName extends Model
 {
     /**
      * The table associated with the model.
-     *
-     * @var string
      */
-    protected $table = 'synopkg_display_names';
+    protected string $table = 'synopkg_display_names';
 
     /**
      * The attributes that are mass assignable.
-     *
-     * @var array
      */
-    protected $fillable = [
+    protected array $fillable = [
         'version_id',
         'language_id',
         'display_name',
@@ -32,10 +30,8 @@ class DisplayName extends Model
 
     /**
      * Get the language associated with the display name.
-     *
-     * @return BelongsTo
      */
-    public function language()
+    public function language(): BelongsTo
     {
         return $this->belongsTo(Language::class);
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 // Include task files for deployment
@@ -30,7 +32,7 @@ set('forwardAgent', 'true');
 after('artisan:migrate', 'artisan:db:seed');
 
 // On unstable deployments, install dev dependencies so factories and seeders work
-before('deploy:vendors', function () {
+before('deploy:vendors', static function (): void {
     if (isUnstable()) {
         set('composer_options', '--verbose --prefer-dist --no-progress --no-interaction --optimize-autoloader --ignore-platform-reqs');
     }

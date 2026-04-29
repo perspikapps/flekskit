@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
@@ -15,6 +17,7 @@ use Laravel\Jetstream\TeamInvitation as JetstreamTeamInvitation;
  * @property string|null $role
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @property-read Team $team
  *
  * @method static Builder<static>|TeamInvitation newModelQuery()
@@ -36,7 +39,7 @@ class TeamInvitation extends JetstreamTeamInvitation
      *
      * @var array<int, string>
      */
-    protected $fillable = [
+    protected array $fillable = [
         'email',
         'role',
     ];

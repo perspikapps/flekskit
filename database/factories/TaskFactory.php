@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Task;
@@ -71,7 +73,7 @@ class TaskFactory extends Factory
      */
     public function withoutTeam(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(static fn (array $attributes) => [
             'team_id' => null,
         ]);
     }
@@ -81,35 +83,31 @@ class TaskFactory extends Factory
      */
     public function withoutUser(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(static fn (array $attributes) => [
             'user_id' => null,
         ]);
     }
 
     /**
      * Create a task for a specific team.
-     *
-     * @param  int|Team  $team
      */
-    public function forTeam($team): static
+    public function forTeam(int|Team $team): static
     {
         $teamId = $team instanceof Team ? $team->id : $team;
 
-        return $this->state(fn (array $attributes) => [
+        return $this->state(static fn (array $attributes) => [
             'team_id' => $teamId,
         ]);
     }
 
     /**
      * Create a task for a specific user.
-     *
-     * @param  int|User  $user
      */
-    public function forUser($user): static
+    public function forUser(int|User $user): static
     {
         $userId = $user instanceof User ? $user->id : $user;
 
-        return $this->state(fn (array $attributes) => [
+        return $this->state(static fn (array $attributes) => [
             'user_id' => $userId,
         ]);
     }

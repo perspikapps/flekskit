@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace KlickUi\Components;
 
 class Button extends BaseComponent

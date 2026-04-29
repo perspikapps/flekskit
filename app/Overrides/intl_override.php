@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // app/Overrides/intl_override.php
 
 namespace Illuminate\Support;

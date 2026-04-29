@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Widgets;
 
 use App\Models\User;
@@ -13,13 +15,15 @@ class UsersActivityWidget extends BaseWidget
     protected function getStats(): array
     {
         $activeThisWeek = User::whereHas(
-            'tasks', function ($q) {
+            'tasks',
+            static function ($q): void {
                 $q->where('created_at', '>=', now()->subDays(7));
             }
         )->count();
 
         $activeToday = User::whereHas(
-            'tasks', function ($q) {
+            'tasks',
+            static function ($q): void {
                 $q->where('created_at', '>=', now()->startOfDay());
             }
         )->count();

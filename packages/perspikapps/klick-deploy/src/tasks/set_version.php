@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 use Symfony\Component\Console\Input\InputOption;
@@ -13,8 +15,7 @@ option('app-version', null, InputOption::VALUE_REQUIRED, 'App version being depl
  * This task determines the application version from various sources and writes it to a VERSION file.
  */
 desc('Set application version');
-task('deploy:set_version', function () {
-
+task('deploy:set_version', static function (): void {
     $build = '+dep.{{release_name}}'; // Append deployment-specific build information
 
     // Determine the application version
@@ -30,7 +31,7 @@ task('deploy:set_version', function () {
     }
 
     // Write the version to the VERSION file on the remote server
-    run("echo $version$build > {{release_or_current_path}}/VERSION");
+    run("echo {$version}{$build} > {{release_or_current_path}}/VERSION");
 });
 
 // Run this task after setting the environment variables

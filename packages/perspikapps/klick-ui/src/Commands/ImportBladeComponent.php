@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace KlickUi\Commands;
 
 use Illuminate\Console\Command;
@@ -9,24 +11,18 @@ class ImportBladeComponent extends Command
 {
     /**
      * The console command signature.
-     *
-     * @var string
      */
-    protected $signature = 'klickui:get  {--force} {package} {file}';
+    protected string $signature = 'klickui:get  {--force} {package} {file}';
 
     /**
      * The console command description.
-     *
-     * @var string
      */
-    protected $description = 'Import a blade file from a GitHub repository';
+    protected string $description = 'Import a blade file from a GitHub repository';
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
-    public function handle()
+    public function handle(): int
     {
         // Get the package and file to download
         $package = $this->argument('package');
@@ -48,9 +44,10 @@ class ImportBladeComponent extends Command
      * @param  string  $file  The file to download
      * @param  string|null  $folder  The folder to save the file to
      * @param  string|null  $filename  The filename to save the file as
+     *
      * @return mixed The full path of the downloaded file, or false if the download failed
      */
-    protected function downloadFile($package, $file, $folder = null, $filename = null): mixed
+    protected function downloadFile(string $package, string $file, ?string $folder = null, ?string $filename = null): mixed
     {
         $url = 'https://raw.githubusercontent.com/'.config('klick-ui.source.'.$package.'.url').'/'.$file;
 
@@ -73,9 +70,10 @@ class ImportBladeComponent extends Command
      * @param  string  $file  The file to download
      * @param  string|null  $folder  The folder to save the file to
      * @param  string|null  $filename  The filename to save the file as
+     *
      * @return string The local path to save the downloaded file
      */
-    protected function getLocalPath($package, $file, $folder = null, $filename = null)
+    protected function getLocalPath(string $package, string $file, ?string $folder = null, ?string $filename = null): string
     {
         return implode(DIRECTORY_SEPARATOR, [__DIR__, '..', '..', 'resources', 'views', 'components', $folder ?? dirname($file), $filename ?? basename($file)]);
     }
@@ -84,9 +82,10 @@ class ImportBladeComponent extends Command
      * List the blade components used in a file and download any that are missing.
      *
      * @param  string  $filename  The file to check for blade components
+     *
      * @return array An array of the blade components used in the file
      */
-    protected function findBladeComponents($package, $filename, $rename = false): array
+    protected function findBladeComponents($package, string $filename, $rename = false): array
     {
         // Get the contents of the file
         $fileContents = file_get_contents($filename);
@@ -100,7 +99,7 @@ class ImportBladeComponent extends Command
             $this->info('Rename components...');
 
             // replace all the component names
-            $fileContents = preg_replace_callback('/<x-'.$package.'::([a-z-]+)/', function ($matches) {
+            $fileContents = preg_replace_callback('/<x-'.$package.'::([a-z-]+)/', static function ($matches) {
                 return '<x-'.config('klick-ui.prefix').'::'.$matches[1];
             }, $fileContents);
 
@@ -112,7 +111,7 @@ class ImportBladeComponent extends Command
         $uniques = array_unique($matches[0]);
 
         // Return an array of the package and component name for each blade component
-        return array_map(function ($match) {
+        return array_map(static function ($match) {
             return explode('::', str_replace(['<x-', '>'], '', $match));
         }, $uniques);
     }
@@ -125,9 +124,8 @@ class ImportBladeComponent extends Command
      * @param  bool  $force  Whether to force the download of the file, even if it already exists locally
      * @param  string|null  $folder  The folder to save the file to
      * @param  string|null  $filename  The filename to save the file as
-     * @return void
      */
-    protected function recursiveGet($package, $file, $force = false, $folder = null, $filename = null)
+    protected function recursiveGet(string $package, string $file, bool $force = false, ?string $folder = null, ?string $filename = null): void
     {
         // If the file doesn't exist locally, download it
         if ($force || ! file_exists($this->getLocalPath($package, $file))) {

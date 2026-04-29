@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\Role;
@@ -13,22 +15,13 @@ class RemoveTeamMemberTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function createSuperAdminUser(): User
-    {
-        $superAdminRole = Role::firstOrCreate(['name' => config('filament-shield.super_admin.name', 'super-admin'), 'guard_name' => 'web']);
-        $user = User::factory()->withPersonalTeam()->create();
-        setPermissionsTeamId($user->currentTeam->id);
-        $user->assignRole($superAdminRole);
-
-        return $user;
-    }
-
     public function test_team_members_can_be_removed_from_teams(): void
     {
         $this->actingAs($user = $this->createSuperAdminUser());
 
         $user->currentTeam->users()->attach(
-            $otherUser = User::factory()->create(), ['role' => 'admin']
+            $otherUser = User::factory()->create(),
+            ['role' => 'admin']
         );
 
         Livewire::test(TeamMemberManager::class, ['team' => $user->currentTeam])
@@ -43,7 +36,8 @@ class RemoveTeamMemberTest extends TestCase
         $user = User::factory()->withPersonalTeam()->create();
 
         $user->currentTeam->users()->attach(
-            $otherUser = User::factory()->create(), ['role' => 'admin']
+            $otherUser = User::factory()->create(),
+            ['role' => 'admin']
         );
 
         $this->actingAs($otherUser);
@@ -52,5 +46,15 @@ class RemoveTeamMemberTest extends TestCase
             ->set('teamMemberIdBeingRemoved', $user->id)
             ->call('removeTeamMember')
             ->assertStatus(403);
+    }
+
+    private function createSuperAdminUser(): User
+    {
+        $superAdminRole = Role::firstOrCreate(['name' => config('filament-shield.super_admin.name', 'super-admin'), 'guard_name' => 'web']);
+        $user = User::factory()->withPersonalTeam()->create();
+        setPermissionsTeamId($user->currentTeam->id);
+        $user->assignRole($superAdminRole);
+
+        return $user;
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 use RuntimeException;
@@ -10,6 +12,7 @@ require_once __DIR__.'/crypto.php';
  * Normalizes a regular env value before writing it to .env.
  *
  * @param  string|null  $value  The value to normalize.
+ *
  * @return string Normalized value, with spaces handled appropriately.
  */
 function normalizeEnvFileValue(?string $value): string
@@ -31,6 +34,7 @@ function normalizeEnvFileValue(?string $value): string
  * Normalizes a secret value before writing it to .env.
  *
  * @param  string  $value  The secret value to normalize.
+ *
  * @return string Normalized value, with newlines escaped and spaces handled appropriately.
  */
 function normalizeSecretEnvFileValue(string $value): string
@@ -57,7 +61,8 @@ function normalizeSecretEnvFileValue(string $value): string
  * - `APP_KEY: { secret: ENCRYPTED_VALUE, env: APP_KEY_ENV }` (optional explicit fallback)
  *
  * @param  array<int|string, mixed>  $definitions
- * @param  null|callable(string): string|false  $resolver
+ * @param  callable(string): string|false|null  $resolver
+ *
  * @return array<string, array{value: string, encrypted: bool, source: string}>
  */
 function resolveHostSecrets(array $definitions, ?callable $resolver = null): array
@@ -151,9 +156,9 @@ function resolveHostSecrets(array $definitions, ?callable $resolver = null): arr
  *
  * @param  string  $key  The environment variable key.
  */
-function touch($key)
+function touch(string $key): void
 {
-    run("grep -c '^$key=' {{deploy_path}}/shared/.env || echo '$key=' >>  {{deploy_path}}/shared/.env");
+    run("grep -c '^{$key}=' {{deploy_path}}/shared/.env || echo '{$key}=' >>  {{deploy_path}}/shared/.env");
 }
 
 /**
@@ -165,10 +170,10 @@ function touch($key)
  * @param  string  $key  The environment variable key.
  * @param  string|null  $value  The value to set for the environment variable.
  */
-function setenv($key, $value = null)
+function setenv(string $key, ?string $value = null): void
 {
     $value = $value ?? '';
-    run("if grep -q '^$key=' {{deploy_path}}/shared/.env; then sed -i -e '/^$key=/d' {{deploy_path}}/shared/.env; fi; printf '%s=%s\\n' '$key' ".escapeshellarg($value).' >> {{deploy_path}}/shared/.env');
+    run("if grep -q '^{$key}=' {{deploy_path}}/shared/.env; then sed -i -e '/^{$key}=/d' {{deploy_path}}/shared/.env; fi; printf '%s=%s\\n' '{$key}' ".escapeshellarg($value).' >> {{deploy_path}}/shared/.env');
 }
 
 /**
@@ -177,9 +182,9 @@ function setenv($key, $value = null)
  * @param  string  $key  The environment variable key.
  * @param  string  $value  The value to set for the environment variable.
  */
-function setSecretEnv($key, $value)
+function setSecretEnv(string $key, string $value): void
 {
-    run("if grep -q '^$key=' {{deploy_path}}/shared/.env; then sed -i -e '/^$key=/d' {{deploy_path}}/shared/.env; fi; printf '%s=%s\\n' '$key' %secret% >> {{deploy_path}}/shared/.env", secret: escapeshellarg($value));
+    run("if grep -q '^{$key}=' {{deploy_path}}/shared/.env; then sed -i -e '/^{$key}=/d' {{deploy_path}}/shared/.env; fi; printf '%s=%s\\n' '{$key}' %secret% >> {{deploy_path}}/shared/.env", secret: escapeshellarg($value));
 }
 
 /**
@@ -189,7 +194,7 @@ function setSecretEnv($key, $value)
  * It ensures that essential environment variables such as APP_KEY and APP_URL are set.
  */
 desc('Apply remote env variables');
-task('deploy:set_env', function () {
+task('deploy:set_env', static function (): void {
     // Iterate over the labels of the current host and set environment variables
     foreach (currentHost()->getLabels() as $label => $value) {
         // Sanitize label: add prefix, put uppercase, only alpha and underscore

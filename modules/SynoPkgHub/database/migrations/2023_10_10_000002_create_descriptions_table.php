@@ -1,19 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class() extends Migration {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('synopkg_descriptions', function (Blueprint $table) {
+        Schema::create('synopkg_descriptions', static function (Blueprint $table): void {
             $table->id();
             $table->foreignId('version_id')->constrained('synopkg_versions')->onDelete('cascade');
             $table->foreignId('language_id')->constrained('synopkg_languages')->onDelete('cascade');
@@ -24,10 +23,8 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('synopkg_descriptions');
     }

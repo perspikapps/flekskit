@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\TaskResource\Pages\EditTask;
@@ -108,7 +110,7 @@ class TaskResource extends Resource
                         ->sortable()
                         ->limit(50)
                         ->tooltip(
-                            function (TextColumn $column): ?string {
+                            static function (TextColumn $column): ?string {
                                 $state = $column->getState();
 
                                 return strlen($state) > 50 ? $state : null;
@@ -119,7 +121,7 @@ class TaskResource extends Resource
                         ->label('Description')
                         ->limit(100)
                         ->tooltip(
-                            function (TextColumn $column): ?string {
+                            static function (TextColumn $column): ?string {
                                 $state = $column->getState();
 
                                 return strlen($state) > 100 ? $state : null;
@@ -188,7 +190,7 @@ class TaskResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+
         ];
     }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Perspikapps\KlickPages\KlickPages;
 use Perspikapps\KlickPages\KlickPagesController;
 

@@ -1,7 +1,10 @@
 <?php
 
-namespace Deployer {
-    if (! class_exists(__NAMESPACE__.'\\TaskStub')) {
+declare(strict_types=1);
+
+namespace Deployer;
+
+if (! class_exists(__NAMESPACE__.'\\TaskStub')) {
         class TaskStub
         {
             public function addAfter(string $task): self
@@ -9,69 +12,46 @@ namespace Deployer {
                 return $this;
             }
         }
-    }
+}
 
     if (! function_exists(__NAMESPACE__.'\\desc')) {
-        function desc(string $description): void {}
+        function desc(string $description): void {
+        }
     }
 
     if (! function_exists(__NAMESPACE__.'\\task')) {
         function task(string $name, callable $callback): TaskStub
         {
-            return new TaskStub;
+            return new TaskStub();
         }
     }
 
     if (! function_exists(__NAMESPACE__.'\\before')) {
-        function before(string $task, string $do): void {}
+        function before(string $task, string $do): void {
+        }
     }
-}
 
-namespace {
-    require_once __DIR__.'/../../packages/perspikapps/klick-deploy/src/tasks/set_env.php';
-
-    it('resolves host secrets from %VAR% references', function () {
-        $resolved = \Deployer\resolveHostSecrets([
-            'MAIL_PASSWORD' => '%MAIL_PASSWORD%',
-            'APP_KEY' => '%APP_KEY%',
-        ], fn (string $name): string|false => match ($name) {
-            'APP_KEY' => 'base64:secret-key',
-            'MAIL_PASSWORD' => 'mail secret',
-            default => false,
-        });
-
-        expect($resolved)->toBe([
-            'MAIL_PASSWORD' => [
-                'value' => 'mail secret',
-                'encrypted' => false,
-                'source' => 'MAIL_PASSWORD',
-            ],
-            'APP_KEY' => [
-                'value' => 'base64:secret-key',
-                'encrypted' => false,
-                'source' => 'APP_KEY',
-            ],
-        ]);
+namespace ;;
     });
 
-    it('fails on invalid %env reference syntax', function () {
-        expect(fn () => \Deployer\resolveHostSecrets([
+    it('fails on invalid %env reference syntax', static function (): void {
+        expect(static fn () => \Deployer\resolveHostSecrets([
             'APP_KEY' => '%env()%',
-        ], fn (string $name): string|false => false))
+        ], static fn (string $name): string|false => false))
             ->toThrow(RuntimeException::class, 'Invalid %env() reference for host secret [APP_KEY].');
     });
 
-    it('fails on invalid %VAR% reference syntax', function () {
-        expect(fn () => \Deployer\resolveHostSecrets([
+    it('fails on invalid %VAR% reference syntax', static function (): void {
+        expect(static fn () => \Deployer\resolveHostSecrets([
             'APP_KEY' => '%APP_KEY',
-        ], fn (string $name): string|false => false))
+        ], static fn (string $name): string|false => false))
             ->toThrow(RuntimeException::class, 'Invalid %VAR% reference for host secret [APP_KEY].');
     });
 
-    it('treats keyed scalar values as encrypted inline secrets', function () {
+    it('treats keyed scalar values as encrypted inline secrets', static function (): void {
         $resolved = \Deployer\resolveHostSecrets([
             'APP_KEY' => 'encrypted-app-key',
-        ], fn (string $name): string|false => match ($name) {
+        ], static fn (string $name): string|false => match ($name) {
             'DEPLOY_APP_KEY' => 'plain-app-key',
             default => false,
         });
@@ -85,7 +65,7 @@ namespace {
         ]);
     });
 
-    it('falls back to current environment when inline secret is not provided', function () {
+    it('falls back to current environment when inline secret is not provided', static function (): void {
         $resolved = \Deployer\resolveHostSecrets([
             'APP_KEY' => [
                 'secret' => '',
@@ -94,7 +74,7 @@ namespace {
             'MAIL_PASSWORD' => [
                 'env' => 'DEPLOY_MAIL_PASSWORD',
             ],
-        ], fn (string $name): string|false => match ($name) {
+        ], static fn (string $name): string|false => match ($name) {
             'DEPLOY_APP_KEY' => 'plain-app-key',
             'DEPLOY_MAIL_PASSWORD' => 'plain-mail-password',
             default => false,
@@ -114,20 +94,19 @@ namespace {
         ]);
     });
 
-    it('fails when a declared host secret environment variable is missing', function () {
-        expect(fn () => \Deployer\resolveHostSecrets([
+    it('fails when a declared host secret environment variable is missing', static function (): void {
+        expect(static fn () => \Deployer\resolveHostSecrets([
             'MISSING_SECRET' => null,
-        ], fn (string $name): string|false => false))
+        ], static fn (string $name): string|false => false))
             ->toThrow(RuntimeException::class, 'Missing environment variable [MISSING_SECRET] for host secret [MISSING_SECRET].');
     });
 
-    it('normalizes secret values for dotenv files without collapsing them', function () {
+    it('normalizes secret values for dotenv files without collapsing them', static function (): void {
         expect(\Deployer\normalizeSecretEnvFileValue(" line one\nline two "))
             ->toBe('"line one\\nline two"');
     });
 
-    it('normalizes standard env values for dotenv files', function () {
+    it('normalizes standard env values for dotenv files', static function (): void {
         expect(\Deployer\normalizeEnvFileValue(" hello\nworld "))
             ->toBe('"hello world"');
     });
-}

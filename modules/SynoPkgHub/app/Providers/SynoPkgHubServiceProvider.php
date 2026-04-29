@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Providers;
 
 use Config;
@@ -40,7 +42,7 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
      * This method adheres to the Single Responsibility Principle
      * by focusing solely on bootstrapping the package.
      */
-    public function bootingPackage()
+    public function bootingPackage(): void
     {
         // Define Blade Component Namespace
         $ns = Config::get('modules.namespace');
@@ -52,11 +54,10 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
      * It can be used to perform any additional setup or configuration
      * that requires the package to be fully loaded.
      */
-    public function packageBooted()
+    public function packageBooted(): void
     {
         // Register GitHub App interests for this module
         // First parameter is the config key, second is the module name
-
     }
 
     /**
@@ -65,7 +66,7 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
      * registration logic in a dedicated method and ensures the
      * Single Responsibility principle.
      */
-    public function packageRegistered()
+    public function packageRegistered(): void
     {
         $this->app->register(EventServiceProvider::class);
         $this->app->register(RouteServiceProvider::class);

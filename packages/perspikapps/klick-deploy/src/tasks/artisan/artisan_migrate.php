@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 /**
@@ -7,7 +9,7 @@ namespace Deployer;
  * on unstable environments. For all other environments the standard incremental
  * migrate --force is executed, preserving live data.
  */
-task('artisan:migrate', function () {
+task('artisan:migrate', static function (): void {
     if (isUnstable()) {
         warning('Unstable environment — performing full database reset (migrate:fresh)...');
         artisan('migrate:fresh --force')();

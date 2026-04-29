@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Widgets;
 
 use App\Models\Team;
@@ -13,7 +15,8 @@ class TeamsTasksWidget extends BaseWidget
     protected function getStats(): array
     {
         $teamsWithRecentTasks = Team::whereHas(
-            'tasks', function ($q) {
+            'tasks',
+            static function ($q): void {
                 $q->where('created_at', '>=', now()->subDays(7));
             }
         )->count();

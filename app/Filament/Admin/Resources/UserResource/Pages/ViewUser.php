@@ -1,9 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Resources\UserResource\Pages;
 
 use App\Filament\Admin\Resources\UserResource;
-use Filament\Actions;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
@@ -23,26 +24,6 @@ class ViewUser extends ViewRecord
      * The resource associated with this page.
      */
     protected static string $resource = UserResource::class;
-
-    /**
-     * Get the header actions for this page.
-     *
-     * @return array<Action>
-     */
-    protected function getHeaderActions(): array
-    {
-        return [
-            Impersonate::make()
-                ->record($this->getRecord())
-                ->redirectTo('/app'),
-            EditAction::make()
-                ->label('Edit User')
-                ->icon('heroicon-o-pencil')
-                ->modalHeading('Edit User')
-                ->modalSubmitActionLabel('Save Changes')
-                ->successNotificationTitle('User updated successfully'),
-        ];
-    }
 
     /**
      * Get the page title.
@@ -66,5 +47,25 @@ class ViewUser extends ViewRecord
     public function getSubheading(): ?string
     {
         return $this->record->email;
+    }
+
+    /**
+     * Get the header actions for this page.
+     *
+     * @return array<Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Impersonate::make()
+                ->record($this->getRecord())
+                ->redirectTo('/app'),
+            EditAction::make()
+                ->label('Edit User')
+                ->icon('heroicon-o-pencil')
+                ->modalHeading('Edit User')
+                ->modalSubmitActionLabel('Save Changes')
+                ->successNotificationTitle('User updated successfully'),
+        ];
     }
 }

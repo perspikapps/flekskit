@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Filament;
 
 use Coolsam\Modules\Concerns\ModuleFilamentPlugin;
@@ -21,9 +23,11 @@ class SynoPkgHubPlugin implements Plugin
         return 'synopkghub';
     }
 
-    public function boot(Panel $panel): void {}
+    public function boot(Panel $panel): void
+    {
+    }
 
-    public function afterRegister(Panel $panel)
+    public function afterRegister(Panel $panel): void
     {
         $panel
             ->plugins([

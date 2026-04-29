@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Class User
  *
@@ -11,6 +13,7 @@
  * @property string|null $github_username GitHub username
  * @property string|null $github_token GitHub access token
  * @property array|null $github_data Additional GitHub user data
+ *
  * @property-read \App\Models\User|null $baseUser
  *
  * @method static Builder|User query()
@@ -27,17 +30,15 @@ class User extends Model
 {
     /**
      * The table associated with the model.
-     *
-     * @var string
      */
-    protected $table = 'synopkg_users';
+    protected string $table = 'synopkg_users';
 
     /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
      */
-    protected $fillable = [
+    protected array $fillable = [
         'display_name', // Changed from 'name' to avoid conflict with base User
         'github_email', // Changed from 'email' to avoid conflict with base User
         'github_username',
@@ -50,7 +51,7 @@ class User extends Model
      *
      * @var array<string, string>
      */
-    protected $casts = [
+    protected array $casts = [
         'github_data' => 'array',
     ];
 
@@ -69,10 +70,8 @@ class User extends Model
 
     /**
      * Get GitHub app installs for this user from the laravel-github-app package.
-     *
-     * @return Collection
      */
-    public function getGithubInstalls()
+    public function getGithubInstalls(): Collection
     {
         return GithubApp::getUserInstalls($this->id);
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * GetAuthorizationUrl Action
  *
@@ -40,7 +42,7 @@ class GetAuthorizationUrl
             'client_id' => $app->client_id,
             'state' => $registrationToken,
         ];
-        $params['redirect_uri'] = $redirectUrl ?: route('github-app.callback');
+        $params['redirect_uri'] = $redirectUrl ? $redirectUrl : route('github-app.callback');
         if ($scopes) {
             $params['scope'] = implode(' ', $scopes);
         } elseif (! empty(config('github-app.oauth.scopes'))) {

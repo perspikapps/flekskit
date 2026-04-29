@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
 use App\Models\Task;
@@ -13,7 +15,7 @@ class AuthServiceProvider extends ServiceProvider
      *
      * @var array<class-string, class-string>
      */
-    protected $policies = [
+    protected array $policies = [
         Task::class => TaskPolicy::class,
     ];
 
@@ -22,7 +24,6 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
     }
 
     /**

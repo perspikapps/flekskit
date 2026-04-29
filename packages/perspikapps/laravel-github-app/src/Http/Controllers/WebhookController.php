@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * WebhookController
  *
@@ -23,10 +25,8 @@ class WebhookController extends Controller
 {
     /**
      * The event handler service.
-     *
-     * @var EventHandlerService
      */
-    protected $eventHandler;
+    protected EventHandlerService $eventHandler;
 
     /**
      * Create a new controller instance.
@@ -40,10 +40,8 @@ class WebhookController extends Controller
 
     /**
      * Handle GitHub webhook events.
-     *
-     * @return Response
      */
-    public function handle(Request $request, int $appId)
+    public function handle(Request $request, int $appId): Response
     {
         $app = GithubApp::query()->find($appId);
 
@@ -104,10 +102,8 @@ class WebhookController extends Controller
      *
      * This endpoint is designed to work with installation-level webhooks
      * and uses the X-GitHub-Hook-Installation-Target-ID header to identify the installation.
-     *
-     * @return Response
      */
-    public function handleEvent(Request $request)
+    public function handleEvent(Request $request): Response
     {
         $event = $request->header('X-GitHub-Event');
         $deliveryId = $request->header('X-GitHub-Delivery');

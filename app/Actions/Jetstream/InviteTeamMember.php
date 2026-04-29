@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Actions\Jetstream;
 
 use App\Models\Team;
@@ -48,7 +50,9 @@ class InviteTeamMember implements InvitesTeamMembers
             [
                 'email' => $email,
                 'role' => $role,
-            ], $this->rules($team), [
+            ],
+            $this->rules($team),
+            [
                 'email.unique' => __('This user has already been invited to the team.'),
             ]
         )->after(
@@ -68,13 +72,13 @@ class InviteTeamMember implements InvitesTeamMembers
                 'email' => [
                     'required', 'email',
                     Rule::unique(Jetstream::teamInvitationModel())->where(
-                        function (Builder $query) use ($team) {
+                        static function (Builder $query) use ($team): void {
                             $query->where('team_id', $team->id);
                         }
                     ),
                 ],
                 'role' => Jetstream::hasRoles()
-                                ? ['required', 'string', new Role]
+                                ? ['required', 'string', new Role()]
                                 : null,
             ]
         );
@@ -85,7 +89,7 @@ class InviteTeamMember implements InvitesTeamMembers
      */
     protected function ensureUserIsNotAlreadyOnTeam(Team $team, string $email): Closure
     {
-        return function ($validator) use ($team, $email) {
+        return static function ($validator) use ($team, $email): void {
             $validator->errors()->addIf(
                 $team->hasUserWithEmail($email),
                 'email',

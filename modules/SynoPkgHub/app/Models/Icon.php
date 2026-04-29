@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -15,17 +17,13 @@ class Icon extends Model
 {
     /**
      * The table associated with the model.
-     *
-     * @var string
      */
-    protected $table = 'synopkg_icons';
+    protected string $table = 'synopkg_icons';
 
     /**
      * The attributes that are mass assignable.
-     *
-     * @var array
      */
-    protected $fillable = [
+    protected array $fillable = [
         'version_id',
         'size',
         'path',
@@ -33,41 +31,32 @@ class Icon extends Model
 
     /**
      * Get the version associated with the icon.
-     *
-     * @return BelongsTo
      */
-    public function version()
+    public function version(): BelongsTo
     {
         return $this->belongsTo(Version::class);
     }
 
     /**
      * Save the icon file.
-     *
-     * @param  UploadedFile  $file
-     * @return void
      */
-    public function saveFile($file)
+    public function saveFile(UploadedFile $file): void
     {
         $file->storeAs('icons', $this->path);
     }
 
     /**
      * Actions to perform after inserting an icon.
-     *
-     * @return void
      */
-    protected function _afterInsert()
+    protected function _afterInsert(): void
     {
         assert(file_exists(storage_path('app/icons/'.$this->path)));
     }
 
     /**
      * Actions to perform after deleting an icon.
-     *
-     * @return void
      */
-    protected function _afterDelete()
+    protected function _afterDelete(): void
     {
         $path = storage_path('app/icons/'.$this->path);
         if (file_exists($path)) {

@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Admin\Resources\UserResource\Pages;
 use App\Filament\Admin\Resources\UserResource\Pages\CreateUser;
 use App\Filament\Admin\Resources\UserResource\Pages\EditUser;
 use App\Filament\Admin\Resources\UserResource\Pages\ListUsers;
@@ -100,7 +101,6 @@ class UserResource extends Resource
      */
     public static function form(Schema $schema): Schema
     {
-
         return $schema
             ->components(
                 [
@@ -140,9 +140,9 @@ class UserResource extends Resource
                                 TextInput::make('password')
                                     ->label('Password')
                                     ->password()
-                                    ->required(fn (string $context): bool => $context === 'create')
-                                    ->dehydrated(fn ($state) => filled($state))
-                                    ->dehydrateStateUsing(fn ($state) => Hash::make($state))
+                                    ->required(static fn (string $context): bool => $context === 'create')
+                                    ->dehydrated(static fn ($state) => filled($state))
+                                    ->dehydrateStateUsing(static fn ($state) => Hash::make($state))
                                     ->placeholder('Enter secure password')
                                     ->helperText('Minimum 8 characters recommended. Leave empty to keep current password when editing.'),
 
@@ -164,7 +164,7 @@ class UserResource extends Resource
                                     ->relationship('teams', 'name')
                                     ->multiple()
                                     ->options(
-                                        function () {
+                                        static function () {
                                             $currentTeam = Filament::getTenant();
                                             if ($currentTeam) {
                                                 return [$currentTeam->id => $currentTeam->name];
@@ -174,7 +174,7 @@ class UserResource extends Resource
                                         }
                                     )
                                     ->default(
-                                        function () {
+                                        static function () {
                                             $currentTeam = Filament::getTenant();
 
                                             return $currentTeam ? [$currentTeam->id] : [];
@@ -184,30 +184,32 @@ class UserResource extends Resource
                                     ->required()
                                     ->helperText('Teams this user belongs to')
                                     ->afterStateUpdated(
-                                        function (Set $set, $state) {
+                                        static function (Set $set, $state): void {
                                             $set('current_team_id', $state[0] ?? null);
                                         }
                                     ),
                                 Select::make('current_team_id')
                                     ->label('Current Team')
                                     ->relationship(
-                                        'teams', 'name', modifyQueryUsing: function (Builder $query, Get $get) {
+                                        'teams',
+                                        'name',
+                                        modifyQueryUsing: static function (Builder $query, Get $get) {
                                             $teams = $get('teams');
 
                                             return empty($teams) ? $query : $query->whereIn('team_id', $get('teams'));
                                         }
                                     )
                                     ->default(
-                                        function () {
+                                        static function () {
                                             $currentTeam = Filament::getTenant();
 
                                             return $currentTeam?->id;
                                         }
                                     )
                                     ->required()
-                                    ->placeholder(fn (Get $get): string => empty($get('teams')) ? 'First select teams' : 'Select current team')
+                                    ->placeholder(static fn (Get $get): string => empty($get('teams')) ? 'First select teams' : 'Select current team')
                                     ->helperText('The team that is currently active for this user (must be one of the selected teams)')
-                                    ->disabled(fn (Get $get) => empty($get('teams')))
+                                    ->disabled(static fn (Get $get) => empty($get('teams')))
 
                                     ->live(),
                             ]
@@ -221,7 +223,7 @@ class UserResource extends Resource
                                 CheckboxList::make('roles')
                                     ->relationship(name: 'roles', titleAttribute: 'name')
                                     ->saveRelationshipsUsing(
-                                        function (Model $record, $state) {
+                                        static function (Model $record, $state): void {
                                             $record->roles()->syncWithPivotValues($state, [config('permission.column_names.team_foreign_key') => getPermissionsTeamId()]);
                                         }
                                     )
@@ -251,7 +253,7 @@ class UserResource extends Resource
                         ->label('Photo')
                         ->circular()
                         ->defaultImageUrl(
-                            function ($record) {
+                            static function ($record) {
                                 return 'https://ui-avatars.com/api/?name='.urlencode($record->name).'&color=7F9CF5&background=EBF4FF';
                             }
                         ),
@@ -275,7 +277,7 @@ class UserResource extends Resource
                         ->trueColor('success')
                         ->falseColor('danger')
                         ->tooltip(
-                            function ($record) {
+                            static function ($record) {
                                 return $record->email_verified_at
                                 ? 'Verified on '.$record->email_verified_at->format('M j, Y')
                                 : 'Email not verified';
@@ -293,10 +295,10 @@ class UserResource extends Resource
                         ->label('Teams')
                         ->badge()
                         ->separator(',')
-                        ->formatStateUsing(fn ($state) => $state->name ?? 'No teams')
+                        ->formatStateUsing(static fn ($state) => $state->name ?? 'No teams')
                         ->limit(3)
                         ->tooltip(
-                            function ($record) {
+                            static function ($record) {
                                 $teams = $record->teams->pluck('name')->toArray();
 
                                 return count($teams) > 3 ? implode(', ', $teams) : null;
@@ -316,7 +318,7 @@ class UserResource extends Resource
                         ->trueColor('success')
                         ->falseColor('warning')
                         ->tooltip(
-                            function ($record) {
+                            static function ($record) {
                                 return $record->two_factor_confirmed_at
                                 ? 'Two-factor authentication enabled'
                                 : 'Two-factor authentication disabled';
@@ -342,8 +344,8 @@ class UserResource extends Resource
                         ->trueLabel('Verified users')
                         ->falseLabel('Unverified users')
                         ->queries(
-                            true: fn (Builder $query) => $query->whereNotNull('email_verified_at'),
-                            false: fn (Builder $query) => $query->whereNull('email_verified_at'),
+                            true: static fn (Builder $query) => $query->whereNotNull('email_verified_at'),
+                            false: static fn (Builder $query) => $query->whereNull('email_verified_at'),
                         ),
                     TernaryFilter::make('two_factor_confirmed_at')
                         ->label('Two Factor Auth')
@@ -351,8 +353,8 @@ class UserResource extends Resource
                         ->trueLabel('2FA Enabled')
                         ->falseLabel('2FA Disabled')
                         ->queries(
-                            true: fn (Builder $query) => $query->whereNotNull('two_factor_confirmed_at'),
-                            false: fn (Builder $query) => $query->whereNull('two_factor_confirmed_at'),
+                            true: static fn (Builder $query) => $query->whereNotNull('two_factor_confirmed_at'),
+                            false: static fn (Builder $query) => $query->whereNull('two_factor_confirmed_at'),
                         ),
                     Filter::make('created_at')
                         ->schema(
@@ -366,15 +368,15 @@ class UserResource extends Resource
                             ]
                         )
                         ->query(
-                            function (Builder $query, array $data): Builder {
+                            static function (Builder $query, array $data): Builder {
                                 return $query
                                     ->when(
                                         $data['created_from'],
-                                        fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
+                                        static fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
                                     )
                                     ->when(
                                         $data['created_until'],
-                                        fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
+                                        static fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
                                     );
                             }
                         ),
@@ -393,7 +395,7 @@ class UserResource extends Resource
                         ->icon('heroicon-o-trash')
                         ->requiresConfirmation()
                         ->modalHeading('Delete User')
-                        ->disabled(fn ($record) => $record->id === $currentUserId)
+                        ->disabled(static fn ($record) => $record->id === $currentUserId)
                         ->modalDescription('Are you sure you want to delete this user? This action cannot be undone.')
                         ->modalSubmitActionLabel('Yes, delete'),
                 ]

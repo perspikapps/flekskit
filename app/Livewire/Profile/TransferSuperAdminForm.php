@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Livewire\Profile;
 
 use App\Models\Role;
@@ -28,7 +30,8 @@ class TransferSuperAdminForm extends Component
     public function confirmTransfer(): void
     {
         $this->validateOnly(
-            'selectedUserId', [
+            'selectedUserId',
+            [
                 'selectedUserId' => ['required', 'integer', 'exists:users,id', 'not_in:'.Auth::id()],
             ]
         );
@@ -67,7 +70,7 @@ class TransferSuperAdminForm extends Component
         $superAdminRole = Role::findByName($superAdminRoleName, 'web');
 
         DB::transaction(
-            function () use ($currentUser, $newSuperAdmin, $superAdminRole) {
+            static function () use ($currentUser, $newSuperAdmin, $superAdminRole): void {
                 $newSuperAdmin->assignRole($superAdminRole);
                 $currentUser->removeRole($superAdminRole);
             }

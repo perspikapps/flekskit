@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Actions\Jetstream;
 
 use App\Models\Team;
@@ -20,7 +22,8 @@ class UpdateTeamName implements UpdatesTeamNames
         Gate::forUser($user)->authorize('update', $team);
 
         Validator::make(
-            $input, [
+            $input,
+            [
                 'name' => ['required', 'string', 'max:255'],
             ]
         )->validateWithBag('updateTeamName');

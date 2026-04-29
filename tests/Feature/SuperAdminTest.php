@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Livewire\Profile\TransferSuperAdminForm;
 use App\Models\Role;
 use App\Models\User;
@@ -37,7 +39,7 @@ function assignSuperAdminRole(User $user): void
 
 // ─── First-user registration ────────────────────────────────────────────────
 
-it('assigns super-admin role to the first registered user', function () {
+it('assigns super-admin role to the first registered user', function (): void {
     if (! FortifyFeatures::enabled(FortifyFeatures::registration())) {
         $this->markTestSkipped('Registration support is not enabled.');
     }
@@ -54,7 +56,7 @@ it('assigns super-admin role to the first registered user', function () {
     );
 });
 
-it('does not assign super-admin role to subsequent registered users', function () {
+it('does not assign super-admin role to subsequent registered users', function (): void {
     if (! FortifyFeatures::enabled(FortifyFeatures::registration())) {
         $this->markTestSkipped('Registration support is not enabled.');
     }
@@ -78,7 +80,7 @@ it('does not assign super-admin role to subsequent registered users', function (
 
 // ─── Transfer super-admin form ───────────────────────────────────────────────
 
-it('renders the transfer super-admin form for a super-admin', function () {
+it('renders the transfer super-admin form for a super-admin', function (): void {
     $superAdmin = User::factory()->withPersonalTeam()->create();
     assignSuperAdminRole($superAdmin);
 
@@ -88,7 +90,7 @@ it('renders the transfer super-admin form for a super-admin', function () {
         ->assertStatus(200);
 });
 
-it('transfers super-admin role to the selected user', function () {
+it('transfers super-admin role to the selected user', function (): void {
     $superAdmin = User::factory()->withPersonalTeam()->create();
     assignSuperAdminRole($superAdmin);
 
@@ -109,7 +111,7 @@ it('transfers super-admin role to the selected user', function () {
         ->and($superAdmin->fresh()->hasRole(superAdminRoleName()))->toBeFalse();
 });
 
-it('requires a user to be selected before transferring', function () {
+it('requires a user to be selected before transferring', function (): void {
     $superAdmin = User::factory()->withPersonalTeam()->create();
     assignSuperAdminRole($superAdmin);
 
@@ -122,7 +124,7 @@ it('requires a user to be selected before transferring', function () {
 
 // ─── Delete account guard ────────────────────────────────────────────────────
 
-it('prevents super-admin from deleting their account', function () {
+it('prevents super-admin from deleting their account', function (): void {
     if (! JetstreamFeatures::hasAccountDeletionFeatures()) {
         $this->markTestSkipped('Account deletion is not enabled.');
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Skedulr\Filament\Resources\TaskResource\Pages;
 
 use Filament\Actions\Action;
@@ -28,7 +30,7 @@ class EditTask extends EditRecord
                 ->icon('heroicon-o-check-circle')
                 ->color('success')
                 ->visible(fn (): bool => ! $this->record->isCompleted())
-                ->action(function () {
+                ->action(function (): void {
                     $this->record->markAsCompleted();
                     $this->refreshFormData(['status', 'progress_percentage', 'completed_at']);
                 })

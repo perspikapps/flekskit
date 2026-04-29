@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\KlickPages;
 
 use Filament\Contracts\Plugin;
@@ -14,12 +16,10 @@ class KlickPagesPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        //
     }
 
     public function boot(Panel $panel): void
     {
-        //
     }
 
     public static function make(): static

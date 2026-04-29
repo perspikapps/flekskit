@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Actions\Jetstream;
 
 use App\Models\Team;
@@ -14,7 +16,9 @@ class DeleteUser implements DeletesUsers
     /**
      * Create a new action instance.
      */
-    public function __construct(protected DeletesTeams $deletesTeams) {}
+    public function __construct(protected DeletesTeams $deletesTeams)
+    {
+    }
 
     /**
      * Delete the given user.
@@ -30,7 +34,7 @@ class DeleteUser implements DeletesUsers
         }
 
         DB::transaction(
-            function () use ($user) {
+            function () use ($user): void {
                 $this->deleteTeams($user);
                 $user->deleteProfilePhoto();
                 $user->tokens->each->delete();
@@ -47,7 +51,7 @@ class DeleteUser implements DeletesUsers
         $user->teams()->detach();
 
         $user->ownedTeams->each(
-            function (Team $team) {
+            function (Team $team): void {
                 $this->deletesTeams->delete($team);
             }
         );

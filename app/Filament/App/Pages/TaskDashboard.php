@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\App\Pages;
 
 use App\Filament\App\Resources\TaskResource;
@@ -34,18 +36,6 @@ class TaskDashboard extends Page
         return false;
     }
 
-    protected function getHeaderWidgets(): array
-    {
-        return [
-            AllTasksOverviewWidget::class,
-        ];
-    }
-
-    protected function getFooterWidgets(): array
-    {
-        return [];
-    }
-
     public function getActions(): array
     {
         $actions = [];
@@ -69,5 +59,17 @@ class TaskDashboard extends Page
         }
 
         return $actions;
+    }
+
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            AllTasksOverviewWidget::class,
+        ];
+    }
+
+    protected function getFooterWidgets(): array
+    {
+        return [];
     }
 }

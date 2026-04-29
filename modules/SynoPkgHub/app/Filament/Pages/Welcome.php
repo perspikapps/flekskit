@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Filament\Pages;
 
 use Filament\Pages\SimplePage;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -16,17 +18,13 @@ class Version extends Model
 {
     /**
      * The table associated with the model.
-     *
-     * @var string
      */
-    protected $table = 'synopkg_versions';
+    protected string $table = 'synopkg_versions';
 
     /**
      * The attributes that are mass assignable.
-     *
-     * @var array
      */
-    protected $fillable = [
+    protected array $fillable = [
         'package_id',
         'version',
         'upstream_version',
@@ -118,7 +116,7 @@ class Version extends Model
      */
     public function getAllBuildsActiveAttribute(): bool
     {
-        return $this->builds->every(fn ($build) => $build->active);
+        return $this->builds->every(static fn ($build) => $build->active);
     }
 
     /**
@@ -126,7 +124,7 @@ class Version extends Model
      */
     public function getAnyBuildsActiveAttribute(): bool
     {
-        return $this->builds->contains(fn ($build) => $build->active);
+        return $this->builds->contains(static fn ($build) => $build->active);
     }
 
     /**
@@ -139,20 +137,16 @@ class Version extends Model
 
     /**
      * Actions to perform after inserting a version.
-     *
-     * @return void
      */
-    protected function _afterInsert()
+    protected function _afterInsert(): void
     {
         assert(file_exists(storage_path("app/data/{$this->path}")));
     }
 
     /**
      * Actions to perform after deleting a version.
-     *
-     * @return void
      */
-    protected function _afterDelete()
+    protected function _afterDelete(): void
     {
         $path = storage_path("app/data/{$this->path}");
         if (file_exists($path)) {

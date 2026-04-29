@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Http\Controllers;
 
 use App\Http\Controllers\Controller;
@@ -22,11 +24,8 @@ class CatalogController extends Controller
 {
     /**
      * Serve a specific SynoPkgHub package file.
-     *
-     * @param  string  $filename
-     * @return Response
      */
-    public function getPackage($filename)
+    public function getPackage(string $filename): Response
     {
         $path = storage_path("app/packages/{$filename}");
         if (! file_exists($path)) {
@@ -42,7 +41,7 @@ class CatalogController extends Controller
     public function catalog(Request $request): View
     {
         $packages = Package::all();
-        $transformed = $packages->map(function ($package) {
+        $transformed = $packages->map(static function ($package) {
             return [
                 'package' => $package->package,
                 'version' => $package->version,
@@ -56,10 +55,8 @@ class CatalogController extends Controller
 
     /**
      * Provide an advanced catalog endpoint for POST requests.
-     *
-     * @return JsonResponse
      */
-    public function getPackages(CatalogRequest $request)
+    public function getPackages(CatalogRequest $request): JsonResponse
     {
         // Ensure required parameters are present
         if (! $request->has(['build', 'arch', 'language'])) {
@@ -96,29 +93,29 @@ class CatalogController extends Controller
 
         if ($beta) {
             // Include beta packages
-            $query->whereHas('versions', function ($q) {
+            $query->whereHas('versions', static function ($q): void {
                 $q->whereNotNull('report_url');
             });
         } else {
             // Exclude or filter out beta packages
-            $query->whereDoesntHave('versions', function ($q) {
+            $query->whereDoesntHave('versions', static function ($q): void {
                 $q->whereNotNull('report_url');
             });
         }
 
         // Filter by architecture
-        $query->whereHas('versions.builds.architectures', function ($q) use ($arch) {
+        $query->whereHas('versions.builds.architectures', static function ($q) use ($arch): void {
             $q->where('code', $arch);
         });
 
         // Filter by firmware
-        $query->whereHas('versions.builds.firmware', function ($q) use ($firmware) {
+        $query->whereHas('versions.builds.firmware', static function ($q) use ($firmware): void {
             $q->where('build', '<=', $firmware->build);
         });
 
         // Final result
         $packages = $query->get();
-        $transformed = $packages->map(function ($package) use ($language) {
+        $transformed = $packages->map(static function ($package) use ($language) {
             $latestVersion = $package->versions()->orderBy('version', 'desc')->first();
 
             return [
@@ -145,13 +142,8 @@ class CatalogController extends Controller
 
     /**
      * Handle package download requests.
-     *
-     * @param  int  $architecture_id
-     * @param  int  $firmware_build
-     * @param  int  $build_id
-     * @return Response
      */
-    public function download($architecture_id, $firmware_build, $build_id)
+    public function download(int $architecture_id, int $firmware_build, int $build_id): Response
     {
         // Check build
         $build = Build::findOrFail($build_id);
@@ -182,11 +174,8 @@ class CatalogController extends Controller
 
     /**
      * Serve static files from the data directory.
-     *
-     * @param  string  $path
-     * @return Response
      */
-    public function data($path)
+    public function data(string $path): Response
     {
         return response()->file(storage_path("app/data/{$path}"));
     }

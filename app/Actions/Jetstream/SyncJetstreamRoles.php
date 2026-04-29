@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Actions\Jetstream;
 
 use App\Models\Role;
@@ -46,11 +48,11 @@ class SyncJetstreamRoles
 
         // Get all roles ending with the tenant class name (e.g., 'Team')
         $spatieRoles->filter(
-            function ($role) use ($tenantClassName) {
+            static function ($role) use ($tenantClassName) {
                 return str_starts_with($role, $tenantClassName);
             }
         )->each(
-            function ($role) {
+            function ($role): void {
                 // Ensure the role name ends with the tenant class name
                 $this->convertSpatieToJetstreamRole($role);
             }

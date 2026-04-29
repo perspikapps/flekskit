@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * GithubApp model
  *
@@ -22,7 +24,7 @@ class GithubApp extends Model
      *
      * @var array<string>
      */
-    protected $fillable = [
+    protected array $fillable = [
         'name',
         'client_id',
         'client_secret',
@@ -34,20 +36,6 @@ class GithubApp extends Model
     ];
 
     /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'metadata' => 'array',
-            'is_active' => 'boolean',
-            'sync_status' => SyncStatus::class,
-        ];
-    }
-
-    /**
      * Get the table associated with the model.
      */
     public function getTable(): string
@@ -57,15 +45,13 @@ class GithubApp extends Model
 
     /**
      * Boot the model.
-     *
-     * @return void
      */
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
         // Encrypt sensitive data before saving
-        static::saving(function ($model) {
+        static::saving(static function ($model): void {
             if ($model->isDirty('client_secret')) {
                 $model->client_secret = Crypt::encryptString($model->client_secret);
             }
@@ -114,10 +100,8 @@ class GithubApp extends Model
 
     /**
      * The tenant that owns the GitHub App.
-     *
-     * @return BelongsTo
      */
-    public function tenant()
+    public function tenant(): BelongsTo
     {
         $tenantModel = config('github-app.tenant_model', Team::class);
 
@@ -130,5 +114,19 @@ class GithubApp extends Model
     public function getIsActiveAttribute(): bool
     {
         return $this->installs()->count() > 0;
+    }
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'metadata' => 'array',
+            'is_active' => 'boolean',
+            'sync_status' => SyncStatus::class,
+        ];
     }
 }

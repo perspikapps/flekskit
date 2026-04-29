@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 /**
@@ -9,7 +11,7 @@ namespace Deployer;
  * It ensures that essential environment variables such as APP_KEY and APP_URL are set.
  */
 desc('Ensure known hosts are set');
-task('platform:knownhosts', function () {
+task('platform:knownhosts', static function (): void {
     info('Setting known hosts for <fg=magenta>{{hostname}}</>...');
     runLocally('ssh-keygen -F {{hostname}} || ssh-keyscan -H {{hostname}} >> ~/.ssh/known_hosts');
 })->oncePerNode();

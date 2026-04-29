@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * GithubApp class
  *
@@ -22,18 +24,15 @@ class GithubApp
 {
     /**
      * The Laravel application instance.
-     *
-     * @var Application
      */
-    protected $app;
+    protected Application $app;
 
     /**
      * Create a new GithubApp instance.
      *
-     * @param  Application  $app
      * @return void
      */
-    public function __construct($app)
+    public function __construct(Application $app)
     {
         $this->app = $app;
     }
@@ -61,7 +60,7 @@ class GithubApp
         $cacheTtl = config('github-app.cache.ttl', 3600);
 
         if ($cacheEnabled) {
-            return Cache::remember("github-app:{$id}", $cacheTtl, function () use ($id) {
+            return Cache::remember("github-app:{$id}", $cacheTtl, static function () use ($id) {
                 return GithubAppModel::find($id);
             });
         }
@@ -91,7 +90,7 @@ class GithubApp
         $query = GithubAppInstall::query();
 
         foreach ($filters as $key => $value) {
-            $query->where(function (Builder $query) use ($key, $value) {
+            $query->where(static function (Builder $query) use ($key, $value): void {
                 $query->whereJsonContains("metadata->{$key}", $value);
             });
         }
@@ -153,6 +152,7 @@ class GithubApp
      *
      * @param  int  $installationId  The installation ID
      * @param  string|null  $webhookSecret  The webhook secret to set, or null to generate a random one
+     *
      * @return string|null The webhook secret that was set, or null if the installation was not found
      */
     public function setWebhookSecret(int $installationId, ?string $webhookSecret = null): ?string
@@ -171,6 +171,7 @@ class GithubApp
      * Get the webhook secret for a GitHub installation.
      *
      * @param  int  $installationId  The installation ID
+     *
      * @return string|null The decrypted webhook secret, or null if not set or installation not found
      */
     public function getWebhookSecret(int $installationId): ?string

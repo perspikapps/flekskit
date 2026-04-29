@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\View\Components;
 
 use Illuminate\View\Component;
@@ -12,7 +14,6 @@ class MasterLayout extends Component
      */
     public function __construct()
     {
-        //
     }
 
     /**

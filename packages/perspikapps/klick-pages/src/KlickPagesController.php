@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\KlickPages;
 
 use Illuminate\Contracts\View\View;
@@ -15,7 +17,6 @@ class KlickPagesController
 
     public function view(string $page): View
     {
-
         if (str_starts_with($page, '_')) {
             abort(404);
         }

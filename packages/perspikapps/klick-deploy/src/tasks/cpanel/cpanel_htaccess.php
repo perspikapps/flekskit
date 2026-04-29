@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 /**
@@ -10,7 +12,7 @@ namespace Deployer;
  * and the front controller. The .htaccess file is deployed to the specified path.
  */
 desc('Deploy htaccess on cpanel');
-task('cpanel:htaccess', function () {
+task('cpanel:htaccess', static function (): void {
     // Define the .htaccess content with necessary configurations
     $hta = <<<'EOT'
 <IfModule mod_rewrite.c>

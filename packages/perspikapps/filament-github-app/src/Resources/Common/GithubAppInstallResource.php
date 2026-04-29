@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\FilamentGithubApp\Resources\Common;
 
 use Filament\Actions\BulkActionGroup;
@@ -77,7 +79,7 @@ abstract class GithubAppInstallResource extends Resource
                     ->sortable(),
                 TextColumn::make('target_type')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(static fn (string $state): string => match ($state) {
                         'user' => 'info',
                         'organization' => 'warning',
                         default => 'gray',
@@ -85,7 +87,7 @@ abstract class GithubAppInstallResource extends Resource
                 TextColumn::make('target_id')->sortable(),
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(static fn (string $state): string => match ($state) {
                         'active' => 'success',
                         'pending' => 'warning',
                         'suspended' => 'danger',
@@ -112,7 +114,7 @@ abstract class GithubAppInstallResource extends Resource
                         'organization' => 'Organization',
                     ]),
                 Filter::make('uninstalled')
-                    ->query(fn (Builder $query): Builder => $query->whereNotNull('uninstalled_at'))
+                    ->query(static fn (Builder $query): Builder => $query->whereNotNull('uninstalled_at'))
                     ->label('Uninstalled'),
             ])
             ->recordActions([

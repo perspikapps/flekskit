@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Support\Facades\Route;
 use Perspikapps\LaravelGithubApp\Http\Controllers\GithubAppController;
 use Perspikapps\LaravelGithubApp\Http\Controllers\WebhookController;
@@ -8,7 +10,7 @@ use Perspikapps\LaravelGithubApp\Http\Controllers\WebhookController;
 Route::middleware(config('github-app.routes.middleware', ['web', 'auth']))
     ->prefix(config('github-app.routes.prefix', 'github'))
     ->name(config('github-app.routes.name', 'github-app.'))
-    ->group(function () {
+    ->group(static function (): void {
         Route::get('authorize/{appId}', [GithubAppController::class, 'authorize'])->name('authorize');
         Route::get('callback', [GithubAppController::class, 'callback'])->name('callback');
     });
@@ -17,7 +19,7 @@ Route::middleware(config('github-app.routes.middleware', ['web', 'auth']))
 Route::middleware(['web'])
     ->prefix(config('github-app.routes.prefix', 'github'))
     ->name(config('github-app.routes.name', 'github-app.'))
-    ->group(function () {
+    ->group(static function (): void {
         // Legacy webhook route (app-level)
         Route::post('webhook/{appId}', [WebhookController::class, 'handle'])->name('webhook');
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Console\Commands;
 
 use App\Models\User;
@@ -18,17 +20,13 @@ class TestImpersonate extends Command
 {
     /**
      * The name and signature of the console command.
-     *
-     * @var string
      */
-    protected $signature = 'app:impersonate:test';
+    protected string $signature = 'app:impersonate:test';
 
     /**
      * The console command description.
-     *
-     * @var string
      */
-    protected $description = 'Test impersonate permissions and display a summary';
+    protected string $description = 'Test impersonate permissions and display a summary';
 
     /**
      * Execute the console command.

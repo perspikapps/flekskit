@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -14,27 +16,21 @@ class Architecture extends Model
 {
     /**
      * The table associated with the model.
-     *
-     * @var string
      */
-    protected $table = 'synopkg_architectures';
+    protected string $table = 'synopkg_architectures';
 
     /**
      * The attributes that are mass assignable.
-     *
-     * @var array
      */
-    protected $fillable = [
+    protected array $fillable = [
         'code',
         'family',
     ];
 
     /**
      * Get the builds associated with the architecture.
-     *
-     * @return BelongsToMany
      */
-    public function builds()
+    public function builds(): BelongsToMany
     {
         return $this->belongsToMany(Build::class, 'synopkg_build_architecture', 'architecture_id', 'build_id');
     }

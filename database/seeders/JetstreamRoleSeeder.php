@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Models\Role;
@@ -14,16 +16,14 @@ class JetstreamRoleSeeder extends Seeder
     public function run(): void
     {
         if (Jetstream::hasRoles()) {
-
             collect(Jetstream::$roles)
-                ->each(function ($role) {
+                ->each(static function ($role): void {
                     Role::updateOrCreate(
                         ['name' => $role->key],
                         [
                             'name' => $role->key,
-                            'description' => isset($role->description)
-                                ? $role->description
-                                : ucwords(str_replace('_', ' ', $role->key)),
+                            'description' => $role->description
+                                ?? ucwords(str_replace('_', ' ', $role->key)),
                             'team_id' => null,
                             'guard_name' => 'web',
                         ]

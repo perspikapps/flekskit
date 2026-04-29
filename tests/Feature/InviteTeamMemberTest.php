@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\Role;
@@ -15,16 +17,6 @@ use Tests\TestCase;
 class InviteTeamMemberTest extends TestCase
 {
     use RefreshDatabase;
-
-    private function createSuperAdminUser(): User
-    {
-        $superAdminRole = Role::firstOrCreate(['name' => config('filament-shield.super_admin.name', 'super-admin'), 'guard_name' => 'web']);
-        $user = User::factory()->withPersonalTeam()->create();
-        setPermissionsTeamId($user->currentTeam->id);
-        $user->assignRole($superAdminRole);
-
-        return $user;
-    }
 
     public function test_team_members_can_be_invited_to_team(): void
     {
@@ -70,5 +62,15 @@ class InviteTeamMemberTest extends TestCase
         $component->call('cancelTeamInvitation', $invitationId);
 
         $this->assertCount(0, $user->currentTeam->fresh()->teamInvitations);
+    }
+
+    private function createSuperAdminUser(): User
+    {
+        $superAdminRole = Role::firstOrCreate(['name' => config('filament-shield.super_admin.name', 'super-admin'), 'guard_name' => 'web']);
+        $user = User::factory()->withPersonalTeam()->create();
+        setPermissionsTeamId($user->currentTeam->id);
+        $user->assignRole($superAdminRole);
+
+        return $user;
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\LaravelGithubApp\Database\Seeders;
 
 use Illuminate\Database\Seeder;
@@ -20,7 +22,7 @@ class GithubAppConfigSeeder extends Seeder
      */
     public function run(): void
     {
-        $action = new SyncGithubAppConfig;
+        $action = new SyncGithubAppConfig();
         $action->handle($this->command);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Skedulr\Database\Factories;
 
 use App\Models\User;
@@ -108,7 +110,7 @@ class TaskFactory extends Factory
      */
     public function pending(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(static fn (array $attributes) => [
             'status' => Task::STATUS_PENDING,
             'progress_percentage' => 0,
         ]);
@@ -119,7 +121,7 @@ class TaskFactory extends Factory
      */
     public function highPriority(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(static fn (array $attributes) => [
             'priority' => Task::PRIORITY_HIGH,
         ]);
     }
@@ -129,7 +131,7 @@ class TaskFactory extends Factory
      */
     public function urgentPriority(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(static fn (array $attributes) => [
             'priority' => Task::PRIORITY_URGENT,
         ]);
     }

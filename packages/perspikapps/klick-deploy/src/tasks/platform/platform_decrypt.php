@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 // Load cryptographic helper functions for encryption/decryption tasks.
@@ -11,8 +13,7 @@ require_once __DIR__.'/../crypto.php';
  * @desc Decrypts a selected or provided encrypted environment variable using the host's private key.
  */
 desc('Decrypt environment variables for the current host');
-task('platform:decrypt', function () {
-
+task('platform:decrypt', static function (): void {
     $alias = get('alias');
     info('Decrypt environment variables for host <fg=cyan>'.$alias.'</>');
 

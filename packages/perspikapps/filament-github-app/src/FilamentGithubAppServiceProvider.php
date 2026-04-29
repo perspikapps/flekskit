@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\FilamentGithubApp;
 
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource;
@@ -36,8 +38,8 @@ class FilamentGithubAppServiceProvider extends PackageServiceProvider
     {
         parent::packageRegistered();
 
-        $this->app->scoped('filament-github-app', function (): FilamentGithubApp {
-            return new FilamentGithubApp;
+        $this->app->scoped('filament-github-app', static function (): FilamentGithubApp {
+            return new FilamentGithubApp();
         });
     }
 

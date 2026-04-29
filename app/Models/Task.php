@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Database\Factories\TaskFactory;
@@ -28,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $taskable_type Polymorphic type for extended task models
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @property-read Team|null $team
  * @property-read User|null $user
  * @property-read Model|null $taskable
@@ -65,7 +68,7 @@ class Task extends Model
      *
      * @var array<int, string>
      */
-    protected $fillable = [
+    protected array $fillable = [
         'name',
         'description',
         'team_id',
@@ -79,7 +82,7 @@ class Task extends Model
      *
      * @var array<string, string>
      */
-    protected $casts = [
+    protected array $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -126,9 +129,10 @@ class Task extends Model
      * Scope a query to only include tasks for a specific team.
      *
      * @param  Builder<static>  $query
+     *
      * @return Builder<static>
      */
-    public function scopeForTeam($query, Team $team)
+    public function scopeForTeam(Builder $query, Team $team): Builder
     {
         return $query->where('team_id', $team->id);
     }
@@ -137,9 +141,10 @@ class Task extends Model
      * Scope a query to only include tasks for a specific user.
      *
      * @param  Builder<static>  $query
+     *
      * @return Builder<static>
      */
-    public function scopeForUser($query, User $user)
+    public function scopeForUser(Builder $query, User $user): Builder
     {
         return $query->where('user_id', $user->id);
     }
@@ -148,9 +153,10 @@ class Task extends Model
      * Scope a query to only include unassigned tasks.
      *
      * @param  Builder<static>  $query
+     *
      * @return Builder<static>
      */
-    public function scopeUnassigned($query)
+    public function scopeUnassigned(Builder $query): Builder
     {
         return $query->whereNull('user_id');
     }
@@ -164,14 +170,17 @@ class Task extends Model
      *
      * @param  Builder<static>  $query
      * @param  User|null  $user
+     *
      * @return Builder<static>
      */
-    public function scopeForUserTeams($query, User $user)
+    public function scopeForUserTeams(Builder $query, User $user): Builder
     {
         return $query->whereHas(
-            'team', function ($query) use ($user) {
+            'team',
+            static function ($query) use ($user): void {
                 $query->whereHas(
-                    'users', function ($query) use ($user) {
+                    'users',
+                    static function ($query) use ($user): void {
                         $query->where('users.id', $user->id);
                     }
                 );
@@ -188,19 +197,22 @@ class Task extends Model
      *
      * @param  Builder<static>  $query
      * @param  User|null  $user
+     *
      * @return Builder<static>
      */
-    public function scopeAccessibleToUser($query, User $user)
+    public function scopeAccessibleToUser(Builder $query, User $user): Builder
     {
         return $query->where(
-            function ($query) use ($user) {
+            static function ($query) use ($user): void {
                 // Tasks assigned directly to the user
                 $query->where('user_id', $user->id)
                 // OR tasks from teams the user belongs to
                     ->orWhereHas(
-                        'team', function ($query) use ($user) {
+                        'team',
+                        static function ($query) use ($user): void {
                             $query->whereHas(
-                                'users', function ($query) use ($user) {
+                                'users',
+                                static function ($query) use ($user): void {
                                     $query->where('users.id', $user->id);
                                 }
                             );

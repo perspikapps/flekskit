@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @description Seeds the application's database including modules and environment-specific seeders.
  *
@@ -15,10 +17,8 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
-     *
-     * @return void
      */
-    public function run()
+    public function run(): void
     {
         $this->call(FirstUserSeeder::class);
         $this->call(JetstreamRoleSeeder::class);
@@ -37,7 +37,6 @@ class DatabaseSeeder extends Seeder
 
         // for each active module, call its main seeder
         foreach (Module::allEnabled() as $module) {
-
             $this->command->comment('Seeding module '.$module.'...');
 
             $seeder = 'Modules\\'.$module.'\\Database\\Seeders\\'.$module.'DatabaseSeeder';

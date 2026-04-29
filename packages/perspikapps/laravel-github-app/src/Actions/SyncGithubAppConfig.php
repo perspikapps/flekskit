@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\LaravelGithubApp\Actions;
 
 use Exception;
@@ -20,6 +22,7 @@ class SyncGithubAppConfig
      *
      * @param  Command|null  $command  Optional command instance for output
      * @param  bool  $force  Force sync even for overwritten records
+     *
      * @return array<string, mixed> Summary of the sync operation
      */
     public function handle(?Command $command = null, bool $force = false): array
@@ -89,6 +92,7 @@ class SyncGithubAppConfig
      * @param  array<string, mixed>  $appConfig  The app configuration array
      * @param  Command|null  $command  Optional command instance for output
      * @param  bool  $force  Force sync even for overwritten records
+     *
      * @return array<string, mixed> Result of the sync operation
      *
      * @throws Exception If validation fails
@@ -172,6 +176,7 @@ class SyncGithubAppConfig
      * @param  array  $appConfig  The app configuration
      * @param  string  $appKey  The app key for error reporting
      * @param  Command|null  $command  Optional command instance for output
+     *
      * @return bool Whether the configuration is valid
      */
     private function validateAppConfig(array $appConfig, string $appKey, ?Command $command = null): bool
@@ -218,6 +223,7 @@ class SyncGithubAppConfig
      *
      * @param  string  $appKey  The configuration key
      * @param  array  $appConfig  The app configuration
+     *
      * @return array The metadata array
      */
     private function buildMetadata(string $appKey, array $appConfig): array

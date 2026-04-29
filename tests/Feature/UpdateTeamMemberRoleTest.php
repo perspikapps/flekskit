@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\Role;
@@ -25,22 +27,13 @@ class UpdateTeamMemberRoleTest extends TestCase
             ->description('Editor');
     }
 
-    private function createSuperAdminUser(): User
-    {
-        $superAdminRole = Role::firstOrCreate(['name' => config('filament-shield.super_admin.name', 'super-admin'), 'guard_name' => 'web']);
-        $user = User::factory()->withPersonalTeam()->create();
-        setPermissionsTeamId($user->currentTeam->id);
-        $user->assignRole($superAdminRole);
-
-        return $user;
-    }
-
     public function test_team_member_roles_can_be_updated(): void
     {
         $this->actingAs($user = $this->createSuperAdminUser());
 
         $user->currentTeam->users()->attach(
-            $otherUser = User::factory()->create(), ['role' => 'admin']
+            $otherUser = User::factory()->create(),
+            ['role' => 'admin']
         );
 
         Livewire::test(TeamMemberManager::class, ['team' => $user->currentTeam])
@@ -60,7 +53,8 @@ class UpdateTeamMemberRoleTest extends TestCase
         $user = User::factory()->withPersonalTeam()->create();
 
         $user->currentTeam->users()->attach(
-            $otherUser = User::factory()->create(), ['role' => 'admin']
+            $otherUser = User::factory()->create(),
+            ['role' => 'admin']
         );
 
         $this->actingAs($otherUser);
@@ -76,5 +70,15 @@ class UpdateTeamMemberRoleTest extends TestCase
             'user_id' => $otherUser->id,
             'role' => 'admin',
         ]);
+    }
+
+    private function createSuperAdminUser(): User
+    {
+        $superAdminRole = Role::firstOrCreate(['name' => config('filament-shield.super_admin.name', 'super-admin'), 'guard_name' => 'web']);
+        $user = User::factory()->withPersonalTeam()->create();
+        setPermissionsTeamId($user->currentTeam->id);
+        $user->assignRole($superAdminRole);
+
+        return $user;
     }
 }

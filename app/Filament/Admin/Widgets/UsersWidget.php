@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Widgets;
 
 use App\Models\User;
@@ -8,10 +10,10 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class UsersWidget extends BaseWidget
 {
-    protected ?string $pollingInterval = '60s';
 
     // Keep a compact column span so dashboard shows two columns per row by default
     public int|string|array $columnSpan = 1;
+    protected ?string $pollingInterval = '60s';
 
     protected function getStats(): array
     {

@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Admin\Resources\TeamResource\Pages;
 use App\Filament\Admin\Resources\TeamResource\Pages\CreateTeam;
 use App\Filament\Admin\Resources\TeamResource\Pages\EditTeam;
 use App\Filament\Admin\Resources\TeamResource\Pages\ListTeams;
@@ -130,7 +131,7 @@ class TeamResource extends Resource
                                     ->helperText('Whether this is a personal team (only contains the owner)')
                                     ->default(false)
                                     ->live()
-                                    ->disabled(fn (Get $get) => ! empty($get('users'))),
+                                    ->disabled(static fn (Get $get) => ! empty($get('users'))),
                             ]
                         )
                         ->columns(2),
@@ -149,7 +150,7 @@ class TeamResource extends Resource
                                     ->helperText('Users who belong to this team')
                                     ->live()
                                     ->afterStateUpdated(
-                                        function (Set $set, $state, Get $get) {
+                                        static function (Set $set, $state, Get $get): void {
                                             // If members are added and personal_team is true, uncheck it
                                             if (! empty($state) && count($state) > 1 && $get('personal_team')) {
                                                 $set('personal_team', false);
@@ -159,7 +160,7 @@ class TeamResource extends Resource
                             ]
                         )
                         ->columns(1)
-                        ->hidden(fn (Get $get) => $get('personal_team')),
+                        ->hidden(static fn (Get $get) => $get('personal_team')),
 
                     Section::make('Team Statistics')
                         ->description('Read-only information about team activity')
@@ -167,19 +168,19 @@ class TeamResource extends Resource
                             [
                                 Placeholder::make('users_count')
                                     ->label('Total Members')
-                                    ->content(fn (?Team $record): string => $record ? $record->users()->count().' members' : 'N/A'),
+                                    ->content(static fn (?Team $record): string => $record ? $record->users()->count().' members' : 'N/A'),
 
                                 Placeholder::make('tasks_count')
                                     ->label('Total Tasks')
-                                    ->content(fn (?Team $record): string => $record ? $record->tasks()->count().' tasks' : 'N/A'),
+                                    ->content(static fn (?Team $record): string => $record ? $record->tasks()->count().' tasks' : 'N/A'),
 
                                 Placeholder::make('created_at')
                                     ->label('Created At')
-                                    ->content(fn (?Team $record): string => $record?->created_at?->format('M j, Y g:i A') ?? 'N/A'),
+                                    ->content(static fn (?Team $record): string => $record?->created_at?->format('M j, Y g:i A') ?? 'N/A'),
 
                                 Placeholder::make('updated_at')
                                     ->label('Last Updated')
-                                    ->content(fn (?Team $record): string => $record?->updated_at?->format('M j, Y g:i A') ?? 'N/A'),
+                                    ->content(static fn (?Team $record): string => $record?->updated_at?->format('M j, Y g:i A') ?? 'N/A'),
                             ]
                         )
                         ->columns(2)
@@ -204,7 +205,7 @@ class TeamResource extends Resource
                         ->searchable()
                         ->sortable()
                         ->weight('bold')
-                        ->description(fn (Team $record): string => $record->personal_team ? 'Personal Team' : 'Collaborative Team'),
+                        ->description(static fn (Team $record): string => $record->personal_team ? 'Personal Team' : 'Collaborative Team'),
 
                     TextColumn::make('owner.name')
                         ->label('Owner')
@@ -221,7 +222,7 @@ class TeamResource extends Resource
                         ->trueColor('info')
                         ->falseColor('primary')
                         ->tooltip(
-                            function ($record) {
+                            static function ($record) {
                                 return $record->personal_team ? 'Personal Team' : 'Collaborative Team';
                             }
                         ),
@@ -247,14 +248,14 @@ class TeamResource extends Resource
                         ->dateTime()
                         ->sortable()
                         ->toggleable(isToggledHiddenByDefault: true)
-                        ->tooltip(fn ($record) => $record->created_at->format('F j, Y g:i A')),
+                        ->tooltip(static fn ($record) => $record->created_at->format('F j, Y g:i A')),
 
                     TextColumn::make('updated_at')
                         ->label('Updated')
                         ->dateTime()
                         ->sortable()
                         ->toggleable(isToggledHiddenByDefault: true)
-                        ->tooltip(fn ($record) => $record->updated_at->format('F j, Y g:i A')),
+                        ->tooltip(static fn ($record) => $record->updated_at->format('F j, Y g:i A')),
                 ]
             )
             ->filters(
@@ -265,8 +266,8 @@ class TeamResource extends Resource
                         ->trueLabel('Personal teams')
                         ->falseLabel('Collaborative teams')
                         ->queries(
-                            true: fn (Builder $query) => $query->where('personal_team', true),
-                            false: fn (Builder $query) => $query->where('personal_team', false),
+                            true: static fn (Builder $query) => $query->where('personal_team', true),
+                            false: static fn (Builder $query) => $query->where('personal_team', false),
                         ),
 
                     SelectFilter::make('owner')
@@ -289,15 +290,15 @@ class TeamResource extends Resource
                             ]
                         )
                         ->query(
-                            function (Builder $query, array $data): Builder {
+                            static function (Builder $query, array $data): Builder {
                                 return $query
                                     ->when(
                                         $data['min_members'],
-                                        fn (Builder $query, $min): Builder => $query->has('users', '>=', $min),
+                                        static fn (Builder $query, $min): Builder => $query->has('users', '>=', $min),
                                     )
                                     ->when(
                                         $data['max_members'],
-                                        fn (Builder $query, $max): Builder => $query->has('users', '<=', $max),
+                                        static fn (Builder $query, $max): Builder => $query->has('users', '<=', $max),
                                     );
                             }
                         ),
@@ -314,15 +315,15 @@ class TeamResource extends Resource
                             ]
                         )
                         ->query(
-                            function (Builder $query, array $data): Builder {
+                            static function (Builder $query, array $data): Builder {
                                 return $query
                                     ->when(
                                         $data['created_from'],
-                                        fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
+                                        static fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
                                     )
                                     ->when(
                                         $data['created_until'],
-                                        fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
+                                        static fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
                                     );
                             }
                         ),
@@ -342,9 +343,9 @@ class TeamResource extends Resource
                         ->label('Members')
                         ->icon('heroicon-o-users')
                         ->color('info')
-                        ->modalHeading(fn (Team $record) => "Members of {$record->name}")
+                        ->modalHeading(static fn (Team $record) => "Members of {$record->name}")
                         ->modalDescription('Team members and their roles')
-                        ->modalContent(fn (Team $record) => view('filament.admin.teams.members-modal', ['team' => $record]))
+                        ->modalContent(static fn (Team $record) => view('filament.admin.teams.members-modal', ['team' => $record]))
                         ->modalFooterActions(
                             [
                                 Action::make('close')
@@ -353,7 +354,7 @@ class TeamResource extends Resource
                                     ->close(),
                             ]
                         )
-                        ->disabled(fn (Team $record) => $record->personal_team),
+                        ->disabled(static fn (Team $record) => $record->personal_team),
 
                     DeleteAction::make()
                         ->label('Delete')
@@ -361,13 +362,13 @@ class TeamResource extends Resource
                         ->requiresConfirmation()
                         ->modalHeading('Delete Team')
                         ->modalDescription(
-                            fn (Team $record) => $record->personal_team
+                            static fn (Team $record) => $record->personal_team
                                 ? 'Are you sure you want to delete this personal team? This will affect the owner\'s account settings.'
                                 : 'Are you sure you want to delete this team? All team members will lose access to team resources.'
                         )
                         ->modalSubmitActionLabel('Yes, delete')
                         ->successNotificationTitle('Team deleted successfully')
-                        ->disabled(fn (Team $record) => $record->personal_team),
+                        ->disabled(static fn (Team $record) => $record->personal_team),
                 ]
             )
 

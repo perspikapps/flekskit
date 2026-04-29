@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\LaravelGithubApp\Console\Commands;
 
 use Illuminate\Console\Command;
@@ -43,7 +45,7 @@ class SetupGithubAppCommand extends Command
      */
     protected function syncConfigToDatabase(): void
     {
-        $action = new SyncGithubAppConfig;
+        $action = new SyncGithubAppConfig();
         $action->handle($this, (bool) $this->option('force'));
     }
 }

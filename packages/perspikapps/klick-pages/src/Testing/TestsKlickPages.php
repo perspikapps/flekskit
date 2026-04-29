@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\KlickPages\Testing;
 
 use Livewire\Features\SupportTesting\Testable;
@@ -9,5 +11,4 @@ use Livewire\Features\SupportTesting\Testable;
  */
 class TestsKlickPages
 {
-    //
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Actions;
 
 use Exception;
@@ -109,18 +111,15 @@ class ImportPackage
 
     /**
      * Call the GitHub API.
-     *
-     * @return Response
      */
-    private function callGithubApi(string $path, ?string $token = null)
+    private function callGithubApi(string $path, ?string $token = null): Response
     {
         $url = "https://api.github.com/repos/{$path}";
 
         if (empty($token)) {
             return Http::get($url);
-        } else {
-            return Http::withToken($token)->get($url);
         }
+        return Http::withToken($token)->get($url);
     }
 
     /**

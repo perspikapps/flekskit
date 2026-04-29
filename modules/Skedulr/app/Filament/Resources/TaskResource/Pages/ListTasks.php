@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Skedulr\Filament\Resources\TaskResource\Pages;
 
 use Filament\Actions\CreateAction;

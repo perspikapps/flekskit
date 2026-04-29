@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Console\Commands;
 
 use Illuminate\Console\Command;

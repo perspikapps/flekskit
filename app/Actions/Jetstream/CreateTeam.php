@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Actions\Jetstream;
 
 use App\Models\Team;
@@ -22,7 +24,8 @@ class CreateTeam implements CreatesTeams
         Gate::forUser($user)->authorize('create', Jetstream::newTeamModel());
 
         Validator::make(
-            $input, [
+            $input,
+            [
                 'name' => ['required', 'string', 'max:255'],
             ]
         )->validateWithBag('createTeam');

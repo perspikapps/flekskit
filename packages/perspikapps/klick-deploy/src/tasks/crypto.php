@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 use RuntimeException;
@@ -9,6 +11,7 @@ use RuntimeException;
  *
  * @param  string  $value  The value to decrypt (base64 encoded).
  * @param  string  $private_key  Path to the private key file.
+ *
  * @return string Decrypted value.
  *
  * @throws RuntimeException If decryption fails or value is empty.
@@ -16,7 +19,7 @@ use RuntimeException;
  * @desc This function uses OpenSSL to decrypt a base64-encoded value using a private key.
  *       It throws an exception if the decryption fails or the result is empty.
  */
-function decrypt($value, $private_key = '~/.ssh/id_rsa')
+function decrypt(string $value, string $private_key = '~/.ssh/id_rsa'): string
 {
     // if value is empty, return null
     if (empty($value)) {
@@ -38,6 +41,7 @@ function decrypt($value, $private_key = '~/.ssh/id_rsa')
  *
  * @param  string  $value  The value to encrypt.
  * @param  string  $public_key  Path to the public key file.
+ *
  * @return string Encrypted value (base64 encoded).
  *
  * @throws RuntimeException If encryption fails or key file is missing.
@@ -45,7 +49,7 @@ function decrypt($value, $private_key = '~/.ssh/id_rsa')
  * @desc This function uses OpenSSL to encrypt a value using a public key.
  *       It throws an exception if the key file is missing or the result is empty.
  */
-function encrypt($value, $public_key = '~/.ssh/id_rsa.pub')
+function encrypt(string $value, string $public_key = '~/.ssh/id_rsa.pub'): string
 {
     // Check if the public key file exists
     if (! test('[ -f '.$public_key.' ]')) {

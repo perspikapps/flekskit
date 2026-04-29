@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Skedulr\Database\Migrations;
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,14 +11,13 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Migration pour la création de la table skedulr_tasks
  */
-return new class extends Migration
-{
+return new class() extends Migration {
     /**
      * Crée la table skedulr_tasks pour les tâches avancées
      */
     public function up(): void
     {
-        Schema::create('skedulr_tasks', function (Blueprint $table) {
+        Schema::create('skedulr_tasks', static function (Blueprint $table): void {
             $table->id();
 
             // Informations de base

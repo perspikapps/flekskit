@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Skedulr\Filament\Resources\TaskResource\Pages;
 
 use Filament\Actions\Action;
@@ -20,35 +22,6 @@ use Modules\Skedulr\Filament\Resources\TaskResource;
 class ViewTask extends ViewRecord
 {
     protected static string $resource = TaskResource::class;
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            EditAction::make(),
-            DeleteAction::make(),
-
-            Action::make('mark_completed')
-                ->label('Mark Completed')
-                ->icon('heroicon-o-check-circle')
-                ->color('success')
-                ->visible(fn (): bool => ! $this->record->isCompleted())
-                ->action(function () {
-                    $this->record->markAsCompleted();
-                })
-                ->requiresConfirmation(),
-
-            Action::make('duplicate')
-                ->label('Duplicate Task')
-                ->icon('heroicon-o-document-duplicate')
-                ->color('gray')
-                ->action(function () {
-                    $newTask = $this->record->replicate();
-                    $newTask->push();
-
-                    return redirect()->to(static::getResource()::getUrl('edit', ['record' => $newTask]));
-                }),
-        ];
-    }
 
     public function infolist(Schema $schema): Schema
     {
@@ -103,11 +76,11 @@ class ViewTask extends ViewRecord
 
                                 TextEntry::make('estimated_duration_minutes')
                                     ->label('Duration')
-                                    ->formatStateUsing(fn (?int $state): string => $state ? "{$state} minutes" : 'Not set'),
+                                    ->formatStateUsing(static fn (?int $state): string => $state ? "{$state} minutes" : 'Not set'),
 
                                 TextEntry::make('progress_percentage')
                                     ->label('Progress')
-                                    ->formatStateUsing(fn (int $state): string => "{$state}%"),
+                                    ->formatStateUsing(static fn (int $state): string => "{$state}%"),
                             ]),
                     ]),
 
@@ -137,12 +110,12 @@ class ViewTask extends ViewRecord
 
                         TextEntry::make('dependentTasks')
                             ->label('Blocking Tasks')
-                            ->formatStateUsing(function ($state) {
+                            ->formatStateUsing(static function ($state) {
                                 if ($state->isEmpty()) {
                                     return 'Not blocking any tasks';
                                 }
 
-                                return $state->map(fn ($task) => $task->parentTask?->name ?? "Task #{$task->id}")->join(', ');
+                                return $state->map(static fn ($task) => $task->parentTask?->name ?? "Task #{$task->id}")->join(', ');
                             }),
                     ]),
 
@@ -150,7 +123,7 @@ class ViewTask extends ViewRecord
                     ->schema([
                         TextEntry::make('tags')
                             ->label('Tags')
-                            ->formatStateUsing(fn (?array $state): string => $state ? implode(', ', $state) : 'No tags'),
+                            ->formatStateUsing(static fn (?array $state): string => $state ? implode(', ', $state) : 'No tags'),
 
                         TextEntry::make('created_at')
                             ->label('Created')
@@ -166,5 +139,34 @@ class ViewTask extends ViewRecord
                             ->placeholder('Not completed'),
                     ]),
             ]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            EditAction::make(),
+            DeleteAction::make(),
+
+            Action::make('mark_completed')
+                ->label('Mark Completed')
+                ->icon('heroicon-o-check-circle')
+                ->color('success')
+                ->visible(fn (): bool => ! $this->record->isCompleted())
+                ->action(function (): void {
+                    $this->record->markAsCompleted();
+                })
+                ->requiresConfirmation(),
+
+            Action::make('duplicate')
+                ->label('Duplicate Task')
+                ->icon('heroicon-o-document-duplicate')
+                ->color('gray')
+                ->action(function () {
+                    $newTask = $this->record->replicate();
+                    $newTask->push();
+
+                    return redirect()->to(static::getResource()::getUrl('edit', ['record' => $newTask]));
+                }),
+        ];
     }
 }

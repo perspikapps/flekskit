@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\FilamentGithubApp\Resources\User;
 
 use Filament\Facades\Filament;

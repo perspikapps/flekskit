@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Skedulr\Filament\Resources\TaskResource\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Support\Facades\Auth;
 use Modules\Skedulr\Filament\Resources\TaskResource;
-use Modules\Skedulr\Models\Task;
 
 /**
  * Create Task Page

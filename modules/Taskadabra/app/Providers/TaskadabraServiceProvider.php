@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Taskadabra\Providers;
 
 use Config;
@@ -36,7 +38,7 @@ class TaskadabraServiceProvider extends PackageServiceProvider
             ->setBasePath(Module::getModulePath($this->moduleNameLower).'app');
     }
 
-    public function bootingPackage()
+    public function bootingPackage(): void
     {
         // Define Blade Component Namespace
         $ns = Config::get('modules.namespace');
@@ -49,7 +51,7 @@ class TaskadabraServiceProvider extends PackageServiceProvider
      * registration logic in a dedicated method and ensures the
      * Single Responsibility principle.
      */
-    public function packageRegistered()
+    public function packageRegistered(): void
     {
         $this->app->register(EventServiceProvider::class);
         $this->app->register(RouteServiceProvider::class);

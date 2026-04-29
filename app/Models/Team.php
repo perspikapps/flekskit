@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Database\Factories\TeamFactory;
@@ -21,6 +23,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $personal_team
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @property-read TFactory|null $use_factory
  * @property-read User|null $owner
  * @property-read Collection<int, TeamInvitation> $teamInvitations
@@ -64,7 +67,7 @@ class Team extends JetstreamTeam
      *
      * @var array<int, string>
      */
-    protected $fillable = [
+    protected array $fillable = [
         'name',
         'personal_team',
     ];
@@ -74,23 +77,11 @@ class Team extends JetstreamTeam
      *
      * @var array<string, class-string>
      */
-    protected $dispatchesEvents = [
+    protected array $dispatchesEvents = [
         'created' => TeamCreated::class,
         'updated' => TeamUpdated::class,
         'deleted' => TeamDeleted::class,
     ];
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'personal_team' => 'boolean',
-        ];
-    }
 
     /**
      * Get the tasks assigned to this team.
@@ -113,8 +104,20 @@ class Team extends JetstreamTeam
      *
      * @return HasMany<User>
      */
-    public function owner()
+    public function owner(): HasMany
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'personal_team' => 'boolean',
+        ];
     }
 }

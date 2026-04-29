@@ -1,9 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Resources\TeamResource\Pages;
 
 use App\Filament\Admin\Resources\TeamResource;
-use Filament\Actions;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
@@ -25,6 +26,22 @@ class EditTeam extends EditRecord
      * The resource this page belongs to.
      */
     protected static string $resource = TeamResource::class;
+
+    /**
+     * Get the page title.
+     */
+    public function getTitle(): string
+    {
+        return "Edit Team: {$this->getRecord()->name}";
+    }
+
+    /**
+     * Get the breadcrumb for this page.
+     */
+    public function getBreadcrumb(): string
+    {
+        return 'Edit';
+    }
 
     /**
      * Get the header actions for this page.
@@ -65,7 +82,7 @@ class EditTeam extends EditRecord
                         : 'Are you sure you want to delete this team? All team members will lose access to team resources.'
                 )
                 ->modalSubmitActionLabel('Yes, delete')
-                ->successRedirectUrl(fn () => TeamResource::getUrl('index'))
+                ->successRedirectUrl(static fn () => TeamResource::getUrl('index'))
                 ->successNotificationTitle('Team deleted successfully'),
         ];
     }
@@ -99,22 +116,6 @@ class EditTeam extends EditRecord
         }
 
         return $record;
-    }
-
-    /**
-     * Get the page title.
-     */
-    public function getTitle(): string
-    {
-        return "Edit Team: {$this->getRecord()->name}";
-    }
-
-    /**
-     * Get the breadcrumb for this page.
-     */
-    public function getBreadcrumb(): string
-    {
-        return 'Edit';
     }
 
     /**

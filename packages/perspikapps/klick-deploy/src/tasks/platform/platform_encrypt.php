@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 use RuntimeException;
@@ -13,8 +15,7 @@ require_once __DIR__.'/../crypto.php';
  * @desc Encrypts a user-provided value using the host's public key and verifies the result.
  */
 desc('List selected hosts');
-task('platform:encrypt', function () {
-
+task('platform:encrypt', static function (): void {
     $alias = get('alias');
     info('Encrypt environment variables for host <fg=cyan>'.$alias.'</>');
 
@@ -33,7 +34,7 @@ task('platform:encrypt', function () {
 
     // Verify the encrypted variable by decrypting it
     $decrypted = decrypt($encrypted);
-    if ($decrypted != $data) {
+    if ($decrypted !== $data) {
         // Log and throw if verification fails
         throw new RuntimeException('Verification failed. The encrypted variable does not match the original value.');
     }

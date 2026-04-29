@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 /**
@@ -9,8 +11,7 @@ namespace Deployer;
  * It adjusts writable mode, configures SSH settings, and logs the setup process.
  */
 desc('Configure writable for cpanel');
-task('modules:activate', function () {
-
+task('modules:activate', static function (): void {
     $modules = get('modules');
 
     // if module is space-separated string, convert entries with ! to array
@@ -18,11 +19,11 @@ task('modules:activate', function () {
         $modules = preg_split('/\s+/', trim($modules));
     }
 
-    $enable = array_filter($modules, function ($module) {
+    $enable = array_filter($modules, static function ($module) {
         return ! str_starts_with($module, '!');
     });
 
-    $disable = array_filter($modules, function ($module) {
+    $disable = array_filter($modules, static function ($module) {
         return \str_starts_with($module, '!');
     });
 

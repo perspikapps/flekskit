@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * GithubAppInstall model
  *
@@ -23,7 +25,7 @@ class GithubAppInstall extends Model
      *
      * @var array<string>
      */
-    protected $fillable = [
+    protected array $fillable = [
         'app_id',
         'tenant_id',
         'user_id',
@@ -44,7 +46,7 @@ class GithubAppInstall extends Model
      *
      * @var array<string, string>
      */
-    protected $casts = [
+    protected array $casts = [
         'metadata' => 'array',
         'token_expires_at' => 'datetime',
         'installed_at' => 'datetime',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace KlickUi;
 
 use Illuminate\Support\Facades\Blade;
@@ -49,10 +51,8 @@ class KlickUiServiceProvider extends ServiceProvider
 
     /**
      * Get the services provided by the provider.
-     *
-     * @return array
      */
-    public function provides()
+    public function provides(): array
     {
         return [
             KlickUi::class,

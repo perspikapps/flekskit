@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * GithubAppServiceProvider
  *
@@ -34,7 +36,7 @@ class GithubAppServiceProvider extends PackageServiceProvider
                 'Perspikapps\\LaravelGithubApp\\Console\\Commands\\SetupGithubAppCommand',
             ])
             ->hasInstallCommand(
-                function (InstallCommand $command) {
+                static function (InstallCommand $command): void {
                     $command
                         ->publishConfigFile()
                         ->publishAssets()
@@ -49,9 +51,8 @@ class GithubAppServiceProvider extends PackageServiceProvider
      */
     public function packageRegistered(): void
     {
-
         // Register the GithubApp singleton
-        $this->app->singleton('github-app', function ($app) {
+        $this->app->singleton('github-app', static function ($app) {
             return new GithubApp($app);
         });
 
@@ -62,5 +63,7 @@ class GithubAppServiceProvider extends PackageServiceProvider
     /**
      * Bootstrap any package services.
      */
-    public function packageBooted(): void {}
+    public function packageBooted(): void
+    {
+    }
 }

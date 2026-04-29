@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\KlickPages;
 
-use Filament\Support\Assets\AlpineComponent;
 use Filament\Support\Assets\Asset;
 use Filament\Support\Assets\Css;
 use Filament\Support\Assets\Js;
@@ -30,7 +31,7 @@ class KlickPagesServiceProvider extends PackageServiceProvider
          */
         $package->name(static::$name)
             ->hasCommands($this->getCommands())
-            ->hasInstallCommand(function (InstallCommand $command) {
+            ->hasInstallCommand(static function (InstallCommand $command): void {
                 $command
                     ->publishConfigFile()
                     ->publishMigrations()
@@ -57,7 +58,9 @@ class KlickPagesServiceProvider extends PackageServiceProvider
         }
     }
 
-    public function packageRegistered(): void {}
+    public function packageRegistered(): void
+    {
+    }
 
     public function packageBooted(): void
     {
@@ -85,7 +88,7 @@ class KlickPagesServiceProvider extends PackageServiceProvider
         }
 
         // Testing
-        Testable::mixin(new TestsKlickPages);
+        Testable::mixin(new TestsKlickPages());
     }
 
     protected function getAssetPackageName(): ?string

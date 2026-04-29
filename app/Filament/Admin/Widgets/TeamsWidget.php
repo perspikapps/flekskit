@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Widgets;
 
 use App\Models\Team;
@@ -8,9 +10,9 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class TeamsWidget extends BaseWidget
 {
-    protected ?string $pollingInterval = '60s';
 
     public int|string|array $columnSpan = 1;
+    protected ?string $pollingInterval = '60s';
 
     protected function getStats(): array
     {

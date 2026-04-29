@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Failing\Models;
 
 use App\Models\User;
@@ -47,7 +49,7 @@ class UserTest extends TestCase
      */
     public function test_user_has_correct_fillable_attributes(): void
     {
-        $user = new User;
+        $user = new User();
         $expected = [
             'name',
             'email',
@@ -65,7 +67,7 @@ class UserTest extends TestCase
      */
     public function test_user_has_correct_hidden_attributes(): void
     {
-        $user = new User;
+        $user = new User();
         $expected = [
             'password',
             'remember_token',
@@ -199,7 +201,7 @@ class UserTest extends TestCase
      */
     public function test_user_implements_required_contracts(): void
     {
-        $user = new User;
+        $user = new User();
 
         $this->assertInstanceOf(FilamentUser::class, $user);
         $this->assertInstanceOf(HasTenants::class, $user);

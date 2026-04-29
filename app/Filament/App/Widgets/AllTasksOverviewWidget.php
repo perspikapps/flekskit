@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\App\Widgets;
 
 use App\Filament\App\Resources\TaskResource;
@@ -33,7 +35,7 @@ class AllTasksOverviewWidget extends BaseWidget
         // Exclude Skedulr tasks by checking if their ID exists in skedulr_tasks table
         if (Schema::hasTable('skedulr_tasks')) {
             $visibleTasksQuery->whereNotExists(
-                function ($subQuery) {
+                static function ($subQuery): void {
                     $subQuery->select(DB::raw(1))
                         ->from('skedulr_tasks')
                         ->whereColumn('skedulr_tasks.id', 'tasks.id');
@@ -47,7 +49,7 @@ class AllTasksOverviewWidget extends BaseWidget
         $myTasksQuery = Task::where('user_id', $user->id);
         if (Schema::hasTable('skedulr_tasks')) {
             $myTasksQuery->whereNotExists(
-                function ($subQuery) {
+                static function ($subQuery): void {
                     $subQuery->select(DB::raw(1))
                         ->from('skedulr_tasks')
                         ->whereColumn('skedulr_tasks.id', 'tasks.id');
@@ -57,9 +59,11 @@ class AllTasksOverviewWidget extends BaseWidget
         $myTasks = $myTasksQuery->count();
 
         $teamTasksQuery = Task::whereHas(
-            'team', function ($query) use ($user) {
+            'team',
+            static function ($query) use ($user): void {
                 $query->whereHas(
-                    'users', function ($query) use ($user) {
+                    'users',
+                    static function ($query) use ($user): void {
                         $query->where('users.id', $user->id);
                     }
                 );
@@ -67,7 +71,7 @@ class AllTasksOverviewWidget extends BaseWidget
         );
         if (Schema::hasTable('skedulr_tasks')) {
             $teamTasksQuery->whereNotExists(
-                function ($subQuery) {
+                static function ($subQuery): void {
                     $subQuery->select(DB::raw(1))
                         ->from('skedulr_tasks')
                         ->whereColumn('skedulr_tasks.id', 'tasks.id');

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Taskadabra\Database\Seeders;
 
 use Illuminate\Database\Seeder;

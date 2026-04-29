@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 use RuntimeException;
@@ -11,8 +13,7 @@ use RuntimeException;
  * It also sets environment variables for database connection.
  */
 desc('Add database if not exists');
-task('cpanel:database', function () {
-
+task('cpanel:database', static function (): void {
     // Retrieve the remote user
     $user = currentHost()->get('remote_user');
     if (empty($user)) {

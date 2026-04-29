@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -12,8 +14,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * @description Creates the tasks table with name, description, team, and user relationships
  */
-return new class extends Migration
-{
+return new class() extends Migration {
     /**
      * Run the migrations.
      *
@@ -30,7 +31,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('tasks', function (Blueprint $table) {
+        Schema::create('tasks', static function (Blueprint $table): void {
             $table->id();
             $table->string('name')->comment('The name/title of the task');
             $table->text('description')->nullable()->comment('Detailed description of the task');

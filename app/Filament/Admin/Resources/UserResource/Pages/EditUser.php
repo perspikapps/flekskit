@@ -1,9 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Resources\UserResource\Pages;
 
 use App\Filament\Admin\Resources\UserResource;
-use Filament\Actions;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
@@ -24,6 +25,30 @@ class EditUser extends EditRecord
      * The resource associated with this page.
      */
     protected static string $resource = UserResource::class;
+
+    /**
+     * Get the page title.
+     */
+    public function getTitle(): string
+    {
+        return 'Edit User';
+    }
+
+    /**
+     * Get the page heading.
+     */
+    public function getHeading(): string
+    {
+        return 'Edit '.$this->record->name;
+    }
+
+    /**
+     * Get the page subheading.
+     */
+    public function getSubheading(): ?string
+    {
+        return $this->record->email;
+    }
 
     /**
      * Get the header actions for this page.
@@ -51,30 +76,6 @@ class EditUser extends EditRecord
     }
 
     /**
-     * Get the page title.
-     */
-    public function getTitle(): string
-    {
-        return 'Edit User';
-    }
-
-    /**
-     * Get the page heading.
-     */
-    public function getHeading(): string
-    {
-        return 'Edit '.$this->record->name;
-    }
-
-    /**
-     * Get the page subheading.
-     */
-    public function getSubheading(): ?string
-    {
-        return $this->record->email;
-    }
-
-    /**
      * Get the redirect URL after successful update.
      */
     protected function getRedirectUrl(): string
@@ -97,6 +98,7 @@ class EditUser extends EditRecord
      * before the user record is updated in the database.
      *
      * @param  array<string, mixed>  $data
+     *
      * @return array<string, mixed>
      */
     protected function mutateFormDataBeforeSave(array $data): array

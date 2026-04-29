@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\LaravelEnvRibbon;
 
 use AvtoDev\AppVersion\AppVersionManager;
@@ -9,21 +11,17 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnvRibbon
 {
-    const RESSOURCES_PATH = __DIR__.DIRECTORY_SEPARATOR.'..'.DIRECTORY_SEPARATOR.'resources'.DIRECTORY_SEPARATOR;
+    public const RESSOURCES_PATH = __DIR__.DIRECTORY_SEPARATOR.'..'.DIRECTORY_SEPARATOR.'resources'.DIRECTORY_SEPARATOR;
 
     /**
      * The Laravel application instance.
-     *
-     * @var Application
      */
-    protected $app;
+    protected Application $app;
 
     /**
      * True when enabled, false disabled an null for still unknown.
-     *
-     * @var bool
      */
-    protected $enabled = null;
+    protected bool $enabled = null;
 
     protected $appversion = null;
 
@@ -33,10 +31,7 @@ class EnvRibbon
 
     protected $visible = null;
 
-    /**
-     * @param  Application  $app
-     */
-    public function __construct($app, AppVersionManager $appversion)
+    public function __construct(Application $app, AppVersionManager $appversion)
     {
         if (! $app) {
             $app = app();   // Fallback when $app is not given
@@ -51,17 +46,15 @@ class EnvRibbon
     /**
      * Enable the ribbon and boot, if not already booted.
      */
-    public function enable()
+    public function enable(): void
     {
         $this->enabled = true;
     }
 
     /**
      * Modify the response and inject the ribbon (or data in headers).
-     *
-     * @return Response
      */
-    public function modifyResponse(Request $request, Response $response)
+    public function modifyResponse(Request $request, Response $response): Response
     {
         $app = $this->app;
         if (! $this->isEnabled() || ! $this->visible) {
@@ -95,10 +88,8 @@ class EnvRibbon
 
     /**
      * Check if the ribbon is enabled.
-     *
-     * @return bool
      */
-    public function isEnabled()
+    public function isEnabled(): bool
     {
         if ($this->enabled === null) {
             $config = $this->app['config'];
@@ -112,10 +103,8 @@ class EnvRibbon
 
     /**
      * Check if the ribbon is enabled.
-     *
-     * @return bool
      */
-    public function loadConfig()
+    public function loadConfig(): bool
     {
         $current = $this->app->environment();
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Models\Task;
@@ -78,7 +80,7 @@ class TaskSeeder extends Seeder
             ->create();
 
         // 6. Create specific tasks for each team (if we have teams)
-        Team::all()->each(function (Team $team) {
+        Team::all()->each(static function (Team $team): void {
             Task::factory()
                 ->forTeam($team)
                 ->count(3)
@@ -86,7 +88,7 @@ class TaskSeeder extends Seeder
         });
 
         // 7. Create specific tasks for first 5 users (if we have users)
-        User::limit(5)->get()->each(function (User $user) {
+        User::limit(5)->get()->each(static function (User $user): void {
             Task::factory()
                 ->forUser($user)
                 ->count(2)

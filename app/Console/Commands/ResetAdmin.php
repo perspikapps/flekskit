@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Console\Commands;
 
 use App\Models\User;
@@ -18,24 +20,18 @@ class ResetAdmin extends Command
 {
     /**
      * The name and signature of the console command.
-     *
-     * @var string
      */
-    protected $signature = 'app:reset-admin {--verify : Force email verification for the admin user}';
+    protected string $signature = 'app:reset-admin {--verify : Force email verification for the admin user}';
 
     /**
      * The console command description.
-     *
-     * @var string
      */
-    protected $description = 'Reset the password for the admin user (ID 1) and display the new credentials.';
+    protected string $description = 'Reset the password for the admin user (ID 1) and display the new credentials.';
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
-    public function handle()
+    public function handle(): int
     {
         try {
             $user = User::find(1);

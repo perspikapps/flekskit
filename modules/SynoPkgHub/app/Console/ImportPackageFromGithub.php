@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Console;
 
 use Illuminate\Console\Command;
@@ -9,29 +11,23 @@ class ImportPackageFromGithub extends Command
 {
     /**
      * The name and signature of the console command.
-     *
-     * @var string
      */
-    protected $signature = 'SynoPkgHub:import-github {repository} {token?}';
+    protected string $signature = 'SynoPkgHub:import-github {repository} {token?}';
 
     /**
      * The console command description.
-     *
-     * @var string
      */
-    protected $description = 'Import the latest package from a GitHub repository, using the latest release and its assets as builds';
+    protected string $description = 'Import the latest package from a GitHub repository, using the latest release and its assets as builds';
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
-    public function handle()
+    public function handle(): int
     {
         $repository = $this->argument('repository');
         $token = $this->argument('token');
 
-        $action = new ImportPackageFromGithubAction;
+        $action = new ImportPackageFromGithubAction();
         $result = $action->execute($repository, $token);
 
         if ($result['status'] === 'error') {

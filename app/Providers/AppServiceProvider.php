@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
 use App\Macros\ModuleMacros;
@@ -16,7 +18,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
     }
 
     /**
@@ -33,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Register a global gate for super admin access
         Gate::before(
-            function ($user, $ability) {
+            static function ($user, $ability) {
                 return $user->hasRole(config('filament-shield.super_admin.name', 'super-admin')) ? true : null;
             }
         );

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\FilamentGithubApp\Resources\Admin;
 
 use Filament\Actions\Action;
@@ -34,10 +36,10 @@ class GithubAppResource extends CommonGithubAppResource
                     ->requiresConfirmation()
                     ->modalHeading('Reset sync status')
                     ->modalDescription('This will restore the sync status to "Synced" and re-apply the config file values to this record.')
-                    ->visible(fn (GithubAppModel $record): bool => $record->sync_status === SyncStatus::Overwritten)
-                    ->action(function (GithubAppModel $record): void {
+                    ->visible(static fn (GithubAppModel $record): bool => $record->sync_status === SyncStatus::Overwritten)
+                    ->action(static function (GithubAppModel $record): void {
                         $record->update(['sync_status' => SyncStatus::Synced]);
-                        (new SyncGithubAppConfig)->handle(force: true);
+                        (new SyncGithubAppConfig())->handle(force: true);
                     }),
             ]);
     }

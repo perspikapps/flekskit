@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\KlickPages;
 
 use Illuminate\Database\Eloquent\Model;
@@ -15,7 +17,7 @@ class KlickPages extends Model
 
     protected static ?string $module = null;
 
-    public static function schema(Blueprint $table)
+    public static function schema(Blueprint $table): void
     {
         $table->string('slug');
         $table->string('title');
@@ -35,7 +37,7 @@ class KlickPages extends Model
 
     public static function routes($namespace = null): \Illuminate\Routing\Route
     {
-        return Route::get($namespace.'/{page}', function ($page) use ($namespace) {
+        return Route::get($namespace.'/{page}', static function ($page) use ($namespace) {
             return app()->makeWith(KlickPagesController::class, ['namespace' => $namespace ?? static::$module])->view($page);
         })->name(($namespace ? $namespace.'.' : '').'pages');
     }

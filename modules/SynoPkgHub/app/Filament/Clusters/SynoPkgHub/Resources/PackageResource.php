@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources;
 
 use Filament\Actions\BulkActionGroup;
@@ -28,7 +30,7 @@ class PackageResource extends Resource
     {
         return $schema
             ->components([
-                //
+
             ]);
     }
 
@@ -36,10 +38,10 @@ class PackageResource extends Resource
     {
         return $table
             ->columns([
-                //
+
             ])
             ->filters([
-                //
+
             ])
             ->recordActions([
                 EditAction::make(),
@@ -54,7 +56,7 @@ class PackageResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+
         ];
     }
 

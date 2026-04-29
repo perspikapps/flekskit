@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 use RuntimeException;
@@ -11,26 +13,27 @@ use RuntimeException;
  * @param  string  $function  The function to call within the module.
  * @param  array  $args  Arguments for the API call.
  * @param  string  $token  The cPanel API token.
+ *
  * @return object The decoded JSON result from the API.
  *
  * @throws RuntimeException If the token is missing or the API returns errors.
  *
  * @desc This function wraps a cURL call to the cPanel UAPI, handling errors and decoding the response.
  */
-function uapi($module, $function, $args, $token = null)
+function uapi(string $module, string $function, array $args, ?string $token = null): object
 {
     // Init args if not set
     if (empty($args)) {
         $args = '';
     } else {
-        $args = array_map(function ($key, $value) {
-            return "$key=$value";
+        $args = array_map(static function ($key, $value) {
+            return "{$key}={$value}";
         }, array_keys($args), $args);
 
         $args = implode(' ', $args);
     }
 
-    $result = json_decode(run("uapi --output=json $module $function ".$args))->result;
+    $result = json_decode(run("uapi --output=json {$module} {$function} ".$args))->result;
 
     if (isset($result->errors) && ! empty($result->errors)) {
         // Log and throw if API returns errors
@@ -58,9 +61,7 @@ function getRootDomain($fqdn)
 function getSubDomain($fqdn)
 {
     $rootDomain = getRootDomain(trim($fqdn));
-    $subDomain = trim(str_replace($rootDomain, '', $fqdn), '.');
-
-    return $subDomain;
+    return trim(str_replace($rootDomain, '', $fqdn), '.');
 }
 
 function searchDomain($domains, $fdqn)

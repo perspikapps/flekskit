@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Actions\Fortify;
 
 use App\Models\Role;
@@ -23,7 +25,8 @@ class CreateNewUser implements CreatesNewUsers
     public function create(array $input): User
     {
         Validator::make(
-            $input, [
+            $input,
+            [
                 'name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
                 'password' => $this->passwordRules(),
@@ -40,7 +43,8 @@ class CreateNewUser implements CreatesNewUsers
                             'email' => $input['email'],
                             'password' => Hash::make($input['password']),
                         ]
-                    ), function (User $user) {
+                    ),
+                    function (User $user): void {
                         $this->createTeam($user);
                         $this->assignSuperAdminIfFirstUser($user);
                     }

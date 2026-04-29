@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Failing\Modules\SynoPkgHub\Models;
 
 use App\Models\User as BaseUser;
@@ -49,7 +51,7 @@ class UserTest extends TestCase
      */
     public function test_synopkg_user_has_correct_table_name(): void
     {
-        $synoPkgUser = new SynoPkgHubUser;
+        $synoPkgUser = new SynoPkgHubUser();
         $this->assertEquals('synopkg_users', $synoPkgUser->getTable());
     }
 
@@ -58,7 +60,7 @@ class UserTest extends TestCase
      */
     public function test_synopkg_user_has_correct_fillable_attributes(): void
     {
-        $synoPkgUser = new SynoPkgHubUser;
+        $synoPkgUser = new SynoPkgHubUser();
         $expectedFillable = [
             'name',
             'email',

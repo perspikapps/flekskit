@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @description Enhanced Task model with advanced scheduling, dependencies, and calendar integration
  *
@@ -56,10 +58,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property array|null $metadata
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ *
  * @property-read User $owner
  * @property-read User|null $assignedUser
  * @property-read Task|null $dependsOnTask
- * @property-read Task[]|Collection $dependentTasks
+ * @property-read array<Task>|Collection $dependentTasks
  * @property-read \App\Models\Task|null $baseTask
  *
  * @mixin \Eloquent
@@ -67,69 +70,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Task extends Model
 {
     use HasFactory, SoftDeletes;
-
-    /**
-     * The table associated with the model.
-     *
-     * @var string
-     */
-    protected $table = 'skedulr_tasks';
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
-    protected $fillable = [
-        'title',
-        'notes',
-        'owner_id',
-        'assigned_to',
-        'start_date',
-        'end_date',
-        'min_start_date',
-        'max_start_date',
-        'min_end_date',
-        'max_end_date',
-        'estimated_duration_minutes',
-        'depends_on_task_id',
-        'task_type',
-        'status',
-        'priority',
-        'category',
-        'tags',
-        'progress_percentage',
-        'completed_at',
-        'recurrence_rules',
-        'recurrence_end',
-        'ics_uid',
-        'last_email_sent',
-        'email_participants',
-        'metadata',
-    ];
-
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
-    protected $casts = [
-        'start_date' => 'datetime',
-        'end_date' => 'datetime',
-        'min_start_date' => 'datetime',
-        'max_start_date' => 'datetime',
-        'min_end_date' => 'datetime',
-        'max_end_date' => 'datetime',
-        'completed_at' => 'datetime',
-        'recurrence_end' => 'datetime',
-        'last_email_sent' => 'datetime',
-        'tags' => 'array',
-        'recurrence_rules' => 'array',
-        'email_participants' => 'array',
-        'metadata' => 'array',
-        'progress_percentage' => 'integer',
-        'estimated_duration_minutes' => 'integer',
-    ];
 
     /**
      * Task type constants
@@ -173,6 +113,67 @@ class Task extends Model
     public const PRIORITY_HIGH = 'high';
 
     public const PRIORITY_URGENT = 'urgent';
+
+    /**
+     * The table associated with the model.
+     */
+    protected string $table = 'skedulr_tasks';
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
+    protected array $fillable = [
+        'title',
+        'notes',
+        'owner_id',
+        'assigned_to',
+        'start_date',
+        'end_date',
+        'min_start_date',
+        'max_start_date',
+        'min_end_date',
+        'max_end_date',
+        'estimated_duration_minutes',
+        'depends_on_task_id',
+        'task_type',
+        'status',
+        'priority',
+        'category',
+        'tags',
+        'progress_percentage',
+        'completed_at',
+        'recurrence_rules',
+        'recurrence_end',
+        'ics_uid',
+        'last_email_sent',
+        'email_participants',
+        'metadata',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected array $casts = [
+        'start_date' => 'datetime',
+        'end_date' => 'datetime',
+        'min_start_date' => 'datetime',
+        'max_start_date' => 'datetime',
+        'min_end_date' => 'datetime',
+        'max_end_date' => 'datetime',
+        'completed_at' => 'datetime',
+        'recurrence_end' => 'datetime',
+        'last_email_sent' => 'datetime',
+        'tags' => 'array',
+        'recurrence_rules' => 'array',
+        'email_participants' => 'array',
+        'metadata' => 'array',
+        'progress_percentage' => 'integer',
+        'estimated_duration_minutes' => 'integer',
+    ];
 
     /**
      * Get the base task record (polymorphic relationship).
@@ -268,18 +269,6 @@ class Task extends Model
     }
 
     /**
-     * Get task duration in hours.
-     *
-     * @return Attribute<float|null, never>
-     */
-    protected function durationHours(): Attribute
-    {
-        return Attribute::make(
-            get: fn () => $this->estimated_duration_minutes ? $this->estimated_duration_minutes / 60 : null,
-        );
-    }
-
-    /**
      * Get the task's color based on priority and status.
      */
     public function getColorAttribute(): string
@@ -368,33 +357,24 @@ class Task extends Model
 
     /**
      * Scope a query to only include tasks owned by a specific user.
-     *
-     * @param  Builder  $query
-     * @return Builder
      */
-    public function scopeOwnedBy($query, User $user)
+    public function scopeOwnedBy(Builder $query, User $user): Builder
     {
         return $query->where('owner_id', $user->id);
     }
 
     /**
      * Scope a query to only include tasks assigned to a specific user.
-     *
-     * @param  Builder  $query
-     * @return Builder
      */
-    public function scopeAssignedTo($query, User $user)
+    public function scopeAssignedTo(Builder $query, User $user): Builder
     {
         return $query->where('assigned_to', $user->id);
     }
 
     /**
      * Scope a query to only include overdue tasks.
-     *
-     * @param  Builder  $query
-     * @return Builder
      */
-    public function scopeOverdue($query)
+    public function scopeOverdue(Builder $query): Builder
     {
         return $query->where('end_date', '<', now())
             ->whereNotIn('status', [self::STATUS_COMPLETED, self::STATUS_CANCELLED]);
@@ -402,14 +382,23 @@ class Task extends Model
 
     /**
      * Scope a query to only include tasks that can be started.
-     *
-     * @param  Builder  $query
-     * @return Builder
      */
-    public function scopeCanStart($query)
+    public function scopeCanStart(Builder $query): Builder
     {
-        return $query->whereDoesntHave('dependsOnTask', function ($q) {
+        return $query->whereDoesntHave('dependsOnTask', static function ($q): void {
             $q->whereNotIn('status', [self::STATUS_COMPLETED]);
         });
+    }
+
+    /**
+     * Get task duration in hours.
+     *
+     * @return Attribute<float|null, never>
+     */
+    protected function durationHours(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->estimated_duration_minutes ? $this->estimated_duration_minutes / 60 : null,
+        );
     }
 }

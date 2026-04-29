@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Listeners;
 
 use App\Models\Team;
@@ -13,7 +15,6 @@ class CreatePersonalTeam
      */
     public function __construct()
     {
-        //
     }
 
     /**

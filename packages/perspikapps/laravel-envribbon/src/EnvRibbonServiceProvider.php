@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\LaravelEnvRibbon;
 
 use Illuminate\Contracts\Http\Kernel;
@@ -8,7 +10,7 @@ use Perspikapps\LaravelEnvRibbon\Middleware\InjectEnvRibbon;
 
 class EnvRibbonServiceProvider extends ServiceProvider
 {
-    const CONFIG_PATH = __DIR__.'/../config/env-ribbon.php';
+    public const CONFIG_PATH = __DIR__.'/../config/env-ribbon.php';
 
     /**
      * Perform post-registration booting of services.
@@ -43,30 +45,26 @@ class EnvRibbonServiceProvider extends ServiceProvider
         /*
          * Register the service the package provides.
          */
-        $this->app->singleton(EnvRibbon::class, function ($app) {
+        $this->app->singleton(EnvRibbon::class, static function ($app) {
             return new EnvRibbon($app, $app->make('AvtoDev\AppVersion\AppVersionManagerInterface'));
         });
     }
 
     /**
-     * Register the Middleware.
-     *
-     * @param  string  $middleware
+     * Get the services provided by the provider.
      */
-    protected function registerMiddleware($middleware)
+    public function provides(): array
     {
-        $kernel = $this->app[Kernel::class];
-        $kernel->pushMiddleware($middleware);
+        return [EnvRibbon::class];
     }
 
     /**
-     * Get the services provided by the provider.
-     *
-     * @return array
+     * Register the Middleware.
      */
-    public function provides()
+    protected function registerMiddleware(string $middleware): void
     {
-        return [EnvRibbon::class];
+        $kernel = $this->app[Kernel::class];
+        $kernel->pushMiddleware($middleware);
     }
 
     /**

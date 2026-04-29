@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Navigation component for Klick UI package.
  *
@@ -11,16 +13,13 @@
 namespace KlickUi\Components;
 
 use Illuminate\Contracts\View\View;
-use Illuminate\View\Component;
 
 class Navigation extends BaseComponent
 {
     /**
      * Render the navigation component view.
-     *
-     * @return View|string
      */
-    public function render()
+    public function render(): View|string
     {
         return view('klick::components.navigation');
     }

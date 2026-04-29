@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\FilamentGithubApp\Resources\User\GithubAppResource\Pages;
 
 use Filament\Resources\Pages\ListRecords;

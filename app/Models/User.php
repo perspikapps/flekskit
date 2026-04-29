@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Database\Factories\UserFactory;
@@ -42,6 +44,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property string|null $two_factor_confirmed_at
+ *
  * @property-read Team|null $currentTeam
  * @property-read TFactory|null $use_factory
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
@@ -106,7 +109,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
      *
      * @var array<int, string>
      */
-    protected $fillable = [
+    protected array $fillable = [
         'name',
         'email',
         'password',
@@ -120,7 +123,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
      *
      * @var array<int, string>
      */
-    protected $hidden = [
+    protected array $hidden = [
         'password',
         'remember_token',
         'two_factor_recovery_codes',
@@ -132,7 +135,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
      *
      * @var array<int, string>
      */
-    protected $appends = [
+    protected array $appends = [
         'profile_photo_url',
     ];
 
@@ -145,20 +148,6 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
     public function userable(): MorphTo
     {
         return $this->morphTo();
-    }
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'is_admin' => 'boolean',
-        ];
     }
 
     /**
@@ -220,5 +209,19 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
     public function canAccessTenant(Model $tenant): bool
     {
         return $this->belongsToTeam($tenant);
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_admin' => 'boolean',
+        ];
     }
 }

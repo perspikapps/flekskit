@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\User;
@@ -43,7 +45,8 @@ class ApiTokenPermissionsTest extends TestCase
                     'delete',
                     'missing-permission',
                 ],
-            ]])
+            ],
+            ])
             ->call('updateApiToken');
 
         $this->assertTrue($user->fresh()->tokens->first()->can('delete'));

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 use Exception;
@@ -11,8 +13,7 @@ option('default-user-mail', null, InputOption::VALUE_OPTIONAL, 'Default user ema
 option('default-user-name', null, InputOption::VALUE_OPTIONAL, 'Default user name');
 
 // Define a task to configure mail server and ensure mailer account exists
-task('cpanel:mail', function () {
-
+task('cpanel:mail', static function (): void {
     $appDomain = get('alias');
     $clientSettings = uapi('Email', 'get_client_settings', null);
     $smtpHost = $clientSettings->data->smtp_host ?? $appDomain;
@@ -34,7 +35,6 @@ task('cpanel:mail', function () {
     if (isset($emailAccounts->data)) {
         info('Found <fg=bright-yellow>'.count($emailAccounts->data)."</> email accounts for domain <fg=bright-cyan>{$appDomain}</>");
         foreach ($emailAccounts->data as $account) {
-
             if ($account->email === $mailerEmail) {
                 $mailerExists = true;
                 info("Found existing mailer account: <fg=bright-green>{$mailerEmail}</>");
@@ -60,7 +60,6 @@ task('cpanel:mail', function () {
 
     // Create mailer account if it doesn't exist
     if (! $mailerExists) {
-
         $createResult = uapi('Email', 'add_pop', [
             'domain' => $appDomain,
             'email' => 'no-reply',

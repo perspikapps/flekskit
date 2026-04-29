@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers\Filament;
 
 use App\Filament\Admin\Pages\Dashboard;
@@ -67,10 +69,10 @@ class AdminPanelProvider extends PanelProvider
                         ->group(RoleResource::getNavigationGroup())
                         ->label(RoleResource::getNavigationLabel())
                         ->icon(RoleResource::getNavigationIcon())
-                        ->url(fn (): string => RoleResource::getUrl('index'))
+                        ->url(static fn (): string => RoleResource::getUrl('index'))
                         ->sort(RoleResource::getNavigationSort())
-                        ->badge(fn (): ?string => RoleResource::getNavigationBadge())
-                        ->visible(fn (): bool => Auth::user() && Auth::user()->is_admin),
+                        ->badge(static fn (): ?string => RoleResource::getNavigationBadge())
+                        ->visible(static fn (): bool => Auth::user() && Auth::user()->is_admin),
                 ]
             )
             ->middleware(

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * GithubAppController
  *
@@ -16,7 +18,6 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Actions\AuthorizeApp;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
-use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 
 class GithubAppController extends Controller
 {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * AuthorizeApp Action
  *
@@ -95,7 +97,7 @@ class AuthorizeApp
 
         $tenantId = filled($tenantId) ? (int) $tenantId : null;
 
-        $installTable = (new GithubAppInstall)->getTable();
+        $installTable = (new GithubAppInstall())->getTable();
         $supportsTenantColumn = Schema::hasColumn($installTable, 'tenant_id');
 
         // Create or update the installation record

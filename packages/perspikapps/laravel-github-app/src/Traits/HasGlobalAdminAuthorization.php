@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\LaravelGithubApp\Traits;
 
 use App\Models\User;
@@ -22,9 +24,10 @@ trait HasGlobalAdminAuthorization
      * - Configurable user model support
      *
      * @param  mixed  $user  The user to check
+     *
      * @return bool True if the user is a global administrator
      */
-    protected function isGlobalAdmin($user): bool
+    protected function isGlobalAdmin(mixed $user): bool
     {
         if (! $user) {
             return false;
@@ -74,9 +77,10 @@ trait HasGlobalAdminAuthorization
      * This is an alias for isGlobalAdmin for better readability in some contexts.
      *
      * @param  mixed  $user  The user to check
+     *
      * @return bool True if the user has admin permissions
      */
-    protected function hasAdminPermissions($user): bool
+    protected function hasAdminPermissions(mixed $user): bool
     {
         return $this->isGlobalAdmin($user);
     }

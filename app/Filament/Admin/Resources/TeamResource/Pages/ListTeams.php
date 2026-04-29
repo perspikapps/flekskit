@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Resources\TeamResource\Pages;
 
 use App\Filament\Admin\Resources\TeamResource;
@@ -24,6 +26,22 @@ class ListTeams extends ListRecords
     protected static string $resource = TeamResource::class;
 
     /**
+     * Get the page title.
+     */
+    public function getTitle(): string
+    {
+        return 'Teams';
+    }
+
+    /**
+     * Get the breadcrumb for this page.
+     */
+    public function getBreadcrumb(): string
+    {
+        return 'All Teams';
+    }
+
+    /**
      * Get the header actions for this page.
      *
      * @return array<Actions\Action>
@@ -38,21 +56,5 @@ class ListTeams extends ListRecords
                 ->modalSubmitActionLabel('Create Team')
                 ->successNotificationTitle('Team created successfully'),
         ];
-    }
-
-    /**
-     * Get the page title.
-     */
-    public function getTitle(): string
-    {
-        return 'Teams';
-    }
-
-    /**
-     * Get the breadcrumb for this page.
-     */
-    public function getBreadcrumb(): string
-    {
-        return 'All Teams';
     }
 }

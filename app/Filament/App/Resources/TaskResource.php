@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\App\Resources;
 
-use App\Filament\App\Resources\TaskResource\Pages;
 use App\Filament\App\Resources\TaskResource\Pages\CreateTask;
 use App\Filament\App\Resources\TaskResource\Pages\EditTask;
 use App\Filament\App\Resources\TaskResource\Pages\ListTasks;
@@ -133,7 +134,7 @@ class TaskResource extends Resource
                                     ->helperText('Optional: Assign this task to a specific team')
                                     ->reactive()
                                     ->afterStateUpdated(
-                                        function (callable $set, $state) {
+                                        static function (callable $set, $state): void {
                                             // Clear user selection when team changes to avoid conflicts
                                             if ($state) {
                                                 $set('user_id', null);
@@ -144,12 +145,13 @@ class TaskResource extends Resource
                                 Select::make('user_id')
                                     ->label('Assigned User')
                                     ->options(
-                                        function (callable $get) {
+                                        static function (callable $get) {
                                             $teamId = $get('team_id');
                                             if ($teamId) {
                                                 // If a team is selected, only show users from that team
                                                 return User::whereHas(
-                                                    'teams', function (Builder $query) use ($teamId) {
+                                                    'teams',
+                                                    static function (Builder $query) use ($teamId): void {
                                                         $query->where('teams.id', $teamId);
                                                     }
                                                 )->pluck('name', 'id');
@@ -188,7 +190,7 @@ class TaskResource extends Resource
         // Exclude Skedulr tasks by checking if their ID exists in skedulr_tasks table
         if (Schema::hasTable('skedulr_tasks')) {
             $query->whereNotExists(
-                function ($subQuery) {
+                static function ($subQuery): void {
                     $subQuery->select(DB::raw(1))
                         ->from('skedulr_tasks')
                         ->whereColumn('skedulr_tasks.id', 'tasks.id');
@@ -220,7 +222,7 @@ class TaskResource extends Resource
                         ->label('Description')
                         ->limit(50)
                         ->tooltip(
-                            function (TextColumn $column): ?string {
+                            static function (TextColumn $column): ?string {
                                 $state = $column->getState();
 
                                 return strlen($state) > 50 ? $state : null;
@@ -234,7 +236,7 @@ class TaskResource extends Resource
                         ->badge()
                         ->color('primary')
                         ->placeholder('No team assigned')
-                        ->url(fn ($record): string => $record->team_id ? static::getUrl('index', ['tableFilters' => ['team_id' => ['value' => $record->team_id]]]) : '#')
+                        ->url(static fn ($record): string => $record->team_id ? static::getUrl('index', ['tableFilters' => ['team_id' => ['value' => $record->team_id]]]) : '#')
                         ->openUrlInNewTab(false),
 
                     TextColumn::make('user.name')
@@ -244,7 +246,7 @@ class TaskResource extends Resource
                         ->badge()
                         ->color('success')
                         ->placeholder('Unassigned')
-                        ->url(fn ($record): string => $record->user_id ? static::getUrl('index', ['tableFilters' => ['user_id' => ['value' => $record->user_id]]]) : '#')
+                        ->url(static fn ($record): string => $record->user_id ? static::getUrl('index', ['tableFilters' => ['user_id' => ['value' => $record->user_id]]]) : '#')
                         ->openUrlInNewTab(false),
 
                     TextColumn::make('created_at')
@@ -265,7 +267,7 @@ class TaskResource extends Resource
                     SelectFilter::make('team_id')
                         ->label('Team')
                         ->options(
-                            function () {
+                            static function () {
                                 $user = Auth::user();
                                 if (! $user) {
                                     return [];
@@ -273,7 +275,8 @@ class TaskResource extends Resource
 
                                 // Show ALL teams the user belongs to, regardless of whether they have tasks
                                 return Team::whereHas(
-                                    'users', function (Builder $query) use ($user) {
+                                    'users',
+                                    static function (Builder $query) use ($user): void {
                                         $query->where('users.id', $user->id);
                                     }
                                 )->pluck('name', 'id')->toArray();
@@ -289,7 +292,7 @@ class TaskResource extends Resource
                     Filter::make('current_team_only')
                         ->label('Current Team Only')
                         ->query(
-                            function (Builder $query): Builder {
+                            static function (Builder $query): Builder {
                                 $currentTeam = Filament::getTenant();
                                 if ($currentTeam) {
                                     return $query->where('team_id', $currentTeam->id);
@@ -303,7 +306,7 @@ class TaskResource extends Resource
                     Filter::make('my_tasks')
                         ->label('Tasks assigned to me only')
                         ->query(
-                            function (Builder $query): Builder {
+                            static function (Builder $query): Builder {
                                 $user = Auth::user();
                                 if ($user) {
                                     return $query->where('user_id', $user->id);
@@ -325,9 +328,9 @@ class TaskResource extends Resource
                         ->label('Assign to Me')
                         ->icon('heroicon-o-user')
                         ->color('success')
-                        ->visible(fn ($record): bool => $record->user_id !== Auth::id())
+                        ->visible(static fn ($record): bool => $record->user_id !== Auth::id())
                         ->action(
-                            function ($record) {
+                            static function ($record): void {
                                 $record->update(['user_id' => Auth::id()]);
                             }
                         )
@@ -351,7 +354,7 @@ class TaskResource extends Resource
                                     ]
                                 )
                                 ->action(
-                                    function (array $data, $records) {
+                                    static function (array $data, $records): void {
                                         foreach ($records as $record) {
                                             $record->update(['team_id' => $data['team_id']]);
                                         }
@@ -410,7 +413,8 @@ class TaskResource extends Resource
 
         if ($count > 10) {
             return 'warning';
-        } elseif ($count > 0) {
+        }
+        if ($count > 0) {
             return 'success';
         }
 

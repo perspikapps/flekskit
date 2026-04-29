@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Models;
 
 use Exception;
@@ -18,17 +20,13 @@ class Build extends Model
 {
     /**
      * The table associated with the model.
-     *
-     * @var string
      */
-    protected $table = 'synopkg_builds';
+    protected string $table = 'synopkg_builds';
 
     /**
      * The attributes that are mass assignable.
-     *
-     * @var array
      */
-    protected $fillable = [
+    protected array $fillable = [
         'version_id',
         'firmware_id',
         'publisher_user_id',
@@ -42,61 +40,47 @@ class Build extends Model
 
     /**
      * Get the version associated with the build.
-     *
-     * @return BelongsTo
      */
-    public function version()
+    public function version(): BelongsTo
     {
         return $this->belongsTo(Version::class);
     }
 
     /**
      * Get the firmware associated with the build.
-     *
-     * @return BelongsTo
      */
-    public function firmware()
+    public function firmware(): BelongsTo
     {
         return $this->belongsTo(Firmware::class);
     }
 
     /**
      * Get the downloads associated with the build.
-     *
-     * @return HasMany
      */
-    public function downloads()
+    public function downloads(): HasMany
     {
         return $this->hasMany(Download::class);
     }
 
     /**
      * Get the architectures associated with the build.
-     *
-     * @return BelongsToMany
      */
-    public function architectures()
+    public function architectures(): BelongsToMany
     {
         return $this->belongsToMany(Architecture::class, 'synopkg_build_architecture', 'build_id', 'architecture_id');
     }
 
     /**
      * Generate the filename for the build.
-     *
-     * @param  string  $package
-     * @param  string  $version
-     * @param  string  $firmware
-     * @param  array  $architectures
-     * @return string
      */
-    public static function generateFilename($package, $version, $firmware, $architectures)
+    public static function generateFilename(string $package, string $version, string $firmware, array $architectures): string
     {
         return sprintf(
             '%s.v%d.f%d[%s].spk',
             $package,
             $version,
             $firmware,
-            implode('-', array_map(function ($a) {
+            implode('-', array_map(static function ($a) {
                 return $a->code;
             }, $architectures))
         );
@@ -104,11 +88,8 @@ class Build extends Model
 
     /**
      * Save the build file.
-     *
-     * @param  UploadedFile  $file
-     * @return void
      */
-    public function saveFile($file)
+    public function saveFile(UploadedFile $file): void
     {
         $file->storeAs('spk', $this->path);
     }
@@ -116,11 +97,9 @@ class Build extends Model
     /**
      * Calculate the MD5 checksum of the build file.
      *
-     * @return string
-     *
      * @throws Exception
      */
-    public function calculateMd5()
+    public function calculateMd5(): string
     {
         if (! $this->path) {
             throw new Exception('Path cannot be empty.');
@@ -129,7 +108,7 @@ class Build extends Model
         $filePath = storage_path('app/spk/'.$this->path);
 
         if (! file_exists($filePath)) {
-            throw new Exception("File not found at path: $filePath");
+            throw new Exception("File not found at path: {$filePath}");
         }
 
         return md5_file($filePath);
@@ -137,20 +116,16 @@ class Build extends Model
 
     /**
      * Actions to perform after inserting a build.
-     *
-     * @return void
      */
-    protected function _afterInsert()
+    protected function _afterInsert(): void
     {
         assert(file_exists(storage_path('app/spk/'.$this->path)));
     }
 
     /**
      * Actions to perform after deleting a build.
-     *
-     * @return void
      */
-    protected function _afterDelete()
+    protected function _afterDelete(): void
     {
         $path = storage_path('app/spk/'.$this->path);
         if (file_exists($path)) {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Failing\Modules\Skedulr\Models;
 
 use App\Models\Task as BaseTask;
@@ -50,7 +52,7 @@ class TaskTest extends TestCase
      */
     public function test_skedulr_task_has_correct_table_name(): void
     {
-        $task = new Task;
+        $task = new Task();
         $this->assertEquals('skedulr_tasks', $task->getTable());
     }
 
@@ -59,7 +61,7 @@ class TaskTest extends TestCase
      */
     public function test_skedulr_task_has_correct_fillable_attributes(): void
     {
-        $task = new Task;
+        $task = new Task();
         $expectedFillable = [
             'title',
             'description',

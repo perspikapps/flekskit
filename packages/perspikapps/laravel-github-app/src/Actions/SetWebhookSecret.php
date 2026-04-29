@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SetWebhookSecret
  *
@@ -18,6 +20,7 @@ class SetWebhookSecret
      *
      * @param  GithubAppInstall  $installation  The GitHub App installation
      * @param  string|null  $webhookSecret  The webhook secret to set, or null to generate a random one
+     *
      * @return string The webhook secret that was set
      */
     public function handle(GithubAppInstall $installation, ?string $webhookSecret = null): string

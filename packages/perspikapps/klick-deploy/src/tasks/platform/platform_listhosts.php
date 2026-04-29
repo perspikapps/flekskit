@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 /**
@@ -9,9 +11,8 @@ namespace Deployer;
  * It ensures that essential environment variables such as APP_KEY and APP_URL are set.
  */
 desc('List selected hosts');
-task('platform:listhosts', function () {
-
-    $host = array_map(function ($host) {
+task('platform:listhosts', static function (): void {
+    $host = array_map(static function ($host) {
         return $host->get('alias');
     }, selectedHosts());
 

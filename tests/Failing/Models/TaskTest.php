@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Failing\Models;
 
 use App\Models\Task;
@@ -44,7 +46,7 @@ class TaskTest extends TestCase
      */
     public function test_task_has_correct_fillable_attributes(): void
     {
-        $task = new Task;
+        $task = new Task();
         $expected = [
             'name',
             'description',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 use RuntimeException;
@@ -7,8 +9,7 @@ use RuntimeException;
 desc('Add subdomain if not exists');
 
 // Define a task to add a subdomain if it doesn't already exist
-task('cpanel:subdomain', function () {
-
+task('cpanel:subdomain', static function (): void {
     // Retrieve the alias (subdomain) and deployment path from the current host configuration
     $alias = get('alias');
     $deploy_path = get('deploy_path');
@@ -27,7 +28,7 @@ task('cpanel:subdomain', function () {
     }
 
     // Check if the alias exists as an main domain
-    $is_main = ($domains->data->main_domain->domain ?? null) == $alias;
+    $is_main = ($domains->data->main_domain->domain ?? null) === $alias;
 
     // If the alias exists as a main domain, check if the document root matches the deployment path
     if ($is_main !== false) {
@@ -78,7 +79,7 @@ task('cpanel:subdomain', function () {
     }
 
     // Check if the root domain exists in the main domain or subdomains
-    $idx = ($domains->data->main_domain->domain ?? null) == $rootdomain || searchDomain($domains->data->addon_domains, $rootdomain);
+    $idx = ($domains->data->main_domain->domain ?? null) === $rootdomain || searchDomain($domains->data->addon_domains, $rootdomain);
 
     // If the root domain does not exist, throw an error
     if (! $idx) {

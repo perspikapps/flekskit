@@ -1,9 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Resources\UserResource\Pages;
 
 use App\Filament\Admin\Resources\UserResource;
-use Filament\Actions;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
@@ -22,23 +23,6 @@ class ListUsers extends ListRecords
      * The resource associated with this page.
      */
     protected static string $resource = UserResource::class;
-
-    /**
-     * Get the header actions for this page.
-     *
-     * @return array<Action>
-     */
-    protected function getHeaderActions(): array
-    {
-        return [
-            CreateAction::make()
-                ->label('New User')
-                ->icon('heroicon-o-plus')
-                ->modalHeading('Create New User')
-                ->modalSubmitActionLabel('Create User')
-                ->successNotificationTitle('User created successfully'),
-        ];
-    }
 
     /**
      * Get the page title.
@@ -62,5 +46,22 @@ class ListUsers extends ListRecords
     public function getSubheading(): ?string
     {
         return 'View and manage all users in the system';
+    }
+
+    /**
+     * Get the header actions for this page.
+     *
+     * @return array<Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            CreateAction::make()
+                ->label('New User')
+                ->icon('heroicon-o-plus')
+                ->modalHeading('Create New User')
+                ->modalSubmitActionLabel('Create User')
+                ->successNotificationTitle('User created successfully'),
+        ];
     }
 }

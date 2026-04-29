@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\LaravelEnvRibbon\Middleware;
 
 use Closure;
@@ -11,17 +13,13 @@ class InjectEnvRibbon
 {
     /**
      * The App container.
-     *
-     * @var Container
      */
-    protected $container;
+    protected Container $container;
 
     /**
      * The EnvRibbon instance.
-     *
-     * @var LaravelDebugbar
      */
-    protected $envribbon;
+    protected LaravelDebugbar $envribbon;
 
     /**
      * Create a new middleware instance.
@@ -34,11 +32,8 @@ class InjectEnvRibbon
 
     /**
      * Handle an incoming request.
-     *
-     * @param  Request  $request
-     * @return mixed
      */
-    public function handle($request, Closure $next, $guard = null)
+    public function handle(Request $request, Closure $next, $guard = null): mixed
     {
         if (! $this->envribbon->isEnabled()) {
             return $next($request);

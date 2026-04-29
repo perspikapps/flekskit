@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Actions\Fortify;
 
 use App\Models\User;
@@ -19,7 +21,8 @@ class ResetUserPassword implements ResetsUserPasswords
     public function reset(User $user, array $input): void
     {
         Validator::make(
-            $input, [
+            $input,
+            [
                 'password' => $this->passwordRules(),
             ]
         )->validate();

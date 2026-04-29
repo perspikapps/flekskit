@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SynoPkgHub\Utils;
 
 use Modules\SynoPkgHub\Exceptions\SPKParseError;
@@ -32,7 +34,7 @@ class SPK
      *
      * @throws SPKParseError
      */
-    public function __construct($filename)
+    public function __construct(string $filename)
     {
         $this->filename = $filename;
         $this->parseSPK();
@@ -43,9 +45,9 @@ class SPK
      *
      * @throws SPKParseError
      */
-    private function parseSPK()
+    private function parseSPK(): void
     {
-        $zip = new ZipArchive;
+        $zip = new ZipArchive();
         if ($zip->open($this->filename) === true) {
             $infoContent = $zip->getFromName('INFO');
             if ($infoContent === false) {
@@ -61,7 +63,7 @@ class SPK
             $requiredKeys = ['package', 'version', 'checksum'];
             foreach ($requiredKeys as $key) {
                 if (! isset($this->info[$key])) {
-                    throw new SPKParseError("Missing required INFO key: $key");
+                    throw new SPKParseError("Missing required INFO key: {$key}");
                 }
             }
 

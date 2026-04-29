@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Perspikapps\FilamentGithubApp\Resources\Common;
 
 use Filament\Actions\Action;
@@ -53,19 +55,19 @@ abstract class GithubAppResource extends Resource
                 TextInput::make('client_secret')
                     ->password()
                     ->revealable()
-                    ->required(fn (string $operation): bool => $operation === 'create')
-                    ->dehydrated(fn (?string $state): bool => filled($state))
-                    ->afterStateHydrated(fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
+                    ->required(static fn (string $operation): bool => $operation === 'create')
+                    ->dehydrated(static fn (?string $state): bool => filled($state))
+                    ->afterStateHydrated(static fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
                     ->maxLength(255)
-                    ->placeholder(fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : ''),
+                    ->placeholder(static fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : ''),
                 TextInput::make('webhook_secret')
                     ->password()
                     ->revealable()
-                    ->required(fn (string $operation): bool => $operation === 'create')
-                    ->dehydrated(fn (?string $state): bool => filled($state))
-                    ->afterStateHydrated(fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
+                    ->required(static fn (string $operation): bool => $operation === 'create')
+                    ->dehydrated(static fn (?string $state): bool => filled($state))
+                    ->afterStateHydrated(static fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
                     ->maxLength(255)
-                    ->placeholder(fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : ''),
+                    ->placeholder(static fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : ''),
                 TextInput::make('id')
                     ->required()
                     ->unique(ignoreRecord: true)
@@ -73,11 +75,11 @@ abstract class GithubAppResource extends Resource
                 TextInput::make('private_key')
                     ->password()
                     ->revealable()
-                    ->required(fn (string $operation): bool => $operation === 'create')
-                    ->dehydrated(fn (?string $state): bool => filled($state))
-                    ->afterStateHydrated(fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
+                    ->required(static fn (string $operation): bool => $operation === 'create')
+                    ->dehydrated(static fn (?string $state): bool => filled($state))
+                    ->afterStateHydrated(static fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
                     ->maxLength(65535)
-                    ->placeholder(fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : '')
+                    ->placeholder(static fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : '')
                     ->helperText('The private key should be in PEM format.'),
             ]);
     }
@@ -114,7 +116,7 @@ abstract class GithubAppResource extends Resource
             ->recordActions([
                 EditAction::make(),
                 Action::make('authorize')
-                    ->url(fn (GithubAppModel $record) => GithubApp::getAuthorizationUrl($record->id))
+                    ->url(static fn (GithubAppModel $record) => GithubApp::getAuthorizationUrl($record->id))
                     ->openUrlInNewTab()
                     ->icon('heroicon-o-check')
                     ->color('success')

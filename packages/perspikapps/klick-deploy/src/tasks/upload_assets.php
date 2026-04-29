@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Deployer;
 
 use Exception;
@@ -20,8 +22,7 @@ set('public_assets_paths', [
  * It is designed to run only once during the deployment process.
  */
 desc('Upload public assets');
-task('deploy:upload_assets', function () {
-
+task('deploy:upload_assets', static function (): void {
     // Get the git binary path and deployment paths
     $git = get('bin/git'); // Path to the git binary
     $bare = parse('{{deploy_path}}/.dep/repo'); // Path to the bare repository on the remote server
@@ -33,13 +34,13 @@ task('deploy:upload_assets', function () {
     $escapedTarget = escapeshellarg($target);
     $escapedBare = escapeshellarg($bare);
     $escapedGit = escapeshellarg($git);
-    $local = runLocally("git rev-parse $escapedTarget"); // Get the local SHA for the target
-    $remote = run("$escapedGit --git-dir=$escapedBare rev-parse $escapedTarget"); // Get the remote SHA for the same target
+    $local = runLocally("git rev-parse {$escapedTarget}"); // Get the local SHA for the target
+    $remote = run("{$escapedGit} --git-dir={$escapedBare} rev-parse {$escapedTarget}"); // Get the remote SHA for the same target
 
     // Ensure the local and remote repositories are aligned
     // If they are not aligned, throw an exception to prevent uploading mismatched assets.
-    if ($local != $remote) {
-        throw new Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $target\nLocal : $local <- $target");
+    if ($local !== $remote) {
+        throw new Exception("Tree mismatch, cannot upload locally built assets!\nRemote: {$remote} <- {$target}\nLocal : {$local} <- {$target}");
     }
 
     // Log a message indicating that the local repository is aligned with the remote repository
@@ -47,11 +48,10 @@ task('deploy:upload_assets', function () {
 
     // Upload the built assets to the remote server
     foreach (get('public_assets_paths') as $path) {
-
         // Check if the asset directory exists locally
         // If it does not exist, throw an exception to notify the user to build the assets first.
-        if (runLocally("test -d $path; echo $?") != 0) {
-            throw new Exception("Directory $path does not exist.\nPlease build the assets first.");
+        if (runLocally("test -d {$path}; echo $?") !== 0) {
+            throw new Exception("Directory {$path} does not exist.\nPlease build the assets first.");
         }
 
         // Log a message indicating the upload process for the current directory
