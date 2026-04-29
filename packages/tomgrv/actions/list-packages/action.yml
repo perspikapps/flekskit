@@ -20,4 +20,4 @@ runs:
     - name: Generate package matrix
       id: packages
       shell: sh
-      run: sh -c "${{ github.action_path }}/run.sh"
+      run: sh -c "${{ github.action_path }}/run.sh" >> "$GITHUB_OUTPUT"

@@ -12,17 +12,16 @@ if [ -z "${REVIEWDOG_GITHUB_API_TOKEN:-}" ]; then
 fi
 
 if ! command -v reviewdog >/dev/null 2>&1; then
-  echo "reviewdog could not be found. Please install it to run this action."
+  echo "::error::reviewdog could not be found. Please install it to run this action." >&2
   exit 1
 fi
 
 if ! command -v composer >/dev/null 2>&1; then
-  echo "composer could not be found. Please install it to run this action."
+  echo "::error::composer could not be found. Please install it to run this action." >&2
   exit 1
 fi
 
 { composer audit --locked --quiet 2>/dev/null || true; } | \
-  grep -v Xdebug | \
   reviewdog \
     -efm="%m" \
     -name="composer-audit" \

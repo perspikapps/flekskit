@@ -66,3 +66,8 @@ Use this feature when creating or editing GitHub Actions for this repository, es
 - Keep action examples, package metadata, and folder names aligned.
 - Validate shell syntax after script edits.
 - After refactors, verify there are no remaining references to deprecated action paths.
+- All outputs to stdout from scripts should be in `key=value` format for composite actions, and the action.yml should declare these outputs properly. Logs must be sent to stderr.
+- All environment variables needed for the action should be passed explicitly from the workflow or set in the action.yml, with default value set in the script.
+- Path variables must be passed as comma-separated argument and not as environment variable, defaulting to `app` if not provided. The script should handle splitting the paths as needed.
+- Action must be idempotent and produce the same outputs given the same inputs, without side effects on the repository or external state.
+- Composite actions must not depend on other local composite actions.
