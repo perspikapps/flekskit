@@ -25,6 +25,6 @@ if [ -f "./vendor/bin/pest" ]; then
 elif [ -f "./vendor/bin/phpunit" ]; then
   ./vendor/bin/phpunit --coverage-clover coverage.xml
 else
-  echo "No test runner found" >&2
+  echo "::error::No test runner found" >&2
   exit 1
 fi

@@ -16,10 +16,13 @@
     "author": "Thomas G. <1809566+tomgrv@users.noreply.github.com>",
     "files": [
         "setup-php",
+        "config-bot",
+        "create-pr",
         "split-package",
         "check-composer",
         "check-pr-format",
         "run-phpmd",
+        "run-phpinsights",
         "run-phpstan",
         "run-phptests",
         "run-pint",
