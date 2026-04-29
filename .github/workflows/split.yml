@@ -52,9 +52,10 @@ jobs:
 
       - name: Get GitHub App User ID
         id: get-user-id
-        run: echo "user-id=$(gh api "/users/${{ steps.app-token.outputs.app-slug }}[bot]" --jq .id)" >> "$GITHUB_OUTPUT"
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        uses: ./packages/tomgrv/actions/config-bot
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          github-app-slug: ${{ steps.app-token.outputs.app-slug }}
 
       - name: Checkout with full history
         uses: actions/checkout@v4
@@ -84,9 +85,33 @@ jobs:
 
       # On a push to main or workflow_dispatch: split and open a PR on the origin repository
       - if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        id: split-package
         uses: ./packages/tomgrv/actions/split-package
         with:
           package_directory: '${{ matrix.package.path }}'
           repository_organization: '${{ matrix.package.org }}'
           repository_name: '${{ matrix.package.name }}'
           github_token: '${{ steps.app-token.outputs.token }}'
+
+      - if: ${{ !startsWith(github.ref, 'refs/tags/') && steps.split-package.outputs.split-branch != '' }}
+        uses: ./packages/tomgrv/actions/create-pr
+        with:
+          github-token: '${{ steps.app-token.outputs.token }}'
+          repository-organization: '${{ matrix.package.org }}'
+          repository-name: '${{ matrix.package.name }}'
+          head-branch: '${{ steps.split-package.outputs.split-branch }}'
+          workdir: '${{ steps.split-package.outputs.split-workdir }}'
+          commit-message: 'sync: import from monorepo ${{ github.repository }}'
+          head-owner: '${{ github.actor }}'
+          base-branch: 'main'
+          pr-title: 'sync: import from monorepo ${{ github.repository }}'
+          pr-body: |
+            ### Automated sync from monorepo [${{ github.repository }}](${{ github.server_url }}/${{ github.repository }})
+
+            * at commit [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
+            * by splitting directory [${{ github.repository }}](${{ github.server_url }}/${{ github.repository }}/tree/${{ github.ref_name }}).
+
+            If there are any issues with this PR, please check the split commit directly for troubleshooting.
+
+            ---
+            _This pull request was created automatically by [tomgrv/actions/create-pr](https://github.com/tomgrv/actions/create-pr)_

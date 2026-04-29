@@ -78,6 +78,12 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           paths: app,config,database,resources,routes,tests,modules,packages
 
+      - name: Run PHP Insights
+        uses: ./packages/tomgrv/actions/run-phpinsights
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          paths: app,config,database,resources,routes,tests,modules,packages
+
       - name: Run PHPMD
         uses: ./packages/tomgrv/actions/run-phpmd
         with:
