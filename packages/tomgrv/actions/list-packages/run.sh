@@ -4,10 +4,8 @@
 #
 # Requires: jq
 #
-# Output format:
-#   [{"org":"…","name":"…","path":"…","repository":"…"}, …]
-#
-# Writes to $GITHUB_OUTPUT when that variable is set; always prints to stdout.
+# Output format (stdout):
+#   packages=[{"org":"…","name":"…","path":"…","repository":"…"}, …]
 
 set -eu
 
@@ -16,15 +14,16 @@ node_packages='[]'
 
 if command -v composer >/dev/null 2>&1; then
     composer_packages=$(composer show --direct --path --format=json \
-        | jq -c --arg pwd "$(pwd)/packages" \
+        | jq -c --arg pwd "$(pwd)" \
             '[.installed[]
-              | select((.path | startswith($pwd)) and (.source != null) and (.abandoned != true))
+            | select((.path | startswith($pwd + "/vendor") | not) and (.source != null) and (.abandoned != true))
               | . as $package
               | ($package.source) as $source
               | {
                   org:        ($package.name | split("/") | .[0]),
                   name:       ($package.name | split("/") | .[1]),
                   path:       $package.path,
+                  location:   ($package.path | ltrimstr($pwd + "/")),
                   repository: (
                       if ($source | type) == "object" then
                           ($source.url // $source.reference // "")
@@ -40,8 +39,8 @@ fi
 
 if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
     node_packages=$(npm query .workspace --json \
-        | jq -r '.[] | select(.name != null and .path != null and .private != true) | [.name, .path] | @tsv' \
-        | while IFS="$(printf '\t')" read -r package_name package_path; do
+        | jq -r '.[] | select(.name != null and .path != null and .private != true) | [.name, .path, .location] | @tsv' \
+        | while IFS="$(printf '\t')" read -r package_name package_path package_location; do
             repository=''
 
             if [ -f "$package_path/package.json" ]; then
@@ -63,6 +62,7 @@ if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
 
             normalized_name=${package_name#@}
             org=${normalized_name%%/*}
+            
 
             if [ "$org" = "$normalized_name" ]; then
                 name=$org
@@ -74,8 +74,9 @@ if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
                 --arg org "$org" \
                 --arg name "$name" \
                 --arg path "$package_path" \
+                --arg location "$package_location" \
                 --arg repository "$repository" \
-                '{org: $org, name: $name, path: $path, repository: $repository}'
+                '{org: $org, name: $name, path: $path, location: $location, repository: $repository}'
         done \
         | jq -cs '.')
 fi
@@ -95,8 +96,4 @@ packages=$(jq -cn \
         | unique_by(.repository)
     ')
 
-if [ -n "${GITHUB_OUTPUT:-}" ]; then
-    printf 'packages=%s\n' "$packages" >> "$GITHUB_OUTPUT"
-else
-    echo "$packages"
-fi
+printf 'packages=%s\n' "$packages"

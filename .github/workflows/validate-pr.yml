@@ -66,14 +66,14 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run Pint
-        uses: ./packages/tomgrv/actions/run-pint
+      - name: Run PHPStan
+        uses: ./packages/tomgrv/actions/run-phpstan
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           paths: app,config,database,resources,routes,tests,modules,packages
 
-      - name: Run PHPStan
-        uses: ./packages/tomgrv/actions/run-phpstan
+      - name: Run PHP Insights
+        uses: ./packages/tomgrv/actions/run-phpinsights
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           paths: app,config,database,resources,routes,tests,modules,packages

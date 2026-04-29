@@ -41,6 +41,11 @@ jobs:
       matrix:
         package: ${{ fromJson(needs.list-packages.outputs.packages) }}
     steps:
+      - name: Checkout with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Generate a token
         id: app-token
         uses: actions/create-github-app-token@v3
@@ -52,41 +57,40 @@ jobs:
 
       - name: Get GitHub App User ID
         id: get-user-id
-        run: echo "user-id=$(gh api "/users/${{ steps.app-token.outputs.app-slug }}[bot]" --jq .id)" >> "$GITHUB_OUTPUT"
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-
-      - name: Checkout with full history
-        uses: actions/checkout@v4
+        uses: ./packages/tomgrv/actions/config-bot
         with:
-          fetch-depth: 0
-
-      # On a tag push: push the tag directly to the origin repository
-      - if: ${{ startsWith(github.ref, 'refs/tags/') }}
-        uses: danharrin/monorepo-split-github-action@v2.3.0
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-        with:
-          tag: ${{ github.ref_name }}
-
-          # Split the package directory based on the matrix
-          package_directory: '${{ matrix.package.path }}'
-
-          # Use the organization from the matrix
-          repository_organization: '${{ matrix.package.org }}'
-
-          # Use the name from the matrix
-          repository_name: '${{ matrix.package.name }}'
-
-          # Use the current committer's username and email for the split commit
-          user_name: '${{ steps.app-token.outputs.app-slug }}[bot]'
-          user_email: '${{ steps.get-user-id.outputs.user-id }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com'
+          github-token: ${{ steps.app-token.outputs.token }}
+          github-app-slug: ${{ steps.app-token.outputs.app-slug }}
 
       # On a push to main or workflow_dispatch: split and open a PR on the origin repository
       - if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        id: split-package
         uses: ./packages/tomgrv/actions/split-package
         with:
           package_directory: '${{ matrix.package.path }}'
           repository_organization: '${{ matrix.package.org }}'
           repository_name: '${{ matrix.package.name }}'
           github_token: '${{ steps.app-token.outputs.token }}'
+
+      - if: ${{ !startsWith(github.ref, 'refs/tags/') && steps.split-package.outputs.split-branch != '' }}
+        uses: ./packages/tomgrv/actions/create-pr
+        with:
+          github-token: '${{ steps.app-token.outputs.token }}'
+          repository-organization: '${{ matrix.package.org }}'
+          repository-name: '${{ matrix.package.name }}'
+          head-branch: '${{ steps.split-package.outputs.split-branch }}'
+          workdir: '${{ steps.split-package.outputs.split-workdir }}'
+          commit-message: 'sync: import from monorepo ${{ github.repository }}'
+          base-branch: 'main'
+          pr-title: 'sync: import from monorepo ${{ github.repository }}'
+          pr-body: |
+            ### Automated sync from monorepo [${{ github.repository }}](${{ github.server_url }}/${{ github.repository }})
+
+            * from directory [${{ github.repository }}/${{ matrix.package.location }}](${{ github.server_url }}/${{ github.repository }}/tree/${{ github.ref_name }}/${{ matrix.package.location }}).
+            * at commit [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
+
+
+            If there are any issues with this PR, please check the split commit directly for troubleshooting.
+
+            ---
+            _This pull request was created automatically by [tomgrv/actions/create-pr](https://github.com/tomgrv/actions/create-pr)_
