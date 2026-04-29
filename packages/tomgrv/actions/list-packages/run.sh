@@ -4,10 +4,8 @@
 #
 # Requires: jq
 #
-# Output format:
-#   [{"org":"…","name":"…","path":"…","repository":"…"}, …]
-#
-# Writes to $GITHUB_OUTPUT when that variable is set; always prints to stdout.
+# Output format (stdout):
+#   packages=[{"org":"…","name":"…","path":"…","repository":"…"}, …]
 
 set -eu
 
@@ -95,8 +93,4 @@ packages=$(jq -cn \
         | unique_by(.repository)
     ')
 
-if [ -n "${GITHUB_OUTPUT:-}" ]; then
-    printf 'packages=%s\n' "$packages" >> "$GITHUB_OUTPUT"
-else
-    echo "$packages"
-fi
+printf 'packages=%s\n' "$packages"

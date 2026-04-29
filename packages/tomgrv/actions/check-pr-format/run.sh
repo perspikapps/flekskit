@@ -4,15 +4,14 @@ set -e
 
 # Ensure gh CLI is available for fetching PR title
 if ! command -v gh >/dev/null 2>&1; then
-  echo "gh CLI could not be found. Please install it to run this action."
+  echo "::error::gh CLI could not be found. Please install it to run this action." >&2
   exit 1
 fi
 
 # Ensure jq is available for parsing JSON
-if [ -f package-lock.json ]; then
-  npm ci
-else
-  npm install
+if ! command -v jq >/dev/null 2>&1; then
+  echo "::error::jq could not be found. Please install it to run this action." >&2
+  exit 1
 fi
 
 # Ensure commitlint is available for validating commit messages
@@ -29,23 +28,23 @@ fi
 
 # Validate PR title with commitlint
 if ! echo "${PR_TITLE}" | npx commitlint; then
-  echo "PR title does not meet commitlint rules."
-  echo "Current: ${PR_TITLE}"
+  echo "::error::PR title does not meet commitlint rules." >&2
+  echo "::error::Current: ${PR_TITLE}" >&2
   exit 1
 fi
   
 # Format PR title with devmoji and update if necessary
 formatted_title="$(npx --yes devmoji --text "${PR_TITLE}")"
 if [ "${PR_TITLE}" != "${formatted_title}" ]; then
-  echo "PR title is not formatted with devmoji."
-  echo "Current:  ${PR_TITLE}"
-  echo "Expected: ${formatted_title}"
+  echo "::error::PR title is not formatted with devmoji." >&2
+  echo "::error::Current:  ${PR_TITLE}" >&2
+  echo "::error::Expected: ${formatted_title}" >&2
 
   if [ "${HEAD_REPO_FULL_NAME}" = "${REPO}" ] && [ -n "${GH_TOKEN:-}" ]; then
     gh pr edit "${PR_NUMBER}" --repo "${REPO}" --title "${formatted_title}"
-    echo "PR title updated."
+    echo "::notice::PR title updated." >&2
   else
-    echo "PR title could not be auto-updated (fork PR or missing token)."
+    echo "::error::PR title could not be auto-updated (fork PR or missing token)." >&2
     exit 1
   fi
 fi
