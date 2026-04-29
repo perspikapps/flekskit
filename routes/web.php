@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 use Laravel\Jetstream\Http\Controllers\TeamInvitationController;
@@ -17,7 +19,7 @@ use Nwidart\Modules\Facades\Module;
 */
 
 // Use the highest priority module for the welcome route
-Route::Get('/', function () {
+Route::Get('/', static function () {
     // Use the new macro to get the highest priority module
     $welcomeModule = Module::getHighestPriorityModule();
 
