@@ -14,12 +14,12 @@ BASIC_CREDENTIAL=$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d
 AUTH_HEADER="AUTHORIZATION: basic ${BASIC_CREDENTIAL}"
 
 # saving existing $RUNNER_TEMP/git-credentials-*.config to $RUNNER_TEMP/git-credentials-*.config.bak
-echo "::notice::Authenticating git with bot credentials" >&2
+echo "Authenticating git with bot credentials" >&2
 
 git config --global --unset-all http.https://github.com/.extraheader || true
 git config --global "http.https://github.com/.extraheader" "${AUTH_HEADER}" || true
 
-echo "::notice::Setting git user name and email for bot as ${BOT_NAME} <${BOT_EMAIL}>" >&2
+echo "Setting git user name and email for bot as ${BOT_NAME} <${BOT_EMAIL}>" >&2
 
 git config --global user.email "${BOT_EMAIL}"
 git config --global user.name "${BOT_NAME}"

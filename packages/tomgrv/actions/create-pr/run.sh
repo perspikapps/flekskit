@@ -59,7 +59,7 @@ PR_NUMBER=$(gh pr list \
 
 if [ -n "${PR_NUMBER}" ]; then
 
-  echo "::notice::Existing PR #${PR_NUMBER} found for head '${HEAD_REF}'" >&2
+  echo "Existing PR #${PR_NUMBER} found for head '${HEAD_REF}'" >&2
 
   if [ -n "${PR_BODY}" ]; then
     gh pr edit "${PR_NUMBER}" \
@@ -74,7 +74,7 @@ if [ -n "${PR_NUMBER}" ]; then
 
 else
 
-  echo "::notice::No existing PR found for head '${HEAD_REF}', creating a new one" >&2
+  echo "No existing PR found for head '${HEAD_REF}', creating a new one" >&2
 
   if [ -n "${PR_BODY}" ]; then
     gh pr create \

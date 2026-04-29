@@ -13,7 +13,7 @@ ARCHIVE_NAME="lite_${SPLITSH_ARCH}.tar.gz"
 ARCHIVE_URL="https://github.com/splitsh/lite/releases/download/${SPLITSH_VERSION}/${ARCHIVE_NAME}"
 ARCHIVE_TMP="/tmp/${ARCHIVE_NAME}"
 
-echo "::notice::Downloading splitsh-lite ${SPLITSH_VERSION} (${SPLITSH_ARCH}) to ${ARCHIVE_TMP}"
+echo "Downloading splitsh-lite ${SPLITSH_VERSION} (${SPLITSH_ARCH}) to ${ARCHIVE_TMP}"
 
 curl -fsSL "${ARCHIVE_URL}" -o "${ARCHIVE_TMP}" || {
     echo "::error::Failed to download splitsh-lite from ${ARCHIVE_URL}" >&2
@@ -24,7 +24,7 @@ if [ -n "${SPLITSH_CHECKSUM}" ]; then
     printf '%s  %s\n' "${SPLITSH_CHECKSUM}" "${ARCHIVE_TMP}" | sha256sum -c -
 fi
 
-echo "::notice::Extracting splitsh-lite to ${SPLITSH_BINARY}" >&2
+echo "Extracting splitsh-lite to ${SPLITSH_BINARY}" >&2
 if sudo tar -xzf "${ARCHIVE_TMP}" -C "/usr/local/bin"; then
     sudo chmod +x "${SPLITSH_BINARY}"
     rm -f "${ARCHIVE_TMP}"
@@ -34,4 +34,4 @@ else
     exit 1
 fi
 
-echo "::notice::splitsh-lite installed" >&2
+echo "splitsh-lite installed" >&2
