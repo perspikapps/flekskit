@@ -36,9 +36,7 @@ runs:
     - name: Extract php extensions from composer.json
       id: php-extensions
       shell: sh
-      run: |
-        extensions=$(sh "${{ github.action_path }}/run.sh")
-        echo "extensions=${extensions}" >> "$GITHUB_OUTPUT"
+      run: sh -c "${{ github.action_path }}/run.sh" >> "$GITHUB_OUTPUT"
 
     - name: Set up PHP
       uses: shivammathur/setup-php@v2
