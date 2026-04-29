@@ -14,7 +14,7 @@ fi
 FIX="${FIX:-false}"
 TARGET_PATHS="${1:-app}"
 
-echo "::notice::Running PHP Insights analysis on: ${TARGET_PATHS}" >&2
+echo "Running PHP Insights analysis on: ${TARGET_PATHS}" >&2
 
 if [ "${FIX:-false}" = "true" ]; then
    CHANGED=$({ vendor/bin/phpinsights analyse --no-interaction --fix --summary --format=github-action -- $(echo "${TARGET_PATHS}" | tr ',' ' ') 2>/dev/null || true; } | \

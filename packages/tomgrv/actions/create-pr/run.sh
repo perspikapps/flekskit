@@ -59,7 +59,7 @@ PR_NUMBER=$(gh pr list \
 
 if [ -n "${PR_NUMBER}" ]; then
 
-  echo "::notice::Existing PR #${PR_NUMBER} found for head '${HEAD_REF}'" >&2
+  echo "Existing PR #${PR_NUMBER} found for head '${HEAD_REF}'" >&2
 
   if [ -n "${PR_BODY}" ]; then
     gh pr edit "${PR_NUMBER}" \
@@ -74,7 +74,7 @@ if [ -n "${PR_NUMBER}" ]; then
 
 else
 
-  echo "::notice::No existing PR found for head '${HEAD_REF}', creating a new one" >&2
+  echo "No existing PR found for head '${HEAD_REF}', creating a new one" >&2
 
   if [ -n "${PR_BODY}" ]; then
     gh pr create \
@@ -101,7 +101,7 @@ fi
 
 PR_URL=$(gh pr view "${PR_NUMBER}" --repo "${REPO}" --json url --jq '.url')
 
-echo "::notice::PR #${PR_NUMBER} created/updated: ${PR_URL}" >&2
+echo "PR #${PR_NUMBER} created/updated: ${PR_URL}" >&2
 
 printf 'has_changes=true\n'
 printf 'pr_number=%s\n' "${PR_NUMBER}"

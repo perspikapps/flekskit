@@ -42,7 +42,7 @@ if [ "${PR_TITLE}" != "${formatted_title}" ]; then
 
   if [ "${HEAD_REPO_FULL_NAME}" = "${REPO}" ] && [ -n "${GH_TOKEN:-}" ]; then
     gh pr edit "${PR_NUMBER}" --repo "${REPO}" --title "${formatted_title}"
-    echo "::notice::PR title updated." >&2
+    echo "PR title updated." >&2
   else
     echo "::error::PR title could not be auto-updated (fork PR or missing token)." >&2
     exit 1

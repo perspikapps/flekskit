@@ -14,7 +14,7 @@ fi
 FIX="${FIX:-false}"
 TARGET_PATHS="${1:-app}"
 
-echo "::notice::Running PHPStan analysis on: ${TARGET_PATHS}" >&2
+echo "Running PHPStan analysis on: ${TARGET_PATHS}" >&2
 
 if [ "${FIX:-false}" = "true" ]; then
   CHANGED=$({ vendor/bin/phpstan analyse  --error-format=github --memory-limit=512M --no-progress -- $(echo "${TARGET_PATHS}" | tr ',' ' ') >&2 || true } \
