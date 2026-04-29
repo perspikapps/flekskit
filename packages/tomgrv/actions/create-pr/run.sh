@@ -101,7 +101,7 @@ fi
 
 PR_URL=$(gh pr view "${PR_NUMBER}" --repo "${REPO}" --json url --jq '.url')
 
-echo "PR #${PR_NUMBER} created/updated: ${PR_URL}" >&2
+echo "::notice::PR #${PR_NUMBER} created/updated: ${PR_URL}" >&2
 
 printf 'has_changes=true\n'
 printf 'pr_number=%s\n' "${PR_NUMBER}"
