@@ -10,6 +10,11 @@
             "email": "info@perspikapps.com"
         }
     ],
+    "homepage": "https://github.com/perspikapps/laravel-github-app",
+    "support": {
+        "issues": "https://github.com/perspikapps/laravel-github-app/issues",
+        "source": "https://github.com/perspikapps/laravel-github-app"
+    },
     "require": {
         "illuminate/broadcasting": "^10.0|^11.0|^12.0",
         "illuminate/database": "^10.0|^11.0|^12.0",

@@ -37,7 +37,7 @@ runs:
   steps:
     # Checkout the repository with full history to ensure all commits are available
     - name: Checkout Repository with full history
-      uses: actions/checkout@v3
+      uses: actions/checkout@v6
       with:
         fetch-depth: 0
         clean: false
