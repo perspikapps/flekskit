@@ -13,6 +13,9 @@ composer_packages='[]'
 node_packages='[]'
 
 if command -v composer >/dev/null 2>&1; then
+
+    echo "Discovering Composer packages..." >&2
+
     composer_packages=$(composer show --direct --path --format=json \
         | jq -c --arg pwd "$(pwd)" \
             '[.installed[]
@@ -35,12 +38,16 @@ if command -v composer >/dev/null 2>&1; then
                 }
               | select(.repository_url != "" and (.repository_url | test("github\\.com")))
             ]')
+
 else
     echo "::warning::Composer not found, skipping Composer package discovery." >&2
 fi
 
 if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
-    node_packages=$(npm query .workspace --json \
+
+    echo "Discovering npm workspace packages..." >&2
+
+    node_packages=$(npm query ".workspace" \
         | jq -r '.[] | select(.name != null and .path != null and .private != true and .repository.url != null) | [.name, .path, .location,  .repository.url] | @tsv' \
         | while IFS="$(printf '\t')" read -r package_name package_path package_location package_repository; do
 
@@ -66,6 +73,7 @@ if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
                 '{org: $org, name: $name, path: $path, location: $location, repository_url: $repository_url}'
         done \
         | jq -cs '.')
+   npm query ".workspace" --json >&2
 else
     echo "::warning::Node.js or npm not found, skipping npm workspace package discovery." >&2
 fi
