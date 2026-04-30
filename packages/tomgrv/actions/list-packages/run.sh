@@ -1,5 +1,5 @@
 #!/bin/sh
-# Discover packages via Composer and npm workspaces, then emit a JSON array
+# Discover packages via Composer and workspace package manifests, then emit a JSON array
 # suitable for use as a GitHub Actions matrix value.
 #
 # Requires: jq
@@ -45,30 +45,48 @@ else
     echo "::warning::Composer not found, skipping Composer package discovery." >&2
 fi
 
-if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
+if [ -f "$WORKDIR/package.json" ]; then
 
-    echo "Discovering npm workspace packages..." >&2
+    echo "Discovering package workspace packages..." >&2
 
-    npm query --workspaces .workspace >&2
+    node_packages=$(jq -r '.workspaces[]?' "$WORKDIR/package.json" \
+        | while IFS= read -r workspace_pattern; do
+            for package_dir in "$WORKDIR"/$workspace_pattern; do
+                [ -d "$package_dir" ] || continue
 
-    node_packages=$(npm query .workspace -C "$WORKDIR" \
-        | jq -c '
-            map(
-              select(.name != null and .path != null and .private != true and .repository.url != null)
-              | .name as $package_name
-              | ($package_name | ltrimstr("@") | split("/")) as $parts
-              | {
-                  org: $parts[0],
-                  name: ($parts[1] // $parts[0]),
-                  path: .path,
-                  location: .location,
-                  repository_url: .repository.url
-                }
-            )
-        ')
+                package_manifest="$package_dir/package.json"
+                [ -f "$package_manifest" ] || continue
+
+                location=${package_dir#"$WORKDIR"/}
+
+                jq -c --arg path "$package_dir" --arg location "$location" '
+                    select(.private != true)
+                    | .name as $package_name
+                    | ($package_name | ltrimstr("@") | split("/")) as $parts
+                    | {
+                        org: $parts[0],
+                        name: ($parts[1] // $parts[0]),
+                        path: $path,
+                        location: $location,
+                        repository_url: (
+                            if (.repository | type) == "object" then
+                                (.repository.url // "")
+                            elif (.repository | type) == "string" then
+                                .repository
+                            else
+                                ""
+                            end
+                        )
+                    }
+                    | select(.repository_url != "")
+                ' "$package_manifest"
+            done
+        done | jq -cs '.')
 else
-    echo "::warning::Node.js or npm not found, skipping npm workspace package discovery." >&2
+    echo "::warning::Root package.json not found, skipping workspace package discovery." >&2
 fi
+
+echo "Combining and normalizing package data..." >&2
 
 packages=$(jq -cn \
     --argjson composer "$composer_packages" \
