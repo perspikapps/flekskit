@@ -9,6 +9,12 @@ branding:
   icon: list
   color: blue
 
+inputs:
+  workdir:
+    description: Working directory to search for packages. Defaults to the repository root.
+    required: false
+    default: ${{ github.workspace }}
+
 outputs:
   packages:
     description: JSON array of package objects (org, name, path, repository).
@@ -20,4 +26,6 @@ runs:
     - name: Generate package matrix
       id: packages
       shell: sh
+      env:
+        WORKDIR: ${{ inputs.workdir }}
       run: sh -c "${{ github.action_path }}/run.sh" >> "$GITHUB_OUTPUT"

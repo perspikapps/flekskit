@@ -12,12 +12,14 @@ set -eu
 composer_packages='[]'
 node_packages='[]'
 
+WORKDIR="${WORKDIR:-$(pwd)}"
+
 if command -v composer >/dev/null 2>&1; then
 
     echo "Discovering Composer packages..." >&2
 
-    composer_packages=$(composer show --direct --path --format=json \
-        | jq -c --arg pwd "$(pwd)" \
+    composer_packages=$(composer show --direct --path --format=json --working-dir="$WORKDIR" \
+        | jq -c --arg pwd "$WORKDIR" \
             '[.installed[]
             | select((.path | startswith($pwd + "/vendor") | not) and (.source != null) and (.abandoned != true))
               | . as $package
@@ -47,35 +49,23 @@ if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
 
     echo "Discovering npm workspace packages..." >&2
 
-    npm -version >&2
+    npm query --workspaces .workspace >&2
 
-    node_packages=$(npm pkg get name path private location repository -ws \
-        | jq -r '.[] | select(.name != null and .path != null and .private != true and .repository.url != null) | [.name, .path, .location,  .repository.url] | @tsv' \
-        | while IFS="$(printf '\t')" read -r package_name package_path package_location package_repository; do
-
-            if [ -z "$package_repository" ]; then
-                continue
-            fi
-
-            normalized_name=${package_name#@}
-            org=${normalized_name%%/*}
-            
-            if [ "$org" = "$normalized_name" ]; then
-                name=$org
-            else
-                name=${normalized_name#*/}
-            fi
-
-            jq -cn \
-                --arg org "$org" \
-                --arg name "$name" \
-                --arg path "$package_path" \
-                --arg location "$package_location" \
-                --arg repository_url "$package_repository" \
-                '{org: $org, name: $name, path: $path, location: $location, repository_url: $repository_url}'
-        done \
-        | jq -cs '.')
-   npm query ".workspace" --json >&2
+    node_packages=$(npm query .workspace -C "$WORKDIR" \
+        | jq -c '
+            map(
+              select(.name != null and .path != null and .private != true and .repository.url != null)
+              | .name as $package_name
+              | ($package_name | ltrimstr("@") | split("/")) as $parts
+              | {
+                  org: $parts[0],
+                  name: ($parts[1] // $parts[0]),
+                  path: .path,
+                  location: .location,
+                  repository_url: .repository.url
+                }
+            )
+        ')
 else
     echo "::warning::Node.js or npm not found, skipping npm workspace package discovery." >&2
 fi

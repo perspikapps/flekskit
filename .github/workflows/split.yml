@@ -26,9 +26,7 @@ jobs:
           options: '--no-dev'
 
       - name: Set up Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
+        uses: ./packages/tomgrv/actions/setup-node
 
       - name: List packages
         id: list
