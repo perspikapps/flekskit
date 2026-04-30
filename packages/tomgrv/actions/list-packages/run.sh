@@ -47,7 +47,9 @@ if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
 
     echo "Discovering npm workspace packages..." >&2
 
-    node_packages=$(npm query ".workspace" \
+    npm -version >&2
+
+    node_packages=$(npm pkg get name path private location repository -ws \
         | jq -r '.[] | select(.name != null and .path != null and .private != true and .repository.url != null) | [.name, .path, .location,  .repository.url] | @tsv' \
         | while IFS="$(printf '\t')" read -r package_name package_path package_location package_repository; do
 
