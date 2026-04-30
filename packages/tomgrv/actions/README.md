@@ -1,3 +1,5 @@
+<!-- @format -->
+
 # tomgrv/actions
 
 Reusable GitHub Actions
@@ -13,10 +15,10 @@ tomgrv/actions is a suite of modular, reusable GitHub composite actions designed
 - [**config-bot**](config-bot/README.md): Configure git bot identity and authentication for CI/CD.
 - [**setup-php**](setup-php/README.md): Setup PHP, Composer, and extensions as per composer for CI jobs.
 
-
 ### Monorepo
 
 - [**list-packages**](list-packages/README.md): List all composer/npm packages in a monorepo.
+- [**degit-package**](degit-package/README.md): Import the latest source branch content into a package repository and prune unwanted folders.
 - [**split-package**](split-package/README.md): Split a monorepo package to a separate repository based on path
 
 ### PHP Check

@@ -17,6 +17,7 @@
     "files": [
         "setup-php",
         "config-bot",
+        "degit-package",
         "create-pr",
         "split-package",
         "check-composer",

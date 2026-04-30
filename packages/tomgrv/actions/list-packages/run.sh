@@ -24,7 +24,7 @@ if command -v composer >/dev/null 2>&1; then
                   name:       ($package.name | split("/") | .[1]),
                   path:       $package.path,
                   location:   ($package.path | ltrimstr($pwd + "/")),
-                  repository: (
+                  repository_url: (
                       if ($source | type) == "object" then
                           ($source.url // $source.reference // "")
                       elif ($source | type) == "string" then
@@ -33,7 +33,7 @@ if command -v composer >/dev/null 2>&1; then
                           ""
                       end )
                 }
-              | select(.repository != "" and (.repository | test("github\\.com")))
+              | select(.repository_url != "" and (.repository_url | test("github\\.com")))
             ]')
 fi
 
@@ -75,8 +75,8 @@ if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
                 --arg name "$name" \
                 --arg path "$package_path" \
                 --arg location "$package_location" \
-                --arg repository "$repository" \
-                '{org: $org, name: $name, path: $path, location: $location, repository: $repository}'
+                --arg repository_url "$repository" \
+                '{org: $org, name: $name, path: $path, location: $location, repository_url: $repository_url}'
         done \
         | jq -cs '.')
 fi
@@ -92,8 +92,8 @@ packages=$(jq -cn \
             | sub("/$"; "");
 
         ($composer + $node)
-        | map(.repository |= normalize_repository)
-        | unique_by(.repository)
+        | map(.repository_url |= normalize_repository)
+        | unique_by(.repository_url)
     ')
 
 printf 'packages=%s\n' "$packages"

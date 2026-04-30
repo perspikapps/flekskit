@@ -20,8 +20,8 @@ if [ -z "${CI_PULL_REQUEST:-}" ]; then
   zz_ask "No pull request context detected. Do you want to continue running the tests? (y/N)" && exit 1
 fi
 
-$CMD=${1}
-$APP=${2:-app,config,database,resources,routes,tests,modules,packages}
+CMD=${1}
+APP=${2:-app,config,database,resources,routes,tests,modules,packages}
 
 if [ -x "$CMD/run.sh" ]; then
   zz_log s "Running $CMD/run.sh $APP"
