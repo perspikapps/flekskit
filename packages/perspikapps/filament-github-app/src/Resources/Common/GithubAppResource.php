@@ -21,6 +21,9 @@ use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
  */
 abstract class GithubAppResource extends Resource
 {
+    /** Mask displayed in password fields when a secret is already stored. */
+    public const SECRET_MASK = 'xxxxxxxxxx';
+
     protected static ?string $model = GithubAppModel::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-square-2-stack';
@@ -60,29 +63,29 @@ abstract class GithubAppResource extends Resource
                 TextInput::make('client_secret')
                     ->password()
                     ->required(fn (string $operation): bool => $operation === 'create')
-                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== str_repeat('x', 10))
+                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
-                        $component->state($record?->client_secret ? str_repeat('x', 10) : null);
+                        $component->state($record?->client_secret ? static::SECRET_MASK : null);
                     })
-                    ->extraInputAttributes(['onfocus' => 'if(this.value === "xxxxxxxxxx") this.value = ""'])
+                    ->extraInputAttributes(['onfocus' => 'if(this.value === "'.static::SECRET_MASK.'") this.value = ""'])
                     ->maxLength(255),
                 TextInput::make('webhook_secret')
                     ->password()
                     ->required(fn (string $operation): bool => $operation === 'create')
-                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== str_repeat('x', 10))
+                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
-                        $component->state($record?->webhook_secret ? str_repeat('x', 10) : null);
+                        $component->state($record?->webhook_secret ? static::SECRET_MASK : null);
                     })
-                    ->extraInputAttributes(['onfocus' => 'if(this.value === "xxxxxxxxxx") this.value = ""'])
+                    ->extraInputAttributes(['onfocus' => 'if(this.value === "'.static::SECRET_MASK.'") this.value = ""'])
                     ->maxLength(255),
                 TextInput::make('private_key')
                     ->password()
                     ->required(fn (string $operation): bool => $operation === 'create')
-                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== str_repeat('x', 10))
+                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
-                        $component->state($record?->private_key ? str_repeat('x', 10) : null);
+                        $component->state($record?->private_key ? static::SECRET_MASK : null);
                     })
-                    ->extraInputAttributes(['onfocus' => 'if(this.value === "xxxxxxxxxx") this.value = ""'])
+                    ->extraInputAttributes(['onfocus' => 'if(this.value === "'.static::SECRET_MASK.'") this.value = ""'])
                     ->maxLength(65535)
                     ->helperText('The private key should be in PEM format.'),
             ]);

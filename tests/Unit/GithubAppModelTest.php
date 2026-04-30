@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppResource;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use PHPUnit\Framework\TestCase;
 
@@ -52,28 +53,28 @@ class GithubAppModelTest extends TestCase
     }
 
     /**
-     * Test the masked secret dehydrated logic: xxxxxxxxxx should not be saved.
+     * Test the masked secret dehydrated logic: SECRET_MASK should not be saved.
      */
     public function test_dehydrated_closure_skips_masked_value(): void
     {
-        $mask = str_repeat('x', 10);
+        $mask = GithubAppResource::SECRET_MASK;
 
         // Replicate the dehydrated closure from GithubAppResource form
-        $dehydrated = fn (?string $state): bool => filled($state) && $state !== str_repeat('x', 10);
+        $dehydrated = fn (?string $state): bool => filled($state) && $state !== GithubAppResource::SECRET_MASK;
 
         $this->assertFalse($dehydrated($mask), 'Masked value should not be dehydrated');
         $this->assertFalse($dehydrated(null), 'Null should not be dehydrated');
         $this->assertFalse($dehydrated(''), 'Empty string should not be dehydrated');
         $this->assertTrue($dehydrated('real-new-secret'), 'A real secret should be dehydrated');
-        $this->assertTrue($dehydrated('xxxxxxxxxx1'), 'Near-mask with extra char should be dehydrated');
+        $this->assertTrue($dehydrated($mask.'1'), 'Near-mask with extra char should be dehydrated');
     }
 
     /**
-     * Test the afterStateHydrated logic: show xxxxxxxxxx when secret is set.
+     * Test the afterStateHydrated logic: show SECRET_MASK when secret is set.
      */
     public function test_hydrated_state_shows_mask_when_secret_set(): void
     {
-        $mask = str_repeat('x', 10);
+        $mask = GithubAppResource::SECRET_MASK;
 
         // Simulate the afterStateHydrated closure
         $hydrateState = fn (mixed $secretValue): ?string => $secretValue ? $mask : null;
