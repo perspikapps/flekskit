@@ -2,10 +2,12 @@
 
 namespace Modules\SynoPkgHub\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\SynoPkgHub\Database\Factories\VersionFactory;
 
 /**
  * Class Version
@@ -14,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Version extends Model
 {
+    use HasFactory;
+
     /**
      * The table associated with the model.
      *
@@ -24,7 +28,7 @@ class Version extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $fillable = [
         'package_id',
@@ -48,6 +52,14 @@ class Version extends Model
         'license',
         'insert_date',
     ];
+
+    /**
+     * Get the factory for the model.
+     */
+    protected static function newFactory(): VersionFactory
+    {
+        return VersionFactory::new();
+    }
 
     /**
      * Get the package associated with the version.

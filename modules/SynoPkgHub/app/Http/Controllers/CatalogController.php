@@ -3,18 +3,15 @@
 namespace Modules\SynoPkgHub\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use Modules\SynoPkgHub\Http\Requests\CatalogRequest;
-use Modules\SynoPkgHub\Models\Architecture;
+use Modules\SynoPkgHub\Actions\GetTeamCatalog;
 use Modules\SynoPkgHub\Models\Build;
-use Modules\SynoPkgHub\Models\Firmware;
-use Modules\SynoPkgHub\Models\Language;
+use Modules\SynoPkgHub\Models\CatalogToken;
 use Modules\SynoPkgHub\Models\Package;
 use Modules\SynoPkgHub\Models\Version;
 
@@ -55,90 +52,32 @@ class CatalogController extends Controller
     }
 
     /**
-     * Provide an advanced catalog endpoint for POST requests.
+     * Provide a team-scoped catalog endpoint for Synology DSM.
      *
-     * @return JsonResponse
+     * Requires `?token=` query parameter. Returns 401 if the token is missing or invalid.
+     * Only packages belonging to the token's team are returned, each with their highest
+     * semver non-missing version.
      */
-    public function getPackages(CatalogRequest $request)
+    public function getPackages(Request $request): JsonResponse
     {
-        // Ensure required parameters are present
-        if (! $request->has(['build', 'arch', 'language'])) {
-            abort(400);
+        $tokenValue = $request->query('token');
+
+        if (blank($tokenValue)) {
+            abort(401, 'A valid catalog token is required.');
         }
 
-        $language = $request->input('language');
-        $arch = $request->input('arch');
-        // Validate $language and $arch as needed
-        if (! Language::where('code', $language)->exists()) {
-            abort(422);
-        }
-        if (! Architecture::where('code', $arch)->exists()) {
-            abort(422);
-        }
-
-        // Handle integer parsing for the build parameter
-        try {
-            $build = (int) $request->input('build');
-        } catch (Exception $e) {
-            abort(422);
-        }
-
-        // Determine if the request is for beta packages
-        $beta = $request->input('package_update_channel') === 'beta';
-
-        // Find a firmware match (e.g. <= $build)
-        $firmware = Firmware::where('build', '<=', $build)
-            ->orderBy('build', 'desc')
+        $catalogToken = CatalogToken::where('token', $tokenValue)
+            ->with('team')
             ->first();
 
-        // Filter packages logic here
-        $query = Package::query();
-
-        if ($beta) {
-            // Include beta packages
-            $query->whereHas('versions', function ($q) {
-                $q->whereNotNull('report_url');
-            });
-        } else {
-            // Exclude or filter out beta packages
-            $query->whereDoesntHave('versions', function ($q) {
-                $q->whereNotNull('report_url');
-            });
+        if ($catalogToken === null) {
+            abort(401, 'Invalid catalog token.');
         }
 
-        // Filter by architecture
-        $query->whereHas('versions.builds.architectures', function ($q) use ($arch) {
-            $q->where('code', $arch);
-        });
-
-        // Filter by firmware
-        $query->whereHas('versions.builds.firmware', function ($q) use ($firmware) {
-            $q->where('build', '<=', $firmware->build);
-        });
-
-        // Final result
-        $packages = $query->get();
-        $transformed = $packages->map(function ($package) use ($language) {
-            $latestVersion = $package->versions()->orderBy('version', 'desc')->first();
-
-            return [
-                'package' => $package->package,
-                'version' => $latestVersion->upstream_version,
-                'url' => $latestVersion->builds()->first()->path,
-                'checksum' => $latestVersion->builds()->first()->checksum,
-                'description' => $latestVersion->descriptions()->where('language_id', $language)->first()->description ?? '',
-                'display_name' => $latestVersion->displayNames()->where('language_id', $language)->first()->display_name ?? '',
-                'changelog' => $latestVersion->changelog,
-                'maintainer' => $latestVersion->maintainer,
-                'maintainer_url' => $latestVersion->maintainer_url,
-                'distributor' => $latestVersion->distributor,
-                'distributor_url' => $latestVersion->distributor_url,
-                'license' => $latestVersion->license,
-            ];
-        });
+        $packages = (new GetTeamCatalog)->handle($catalogToken->team_id);
 
         return response()->json([
-            'packages' => $transformed,
+            'packages' => $packages,
             'keyrings' => [],
         ]);
     }

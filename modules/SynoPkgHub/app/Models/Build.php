@@ -3,11 +3,13 @@
 namespace Modules\SynoPkgHub\Models;
 
 use Exception;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\UploadedFile;
+use Modules\SynoPkgHub\Database\Factories\BuildFactory;
 
 /**
  * Class Build
@@ -16,6 +18,8 @@ use Illuminate\Http\UploadedFile;
  */
 class Build extends Model
 {
+    use HasFactory;
+
     /**
      * The table associated with the model.
      *
@@ -26,7 +30,7 @@ class Build extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $fillable = [
         'version_id',
@@ -39,6 +43,14 @@ class Build extends Model
         'insert_date',
         'active',
     ];
+
+    /**
+     * Get the factory for the model.
+     */
+    protected static function newFactory(): BuildFactory
+    {
+        return BuildFactory::new();
+    }
 
     /**
      * Get the version associated with the build.

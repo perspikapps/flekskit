@@ -2,7 +2,9 @@
 
 namespace Modules\SynoPkgHub\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Modules\SynoPkgHub\Database\Factories\FirmwareFactory;
 
 /**
  * Class Firmware
@@ -11,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Firmware extends Model
 {
+    use HasFactory;
+
     /**
      * The table associated with the model.
      *
@@ -21,13 +25,21 @@ class Firmware extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $fillable = [
         'version',
         'build',
         'type',
     ];
+
+    /**
+     * Get the factory for the model.
+     */
+    protected static function newFactory(): FirmwareFactory
+    {
+        return FirmwareFactory::new();
+    }
 
     /**
      * Find a firmware by build number.
