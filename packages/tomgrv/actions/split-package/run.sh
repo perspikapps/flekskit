@@ -29,7 +29,7 @@ if [ -z "${SPLIT_SHA}" ]; then
   exit 0
 else
   printf '%s\n' "Split SHA: ${SPLIT_SHA}" >&2
-  SPLIT_BRANCH="split-${SPLIT_SHA}"
+  SPLIT_BRANCH="chore/split-${SPLIT_SHA}"
 fi
 
 # Clone the fork repository to a temporary directory for preparing the PR.

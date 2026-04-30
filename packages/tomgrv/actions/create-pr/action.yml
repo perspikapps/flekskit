@@ -20,27 +20,27 @@ inputs:
     description: Repository name.
     required: true
   head-branch:
-    description: Head branch name for the pull request.
+    description: Head branch name for the pull request. If the branch does not exist, it will be created from the base branch.
     required: true
   workdir:
-    description: Working directory where changes should be committed before creating or updating the PR.
+    description: Working directory where changes to commit are located. Defaults to the repository root.
     required: false
     default: .
   commit-message:
-    description: Commit message used when commit-all is enabled.
+    description: Commit message for the changes being committed. Defaults to the PR title if not provided.
     required: false
     default: ''
   commit-files:
-    description: Comma-separated list of files to commit when commit-all is enabled. Defaults to all changed files.
+    description: Comma-separated list of files to commit. Defaults to all changes in the workdir.
     required: false
     default: ''
   head-owner:
-    description: Owner of the head branch repository. Defaults to github.actor.
+    description: Owner of the head branch repository. Defaults to repository-organization. PR via a fork if head-owner is different from repository-organization.
     required: false
   base-branch:
-    description: Base branch for the pull request.
+    description: Base branch for the pull request. Defaults to the default branch of the repository if not provided.
     required: false
-    default: main
+    default: ''
   pr-title:
     description: Pull request title.
     required: true
@@ -71,13 +71,13 @@ runs:
       shell: sh
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
-        REPO_ORG: ${{ inputs.repository-organization }}
-        REPO_NAME: ${{ inputs.repository-name }}
+        REPO_ORG: ${{ inputs.repository-organization || github.repository_owner }}
+        REPO_NAME: ${{ inputs.repository-name || github.repository_name }}
         HEAD_BRANCH: ${{ inputs.head-branch }}
         WORKING_DIRECTORY: ${{ inputs.workdir }}
         COMMIT_FILES: ${{ inputs.commit-files }}
-        COMMIT_MESSAGE: ${{ inputs.commit-message ||  inputs.pr-title  }}
-        BASE_BRANCH: ${{ inputs.base-branch || github.ref_name }}
+        COMMIT_MESSAGE: ${{ inputs.commit-message }}
+        BASE_BRANCH: ${{ inputs.base-branch }}
         PR_TITLE: ${{ inputs.pr-title }}
-        PR_BODY: ${{ inputs.pr-body || inputs.pr-title}}
+        PR_BODY: ${{ inputs.pr-body }}
       run: sh -c "${{ github.action_path }}/run.sh" >> "$GITHUB_OUTPUT"

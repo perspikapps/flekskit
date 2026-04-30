@@ -2,17 +2,25 @@
 
 set -eu
 
-
 REPO_ORG="${REPO_ORG:?REPO_ORG is required}"
 REPO_NAME="${REPO_NAME:?REPO_NAME is required}"
 HEAD_BRANCH="${HEAD_BRANCH:?HEAD_BRANCH is required}"
 WORKING_DIRECTORY="${WORKING_DIRECTORY:-.}"
-COMMIT_MESSAGE="${COMMIT_MESSAGE:-'chore: create PR from changes'}"
+
 HEAD_OWNER="${HEAD_OWNER:-${REPO_ORG}}"
-BASE_BRANCH="${BASE_BRANCH:-main}"
+
+DEFAULT_BRANCH=$(gh repo view "${REPO_ORG}/${REPO_NAME}" --json defaultBranchRef --jq '.defaultBranchRef.name')
+DEFAULT_TITLE="sync: Update from ${HEAD_BRANCH}"
+
+BASE_BRANCH="${BASE_BRANCH:-${DEFAULT_BRANCH:-main}}"
+
+COMMIT_MESSAGE="${COMMIT_MESSAGE:-${DEFAULT_TITLE}}"
 COMMIT_FILES="${COMMIT_FILES:-.}"
-PR_TITLE="${PR_TITLE:?PR_TITLE is required}"
-PR_BODY="${PR_BODY:-}"
+
+PR_TITLE="${PR_TITLE:-${DEFAULT_TITLE}}"
+PR_BODY="${PR_BODY:-${DEFAULT_TITLE}} \
+--- \
+_This pull request was created automatically by [tomgrv/actions/create-pr](https://github.com/tomgrv/actions/create-pr)_"
 
 if [ -z "${GITHUB_TOKEN:-}" ]; then
   echo "::error::GITHUB_TOKEN is required" >&2

@@ -89,8 +89,4 @@ jobs:
             * from directory [${{ github.repository }}/${{ matrix.package.location }}](${{ github.server_url }}/${{ github.repository }}/tree/${{ github.ref_name }}/${{ matrix.package.location }}).
             * at commit [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
 
-
             If there are any issues with this PR, please check the split commit directly for troubleshooting.
-
-            ---
-            _This pull request was created automatically by [tomgrv/actions/create-pr](https://github.com/tomgrv/actions/create-pr)_
