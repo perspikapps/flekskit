@@ -4,7 +4,6 @@
         "build": "vite build",
         "dev": "vite --force",
         "lint": "npx --yes lint-staged -p false",
-        "release": "npx --yes commit-and-tag-version --no-verify --",
         "test": "echo \"Warning: no test specified\"",
         "update": "npx --yes npm-check-updates -i -u",
         "update-all": "npm run update -ws --root",
@@ -26,9 +25,6 @@
         "postcss-nesting": "^14.0.0",
         "tailwindcss": "^4.2.1",
         "vite": "^7.3.1"
-    },
-    "devDependencies": {
-        "lerna": "^9.0.4"
     },
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.59.0",
@@ -59,59 +55,6 @@
         "singleQuote": true,
         "tabWidth": 4,
         "trailingComma": "es5"
-    },
-    "commit-and-tag-version": {
-        "bumpFiles": [
-            {
-                "filename": "composer.json",
-                "type": "json"
-            },
-            {
-                "filename": "package.json",
-                "type": "json"
-            },
-            {
-                "filename": "VERSION",
-                "type": "plain-text"
-            }
-        ],
-        "scripts": {
-            "prebump": "gitversion -config .gitversion -showvariable SemVer"
-        },
-        "types": [
-            {
-                "type": "feat",
-                "section": "Features"
-            },
-            {
-                "type": "fix",
-                "section": "Bug Fixes"
-            },
-            {
-                "type": "chore",
-                "hidden": true
-            },
-            {
-                "type": "docs",
-                "hidden": true
-            },
-            {
-                "type": "style",
-                "hidden": true
-            },
-            {
-                "type": "refactor",
-                "hidden": true
-            },
-            {
-                "type": "perf",
-                "hidden": true
-            },
-            {
-                "type": "test",
-                "hidden": true
-            }
-        ]
     },
     "commitlint": {
         "extends": [
