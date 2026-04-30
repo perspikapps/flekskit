@@ -104,13 +104,17 @@ The `GithubApp` model represents a GitHub application registration with client I
 Properties:
 
 - `name`: The name of the GitHub App
-- `client_id`: The client ID of the GitHub App
-- `client_secret`: The encrypted client secret of the GitHub App
+- `app_id`: The numeric GitHub App ID (e.g. `12345`) assigned by GitHub — used for JWT-based installation authentication
+- `client_id`: The OAuth Client ID (e.g. `Iv1.xxxxxxxxxxxx`) — used for OAuth user authorization flows
+- `client_secret`: The encrypted OAuth client secret of the GitHub App
 - `webhook_secret`: The encrypted webhook secret of the GitHub App
-- `app_id`: The GitHub App ID
-- `private_key`: The encrypted private key of the GitHub App
+- `private_key`: The encrypted private key of the GitHub App (PEM format)
 - `metadata`: JSON field for storing additional metadata
 - `is_active`: Boolean indicating if the app is active
+
+> **Note:** The `app_id` (numeric) and `client_id` (string, e.g. `Iv1.xxxx`) are two separate identifiers
+> provided by GitHub when you register an app. The OAuth authorization flow requires the `client_id`.
+> Using the numeric `app_id` in OAuth will result in a 404 error from GitHub.
 
 ### GithubAppInstall
 

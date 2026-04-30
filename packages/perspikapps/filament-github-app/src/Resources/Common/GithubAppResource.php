@@ -46,38 +46,44 @@ abstract class GithubAppResource extends Resource
         return $schema
             ->components([
                 TextInput::make('name')->autofocus()->required(),
+                TextInput::make('app_id')
+                    ->label('GitHub App ID')
+                    ->helperText('The numeric ID assigned by GitHub to your GitHub App (found in your app settings). Used for JWT-based authentication.')
+                    ->nullable()
+                    ->maxLength(255),
                 TextInput::make('client_id')
+                    ->label('OAuth Client ID')
+                    ->helperText('The OAuth Client ID (e.g. Iv1.xxxxxxxxxxxx) from your GitHub App settings. Used for OAuth user authorization.')
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
                 TextInput::make('client_secret')
                     ->password()
-                    ->revealable()
                     ->required(fn (string $operation): bool => $operation === 'create')
-                    ->dehydrated(fn (?string $state): bool => filled($state))
-                    ->afterStateHydrated(fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
-                    ->maxLength(255)
-                    ->placeholder(fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : ''),
+                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== str_repeat('x', 10))
+                    ->afterStateHydrated(function (TextInput $component, mixed $record) {
+                        $component->state($record?->client_secret ? str_repeat('x', 10) : null);
+                    })
+                    ->extraInputAttributes(['onfocus' => 'if(this.value === "xxxxxxxxxx") this.value = ""'])
+                    ->maxLength(255),
                 TextInput::make('webhook_secret')
                     ->password()
-                    ->revealable()
                     ->required(fn (string $operation): bool => $operation === 'create')
-                    ->dehydrated(fn (?string $state): bool => filled($state))
-                    ->afterStateHydrated(fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
-                    ->maxLength(255)
-                    ->placeholder(fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : ''),
-                TextInput::make('id')
-                    ->required()
-                    ->unique(ignoreRecord: true)
+                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== str_repeat('x', 10))
+                    ->afterStateHydrated(function (TextInput $component, mixed $record) {
+                        $component->state($record?->webhook_secret ? str_repeat('x', 10) : null);
+                    })
+                    ->extraInputAttributes(['onfocus' => 'if(this.value === "xxxxxxxxxx") this.value = ""'])
                     ->maxLength(255),
                 TextInput::make('private_key')
                     ->password()
-                    ->revealable()
                     ->required(fn (string $operation): bool => $operation === 'create')
-                    ->dehydrated(fn (?string $state): bool => filled($state))
-                    ->afterStateHydrated(fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
+                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== str_repeat('x', 10))
+                    ->afterStateHydrated(function (TextInput $component, mixed $record) {
+                        $component->state($record?->private_key ? str_repeat('x', 10) : null);
+                    })
+                    ->extraInputAttributes(['onfocus' => 'if(this.value === "xxxxxxxxxx") this.value = ""'])
                     ->maxLength(65535)
-                    ->placeholder(fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : '')
                     ->helperText('The private key should be in PEM format.'),
             ]);
     }
