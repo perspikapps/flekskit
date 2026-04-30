@@ -35,35 +35,22 @@ if command -v composer >/dev/null 2>&1; then
                 }
               | select(.repository_url != "" and (.repository_url | test("github\\.com")))
             ]')
+else
+    echo "::warning::Composer not found, skipping Composer package discovery." >&2
 fi
 
 if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
     node_packages=$(npm query .workspace --json \
-        | jq -r '.[] | select(.name != null and .path != null and .private != true) | [.name, .path, .location] | @tsv' \
-        | while IFS="$(printf '\t')" read -r package_name package_path package_location; do
-            repository=''
+        | jq -r '.[] | select(.name != null and .path != null and .private != true and .repository.url != null) | [.name, .path, .location,  .repository.url] | @tsv' \
+        | while IFS="$(printf '\t')" read -r package_name package_path package_location package_repository; do
 
-            if [ -f "$package_path/package.json" ]; then
-                repository=$(jq -r '
-                    .repository // empty
-                    | if type == "string" then
-                        .
-                      elif type == "object" then
-                        (.url // "")
-                      else
-                        ""
-                      end
-                ' "$package_path/package.json")
-            fi
-
-            if [ -z "$repository" ]; then
+            if [ -z "$package_repository" ]; then
                 continue
             fi
 
             normalized_name=${package_name#@}
             org=${normalized_name%%/*}
             
-
             if [ "$org" = "$normalized_name" ]; then
                 name=$org
             else
@@ -75,10 +62,12 @@ if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
                 --arg name "$name" \
                 --arg path "$package_path" \
                 --arg location "$package_location" \
-                --arg repository_url "$repository" \
+                --arg repository_url "$package_repository" \
                 '{org: $org, name: $name, path: $path, location: $location, repository_url: $repository_url}'
         done \
         | jq -cs '.')
+else
+    echo "::warning::Node.js or npm not found, skipping npm workspace package discovery." >&2
 fi
 
 packages=$(jq -cn \
