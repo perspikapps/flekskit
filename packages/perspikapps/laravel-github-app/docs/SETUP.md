@@ -50,7 +50,15 @@ The Laravel GitHub App package provides:
     - `installation`
     - `installation_repositories`
 
-6. Save the App ID, Client ID, Client Secret, and download the private key
+6. Save the following credentials from your GitHub App's settings page:
+    - **App ID** (numeric, e.g. `12345`) — used for JWT-based installation authentication, stored in `app_id`
+    - **Client ID** (string, e.g. `Iv1.xxxxxxxxxxxx`) — used for OAuth user authorization, stored in `client_id`
+    - **Client Secret** — generated on the settings page, stored in `client_secret`
+    - **Webhook Secret** — the secret you set, stored in `webhook_secret`
+    - **Private Key** — downloaded as a `.pem` file, stored in `private_key`
+
+> **Important:** The **OAuth Client ID** (e.g. `Iv1.xxxx`) is different from the numeric **App ID**.
+> The OAuth flow requires the `client_id` (OAuth Client ID). Using the numeric App ID here will result in a 404 from GitHub.
 
 ## Step 2: Configure Environment Variables
 
@@ -58,8 +66,8 @@ Add these variables to your `.env` file:
 
 ```env
 # GitHub App Configuration
-GITHUB_APP_ID=your_github_app_id
-GITHUB_CLIENT_ID=your_github_client_id
+GITHUB_APP_ID=your_numeric_github_app_id     # e.g. 12345
+GITHUB_CLIENT_ID=your_github_oauth_client_id  # e.g. Iv1.xxxxxxxxxxxx
 GITHUB_CLIENT_SECRET=your_github_client_secret
 GITHUB_APP_WEBHOOK_SECRET=your_webhook_secret
 GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----

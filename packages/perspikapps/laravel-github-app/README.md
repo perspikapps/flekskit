@@ -66,10 +66,10 @@ use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 // Register a new GitHub app
 $app = GithubApp::registerApp([
     'name' => 'My GitHub App',
-    'client_id' => 'your-client-id',
+    'app_id' => '12345', // The numeric GitHub App ID (from your GitHub App settings)
+    'client_id' => 'Iv1.xxxxxxxxxxxx', // The OAuth Client ID (from your GitHub App settings)
     'client_secret' => 'your-client-secret',
     'webhook_secret' => 'your-webhook-secret', // optional
-    'app_id' => 'github-app-id', // optional
     'private_key' => '-----BEGIN RSA PRIVATE KEY-----...', // optional
     'metadata' => [
         'tenant_id' => 1,

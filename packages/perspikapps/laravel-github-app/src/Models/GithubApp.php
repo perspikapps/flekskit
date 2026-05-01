@@ -24,6 +24,7 @@ class GithubApp extends Model
      */
     protected $fillable = [
         'name',
+        'app_id',
         'client_id',
         'client_secret',
         'webhook_secret',

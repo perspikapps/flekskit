@@ -21,6 +21,9 @@ use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
  */
 abstract class GithubAppResource extends Resource
 {
+    /** Mask displayed in password fields when a secret is already stored. */
+    public const SECRET_MASK = 'xxxxxxxxxx';
+
     protected static ?string $model = GithubAppModel::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-square-2-stack';
@@ -46,38 +49,54 @@ abstract class GithubAppResource extends Resource
         return $schema
             ->components([
                 TextInput::make('name')->autofocus()->required(),
+                TextInput::make('app_id')
+                    ->label('GitHub App ID')
+                    ->helperText('The numeric ID assigned by GitHub to your GitHub App (found in your app settings). Used for JWT-based authentication.')
+                    ->nullable()
+                    ->maxLength(255),
                 TextInput::make('client_id')
+                    ->label('OAuth Client ID')
+                    ->helperText('The OAuth Client ID (e.g. Iv1.xxxxxxxxxxxx) from your GitHub App settings. Used for OAuth user authorization.')
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
                 TextInput::make('client_secret')
-                    ->password()
-                    ->revealable()
                     ->required(fn (string $operation): bool => $operation === 'create')
-                    ->dehydrated(fn (?string $state): bool => filled($state))
-                    ->afterStateHydrated(fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
-                    ->maxLength(255)
-                    ->placeholder(fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : ''),
+                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
+                    ->afterStateHydrated(function (TextInput $component, mixed $record) {
+                        $component->state($record?->client_secret ? static::SECRET_MASK : null);
+                        // Set input type to password only if masked
+                        $component->password($record?->client_secret ? true : false);
+                    })
+                    ->extraInputAttributes([
+                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
+                        'onblur' => 'if(this.value === \'\') { this.value = \''.static::SECRET_MASK.'\'; this.type = \'password\'; }',
+                    ])
+                    ->maxLength(255),
                 TextInput::make('webhook_secret')
                     ->password()
-                    ->revealable()
                     ->required(fn (string $operation): bool => $operation === 'create')
-                    ->dehydrated(fn (?string $state): bool => filled($state))
-                    ->afterStateHydrated(fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
-                    ->maxLength(255)
-                    ->placeholder(fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : ''),
-                TextInput::make('id')
-                    ->required()
-                    ->unique(ignoreRecord: true)
+                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
+                    ->afterStateHydrated(function (TextInput $component, mixed $record) {
+                        $component->state($record?->webhook_secret ? static::SECRET_MASK : null);
+                    })
+                    ->extraInputAttributes([
+                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
+                        'onblur' => 'if(this.value === \'\') { this.value = \''.static::SECRET_MASK.'\'; this.type = \'password\'; }',
+                    ])
                     ->maxLength(255),
                 TextInput::make('private_key')
                     ->password()
-                    ->revealable()
                     ->required(fn (string $operation): bool => $operation === 'create')
-                    ->dehydrated(fn (?string $state): bool => filled($state))
-                    ->afterStateHydrated(fn (TextInput $component, mixed $record) => $record ? $component->state(null) : null)
+                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
+                    ->afterStateHydrated(function (TextInput $component, mixed $record) {
+                        $component->state($record?->private_key ? static::SECRET_MASK : null);
+                    })
+                    ->extraInputAttributes([
+                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
+                        'onblur' => 'if(this.value === \'\') this.value = \''.static::SECRET_MASK.'\'',
+                    ])
                     ->maxLength(65535)
-                    ->placeholder(fn (string $operation): string => $operation === 'edit' ? '(leave blank to keep existing)' : '')
                     ->helperText('The private key should be in PEM format.'),
             ]);
     }
