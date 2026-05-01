@@ -61,13 +61,17 @@ abstract class GithubAppResource extends Resource
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
                 TextInput::make('client_secret')
-                    ->password()
                     ->required(fn (string $operation): bool => $operation === 'create')
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->client_secret ? static::SECRET_MASK : null);
+                        // Set input type to password only if masked
+                        $component->password($record?->client_secret ? true : false);
                     })
-                    ->extraInputAttributes(['onfocus' => 'if(this.value === "'.static::SECRET_MASK.'") this.value = ""'])
+                    ->extraInputAttributes([
+                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
+                        'onblur' => 'if(this.value === \'\') { this.value = \''.static::SECRET_MASK.'\'; this.type = \'password\'; }',
+                    ])
                     ->maxLength(255),
                 TextInput::make('webhook_secret')
                     ->password()
@@ -76,7 +80,10 @@ abstract class GithubAppResource extends Resource
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->webhook_secret ? static::SECRET_MASK : null);
                     })
-                    ->extraInputAttributes(['onfocus' => 'if(this.value === "'.static::SECRET_MASK.'") this.value = ""'])
+                    ->extraInputAttributes([
+                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
+                        'onblur' => 'if(this.value === \'\') { this.value = \''.static::SECRET_MASK.'\'; this.type = \'password\'; }',
+                    ])
                     ->maxLength(255),
                 TextInput::make('private_key')
                     ->password()
@@ -85,7 +92,10 @@ abstract class GithubAppResource extends Resource
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->private_key ? static::SECRET_MASK : null);
                     })
-                    ->extraInputAttributes(['onfocus' => 'if(this.value === "'.static::SECRET_MASK.'") this.value = ""'])
+                    ->extraInputAttributes([
+                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
+                        'onblur' => 'if(this.value === \'\') this.value = \''.static::SECRET_MASK.'\'',
+                    ])
                     ->maxLength(65535)
                     ->helperText('The private key should be in PEM format.'),
             ]);
