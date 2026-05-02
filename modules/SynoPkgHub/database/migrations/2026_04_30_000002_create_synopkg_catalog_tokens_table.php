@@ -14,7 +14,10 @@ return new class extends Migration
         Schema::create('synopkg_catalog_tokens', function (Blueprint $table) {
             $table->id();
             $table->foreignId('team_id')->constrained('teams')->cascadeOnDelete();
-            $table->string('token', 64)->unique();
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('name');
+            $table->string('token_hash', 64)->unique();
+            $table->timestamp('last_used_at')->nullable();
             $table->timestamps();
         });
     }

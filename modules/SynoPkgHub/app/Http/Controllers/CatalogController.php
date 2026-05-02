@@ -56,7 +56,7 @@ class CatalogController extends Controller
      *
      * Requires `?token=` query parameter. Returns 401 if the token is missing or invalid.
      * Only packages belonging to the token's team are returned, each with their highest
-     * semver non-missing version.
+     * semver non-missing version. Usage is tracked via `last_used_at`.
      */
     public function getPackages(Request $request): JsonResponse
     {
@@ -66,13 +66,14 @@ class CatalogController extends Controller
             abort(401, 'A valid catalog token is required.');
         }
 
-        $catalogToken = CatalogToken::where('token', $tokenValue)
-            ->with('team')
-            ->first();
+        $catalogToken = CatalogToken::findByToken($tokenValue)
+            ?->load('team');
 
         if ($catalogToken === null) {
             abort(401, 'Invalid catalog token.');
         }
+
+        $catalogToken->update(['last_used_at' => now()]);
 
         $packages = (new GetTeamCatalog)->handle($catalogToken->team_id);
 

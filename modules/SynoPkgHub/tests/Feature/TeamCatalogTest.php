@@ -28,7 +28,11 @@ it('returns 401 when token is invalid', function () {
 
 it('returns valid synology catalog json for a valid token', function () {
     $team = Team::factory()->create();
-    $catalogToken = CatalogToken::factory()->create(['team_id' => $team->id]);
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->create([
+        'team_id' => $team->id,
+        'token_hash' => CatalogToken::hashToken($plainToken),
+    ]);
 
     $firmware = Firmware::factory()->create();
     $package = Package::factory()->forTeam($team)->create();
@@ -42,7 +46,7 @@ it('returns valid synology catalog json for a valid token', function () {
         'active' => true,
     ]);
 
-    $response = $this->getJson('/synopkghub/catalog?token='.$catalogToken->token);
+    $response = $this->getJson('/synopkghub/catalog?token='.$plainToken);
 
     $response->assertSuccessful()
         ->assertJsonStructure([
@@ -59,11 +63,29 @@ it('returns valid synology catalog json for a valid token', function () {
     expect($packages[0]['version'])->toBe('1.0.0');
 });
 
+it('tracks last_used_at on a valid catalog request', function () {
+    $team = Team::factory()->create();
+    $plainToken = CatalogToken::generateToken();
+    $catalogToken = CatalogToken::factory()->create([
+        'team_id' => $team->id,
+        'token_hash' => CatalogToken::hashToken($plainToken),
+        'last_used_at' => null,
+    ]);
+
+    $this->getJson('/synopkghub/catalog?token='.$plainToken)->assertSuccessful();
+
+    expect($catalogToken->fresh()->last_used_at)->not->toBeNull();
+});
+
 it('only returns packages belonging to the token team', function () {
     $teamA = Team::factory()->create();
     $teamB = Team::factory()->create();
 
-    $tokenA = CatalogToken::factory()->create(['team_id' => $teamA->id]);
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->create([
+        'team_id' => $teamA->id,
+        'token_hash' => CatalogToken::hashToken($plainToken),
+    ]);
 
     $firmware = Firmware::factory()->create();
 
@@ -89,7 +111,7 @@ it('only returns packages belonging to the token team', function () {
         'active' => true,
     ]);
 
-    $response = $this->getJson('/synopkghub/catalog?token='.$tokenA->token);
+    $response = $this->getJson('/synopkghub/catalog?token='.$plainToken);
 
     $response->assertSuccessful();
 
@@ -100,7 +122,11 @@ it('only returns packages belonging to the token team', function () {
 
 it('returns the highest semver version for each package', function () {
     $team = Team::factory()->create();
-    $catalogToken = CatalogToken::factory()->create(['team_id' => $team->id]);
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->create([
+        'team_id' => $team->id,
+        'token_hash' => CatalogToken::hashToken($plainToken),
+    ]);
     $firmware = Firmware::factory()->create();
 
     $package = Package::factory()->forTeam($team)->create();
@@ -135,7 +161,7 @@ it('returns the highest semver version for each package', function () {
         'active' => true,
     ]);
 
-    $response = $this->getJson('/synopkghub/catalog?token='.$catalogToken->token);
+    $response = $this->getJson('/synopkghub/catalog?token='.$plainToken);
 
     $response->assertSuccessful();
     $packages = $response->json('packages');
@@ -145,7 +171,11 @@ it('returns the highest semver version for each package', function () {
 
 it('excludes versions with no active builds from version selection', function () {
     $team = Team::factory()->create();
-    $catalogToken = CatalogToken::factory()->create(['team_id' => $team->id]);
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->create([
+        'team_id' => $team->id,
+        'token_hash' => CatalogToken::hashToken($plainToken),
+    ]);
     $firmware = Firmware::factory()->create();
 
     $package = Package::factory()->forTeam($team)->create();
@@ -171,7 +201,7 @@ it('excludes versions with no active builds from version selection', function ()
         'active' => true,
     ]);
 
-    $response = $this->getJson('/synopkghub/catalog?token='.$catalogToken->token);
+    $response = $this->getJson('/synopkghub/catalog?token='.$plainToken);
 
     $response->assertSuccessful();
     $packages = $response->json('packages');
@@ -181,7 +211,11 @@ it('excludes versions with no active builds from version selection', function ()
 
 it('excludes packages with no active builds entirely', function () {
     $team = Team::factory()->create();
-    $catalogToken = CatalogToken::factory()->create(['team_id' => $team->id]);
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->create([
+        'team_id' => $team->id,
+        'token_hash' => CatalogToken::hashToken($plainToken),
+    ]);
     $firmware = Firmware::factory()->create();
 
     $package = Package::factory()->forTeam($team)->create();
@@ -194,7 +228,7 @@ it('excludes packages with no active builds entirely', function () {
         'firmware_id' => $firmware->id,
     ]);
 
-    $response = $this->getJson('/synopkghub/catalog?token='.$catalogToken->token);
+    $response = $this->getJson('/synopkghub/catalog?token='.$plainToken);
 
     $response->assertSuccessful();
     $packages = $response->json('packages');
@@ -203,9 +237,13 @@ it('excludes packages with no active builds entirely', function () {
 
 it('returns empty packages array when the team has no packages', function () {
     $team = Team::factory()->create();
-    $catalogToken = CatalogToken::factory()->create(['team_id' => $team->id]);
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->create([
+        'team_id' => $team->id,
+        'token_hash' => CatalogToken::hashToken($plainToken),
+    ]);
 
-    $response = $this->getJson('/synopkghub/catalog?token='.$catalogToken->token);
+    $response = $this->getJson('/synopkghub/catalog?token='.$plainToken);
 
     $response->assertSuccessful()
         ->assertJson([
