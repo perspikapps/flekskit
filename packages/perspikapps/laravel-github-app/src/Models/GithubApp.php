@@ -24,11 +24,14 @@ class GithubApp extends Model
      */
     protected $fillable = [
         'name',
+        'app_id',
         'client_id',
         'client_secret',
         'webhook_secret',
         'private_key',
         'is_active',
+        'permissions',
+        'events',
         'metadata',
         'sync_status',
     ];
@@ -41,6 +44,8 @@ class GithubApp extends Model
     protected function casts(): array
     {
         return [
+            'permissions' => 'array',
+            'events' => 'array',
             'metadata' => 'array',
             'is_active' => 'boolean',
             'sync_status' => SyncStatus::class,

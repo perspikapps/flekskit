@@ -97,6 +97,20 @@ class SyncGithubAppConfig
     {
         $appName = $appConfig['name'] ?? $appKey;
 
+        // Skip gracefully when client_id is not configured (env var not set)
+        if (! isset($appConfig['client_id']) || $appConfig['client_id'] === null || $appConfig['client_id'] === '') {
+            if ($command) {
+                $command->warn("Skipping GitHub App '{$appName}': client_id is not configured (env var may not be set).");
+            }
+
+            return [
+                'key' => $appKey,
+                'name' => $appName,
+                'action' => 'skipped',
+                'reason' => 'not_configured',
+            ];
+        }
+
         // Validate required configuration
         if (! $this->validateAppConfig($appConfig, $appKey, $command)) {
             throw new Exception("Invalid configuration for app '{$appKey}'");
@@ -255,7 +269,7 @@ class SyncGithubAppConfig
         $command->line("Updated: {$results['updated']}");
 
         if ($results['skipped'] > 0) {
-            $command->warn("Skipped (overwritten): {$results['skipped']}");
+            $command->warn("Skipped: {$results['skipped']}");
         }
 
         if ($results['errors'] > 0) {
