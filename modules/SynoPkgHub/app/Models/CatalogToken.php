@@ -54,7 +54,7 @@ class CatalogToken extends Model
     ];
 
     /**
-     * The attributes that should be hidden from serialisation.
+     * The attributes that should be hidden from serialization.
      *
      * @var array<int, string>
      */
