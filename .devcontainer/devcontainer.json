@@ -2,8 +2,6 @@
     "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
     "name": "perpikapps/flekskit",
     "features": {
-        "ghcr.io/devcontainers/features/node:1": "lts",
-        "ghcr.io/devcontainers/features/php:1": "8.3",
         "ghcr.io/tomgrv/devcontainer-features/act:5": {},
         "ghcr.io/tomgrv/devcontainer-features/githooks:5": {},
         "ghcr.io/tomgrv/devcontainer-features/gitutils:5": {},
