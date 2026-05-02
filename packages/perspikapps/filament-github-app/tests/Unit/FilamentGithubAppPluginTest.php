@@ -4,8 +4,10 @@ use Filament\Panel;
 use Perspikapps\FilamentGithubApp\FilamentGithubAppPlugin;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubWebhookLogResource;
 use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource as UserGithubAppInstallResource;
 use Perspikapps\FilamentGithubApp\Resources\User\GithubAppResource as UserGithubAppResource;
+use Perspikapps\FilamentGithubApp\Resources\User\GithubWebhookLogResource as UserGithubWebhookLogResource;
 use Tests\TestCase;
 
 uses(TestCase::class);
@@ -20,6 +22,7 @@ it('registers admin resources', function () {
         ->with([
             GithubAppResource::class,
             GithubAppInstallResource::class,
+            GithubWebhookLogResource::class,
         ])
         ->andReturnSelf();
 
@@ -36,6 +39,7 @@ it('registers user resources on non admin panels', function () {
         ->with([
             UserGithubAppResource::class,
             UserGithubAppInstallResource::class,
+            UserGithubWebhookLogResource::class,
         ])
         ->andReturnSelf();
 

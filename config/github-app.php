@@ -48,6 +48,9 @@ return [
         'apps' => 'github_apps',
         'installs' => 'github_app_installs',
         'visibilities' => 'github_app_visibilities',
+        'repositories' => 'github_repositories',
+        'releases' => 'github_releases',
+        'webhook_logs' => 'github_webhook_logs',
     ],
 
     /*
