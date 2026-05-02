@@ -113,6 +113,22 @@ class GithubApp extends Model
     }
 
     /**
+     * Get the repositories registered for this app.
+     */
+    public function repositories(): HasMany
+    {
+        return $this->hasMany(GithubRepository::class, 'app_id');
+    }
+
+    /**
+     * Get the webhook logs for this app.
+     */
+    public function webhookLogs(): HasMany
+    {
+        return $this->hasMany(GithubWebhookLog::class, 'app_id');
+    }
+
+    /**
      * The tenant that owns the GitHub App.
      *
      * @return BelongsTo

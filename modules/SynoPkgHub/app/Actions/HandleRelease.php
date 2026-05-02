@@ -10,8 +10,8 @@ namespace Modules\SynoPkgHub\Actions;
 
 use Exception;
 use Illuminate\Support\Facades\Log;
-use Modules\SynoPkgHub\Models\GithubProject;
-use Modules\SynoPkgHub\Models\GithubRelease;
+use Perspikapps\LaravelGithubApp\Models\GithubRelease;
+use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
 class HandleRelease
 {
@@ -20,17 +20,17 @@ class HandleRelease
      *
      * @throws Exception
      */
-    public function handle(GithubProject $project, array $releaseData): GithubRelease
+    public function handle(GithubRepository $project, array $releaseData): GithubRelease
     {
         try {
             // Example: retrieve SPK URL from release assets
             $spkUrl = $this->findSpkUrl($releaseData['assets'] ?? []);
 
             return GithubRelease::create([
-                'github_project_id' => $project->id,
+                'repository_id' => $project->id,
                 'release_tag' => $releaseData['tag_name'],
                 'release_url' => $releaseData['html_url'],
-                'spk_url' => $spkUrl,
+                'metadata' => ['spk_url' => $spkUrl],
             ]);
         } catch (Exception $e) {
             Log::error('Failed to handle GithubRelease', ['error' => $e->getMessage()]);

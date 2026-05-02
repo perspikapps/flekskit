@@ -18,6 +18,8 @@ use Perspikapps\LaravelGithubApp\Events\PushEvent;
 use Perspikapps\LaravelGithubApp\Events\ReleaseEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubRepository;
+use Perspikapps\LaravelGithubApp\Models\GithubWebhookLog;
 
 class EventHandlerService
 {
@@ -53,6 +55,41 @@ class EventHandlerService
         string $deliveryId
     ): void {
         $eventClass = $this->getEventClassForName($eventName);
+
+        // Find repository if available in payload
+        $repository = null;
+        $fullName = $payload['repository']['full_name'] ?? null;
+        if ($fullName) {
+            $repository = GithubRepository::where('full_name', $fullName)->first();
+        }
+
+        // Check if this event type is blocked for this repository
+        $isBlocked = $repository !== null
+            && in_array($eventName, $repository->blocked_event_types ?? [], true);
+
+        // Log the webhook event
+        try {
+            GithubWebhookLog::create([
+                'app_id' => $app->id,
+                'installation_id' => $installation?->id,
+                'repository_id' => $repository?->id,
+                'event_type' => $eventName,
+                'delivery_id' => $deliveryId,
+                'payload' => $payload,
+                'is_blocked' => $isBlocked,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to log GitHub webhook event', ['error' => $e->getMessage()]);
+        }
+
+        if ($isBlocked) {
+            Log::info("GitHub event '{$eventName}' blocked for repository '{$fullName}'", [
+                'app_id' => $app->id,
+                'delivery_id' => $deliveryId,
+            ]);
+
+            return;
+        }
 
         Log::info("Dispatching {$eventClass} for {$eventName}", [
             'app_id' => $app->id,

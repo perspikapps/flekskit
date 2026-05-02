@@ -4,15 +4,15 @@
  * HandleGithubReleaseEvent Listener
  *
  * @description Handles GitHub release events by matching the repository to a declared
- *              GithubProject and processing the release if the tenant matches.
+ *              GithubRepository and processing the release if the tenant matches.
  */
 
 namespace Modules\SynoPkgHub\Listeners;
 
 use Illuminate\Support\Facades\Log;
 use Modules\SynoPkgHub\Actions\HandleRelease;
-use Modules\SynoPkgHub\Models\GithubProject;
 use Perspikapps\LaravelGithubApp\Events\ReleaseEvent;
+use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
 class HandleGithubReleaseEvent
 {
@@ -31,10 +31,10 @@ class HandleGithubReleaseEvent
             return;
         }
 
-        $project = GithubProject::where('full_name', $fullName)->first();
+        $project = GithubRepository::where('full_name', $fullName)->first();
 
         if (! $project) {
-            Log::debug('SynoPkgHub: no GithubProject found for repository', [
+            Log::debug('SynoPkgHub: no GithubRepository found for repository', [
                 'full_name' => $fullName,
             ]);
 
@@ -43,11 +43,11 @@ class HandleGithubReleaseEvent
 
         $tenantId = $event->installation?->tenant_id;
 
-        if ((int) $tenantId !== (int) $project->team_id) {
+        if ((int) $tenantId !== (int) $project->tenant_id) {
             Log::warning('SynoPkgHub: tenant mismatch for release event', [
                 'full_name' => $fullName,
                 'installation_tenant_id' => $tenantId,
-                'project_team_id' => $project->team_id,
+                'project_tenant_id' => $project->tenant_id,
             ]);
 
             return;
