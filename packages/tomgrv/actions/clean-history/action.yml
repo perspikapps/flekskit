@@ -37,4 +37,4 @@ runs:
         MIN_RUNS: ${{ inputs.min-runs }}
         WORKFLOWS: ${{ inputs.workflows }}
         REPO: ${{ github.repository }}
-      run: sh "${{ github.action_path }}/run.sh"
+      run: sh "${{ github.action_path }}/run.sh" >> "$GITHUB_OUTPUT"
