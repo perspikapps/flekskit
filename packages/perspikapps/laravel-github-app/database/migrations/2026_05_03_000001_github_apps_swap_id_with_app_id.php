@@ -31,12 +31,16 @@ return new class extends Migration
             return;
         }
 
-        // Collect all child tables that have a FK pointing at github_apps.id
-        $childTables = [
-            config('github-app.table_names.installations', 'github_installations') => 'app_id',
-            config('github-app.table_names.repositories', 'github_repositories') => 'app_id',
-            config('github-app.table_names.webhook_logs', 'github_webhook_logs') => 'app_id',
-        ];
+        // Collect all child tables that have a FK pointing at github_apps.id.
+        // Include both the old (github_app_installs) and new (github_installations) names
+        // because this migration may run before the rename migration (2026_05_03_000002).
+        $installationsTable = config('github-app.table_names.installations', 'github_installations');
+        $childTables = array_unique([
+            'github_app_installs',
+            $installationsTable,
+            config('github-app.table_names.repositories', 'github_repositories'),
+            config('github-app.table_names.webhook_logs', 'github_webhook_logs'),
+        ]);
 
         // Rows where app_id is set and distinct from id need to be re-keyed.
         $rows = DB::table($appsTable)
@@ -58,9 +62,9 @@ return new class extends Migration
             }
 
             // Update child table FK columns first
-            foreach ($childTables as $childTable => $fkColumn) {
-                if (Schema::hasTable($childTable) && Schema::hasColumn($childTable, $fkColumn)) {
-                    DB::table($childTable)->where($fkColumn, $oldId)->update([$fkColumn => $newId]);
+            foreach ($childTables as $childTable) {
+                if (Schema::hasTable($childTable) && Schema::hasColumn($childTable, 'app_id')) {
+                    DB::table($childTable)->where('app_id', $oldId)->update(['app_id' => $newId]);
                 }
             }
 

@@ -48,6 +48,11 @@ abstract class GithubAppResource extends Resource
     {
         return $schema
             ->components([
+                TextInput::make('id')
+                    ->label('GitHub App ID')
+                    ->helperText('The numeric App ID assigned by GitHub. Set automatically when the app is synced.')
+                    ->disabled()
+                    ->dehydrated(false),
                 TextInput::make('name')->autofocus()->required(),
                 TextInput::make('client_id')
                     ->label('OAuth Client ID')

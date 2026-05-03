@@ -1,12 +1,9 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-/**
- * This migration previously added a separate `app_id` column to github_apps.
- * That approach has been superseded: the `id` column is now the GitHub App ID.
- * This migration is kept as a no-op so existing migration histories are not broken.
- */
 return new class extends Migration
 {
     /**
@@ -14,8 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // No-op: app_id is now the primary key (id column).
-        // See 2026_05_03_000001_github_apps_swap_id_with_app_id for the actual migration.
+        Schema::table(config('github-app.table_names.apps', 'github_apps'), function (Blueprint $table) {
+            $table->string('app_id')->nullable()->after('name')
+                ->comment('The numeric GitHub App ID assigned by GitHub (distinct from the OAuth client_id)');
+        });
     }
 
     /**
@@ -23,6 +22,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        // No-op
+        Schema::table(config('github-app.table_names.apps', 'github_apps'), function (Blueprint $table) {
+            $table->dropColumn('app_id');
+        });
     }
 };

@@ -11,9 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create(config('github-app.table_names.installations', 'github_installations'), function (Blueprint $table) {
-            // id = GitHub numeric Installation ID (set explicitly, not auto-incremented)
-            $table->unsignedBigInteger('id')->primary();
+        Schema::create(config('github-app.table_names.installs', 'github_app_installs'), function (Blueprint $table) {
+            $table->id();
             $table->foreignId('app_id')->constrained(config('github-app.table_names.apps', 'github_apps'))->onDelete('cascade');
             $table->foreignId('tenant_id')->nullable();
             $table->foreignId('user_id')->nullable();
@@ -39,6 +38,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists(config('github-app.table_names.installations', 'github_installations'));
+        Schema::dropIfExists(config('github-app.table_names.installs', 'github_app_installs'));
     }
 };
