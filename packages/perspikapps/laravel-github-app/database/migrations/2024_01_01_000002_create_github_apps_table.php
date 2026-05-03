@@ -18,7 +18,8 @@ return new class extends Migration
         }
 
         Schema::create($appsTable, function (Blueprint $table) {
-            $table->id();
+            // id = GitHub numeric App ID (set explicitly, not auto-incremented)
+            $table->unsignedBigInteger('id')->primary();
             $table->unsignedBigInteger('tenant_id')->nullable();
             $table->string('name');
             $table->string('client_id')->unique();

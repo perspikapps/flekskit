@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $tableName = config('github-app.table_names.installs', 'github_app_installs');
+        $tableName = config('github-app.table_names.installations', 'github_installations');
         $tenantModel = config('github-app.tenant_model', Team::class);
         $tenantTable = class_exists($tenantModel)
             ? (new $tenantModel)->getTable()
@@ -62,7 +62,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        $tableName = config('github-app.table_names.installs', 'github_app_installs');
+        $tableName = config('github-app.table_names.installations', 'github_installations');
 
         if (! Schema::hasTable($tableName)) {
             return;

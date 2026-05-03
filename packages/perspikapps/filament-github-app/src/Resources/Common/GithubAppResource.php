@@ -49,11 +49,6 @@ abstract class GithubAppResource extends Resource
         return $schema
             ->components([
                 TextInput::make('name')->autofocus()->required(),
-                TextInput::make('app_id')
-                    ->label('GitHub App ID')
-                    ->helperText('The numeric ID assigned by GitHub to your GitHub App (found in your app settings). Used for JWT-based authentication.')
-                    ->nullable()
-                    ->maxLength(255),
                 TextInput::make('client_id')
                     ->label('OAuth Client ID')
                     ->helperText('The OAuth Client ID (e.g. Iv1.xxxxxxxxxxxx) from your GitHub App settings. Used for OAuth user authorization.')
@@ -118,9 +113,9 @@ abstract class GithubAppResource extends Resource
                     ->label('Active')
                     ->boolean()
                     ->sortable(),
-                TextColumn::make('installs_count')
+                TextColumn::make('installations_count')
                     ->label('Installations')
-                    ->counts('installs')
+                    ->counts('installations')
                     ->sortable(),
             ])
             ->filters([

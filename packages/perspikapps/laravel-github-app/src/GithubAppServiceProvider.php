@@ -9,7 +9,12 @@
 namespace Perspikapps\LaravelGithubApp;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Perspikapps\LaravelGithubApp\Events\InstallEvent;
+use Perspikapps\LaravelGithubApp\Events\WebhookReceivedEvent;
+use Perspikapps\LaravelGithubApp\Listeners\InstallationEventListener;
+use Perspikapps\LaravelGithubApp\Listeners\WebhookLogListener;
 use Perspikapps\LaravelGithubApp\Services\EventHandlerService;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
 use Spatie\LaravelPackageTools\Package;
@@ -70,5 +75,9 @@ class GithubAppServiceProvider extends PackageServiceProvider
         RateLimiter::for('github-webhooks', function () {
             return Limit::perMinute(60)->by(request()->ip());
         });
+
+        // Register dedicated listeners for GitHub webhook events
+        Event::listen(WebhookReceivedEvent::class, WebhookLogListener::class);
+        Event::listen(InstallEvent::class, InstallationEventListener::class);
     }
 }

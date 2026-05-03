@@ -16,10 +16,10 @@ use Perspikapps\LaravelGithubApp\Events\IssueEvent;
 use Perspikapps\LaravelGithubApp\Events\PullRequestEvent;
 use Perspikapps\LaravelGithubApp\Events\PushEvent;
 use Perspikapps\LaravelGithubApp\Events\ReleaseEvent;
+use Perspikapps\LaravelGithubApp\Events\WebhookReceivedEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
-use Perspikapps\LaravelGithubApp\Models\GithubWebhookLog;
 
 class EventHandlerService
 {
@@ -46,10 +46,14 @@ class EventHandlerService
 
     /**
      * Dispatch the appropriate event for a GitHub webhook event.
+     *
+     * A repository may define `allowed_event_types`. When set, only events whose
+     * type appears in that list are dispatched; all others are blocked.
+     * When `allowed_event_types` is empty or null, all events are dispatched.
      */
     public function dispatchEvent(
         GithubApp $app,
-        ?GithubAppInstall $installation,
+        ?GithubInstallation $installation,
         string $eventName,
         array $payload,
         string $deliveryId
@@ -63,27 +67,26 @@ class EventHandlerService
             $repository = GithubRepository::where('full_name', $fullName)->first();
         }
 
-        // Check if this event type is blocked for this repository
-        $isBlocked = $repository !== null
-            && in_array($eventName, $repository->blocked_event_types ?? [], true);
+        // Check if this event type is allowed for this repository.
+        // If allowed_event_types is set and not empty, only those events are processed.
+        $allowedTypes = $repository?->allowed_event_types ?? null;
+        $isBlocked = $allowedTypes !== null
+            && count($allowedTypes) > 0
+            && ! in_array($eventName, $allowedTypes, true);
 
-        // Log the webhook event
-        try {
-            GithubWebhookLog::create([
-                'app_id' => $app->id,
-                'installation_id' => $installation?->id,
-                'repository_id' => $repository?->id,
-                'event_type' => $eventName,
-                'delivery_id' => $deliveryId,
-                'payload' => $payload,
-                'is_blocked' => $isBlocked,
-            ]);
-        } catch (\Throwable $e) {
-            Log::warning('Failed to log GitHub webhook event', ['error' => $e->getMessage()]);
-        }
+        // Always dispatch WebhookReceivedEvent so the dedicated WebhookLogListener can record it.
+        Event::dispatch(new WebhookReceivedEvent(
+            $app,
+            $installation,
+            $eventName,
+            $payload,
+            $deliveryId,
+            $repository?->id,
+            $isBlocked
+        ));
 
         if ($isBlocked) {
-            Log::info("GitHub event '{$eventName}' blocked for repository '{$fullName}'", [
+            Log::info("GitHub event '{$eventName}' not in allowed types for repository '{$fullName}'", [
                 'app_id' => $app->id,
                 'delivery_id' => $deliveryId,
             ]);
@@ -91,18 +94,21 @@ class EventHandlerService
             return;
         }
 
-        Log::info("Dispatching {$eventClass} for {$eventName}", [
-            'app_id' => $app->id,
-            'installation_id' => $installation?->id,
-            'delivery_id' => $deliveryId,
-        ]);
-
+        // Dispatch the specific event for downstream listeners
         Event::dispatch(new $eventClass(
             $app,
             $installation,
             $eventName,
             $payload,
-            $deliveryId
+            $deliveryId,
+            $repository?->id,
+            false
         ));
+
+        Log::info("Dispatched {$eventClass} for {$eventName}", [
+            'app_id' => $app->id,
+            'installation_id' => $installation?->id,
+            'delivery_id' => $deliveryId,
+        ]);
     }
 }

@@ -26,7 +26,7 @@ class GithubRepository extends Model
         'name',
         'description',
         'url',
-        'blocked_event_types',
+        'allowed_event_types',
     ];
 
     /**
@@ -37,7 +37,7 @@ class GithubRepository extends Model
     protected function casts(): array
     {
         return [
-            'blocked_event_types' => 'array',
+            'allowed_event_types' => 'array',
         ];
     }
 

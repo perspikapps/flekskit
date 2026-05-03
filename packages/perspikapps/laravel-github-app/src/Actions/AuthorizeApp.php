@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 
 class AuthorizeApp
 {
@@ -95,7 +95,7 @@ class AuthorizeApp
 
         $tenantId = filled($tenantId) ? (int) $tenantId : null;
 
-        $installTable = (new GithubAppInstall)->getTable();
+        $installTable = (new GithubInstallation)->getTable();
         $supportsTenantColumn = Schema::hasColumn($installTable, 'tenant_id');
 
         // Create or update the installation record
@@ -125,7 +125,7 @@ class AuthorizeApp
             $values['tenant_id'] = $tenantId;
         }
 
-        $inst = GithubAppInstall::updateOrCreate(
+        $inst = GithubInstallation::updateOrCreate(
             $attributes,
             $values
         );

@@ -42,7 +42,13 @@ abstract class GithubWebhookLogResource extends Resource
                 TextColumn::make('id')->sortable(),
                 TextColumn::make('app.name')
                     ->label('App')
-                    ->sortable(),
+                    ->sortable()
+                    ->url(fn (GithubWebhookLog $record): ?string => static::getAppUrl($record)),
+                TextColumn::make('installation.id')
+                    ->label('Installation')
+                    ->placeholder('N/A')
+                    ->sortable()
+                    ->url(fn (GithubWebhookLog $record): ?string => static::getInstallationUrl($record)),
                 TextColumn::make('event_type')
                     ->badge()
                     ->sortable()
@@ -80,5 +86,37 @@ abstract class GithubWebhookLogResource extends Resource
     public static function getRelations(): array
     {
         return [];
+    }
+
+    /**
+     * Resolve the URL to the GithubApp resource record for the given log entry.
+     */
+    protected static function getAppUrl(GithubWebhookLog $record): ?string
+    {
+        if (! $record->app_id) {
+            return null;
+        }
+
+        try {
+            return GithubAppResource::getUrl('edit', ['record' => $record->app_id]);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Resolve the URL to the GithubAppInstall resource record for the given log entry.
+     */
+    protected static function getInstallationUrl(GithubWebhookLog $record): ?string
+    {
+        if (! $record->installation_id) {
+            return null;
+        }
+
+        try {
+            return GithubAppInstallResource::getUrl('view', ['record' => $record->installation_id]);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }

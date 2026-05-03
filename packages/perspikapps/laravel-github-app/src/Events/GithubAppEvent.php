@@ -12,7 +12,7 @@ use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 
 class GithubAppEvent
 {
@@ -26,7 +26,7 @@ class GithubAppEvent
     /**
      * The GitHub installation.
      */
-    public ?GithubAppInstall $installation;
+    public ?GithubInstallation $installation;
 
     /**
      * The event name.
@@ -44,19 +44,33 @@ class GithubAppEvent
     public string $deliveryId;
 
     /**
+     * The repository ID (if resolved from payload).
+     */
+    public ?int $repositoryId;
+
+    /**
+     * Whether this event is blocked (not dispatched to downstream listeners).
+     */
+    public bool $isBlocked;
+
+    /**
      * Create a new event instance.
      */
     public function __construct(
         GithubApp $app,
-        ?GithubAppInstall $installation,
+        ?GithubInstallation $installation,
         string $eventName,
         ?array $payload = [],
-        ?string $deliveryId = ''
+        ?string $deliveryId = '',
+        ?int $repositoryId = null,
+        bool $isBlocked = false
     ) {
         $this->app = $app;
         $this->installation = $installation;
         $this->eventName = $eventName;
         $this->payload = $payload;
         $this->deliveryId = $deliveryId;
+        $this->repositoryId = $repositoryId;
+        $this->isBlocked = $isBlocked;
     }
 }

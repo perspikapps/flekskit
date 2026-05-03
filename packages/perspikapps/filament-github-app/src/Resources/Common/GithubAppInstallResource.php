@@ -16,14 +16,14 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 
 /**
  * Shared GitHub App install resource definition.
  */
 abstract class GithubAppInstallResource extends Resource
 {
-    protected static ?string $model = GithubAppInstall::class;
+    protected static ?string $model = GithubInstallation::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-link';
 

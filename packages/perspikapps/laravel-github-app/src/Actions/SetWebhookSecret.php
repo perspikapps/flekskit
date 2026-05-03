@@ -8,7 +8,7 @@
 
 namespace Perspikapps\LaravelGithubApp\Actions;
 
-use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 use RuntimeException;
 
 class SetWebhookSecret
@@ -16,11 +16,11 @@ class SetWebhookSecret
     /**
      * Set webhook secret for a GitHub App installation.
      *
-     * @param  GithubAppInstall  $installation  The GitHub App installation
+     * @param  GithubInstallation  $installation  The GitHub App installation
      * @param  string|null  $webhookSecret  The webhook secret to set, or null to generate a random one
      * @return string The webhook secret that was set
      */
-    public function handle(GithubAppInstall $installation, ?string $webhookSecret = null): string
+    public function handle(GithubInstallation $installation, ?string $webhookSecret = null): string
     {
         // Generate a random webhook secret if none provided
         if ($webhookSecret === null) {

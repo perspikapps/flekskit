@@ -4,6 +4,7 @@
  * GithubApp model
  *
  * @description Represents a GitHub application registration with client ID and secret.
+ *              The primary key is the GitHub-assigned numeric App ID.
  */
 
 namespace Perspikapps\LaravelGithubApp\Models;
@@ -18,13 +19,34 @@ use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
 class GithubApp extends Model
 {
     /**
+     * The primary key is the GitHub-assigned numeric App ID (not auto-incremented).
+     *
+     * @var string
+     */
+    protected $primaryKey = 'id';
+
+    /**
+     * The primary key is not auto-incrementing (GitHub assigns it).
+     *
+     * @var bool
+     */
+    public $incrementing = false;
+
+    /**
+     * The primary key type.
+     *
+     * @var string
+     */
+    protected $keyType = 'integer';
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<string>
      */
     protected $fillable = [
+        'id',
         'name',
-        'app_id',
         'client_id',
         'client_secret',
         'webhook_secret',
@@ -44,6 +66,7 @@ class GithubApp extends Model
     protected function casts(): array
     {
         return [
+            'id' => 'integer',
             'permissions' => 'array',
             'events' => 'array',
             'metadata' => 'array',
@@ -112,9 +135,9 @@ class GithubApp extends Model
     /**
      * Get the app installations.
      */
-    public function installs(): HasMany
+    public function installations(): HasMany
     {
-        return $this->hasMany(GithubAppInstall::class, 'app_id');
+        return $this->hasMany(GithubInstallation::class, 'app_id');
     }
 
     /**

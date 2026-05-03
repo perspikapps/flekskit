@@ -13,7 +13,7 @@
  * @method static \Perspikapps\LaravelGithubApp\Models\GithubApp registerApp(array $data)
  * @method static void register(string $configKey, string $moduleName)
  * @method static string getAuthorizationUrl(int $appId, ?string $state = null, ?array $scopes = null, ?string $redirectUrl = null)
- * @method static GithubAppInstall handleCallback(string $code, int $appId, ?int $userId = null, array $metadata = [])
+ * @method static \Perspikapps\LaravelGithubApp\Models\GithubInstallation handleCallback(string $code, int $appId, ?int $userId = null, array $metadata = [])
  */
 
 namespace Perspikapps\LaravelGithubApp\Facades;

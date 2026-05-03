@@ -4,17 +4,15 @@ namespace Perspikapps\FilamentGithubApp\Resources\User;
 
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppInstallResource as CommonGithubAppInstallResource;
-use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource\Pages\CreateGithubAppInstall;
-use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource\Pages\EditGithubAppInstall;
 use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource\Pages\ListGithubAppInstalls;
+use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource\Pages\ViewGithubAppInstall;
 
 /**
  * GitHub App Install Resource for User Panel
  *
- * This resource is tenant-scoped and allows tenant owners to manage their
- * GitHub App installations within their tenant context.
+ * Tenant-scoped; installations can only be viewed or deleted (manual editing
+ * is not relevant since GitHub manages installation lifecycle via webhooks).
  */
 class GithubAppInstallResource extends CommonGithubAppInstallResource
 {
@@ -35,37 +33,28 @@ class GithubAppInstallResource extends CommonGithubAppInstallResource
     }
 
     /**
-     * Only tenant owners can create installations
+     * Installations are created by GitHub, not manually.
      */
     public static function canCreate(): bool
     {
-        $tenant = Filament::getTenant();
-        $user = Auth::user();
-
-        return $tenant && $user && $tenant->owner()->is($user);
+        return false;
     }
 
     /**
-     * Only tenant owners can edit installations
+     * Installations are managed by GitHub, manual editing is not relevant.
      */
     public static function canEdit($record): bool
     {
-        $tenant = Filament::getTenant();
-        $user = Auth::user();
-
-        return $tenant
-            && $user
-            && $tenant->owner()->is($user)
-            && (int) $record->tenant_id === (int) $tenant->id;
+        return false;
     }
 
     /**
-     * Only tenant owners can delete installations
+     * Only tenant owners can delete installations within their tenant.
      */
     public static function canDelete($record): bool
     {
         $tenant = Filament::getTenant();
-        $user = Auth::user();
+        $user = auth()->user();
 
         return $tenant
             && $user
@@ -84,8 +73,7 @@ class GithubAppInstallResource extends CommonGithubAppInstallResource
     {
         return [
             'index' => ListGithubAppInstalls::route('/'),
-            'create' => CreateGithubAppInstall::route('/create'),
-            'edit' => EditGithubAppInstall::route('/{record}/edit'),
+            'view' => ViewGithubAppInstall::route('/{record}'),
         ];
     }
 }

@@ -45,7 +45,7 @@ return [
     */
     'table_names' => [
         'apps' => 'github_apps',
-        'installs' => 'github_app_installs',
+        'installations' => 'github_installations',
         'repositories' => 'github_repositories',
         'releases' => 'github_releases',
         'webhook_logs' => 'github_webhook_logs',

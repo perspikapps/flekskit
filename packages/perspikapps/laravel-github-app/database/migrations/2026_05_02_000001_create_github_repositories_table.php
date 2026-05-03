@@ -25,7 +25,7 @@ return new class extends Migration
             $table->string('name')->nullable();
             $table->text('description')->nullable();
             $table->string('url')->nullable();
-            $table->json('blocked_event_types')->nullable();
+            $table->json('allowed_event_types')->nullable();
             $table->timestamps();
         });
     }

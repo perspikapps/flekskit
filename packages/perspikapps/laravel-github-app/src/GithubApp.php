@@ -16,7 +16,7 @@ use InvalidArgumentException;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
 use Perspikapps\LaravelGithubApp\Actions\SetWebhookSecret;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
-use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 
 class GithubApp
 {
@@ -74,10 +74,10 @@ class GithubApp
      */
     public function getUserInstallations(int $userId, ?int $appId = null): Collection
     {
-        $query = GithubAppInstall::where('user_id', $userId);
+        $query = GithubInstallation::where('user_id', $userId);
 
         if ($appId !== null) {
-            $query->where('github_app_id', $appId);
+            $query->where('app_id', $appId);
         }
 
         return $query->get();
@@ -88,7 +88,7 @@ class GithubApp
      */
     public function getInstallationsByMetadata(array $filters): Collection
     {
-        $query = GithubAppInstall::query();
+        $query = GithubInstallation::query();
 
         foreach ($filters as $key => $value) {
             $query->where(function (Builder $query) use ($key, $value) {
@@ -104,7 +104,7 @@ class GithubApp
      */
     public function isInstalled(int $appId, int $userId): bool
     {
-        return GithubAppInstall::where('github_app_id', $appId)
+        return GithubInstallation::where('app_id', $appId)
             ->where('user_id', $userId)
             ->where('status', 'active')
             ->whereNotNull('installed_at')
@@ -131,7 +131,7 @@ class GithubApp
     /**
      * Handle OAuth callback and create installation.
      */
-    public function handleCallback(string $code, int $appId, ?int $userId = null, array $metadata = []): GithubAppInstall
+    public function handleCallback(string $code, int $appId, ?int $userId = null, array $metadata = []): GithubInstallation
     {
         $app = $this->getApp($appId);
         if (! $app) {
@@ -140,7 +140,7 @@ class GithubApp
 
         // TODO: Implement OAuth token exchange with GitHub
         // For now, create a basic installation record
-        return GithubAppInstall::create([
+        return GithubInstallation::create([
             'app_id' => $appId,
             'user_id' => $userId,
             'metadata' => $metadata,
@@ -157,7 +157,7 @@ class GithubApp
      */
     public function setWebhookSecret(int $installationId, ?string $webhookSecret = null): ?string
     {
-        $installation = GithubAppInstall::find($installationId);
+        $installation = GithubInstallation::find($installationId);
         if (! $installation) {
             return null;
         }
@@ -175,7 +175,7 @@ class GithubApp
      */
     public function getWebhookSecret(int $installationId): ?string
     {
-        $installation = GithubAppInstall::find($installationId);
+        $installation = GithubInstallation::find($installationId);
         if (! $installation || ! $installation->webhook_secret) {
             return null;
         }
