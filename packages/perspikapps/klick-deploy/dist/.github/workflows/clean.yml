@@ -29,6 +29,7 @@ jobs:
       - name: Clean History
         uses: ./packages/tomgrv/actions/clean-history
         with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           workflows: ${{ inputs.workflows }}
           min-days: ${{ inputs.min_days }}
           min-runs: ${{ inputs.min_runs }}

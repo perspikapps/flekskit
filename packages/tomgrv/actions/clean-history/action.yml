@@ -10,6 +10,9 @@ branding:
   color: red
 
 inputs:
+  github-token:
+    description: GitHub token with actions:read and actions:write permissions.
+    required: true
   min-days:
     description: Minimum number of complete days of history to keep per workflow.
     required: false
@@ -29,7 +32,7 @@ runs:
     - name: Clean workflow run history
       shell: sh
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ inputs.github-token }}
         MIN_DAYS: ${{ inputs.min-days }}
         MIN_RUNS: ${{ inputs.min-runs }}
         WORKFLOWS: ${{ inputs.workflows }}

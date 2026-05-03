@@ -22,13 +22,14 @@ if [ "${FIX:-false}" = "true" ]; then
     awk -F'file=|,line=' '{print $2}' | sort | uniq | paste -sd "," - | sed 's/^,//' )
 
   if [ -n "$CHANGED" ]; then
-    printf 'has-changes=true\n' >> "${GITHUB_OUTPUT}"
-    printf 'changed-files=%s\n' "$CHANGED" >> "${GITHUB_OUTPUT}"
+    printf 'has-changes=true\n'
+    printf 'changed-files=%s\n' "$CHANGED"
   else
-    printf 'has-changes=false\n' >> "${GITHUB_OUTPUT}"
+    printf 'has-changes=false\n'
   fi
 else
   { vendor/bin/phpinsights analyse --no-interaction --format=checkstyle -- $(echo "${TARGET_PATHS}" | tr ',' ' ') 2>/dev/null || true; } | \
+    tee /dev/stderr | \
     reviewdog \
       -f=checkstyle \
       -name="phpinsights" \
@@ -36,5 +37,5 @@ else
       -filter-mode=diff_context \
       -fail-level=none >&2
 
-  printf 'has-changes=false\n' >> "${GITHUB_OUTPUT}"
+  printf 'has-changes=false\n'
 fi
