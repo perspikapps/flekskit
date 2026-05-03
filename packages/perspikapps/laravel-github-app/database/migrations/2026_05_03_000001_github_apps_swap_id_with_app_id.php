@@ -92,7 +92,11 @@ return new class extends Migration
                 ->comment('The numeric GitHub App ID assigned by GitHub (distinct from the OAuth client_id)');
         });
 
-        // Copy id back into app_id
-        DB::statement("UPDATE {$appsTable} SET app_id = CAST(id AS CHAR)");
+        // Copy id back into app_id using a database-agnostic approach
+        DB::table($appsTable)->orderBy('id')->chunkById(200, function ($rows) use ($appsTable) {
+            foreach ($rows as $row) {
+                DB::table($appsTable)->where('id', $row->id)->update(['app_id' => (string) $row->id]);
+            }
+        });
     }
 };

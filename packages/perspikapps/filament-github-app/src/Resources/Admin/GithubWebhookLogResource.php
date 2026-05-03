@@ -6,6 +6,7 @@ use Filament\Actions\Action;
 use Filament\Tables\Table;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubWebhookLogResource\Pages\ListGithubWebhookLogs;
 use Perspikapps\FilamentGithubApp\Resources\Common\GithubWebhookLogResource as CommonGithubWebhookLogResource;
+use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubWebhookLog;
 
 /**
@@ -45,10 +46,9 @@ class GithubWebhookLogResource extends CommonGithubWebhookLogResource
                         // If allowed_event_types is null/empty it means "all allowed".
                         // To disallow a specific type we need to build an explicit allowlist
                         // containing every known type EXCEPT this one.
-                        $allTypes = ['push', 'pull_request', 'issues', 'installation', 'release'];
                         $allowed = $existing !== null && count($existing) > 0
                             ? $existing
-                            : $allTypes;
+                            : GithubAppEvent::KNOWN_EVENT_TYPES;
 
                         $repository->allowed_event_types = array_values(
                             array_filter(

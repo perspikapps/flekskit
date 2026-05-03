@@ -19,6 +19,18 @@ class GithubAppEvent
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     /**
+     * Well-known GitHub webhook event type names.
+     * Used as the default list when building filter options.
+     */
+    public const KNOWN_EVENT_TYPES = [
+        'push',
+        'pull_request',
+        'issues',
+        'installation',
+        'release',
+    ];
+
+    /**
      * The GitHub App.
      */
     public GithubApp $app;

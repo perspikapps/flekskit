@@ -8,6 +8,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubWebhookLog;
 
 /**
@@ -68,13 +69,10 @@ abstract class GithubWebhookLogResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('event_type')
-                    ->options([
-                        'push' => 'Push',
-                        'pull_request' => 'Pull Request',
-                        'issues' => 'Issues',
-                        'installation' => 'Installation',
-                        'release' => 'Release',
-                    ]),
+                    ->options(array_combine(
+                        GithubAppEvent::KNOWN_EVENT_TYPES,
+                        array_map('ucwords', str_replace('_', ' ', GithubAppEvent::KNOWN_EVENT_TYPES))
+                    )),
                 TernaryFilter::make('is_blocked')
                     ->label('Blocked')
                     ->placeholder('All')
