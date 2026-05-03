@@ -12,9 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Date;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
-use Perspikapps\LaravelGithubApp\Events\GitHubWebhookReceived;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
 use Perspikapps\LaravelGithubApp\Services\EventHandlerService;
@@ -45,10 +43,10 @@ class WebhookController extends Controller
      */
     public function handle(Request $request, int $appId)
     {
-        $app = GithubApp::query()->find($appId);
+        $app = GithubApp::where('app_id', $appId)->first();
 
         if (! $app) {
-            return \response('App not found', 404);
+            return \response('App not found:'.$appId, 404);
         }
 
         $signature = $request->header('X-Hub-Signature-256');
@@ -57,7 +55,7 @@ class WebhookController extends Controller
         $payload = $request->getContent();
 
         // Verify webhook signature if a secret is configured
-        if ($app->webhook_secret && ! $this->verifySignature($payload, $signature, $app->getWebhookSecretDecrypted())) {
+        if ($app->webhook_secret && ! $this->verifySignature($payload, $signature ?? '', $app->getWebhookSecretDecrypted())) {
             Log::warning('Invalid GitHub webhook signature', [
                 'app_id' => $appId,
                 'event' => $event,
@@ -67,36 +65,17 @@ class WebhookController extends Controller
             return \response('Invalid signature', 401);
         }
 
-        // Log the webhook event
-        Log::info('GitHub webhook received', [
-            'app_id' => $appId,
-            'event' => $event,
-            'delivery_id' => $deliveryId,
-        ]);
-
-        // Parse payload to JSON
-        $data = json_decode($payload, true);
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            Log::error('Invalid GitHub webhook payload', [
+        return $this->processWebhook(
+            $app,
+            null,
+            $event,
+            $deliveryId,
+            $payload,
+            'GitHub webhook received',
+            [
                 'app_id' => $appId,
-                'event' => $event,
-                'delivery_id' => $deliveryId,
-                'error' => json_last_error_msg(),
-            ]);
-
-            return \response('Invalid payload', 400);
-        }
-
-        // Dispatch an event so that the application can handle it
-        Event::dispatch(new GitHubWebhookReceived($app, $event, $data, $deliveryId));
-
-        // Special handling for app installation events
-        if ($event === 'installation' && isset($data['action'])) {
-            $this->handleInstallationEvent($app, $data);
-        }
-
-        return \response('Webhook received', 200);
+            ]
+        );
     }
 
     /**
@@ -107,7 +86,7 @@ class WebhookController extends Controller
      *
      * @return Response
      */
-    public function handleEvent(Request $request)
+    public function dispatchEvent(Request $request)
     {
         $event = $request->header('X-GitHub-Event');
         $deliveryId = $request->header('X-GitHub-Delivery');
@@ -131,7 +110,7 @@ class WebhookController extends Controller
             // Can't verify the signature without an installation
 
             // If we can't find the installation, try to use the first active app as a fallback
-            $app = GithubApp::where('is_active', true)->first();
+            $app = GithubApp::has('installs')->first();
             if (! $app) {
                 return \response('No active GitHub App found', 404);
             }
@@ -140,7 +119,7 @@ class WebhookController extends Controller
 
             // Verify webhook signature if a secret is configured
             $signature = $request->header('X-Hub-Signature-256');
-            if ($installation->webhook_secret && ! $this->verifySignature($payload, $signature, $installation->getWebhookSecretDecrypted())) {
+            if ($installation->webhook_secret && ! $this->verifySignature($payload, $signature ?? '', $installation->getWebhookSecretDecrypted())) {
                 Log::warning('Invalid GitHub webhook signature', [
                     'installation_id' => $installationId,
                     'event' => $event,
@@ -151,31 +130,57 @@ class WebhookController extends Controller
             }
         }
 
-        // Parse payload to JSON
+        return $this->processWebhook(
+            $app,
+            $installation,
+            $event,
+            $deliveryId,
+            $payload,
+            'GitHub webhook event received',
+            [
+                'installation_id' => $installationId,
+            ]
+        );
+    }
+
+    /**
+     * Backward-compatible alias for the installation-level webhook route.
+     */
+    public function handleEvent(Request $request)
+    {
+        return $this->dispatchEvent($request);
+    }
+
+    /**
+     * Process a GitHub webhook after the route-specific app and installation lookups.
+     */
+    protected function processWebhook(
+        GithubApp $app,
+        ?GithubAppInstall $installation,
+        string $event,
+        string $deliveryId,
+        string $payload,
+        string $logMessage,
+        array $context = []
+    ): Response {
         $data = json_decode($payload, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            Log::error('Invalid GitHub webhook payload', [
+            Log::error('Invalid GitHub webhook payload', array_merge($context, [
                 'event' => $event,
                 'delivery_id' => $deliveryId,
                 'error' => json_last_error_msg(),
-            ]);
+            ]));
 
             return \response('Invalid payload', 400);
         }
 
-        // Log the webhook event
-        Log::info('GitHub webhook event received', [
+        Log::info($logMessage, array_merge($context, [
             'event' => $event,
             'delivery_id' => $deliveryId,
-            'installation_id' => $installationId,
-        ]);
+        ]));
 
-        // Dispatch appropriate event using the EventHandlerService
         $this->eventHandler->dispatchEvent($app, $installation, $event, $data, $deliveryId);
-
-        // Also dispatch the legacy event for backward compatibility
-        Event::dispatch(new GitHubWebhookReceived($app, $event, $data, $deliveryId));
 
         // Special handling for app installation events
         if ($event === 'installation' && isset($data['action'])) {

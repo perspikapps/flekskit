@@ -62,7 +62,7 @@ return [
     */
     'routes' => [
         'enabled' => true,
-        'prefix' => 'github',
+        'prefix' => 'github-app',
         'middleware' => ['web', 'auth'],
         'name' => 'github-app.',
     ],

@@ -5,13 +5,12 @@ namespace Perspikapps\LaravelGithubApp\Tests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use Orchestra\Testbench\TestCase;
 use Perspikapps\LaravelGithubApp\Events\ReleaseEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
-use Perspikapps\LaravelGithubApp\Models\GithubWebhookLog;
 use Perspikapps\LaravelGithubApp\Services\EventHandlerService;
+use Tests\TestCase;
 
 class GithubWebhookEventHandlingTest extends TestCase
 {

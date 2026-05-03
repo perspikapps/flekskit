@@ -10,8 +10,8 @@ namespace Perspikapps\LaravelGithubApp\Services;
 
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
-use Perspikapps\LaravelGithubApp\Events\GithubAppInstallEvent;
-use Perspikapps\LaravelGithubApp\Events\GitHubWebhookEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
+use Perspikapps\LaravelGithubApp\Events\InstallEvent;
 use Perspikapps\LaravelGithubApp\Events\IssueEvent;
 use Perspikapps\LaravelGithubApp\Events\PullRequestEvent;
 use Perspikapps\LaravelGithubApp\Events\PushEvent;
@@ -32,7 +32,7 @@ class EventHandlerService
         'push' => PushEvent::class,
         'pull_request' => PullRequestEvent::class,
         'issues' => IssueEvent::class,
-        'installation' => GithubAppInstallEvent::class,
+        'installation' => InstallEvent::class,
         'release' => ReleaseEvent::class,
     ];
 
@@ -41,7 +41,7 @@ class EventHandlerService
      */
     public function getEventClassForName(string $eventName): string
     {
-        return $this->eventMap[$eventName] ?? GitHubWebhookEvent::class;
+        return $this->eventMap[$eventName] ?? GithubAppEvent::class;
     }
 
     /**

@@ -8,6 +8,8 @@
 
 namespace Perspikapps\LaravelGithubApp;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\RateLimiter;
 use Perspikapps\LaravelGithubApp\Services\EventHandlerService;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
 use Spatie\LaravelPackageTools\Package;
@@ -62,5 +64,11 @@ class GithubAppServiceProvider extends PackageServiceProvider
     /**
      * Bootstrap any package services.
      */
-    public function packageBooted(): void {}
+    public function packageBooted(): void
+    {
+        // Define Rate Limiting for GitHub Webhooks
+        RateLimiter::for('github-webhooks', function () {
+            return Limit::perMinute(60)->by(request()->ip());
+        });
+    }
 }
