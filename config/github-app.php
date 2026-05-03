@@ -18,6 +18,7 @@ return [
     'app' => [
         'synopkghub' => [
             'name' => 'SynoPkgHub GitHub App',
+            'app_id' => env('SYNOPKGHUB_APP_ID'),
             'client_id' => env('SYNOPKGHUB_APP_CLIENT_ID'),
             'client_secret' => env('SYNOPKGHUB_APP_CLIENT_SECRET'),
             'webhook_secret' => env('SYNOPKGHUB_APP_WEBHOOK_SECRET'),
