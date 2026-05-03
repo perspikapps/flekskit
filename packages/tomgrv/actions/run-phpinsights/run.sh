@@ -17,24 +17,24 @@ TARGET_PATHS="${1:-app}"
 echo "Running PHP Insights analysis on: ${TARGET_PATHS}" >&2
 
 if [ "${FIX:-false}" = "true" ]; then
-   CHANGED=$({ vendor/bin/phpinsights analyse --no-interaction --fix --summary --format=github-action -- $(echo "${TARGET_PATHS}" | tr ',' ' ') 2>/dev/null || true; } | \
+  CHANGED=$({ vendor/bin/phpinsights analyse --no-interaction --fix --summary --format=github-action -- $(echo "${TARGET_PATHS}" | tr ',' ' ') 2>/dev/null || true; } | \
     tee /dev/stderr | \
     awk -F'file=|,line=' '{print $2}' | sort | uniq | paste -sd "," - | sed 's/^,//' )
 
   if [ -n "$CHANGED" ]; then
-    printf 'has-changes=true\n'
-    printf 'changed-files=%s\n' "$CHANGED"
+    printf 'has-changes=true\n' >> "${GITHUB_OUTPUT}"
+    printf 'changed-files=%s\n' "$CHANGED" >> "${GITHUB_OUTPUT}"
   else
-    printf 'has-changes=false\n'
+    printf 'has-changes=false\n' >> "${GITHUB_OUTPUT}"
   fi
 else
-    { vendor/bin/phpinsights analyse --no-interaction --format=checkstyle -- $(echo "${TARGET_PATHS}" | tr ',' ' ') 2>/dev/null || true; } | \
+  { vendor/bin/phpinsights analyse --no-interaction --format=checkstyle -- $(echo "${TARGET_PATHS}" | tr ',' ' ') 2>/dev/null || true; } | \
     reviewdog \
-        -f=checkstyle \
-        -name="phpinsights" \
-        -reporter=${REVIEWDOG_REPORTER:-github-pr-review} \
-        -filter-mode=diff_context \
-        -fail-level=none
+      -f=checkstyle \
+      -name="phpinsights" \
+      -reporter=${REVIEWDOG_REPORTER:-github-pr-review} \
+      -filter-mode=diff_context \
+      -fail-level=none >&2
 
-    printf 'has-changes=false\n'
+  printf 'has-changes=false\n' >> "${GITHUB_OUTPUT}"
 fi
