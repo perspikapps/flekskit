@@ -58,7 +58,24 @@ Use this feature when creating or editing GitHub Actions for this repository, es
 - Use `-filter-mode=nofilter` for whole-file or audit-style diagnostics.
 - Convert non-structured output to rdjson with `jq -R -s -f rdjson.jq` when needed.
 
-## Agent Guidance
+## Output & Token Conventions
+
+- **GitHub token**: Always expose as an explicit `github-token` input on every action that needs API access. Set `GH_TOKEN` or `REVIEWDOG_GITHUB_API_TOKEN` as env vars in `action.yml` from `${{ inputs.github-token }}`. Never use `github.token` directly inside `action.yml` env blocks.
+- **Env vars only in action.yml**: All environment variables the script needs must be declared in the `env:` block of the `action.yml` step, not hardcoded or inferred inside the script itself (exception: the script may fall back to `$GITHUB_TOKEN` for `REVIEWDOG_GITHUB_API_TOKEN` as a runtime default).
+- **GITHUB_OUTPUT pattern**: The `action.yml` run command must end with `>> "$GITHUB_OUTPUT"` so that any `printf 'key=value\n'` statements in the script are captured as step outputs. Scripts must ONLY write `key=value` lines to stdout; all other output (logs, tool output, reviewdog results) must go to stderr.
+- **Reviewdog output isolation**: When piping tool output to reviewdog, always insert `tee /dev/stderr` between the tool and reviewdog so that the raw tool output is visible in the Actions log. Redirect reviewdog's own stdout to stderr with `>&2` so it does not pollute `$GITHUB_OUTPUT`. Pattern:
+  ```sh
+  { tool ... 2>/dev/null || true; } | tee /dev/stderr | reviewdog ... >&2
+  printf 'has-changes=false\n'
+  ```
+- **Fix-mode tee pattern**: In fix/auto-correct mode, use `tee /dev/stderr` to both log and process tool output:
+  ```sh
+  CHANGED=$({ tool --fix ... 2>/dev/null || true; } | tee /dev/stderr | awk ...)
+  printf 'has-changes=true\n'
+  printf 'changed-files=%s\n' "$CHANGED"
+  ```
+
+
 
 - Start from the target action folder or workflow `uses:` reference and work locally from there.
 - Keep actions focused: one tool or one responsibility per action when possible.
