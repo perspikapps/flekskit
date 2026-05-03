@@ -10,6 +10,7 @@
 /vendor
 modules/**/vendor
 packages/**/vendor
+packages/**/composer.lock
 _ide_helper.php
 .phpstorm.meta.php
 
