@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9a317a569f0c775cc4d79e12981ca204",
+    "content-hash": "b64119fb433b84eae7337f620aaf9762",
     "packages": [
         {
             "name": "avto-dev/app-version-laravel",
@@ -5350,7 +5350,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-deploy",
-                "reference": "df094b6103ef4881528793ad2b21dc1c082eba86"
+                "reference": "d71dff763b3fef62574b0a738e2f37227268a950"
             },
             "require": {
                 "deployer/deployer": "^7.0",
@@ -5412,23 +5412,11 @@
                 "req": [
                     "composer require --ignore-platform-reqs --with-all-dependencies"
                 ],
-                "req-all": [
-                    "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer req @additional_args",
-                    "@composer helpers"
-                ],
                 "reqdev": [
                     "composer require --ignore-platform-reqs --with-all-dependencies --dev"
                 ],
-                "reqdev-all": [
-                    "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction --dev @additional_args; composer reqdev @additional_args",
-                    "@composer helpers"
-                ],
                 "rmv": [
                     "@composer remove --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ],
-                "rmv-all": [
-                    "npx lerna exec -- composer remove --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer rmv @additional_args",
                     "@composer helpers"
                 ],
                 "test": [
@@ -5439,10 +5427,6 @@
                 ],
                 "upg": [
                     "@composer update --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ],
-                "upg-all": [
-                    "npx lerna exec -- composer upgrade --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer upg @additional_args",
                     "@composer helpers"
                 ]
             },
@@ -5476,7 +5460,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-pages",
-                "reference": "aa980f47a8d4dfb1ab8bbad7cf95b547399b65e9"
+                "reference": "15e66a289cb614f18e1bf6ff2500221492ce2c6f"
             },
             "require": {
                 "filament/filament": "^4.0",
@@ -5553,23 +5537,11 @@
                 "req": [
                     "composer require --ignore-platform-reqs --with-all-dependencies"
                 ],
-                "req-all": [
-                    "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer req @additional_args",
-                    "@composer helpers"
-                ],
                 "reqdev": [
                     "composer require --ignore-platform-reqs --with-all-dependencies --dev"
                 ],
-                "reqdev-all": [
-                    "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction --dev @additional_args; composer reqdev @additional_args",
-                    "@composer helpers"
-                ],
                 "rmv": [
                     "@composer remove --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ],
-                "rmv-all": [
-                    "npx lerna exec -- composer remove --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer rmv @additional_args",
                     "@composer helpers"
                 ],
                 "test": [
@@ -5580,10 +5552,6 @@
                 ],
                 "upg": [
                     "@composer update --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ],
-                "upg-all": [
-                    "npx lerna exec -- composer upgrade --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer upg @additional_args",
                     "@composer helpers"
                 ]
             },
@@ -5614,7 +5582,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-ui",
-                "reference": "f430a68f577c89f704320197b08d52d9834eec0f"
+                "reference": "efcc598f62bfa289b7d8efbfdbd1cd800af05777"
             },
             "require": {
                 "blade-ui-kit/blade-heroicons": "^2.0",
@@ -5698,24 +5666,12 @@
                     "@composer require --ignore-platform-reqs --with-all-dependencies",
                     "@composer helpers"
                 ],
-                "req-all": [
-                    "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer req @additional_args",
-                    "@composer helpers"
-                ],
                 "reqdev": [
                     "@composer require --ignore-platform-reqs --with-all-dependencies --dev ",
                     "@composer helpers"
                 ],
-                "reqdev-all": [
-                    "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction --dev @additional_args; composer reqdev @additional_args",
-                    "@composer helpers"
-                ],
                 "rmv": [
                     "@composer remove --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ],
-                "rmv-all": [
-                    "npx lerna exec -- composer remove --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer rmv @additional_args",
                     "@composer helpers"
                 ],
                 "test": [
@@ -5726,10 +5682,6 @@
                 ],
                 "upg": [
                     "@composer update --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ],
-                "upg-all": [
-                    "npx lerna exec -- composer upgrade --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer upg @additional_args",
                     "@composer helpers"
                 ]
             },
@@ -5761,7 +5713,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/laravel-envribbon",
-                "reference": "66e644a0bfb1909dabc7e2ff4f5b54968b853fed"
+                "reference": "d096c585f80732e8128b3ef060a32cc8df7630cb"
             },
             "require": {
                 "avto-dev/app-version-laravel": "^3.6",
@@ -5840,24 +5792,12 @@
                     "@composer require --ignore-platform-reqs --with-all-dependencies",
                     "@composer helpers"
                 ],
-                "req-all": [
-                    "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer req @additional_args",
-                    "@composer helpers"
-                ],
                 "reqdev": [
                     "@composer require --ignore-platform-reqs --with-all-dependencies --dev ",
                     "@composer helpers"
                 ],
-                "reqdev-all": [
-                    "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction --dev @additional_args; composer reqdev @additional_args",
-                    "@composer helpers"
-                ],
                 "rmv": [
                     "@composer remove --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ],
-                "rmv-all": [
-                    "npx lerna exec -- composer remove --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer rmv @additional_args",
                     "@composer helpers"
                 ],
                 "test": [
@@ -5868,10 +5808,6 @@
                 ],
                 "upg": [
                     "@composer update --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ],
-                "upg-all": [
-                    "npx lerna exec -- composer upgrade --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer upg @additional_args",
                     "@composer helpers"
                 ]
             },
