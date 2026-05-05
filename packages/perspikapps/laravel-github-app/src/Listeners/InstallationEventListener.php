@@ -99,7 +99,7 @@ class InstallationEventListener
                 GithubInstallation::where('id', $installationId)
                     ->where('app_id', $app->id)
                     ->get()
-                    ->each(fn (GithubInstallation $i) => $i->delete());
+                    ->each->delete();
                 break;
 
             case 'suspend':

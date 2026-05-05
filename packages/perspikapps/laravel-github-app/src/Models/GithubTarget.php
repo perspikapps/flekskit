@@ -20,7 +20,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Crypt;
 
 class GithubTarget extends Model
 {
@@ -63,32 +62,6 @@ class GithubTarget extends Model
     public function getTable(): string
     {
         return config('github-app.table_names.targets', 'github_targets');
-    }
-
-    /**
-     * Encrypt sensitive tokens before saving.
-     */
-    protected static function boot(): void
-    {
-        parent::boot();
-
-        static::saving(function (self $model) {
-            if ($model->isDirty('access_token') && $model->access_token) {
-                $model->access_token = Crypt::encryptString($model->access_token);
-            }
-
-            if ($model->isDirty('refresh_token') && $model->refresh_token) {
-                $model->refresh_token = Crypt::encryptString($model->refresh_token);
-            }
-        });
-    }
-
-    /**
-     * Get the decrypted access token.
-     */
-    public function getAccessTokenDecrypted(): ?string
-    {
-        return $this->access_token ? Crypt::decryptString($this->access_token) : null;
     }
 
     /**

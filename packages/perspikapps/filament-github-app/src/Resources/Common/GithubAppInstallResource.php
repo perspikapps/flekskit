@@ -80,8 +80,8 @@ abstract class GithubAppInstallResource extends Resource
                         $type = $record->target_type ?? 'user';
                         $id = $record->target_id;
 
-                        if ($login) {
-                            $url = 'https://github.com/'.urlencode($login);
+                        if ($login && preg_match('/^[a-zA-Z0-9][a-zA-Z0-9\-]{0,38}$/', $login)) {
+                            $url = 'https://github.com/'.rawurlencode($login);
 
                             return new HtmlString(
                                 '<a href="'.e($url).'" target="_blank" rel="noopener noreferrer" class="text-primary-600 hover:underline">'.
@@ -122,8 +122,8 @@ abstract class GithubAppInstallResource extends Resource
                         ? ($record->target_type.': '.$state)
                         : ($record->target_type ? $record->target_type.': #'.$record->target_id : 'N/A'))
                     ->placeholder('N/A')
-                    ->url(fn ($record) => $record->target_login
-                        ? 'https://github.com/'.urlencode($record->target_login)
+                    ->url(fn ($record) => ($record->target_login && preg_match('/^[a-zA-Z0-9][a-zA-Z0-9\-]{0,38}$/', $record->target_login))
+                        ? 'https://github.com/'.rawurlencode($record->target_login)
                         : null)
                     ->openUrlInNewTab(),
                 TextColumn::make('target_type')

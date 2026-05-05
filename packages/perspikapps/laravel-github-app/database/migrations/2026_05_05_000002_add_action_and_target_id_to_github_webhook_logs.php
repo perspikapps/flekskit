@@ -55,7 +55,7 @@ return new class extends Migration
             }
 
             if (Schema::hasColumn($tableName, 'target_id')) {
-                $table->dropIndex('github_webhook_logs_target_id_index');
+                $table->dropIndex(['target_id']);
                 $table->dropColumn('target_id');
             }
 

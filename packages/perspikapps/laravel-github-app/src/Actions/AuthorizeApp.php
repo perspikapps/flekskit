@@ -90,6 +90,10 @@ class AuthorizeApp
 
         $userData = $userResponse->json() ?? [];
 
+        if (empty($userData['id'])) {
+            throw new Exception('AuthorizeApp.handle: GitHub user ID missing from /user response');
+        }
+
         // Calculate token expiration
         $expiresAt = null;
         if (isset($tokenData['expires_in'])) {
@@ -104,7 +108,7 @@ class AuthorizeApp
         GithubTarget::updateOrCreate(
             [
                 'app_id' => $app->id,
-                'github_target_id' => (int) ($userData['id'] ?? 0),
+                'github_target_id' => (int) $userData['id'],
             ],
             [
                 'tenant_id' => $tenantId,

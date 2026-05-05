@@ -53,7 +53,7 @@ class WebhookController extends Controller
         $event = $request->header('X-GitHub-Event');
         $deliveryId = $request->header('X-GitHub-Delivery');
         // The entity (app/org/user) this webhook is installed on
-        $targetId = (int) $request->header('X-GitHub-Hook-Installation-Target-ID', 0) ?: null;
+        $targetId = $this->parseIntHeader($request, 'X-GitHub-Hook-Installation-Target-ID');
         $payload = $request->getContent();
 
         // Verify webhook signature if a secret is configured
@@ -95,7 +95,7 @@ class WebhookController extends Controller
         $event = $request->header('X-GitHub-Event');
         $deliveryId = $request->header('X-GitHub-Delivery');
         // X-GitHub-Hook-Installation-Target-ID = the GitHub org/user ID for this webhook
-        $targetId = (int) $request->header('X-GitHub-Hook-Installation-Target-ID', 0) ?: null;
+        $targetId = $this->parseIntHeader($request, 'X-GitHub-Hook-Installation-Target-ID');
         $rawPayload = $request->getContent();
 
         // Decode payload early to read the installation ID
@@ -213,5 +213,15 @@ class WebhookController extends Controller
         $expectedSignature = hash_hmac('sha256', $payload, $secret);
 
         return hash_equals($expectedSignature, $signatureParts[1]);
+    }
+
+    /**
+     * Parse a numeric HTTP header value, returning null when missing or zero.
+     */
+    protected function parseIntHeader(Request $request, string $header): ?int
+    {
+        $value = (int) $request->header($header, 0);
+
+        return $value > 0 ? $value : null;
     }
 }
