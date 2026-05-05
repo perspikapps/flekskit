@@ -98,5 +98,9 @@
         "*.{js,jsx,ts,tsx,md,html,css,vue,yaml,yml}": [
             "npx --yes prettier --write"
         ]
+    },
+    "validate-branch-name": {
+        "errorMsg": "your own error message",
+        "pattern": "^(master|main|develop){1}$|^(copilot|feature|fix|hotfix|release)/.+$"
     }
 }
