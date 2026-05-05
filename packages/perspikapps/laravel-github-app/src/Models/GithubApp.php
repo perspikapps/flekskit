@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Crypt;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
-use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
 class GithubApp extends Model
 {
@@ -182,6 +181,6 @@ class GithubApp extends Model
      */
     public function getIsActiveAttribute(): bool
     {
-        return $this->installs()->count() > 0;
+        return $this->installations()->count() > 0;
     }
 }
