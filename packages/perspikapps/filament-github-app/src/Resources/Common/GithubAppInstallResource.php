@@ -90,8 +90,8 @@ abstract class GithubAppInstallResource extends Resource
 
                             return new HtmlString(
                                 '<a href="'.e($url).'" target="_blank" rel="noopener noreferrer" class="text-primary-600 hover:underline">'.
-                                e($type.': '.$login).
-                                ' <span class="text-xs text-gray-400">(#'.e($id).')</span></a>'
+                                    e($type.': '.$login).
+                                    ' <span class="text-xs text-gray-400">(#'.e($id).')</span></a>'
                             );
                         }
 
@@ -174,7 +174,7 @@ abstract class GithubAppInstallResource extends Resource
                         try {
                             app(SyncInstallationRepositories::class)->handle($record);
                             Notification::make()
-                                ->title('Repositories refreshed')
+                                ->title('Repositories refresh queued')
                                 ->success()
                                 ->send();
                         } catch (\Throwable $e) {

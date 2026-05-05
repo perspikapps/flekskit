@@ -55,7 +55,7 @@ class GithubConnectionsPage extends Page
 
     public function mount(): void
     {
-        $this->apps = GithubAppModel::where('is_active', true)->get();
+        $this->apps = GithubAppModel::get();
 
         $tenantId = filament()->getTenant()?->id;
 
