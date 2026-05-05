@@ -6,13 +6,14 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 
@@ -28,7 +29,7 @@ abstract class GithubAppResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-square-2-stack';
 
-    protected static ?string $navigationLabel = 'GitHub Apps';
+    protected static ?string $navigationLabel = 'Applications';
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
@@ -56,6 +57,26 @@ abstract class GithubAppResource extends Resource
                     ->disabled()
                     ->dehydrated(false),
                 TextInput::make('name')->autofocus()->required(),
+                TextInput::make('slug')
+                    ->label('App Slug')
+                    ->helperText('The URL slug from your GitHub App settings (e.g. my-app → https://github.com/apps/my-app).')
+                    ->unique(ignoreRecord: true)
+                    ->maxLength(255),
+                Placeholder::make('github_app_url')
+                    ->label('GitHub App URL')
+                    ->content(function ($record): HtmlString|string {
+                        $slug = $record?->slug;
+
+                        if (! $slug) {
+                            return 'Enter a slug to see the GitHub App URL.';
+                        }
+
+                        $url = 'https://github.com/apps/'.rawurlencode($slug);
+
+                        return new HtmlString(
+                            '<a href="'.e($url).'" target="_blank" rel="noopener noreferrer" class="text-primary-600 hover:underline">'.e($url).'</a>'
+                        );
+                    }),
                 TextInput::make('client_id')
                     ->label('OAuth Client ID')
                     ->helperText('The OAuth Client ID (e.g. Iv1.xxxxxxxxxxxx) from your GitHub App settings. Used for OAuth user authorization.')
@@ -110,6 +131,15 @@ abstract class GithubAppResource extends Resource
                 TextColumn::make('name')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('slug')
+                    ->label('Slug')
+                    ->placeholder('—')
+                    ->url(fn (GithubAppModel $record): ?string => $record->slug
+                        ? 'https://github.com/apps/'.rawurlencode($record->slug)
+                        : null)
+                    ->openUrlInNewTab()
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('client_id')
                     ->searchable()
                     ->sortable(),
@@ -118,19 +148,11 @@ abstract class GithubAppResource extends Resource
                     ->sortable(),
                 IconColumn::make('is_active')
                     ->label('Active')
-                    ->boolean()
-                    ->sortable(),
+                    ->boolean(),
                 TextColumn::make('installations_count')
                     ->label('Installations')
                     ->counts('installations')
                     ->sortable(),
-            ])
-            ->filters([
-                TernaryFilter::make('is_active')
-                    ->label('Status')
-                    ->placeholder('All')
-                    ->trueLabel('Active')
-                    ->falseLabel('Inactive'),
             ])
             ->recordActions([
                 EditAction::make(),

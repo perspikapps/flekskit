@@ -47,6 +47,7 @@ class GithubApp extends Model
     protected $fillable = [
         'id',
         'name',
+        'slug',
         'client_id',
         'client_secret',
         'webhook_secret',
@@ -177,10 +178,10 @@ class GithubApp extends Model
     }
 
     /**
-     * Determine if the app is active (has at least one installation).
+     * Determine if the app is active (has at least one authorised target).
      */
     public function getIsActiveAttribute(): bool
     {
-        return $this->installations()->count() > 0;
+        return $this->targets()->count() > 0;
     }
 }
