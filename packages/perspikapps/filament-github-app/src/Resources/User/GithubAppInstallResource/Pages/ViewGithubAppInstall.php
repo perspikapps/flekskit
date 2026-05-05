@@ -1,0 +1,19 @@
+<?php
+
+namespace Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource\Pages;
+
+use Filament\Actions\DeleteAction;
+use Filament\Resources\Pages\ViewRecord;
+use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource;
+
+class ViewGithubAppInstall extends ViewRecord
+{
+    protected static string $resource = GithubAppInstallResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            DeleteAction::make(),
+        ];
+    }
+}

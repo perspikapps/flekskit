@@ -14,14 +14,14 @@ use PHPUnit\Framework\TestCase;
 class GithubAppModelTest extends TestCase
 {
     /**
-     * Test that app_id is in the model's fillable array.
+     * Test that id (GitHub App ID) is in the model's fillable array.
      */
-    public function test_app_id_is_fillable(): void
+    public function test_id_is_fillable(): void
     {
         $model = new GithubApp;
         $fillable = $model->getFillable();
 
-        $this->assertContains('app_id', $fillable);
+        $this->assertContains('id', $fillable);
     }
 
     /**
@@ -36,20 +36,30 @@ class GithubAppModelTest extends TestCase
     }
 
     /**
-     * Test that app_id and client_id are separate entries in fillable.
+     * Test that id (GitHub App ID) and client_id are separate entries in fillable.
      */
-    public function test_app_id_and_client_id_are_separate_fillable_entries(): void
+    public function test_id_and_client_id_are_separate_fillable_entries(): void
     {
         $model = new GithubApp;
         $fillable = $model->getFillable();
 
-        $this->assertContains('app_id', $fillable);
+        $this->assertContains('id', $fillable);
         $this->assertContains('client_id', $fillable);
         $this->assertNotSame(
-            array_search('app_id', $fillable),
+            array_search('id', $fillable),
             array_search('client_id', $fillable),
-            'app_id and client_id must be separate fillable fields'
+            'id and client_id must be separate fillable fields'
         );
+    }
+
+    /**
+     * Test that the model is not auto-incrementing (GitHub assigns the App ID).
+     */
+    public function test_model_is_not_auto_incrementing(): void
+    {
+        $model = new GithubApp;
+
+        $this->assertFalse($model->incrementing);
     }
 
     /**

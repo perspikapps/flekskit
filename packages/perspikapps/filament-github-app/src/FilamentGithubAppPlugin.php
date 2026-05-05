@@ -6,9 +6,13 @@ use Filament\Contracts\Plugin;
 use Filament\Panel;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubRepositoryResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubTargetResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubWebhookLogResource;
 use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource as UserGithubAppInstallResource;
 use Perspikapps\FilamentGithubApp\Resources\User\GithubAppResource as UserGithubAppResource;
+use Perspikapps\FilamentGithubApp\Resources\User\GithubRepositoryResource as UserGithubRepositoryResource;
+use Perspikapps\FilamentGithubApp\Resources\User\GithubTargetResource as UserGithubTargetResource;
 use Perspikapps\FilamentGithubApp\Resources\User\GithubWebhookLogResource as UserGithubWebhookLogResource;
 
 /**
@@ -35,7 +39,9 @@ class FilamentGithubAppPlugin implements Plugin
                     [
                         GithubAppResource::class,
                         GithubAppInstallResource::class,
+                        GithubTargetResource::class,
                         GithubWebhookLogResource::class,
+                        GithubRepositoryResource::class,
                     ]
                 );
                 break;
@@ -44,7 +50,9 @@ class FilamentGithubAppPlugin implements Plugin
                     [
                         UserGithubAppResource::class,
                         UserGithubAppInstallResource::class,
+                        UserGithubTargetResource::class,
                         UserGithubWebhookLogResource::class,
+                        UserGithubRepositoryResource::class,
                     ]
                 );
                 break;

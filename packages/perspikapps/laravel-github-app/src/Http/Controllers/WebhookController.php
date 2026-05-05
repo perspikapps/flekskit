@@ -11,10 +11,9 @@ namespace Perspikapps\LaravelGithubApp\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 use Perspikapps\LaravelGithubApp\Services\EventHandlerService;
 
 class WebhookController extends Controller
@@ -43,7 +42,8 @@ class WebhookController extends Controller
      */
     public function handle(Request $request, int $appId)
     {
-        $app = GithubApp::where('app_id', $appId)->first();
+        // github_apps.id IS the GitHub numeric App ID
+        $app = GithubApp::find($appId);
 
         if (! $app) {
             return \response('App not found:'.$appId, 404);
@@ -52,6 +52,8 @@ class WebhookController extends Controller
         $signature = $request->header('X-Hub-Signature-256');
         $event = $request->header('X-GitHub-Event');
         $deliveryId = $request->header('X-GitHub-Delivery');
+        // The entity (app/org/user) this webhook is installed on
+        $targetId = $this->parseIntHeader($request, 'X-GitHub-Hook-Installation-Target-ID');
         $payload = $request->getContent();
 
         // Verify webhook signature if a secret is configured
@@ -71,6 +73,7 @@ class WebhookController extends Controller
             $event,
             $deliveryId,
             $payload,
+            $targetId,
             'GitHub webhook received',
             [
                 'app_id' => $appId,
@@ -81,8 +84,9 @@ class WebhookController extends Controller
     /**
      * Handle GitHub webhook events sent to /github/event.
      *
-     * This endpoint is designed to work with installation-level webhooks
-     * and uses the X-GitHub-Hook-Installation-Target-ID header to identify the installation.
+     * Uses the X-GitHub-Hook-Installation-Target-ID header to identify the
+     * target (GitHub organisation or user) and the payload's installation.id
+     * to look up the associated GithubInstallation record.
      *
      * @return Response
      */
@@ -90,36 +94,38 @@ class WebhookController extends Controller
     {
         $event = $request->header('X-GitHub-Event');
         $deliveryId = $request->header('X-GitHub-Delivery');
-        $installationId = $request->header('X-GitHub-Hook-Installation-Target-ID');
-        $payload = $request->getContent();
+        // X-GitHub-Hook-Installation-Target-ID = the GitHub org/user ID for this webhook
+        $targetId = $this->parseIntHeader($request, 'X-GitHub-Hook-Installation-Target-ID');
+        $rawPayload = $request->getContent();
 
-        // Try to find the installation by installation ID
+        // Decode payload early to read the installation ID
+        $data = json_decode($rawPayload, true);
+        $installationId = isset($data['installation']['id']) ? (int) $data['installation']['id'] : null;
+
         $installation = null;
         if ($installationId) {
-            $installation = GithubAppInstall::where('installation_id', $installationId)->first();
+            $installation = GithubInstallation::find($installationId);
         }
 
         if (! $installation) {
             Log::warning('GitHub webhook received for unknown installation', [
                 'installation_id' => $installationId,
+                'target_id' => $targetId,
                 'event' => $event,
                 'delivery_id' => $deliveryId,
             ]);
 
-            // We'll still accept the webhook but log a warning
-            // Can't verify the signature without an installation
-
-            // If we can't find the installation, try to use the first active app as a fallback
-            $app = GithubApp::has('installs')->first();
+            // Fallback: use the first active app
+            $app = GithubApp::has('installations')->first();
             if (! $app) {
                 return \response('No active GitHub App found', 404);
             }
         } else {
             $app = $installation->app;
 
-            // Verify webhook signature if a secret is configured
+            // Verify webhook signature against the app secret
             $signature = $request->header('X-Hub-Signature-256');
-            if ($installation->webhook_secret && ! $this->verifySignature($payload, $signature ?? '', $installation->getWebhookSecretDecrypted())) {
+            if ($app->webhook_secret && ! $this->verifySignature($rawPayload, $signature ?? '', $app->getWebhookSecretDecrypted())) {
                 Log::warning('Invalid GitHub webhook signature', [
                     'installation_id' => $installationId,
                     'event' => $event,
@@ -135,10 +141,12 @@ class WebhookController extends Controller
             $installation,
             $event,
             $deliveryId,
-            $payload,
+            $rawPayload,
+            $targetId,
             'GitHub webhook event received',
             [
                 'installation_id' => $installationId,
+                'target_id' => $targetId,
             ]
         );
     }
@@ -156,10 +164,11 @@ class WebhookController extends Controller
      */
     protected function processWebhook(
         GithubApp $app,
-        ?GithubAppInstall $installation,
+        ?GithubInstallation $installation,
         string $event,
         string $deliveryId,
         string $payload,
+        ?int $targetId,
         string $logMessage,
         array $context = []
     ): Response {
@@ -178,14 +187,10 @@ class WebhookController extends Controller
         Log::info($logMessage, array_merge($context, [
             'event' => $event,
             'delivery_id' => $deliveryId,
+            'target_id' => $targetId,
         ]));
 
-        $this->eventHandler->dispatchEvent($app, $installation, $event, $data, $deliveryId);
-
-        // Special handling for app installation events
-        if ($event === 'installation' && isset($data['action'])) {
-            $this->handleInstallationEvent($app, $data);
-        }
+        $this->eventHandler->dispatchEvent($app, $installation, $event, $data, $deliveryId, $targetId);
 
         return \response('Webhook received', 200);
     }
@@ -211,62 +216,12 @@ class WebhookController extends Controller
     }
 
     /**
-     * Handle GitHub App installation events.
+     * Parse a numeric HTTP header value, returning null when missing or zero.
      */
-    protected function handleInstallationEvent(GithubApp $app, array $data): void
+    protected function parseIntHeader(Request $request, string $header): ?int
     {
-        if (! isset($data['installation']['id'])) {
-            return;
-        }
+        $value = (int) $request->header($header, 0);
 
-        $installationId = $data['installation']['id'];
-        $action = $data['action'];
-
-        // Get the target type (user or organization)
-        $targetType = isset($data['installation']['account']['type']) ?
-            strtolower($data['installation']['account']['type']) : 'user';
-
-        // Get the target ID (GitHub ID)
-        $targetId = $data['installation']['account']['id'] ?? null;
-
-        // Handle installation events
-        switch ($action) {
-            case 'created':
-                // An app was installed - we might not have a user_id yet
-                $app->installations()->updateOrCreate(
-                    ['installation_id' => $installationId],
-                    [
-                        'target_type' => $targetType,
-                        'target_id' => $targetId,
-                        'status' => 'active',
-                        'installed_at' => Date::now(),
-                    ]
-                );
-                break;
-
-            case 'deleted':
-                // An app was uninstalled
-                $app->installations()
-                    ->where('installation_id', $installationId)
-                    ->update([
-                        'status' => 'uninstalled',
-                        'uninstalled_at' => Date::now(),
-                    ]);
-                break;
-
-            case 'suspend':
-                // An app was suspended
-                $app->installations()
-                    ->where('installation_id', $installationId)
-                    ->update(['status' => 'suspended']);
-                break;
-
-            case 'unsuspend':
-                // An app was unsuspended
-                $app->installations()
-                    ->where('installation_id', $installationId)
-                    ->update(['status' => 'active']);
-                break;
-        }
+        return $value > 0 ? $value : null;
     }
 }

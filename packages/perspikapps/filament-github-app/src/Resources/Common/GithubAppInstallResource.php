@@ -7,7 +7,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -16,20 +16,23 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Illuminate\Support\HtmlString;
+use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 
 /**
  * Shared GitHub App install resource definition.
  */
 abstract class GithubAppInstallResource extends Resource
 {
-    protected static ?string $model = GithubAppInstall::class;
+    protected static ?string $model = GithubInstallation::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-link';
 
     protected static ?string $navigationLabel = 'App Installations';
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
+
+    protected static ?int $navigationSort = 20;
 
     protected static ?string $slug = 'github-app-installations';
 
@@ -47,11 +50,50 @@ abstract class GithubAppInstallResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('id')->disabled(),
-                Select::make('app_id')
-                    ->relationship('app', 'name')
+                TextInput::make('id')
+                    ->label('Installation ID')
+                    ->helperText('GitHub-assigned installation ID.')
                     ->disabled(),
-                TextInput::make('user_id')->disabled(),
+                Placeholder::make('app_link')
+                    ->label('GitHub App')
+                    ->content(function ($record): HtmlString|string {
+                        if (! $record?->app_id) {
+                            return 'N/A';
+                        }
+
+                        $name = $record->app?->name ?? "App #{$record->app_id}";
+
+                        try {
+                            $url = GithubAppResource::getUrl('edit', ['record' => $record->app_id]);
+
+                            return new HtmlString('<a href="'.e($url).'" class="text-primary-600 hover:underline">'.e($name).'</a>');
+                        } catch (\Throwable) {
+                            return $name;
+                        }
+                    }),
+                Placeholder::make('target_link')
+                    ->label('Target (GitHub Account)')
+                    ->content(function ($record): HtmlString|string {
+                        if (! $record?->target_login && ! $record?->target_id) {
+                            return 'N/A';
+                        }
+
+                        $login = $record->target_login;
+                        $type = $record->target_type ?? 'user';
+                        $id = $record->target_id;
+
+                        if ($login && preg_match('/^[a-zA-Z0-9][a-zA-Z0-9\-]{0,38}$/', $login)) {
+                            $url = 'https://github.com/'.rawurlencode($login);
+
+                            return new HtmlString(
+                                '<a href="'.e($url).'" target="_blank" rel="noopener noreferrer" class="text-primary-600 hover:underline">'.
+                                e($type.': '.$login).
+                                ' <span class="text-xs text-gray-400">(#'.e($id).')</span></a>'
+                            );
+                        }
+
+                        return e($type.': #'.$id);
+                    }),
                 TextInput::make('access_token')->label('Access Token (Encrypted)')->disabled(),
                 TextInput::make('refresh_token')->label('Refresh Token (Encrypted)')->disabled(),
                 DateTimePicker::make('token_expires_at')->disabled(),
@@ -70,11 +112,16 @@ abstract class GithubAppInstallResource extends Resource
             ->columns([
                 TextColumn::make('id')->sortable(),
                 TextColumn::make('app.name')->label('App')->sortable(),
-                TextColumn::make('user.name')
-                    ->label('User')
+                TextColumn::make('target_login')
+                    ->label('Target')
+                    ->formatStateUsing(fn ($state, $record) => $state
+                        ? ($record->target_type.': '.$state)
+                        : ($record->target_type ? $record->target_type.': #'.$record->target_id : 'N/A'))
                     ->placeholder('N/A')
-                    ->searchable()
-                    ->sortable(),
+                    ->url(fn ($record) => ($record->target_login && preg_match('/^[a-zA-Z0-9][a-zA-Z0-9\-]{0,38}$/', $record->target_login))
+                        ? 'https://github.com/'.rawurlencode($record->target_login)
+                        : null)
+                    ->openUrlInNewTab(),
                 TextColumn::make('target_type')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -82,7 +129,6 @@ abstract class GithubAppInstallResource extends Resource
                         'organization' => 'warning',
                         default => 'gray',
                     }),
-                TextColumn::make('target_id')->sortable(),
                 TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
