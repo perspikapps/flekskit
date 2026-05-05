@@ -34,7 +34,7 @@ class RefreshTargetInstallations
         if (! $accessToken) {
             Log::warning('RefreshTargetInstallations: no access token for target', [
                 'target_id' => $target->id,
-                'github_target_id' => $target->github_target_id,
+                'github_target_id' => $target->id,
             ]);
 
             return;

@@ -101,7 +101,7 @@ class RegisterInstallation
         // Try to resolve the tenant from an existing GithubTarget
         $target = $targetId
             ? GithubTarget::where('app_id', $app->id)
-                ->where('github_target_id', $targetId)
+                ->where('id', $targetId)
                 ->first()
             : null;
 

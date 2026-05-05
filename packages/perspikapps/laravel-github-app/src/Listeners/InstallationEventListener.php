@@ -5,9 +5,9 @@
  *
  * @description Listener that synchronises GitHub App installations when
  *              `installation` webhook events arrive.  Delegates to the
- *              HandleInstallationEvent action which contains the core logic.
+ *              HandleInstallationAction action which contains the core logic.
  *
- *              Supported actions (via HandleInstallationEvent):
+ *              Supported actions (via HandleInstallationAction):
  *                - created   : create or restore a GithubInstallation.
  *                - deleted   : soft-delete the GithubInstallation and its repos.
  *                - edited    : update installation metadata / permissions.
@@ -17,15 +17,15 @@
 
 namespace Perspikapps\LaravelGithubApp\Listeners;
 
-use Perspikapps\LaravelGithubApp\Actions\HandleInstallationEvent;
+use Perspikapps\LaravelGithubApp\Actions\HandleInstallationAction;
 use Perspikapps\LaravelGithubApp\Events\InstallEvent;
 
 class InstallationEventListener
 {
     /**
-     * @param  HandleInstallationEvent  $handler  Action containing the installation logic.
+     * @param  HandleInstallationAction  $handler  Action containing the installation logic.
      */
-    public function __construct(protected HandleInstallationEvent $handler) {}
+    public function __construct(protected HandleInstallationAction $handler) {}
 
     /**
      * Handle the installation event.

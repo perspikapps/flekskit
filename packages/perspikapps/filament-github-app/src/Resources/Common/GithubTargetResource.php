@@ -49,7 +49,8 @@ abstract class GithubTargetResource extends Resource
         return $schema
             ->components([
                 TextInput::make('id')
-                    ->label('Target Record ID')
+                    ->label('GitHub Target ID')
+                    ->helperText('GitHub numeric user or organisation ID (non-editable)')
                     ->disabled(),
                 Placeholder::make('app_link')
                     ->label('GitHub App')
@@ -68,9 +69,6 @@ abstract class GithubTargetResource extends Resource
                             return $name;
                         }
                     }),
-                TextInput::make('github_target_id')
-                    ->label('GitHub Target ID')
-                    ->disabled(),
                 TextInput::make('github_target_type')
                     ->label('Type')
                     ->disabled(),
@@ -105,7 +103,9 @@ abstract class GithubTargetResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('id')->sortable(),
+                TextColumn::make('id')
+                    ->label('GitHub ID')
+                    ->sortable(),
                 TextColumn::make('app.name')
                     ->label('App')
                     ->sortable(),
@@ -127,9 +127,6 @@ abstract class GithubTargetResource extends Resource
                         default => 'gray',
                     })
                     ->placeholder('N/A'),
-                TextColumn::make('github_target_id')
-                    ->label('GitHub ID')
-                    ->sortable(),
                 TextColumn::make('created_at')
                     ->label('Authorized At')
                     ->dateTime()

@@ -103,12 +103,12 @@ class AuthorizeApp
         $tenantId = filled($tenantId) ? (int) $tenantId : null;
 
         // Create or update the GithubTarget record for this OAuth authorisation.
-        // The github_target_id is the GitHub numeric ID of the authorised user/org,
+        // id = GitHub numeric ID of the authorised user/org (non-auto-increment PK),
         // which matches the X-Github-Hook-Installation-Target-Id webhook header.
         GithubTarget::updateOrCreate(
             [
+                'id' => (int) $userData['id'],
                 'app_id' => $app->id,
-                'github_target_id' => (int) $userData['id'],
             ],
             [
                 'tenant_id' => $tenantId,

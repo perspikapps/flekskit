@@ -7,9 +7,11 @@
  *              GitHub App via OAuth. Created during the OAuth callback (not during
  *              an installation webhook). Linked to a local team (tenant).
  *
- *              The `github_target_id` field stores the GitHub numeric ID found in
- *              the `X-Github-Hook-Installation-Target-Id` webhook header, which
- *              allows incoming webhooks to be scoped to the correct tenant.
+ *              `id` is the GitHub numeric target ID (non-auto-increment) found in
+ *              the `X-Github-Hook-Installation-Target-Id` webhook header and in the
+ *              GitHub user/org API response.  This allows direct FK joins from
+ *              `github_installations.github_target_id` and
+ *              `github_repositories.github_target_id`.
  *
  *              After creation, a RefreshTargetInstallations action is dispatched
  *              automatically to pull any existing installations from the GitHub API.
@@ -29,15 +31,35 @@ use Perspikapps\LaravelGithubApp\Actions\RefreshTargetInstallations;
 class GithubTarget extends Model
 {
     /**
+     * The primary key is the GitHub numeric target ID (user or org).
+     * Not auto-incrementing — GitHub assigns this value.
+     *
+     * @var string
+     */
+    protected $primaryKey = 'id';
+
+    /**
+     * GitHub assigns the target ID; it is not auto-incremented by the DB.
+     *
+     * @var bool
+     */
+    public $incrementing = false;
+
+    /**
+     * @var string
+     */
+    protected $keyType = 'integer';
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<string>
      */
     protected $fillable = [
+        'id',
         'app_id',
         'tenant_id',
         'user_id',
-        'github_target_id',
         'github_target_type',
         'github_target_login',
         'access_token',
@@ -54,8 +76,8 @@ class GithubTarget extends Model
     protected function casts(): array
     {
         return [
+            'id' => 'integer',
             'app_id' => 'integer',
-            'github_target_id' => 'integer',
             'metadata' => 'array',
             'token_expires_at' => 'datetime',
         ];
@@ -121,18 +143,20 @@ class GithubTarget extends Model
 
     /**
      * Get the installations associated with this target.
+     * Joins via github_installations.github_target_id = github_targets.id
      */
     public function installations(): HasMany
     {
-        return $this->hasMany(GithubInstallation::class, 'github_target_id', 'github_target_id')
+        return $this->hasMany(GithubInstallation::class, 'github_target_id', 'id')
             ->where('app_id', $this->app_id);
     }
 
     /**
      * Get the repositories accessible through this target's installations.
+     * Joins via github_repositories.github_target_id = github_targets.id
      */
     public function repositories(): HasMany
     {
-        return $this->hasMany(GithubRepository::class, 'github_target_id', 'github_target_id');
+        return $this->hasMany(GithubRepository::class, 'github_target_id', 'id');
     }
 }

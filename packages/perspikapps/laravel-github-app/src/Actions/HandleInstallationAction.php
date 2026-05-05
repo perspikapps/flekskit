@@ -1,7 +1,7 @@
 <?php
 
 /**
- * HandleInstallationEvent Action
+ * HandleInstallationAction Action
  *
  * @description Synchronises GitHub App installation records in response to
  *              incoming `installation` webhook events.
@@ -26,7 +26,7 @@ use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
-class HandleInstallationEvent
+class HandleInstallationAction
 {
     /**
      * Process an installation webhook event.

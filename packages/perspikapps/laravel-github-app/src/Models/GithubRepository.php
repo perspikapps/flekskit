@@ -79,7 +79,7 @@ class GithubRepository extends Model
      */
     public function target(): BelongsTo
     {
-        return $this->belongsTo(GithubTarget::class, 'github_target_id', 'github_target_id');
+        return $this->belongsTo(GithubTarget::class, 'github_target_id', 'id');
     }
 
     /**

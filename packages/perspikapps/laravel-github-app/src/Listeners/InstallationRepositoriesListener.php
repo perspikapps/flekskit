@@ -15,7 +15,7 @@
 
 namespace Perspikapps\LaravelGithubApp\Listeners;
 
-use Perspikapps\LaravelGithubApp\Actions\HandleInstallationEvent;
+use Perspikapps\LaravelGithubApp\Actions\HandleInstallationAction;
 use Perspikapps\LaravelGithubApp\Events\InstallationRepositoriesEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
@@ -23,9 +23,9 @@ use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 class InstallationRepositoriesListener
 {
     /**
-     * @param  HandleInstallationEvent  $handler  Shared repository-upsert logic.
+     * @param  HandleInstallationAction  $handler  Shared repository-upsert logic.
      */
-    public function __construct(protected HandleInstallationEvent $handler) {}
+    public function __construct(protected HandleInstallationAction $handler) {}
 
     /**
      * Handle the installation_repositories event.
