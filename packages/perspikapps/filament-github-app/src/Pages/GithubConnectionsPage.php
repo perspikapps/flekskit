@@ -26,11 +26,11 @@ use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
 class GithubConnectionsPage extends Page
 {
-    protected static string $view = 'filament-github-app::pages.github-connections';
+    protected string $view = 'filament-github-app::pages.github-connections';
 
     protected static ?string $navigationLabel = 'GitHub Connections';
 
-    protected static ?string $navigationIcon = 'heroicon-o-link';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-link';
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
