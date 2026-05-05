@@ -27,6 +27,7 @@ class GithubAppEvent
         'pull_request',
         'issues',
         'installation',
+        'installation_repositories',
         'release',
     ];
 

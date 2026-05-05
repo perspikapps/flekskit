@@ -12,6 +12,11 @@ use Perspikapps\FilamentGithubApp\Resources\Common\GithubRepositoryResource as C
  */
 class GithubRepositoryResource extends CommonGithubRepositoryResource
 {
+    public static function canAccess(): bool
+    {
+        return true;
+    }
+
     public static function getPages(): array
     {
         return [

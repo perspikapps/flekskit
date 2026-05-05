@@ -11,6 +11,8 @@ Route::middleware(config('github-app.routes.middleware', ['web', 'auth']))
     ->group(function () {
         Route::get('authorize/{appId}', [GithubAppController::class, 'authorize'])->name('authorize');
         Route::get('callback', [GithubAppController::class, 'callback'])->name('callback');
+        // GitHub App post-installation callback (setup URL)
+        Route::get('register', [GithubAppController::class, 'register'])->name('register');
     });
 
 // Webhook routes - no auth required, these are public endpoints for GitHub

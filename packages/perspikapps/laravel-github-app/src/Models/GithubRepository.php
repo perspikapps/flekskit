@@ -4,6 +4,8 @@
  * GithubRepository model
  *
  * @description Represents a GitHub repository tracked by a GitHub App installation.
+ *              Soft-deletes are used so that removed repositories can be restored
+ *              if the installation is re-authorised.
  */
 
 namespace Perspikapps\LaravelGithubApp\Models;
@@ -11,9 +13,12 @@ namespace Perspikapps\LaravelGithubApp\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class GithubRepository extends Model
 {
+    use SoftDeletes;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -22,6 +27,7 @@ class GithubRepository extends Model
     protected $fillable = [
         'app_id',
         'installation_id',
+        'github_target_id',
         'tenant_id',
         'full_name',
         'name',
@@ -39,6 +45,7 @@ class GithubRepository extends Model
     {
         return [
             'allowed_event_types' => 'array',
+            'github_target_id' => 'integer',
         ];
     }
 
@@ -64,6 +71,15 @@ class GithubRepository extends Model
     public function installation(): BelongsTo
     {
         return $this->belongsTo(GithubInstallation::class, 'installation_id');
+    }
+
+    /**
+     * Get the OAuth target (GitHub user/org) associated with this repository
+     * via the installation's github_target_id.
+     */
+    public function target(): BelongsTo
+    {
+        return $this->belongsTo(GithubTarget::class, 'github_target_id', 'github_target_id');
     }
 
     /**

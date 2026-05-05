@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
 use Perspikapps\LaravelGithubApp\Events\InstallEvent;
+use Perspikapps\LaravelGithubApp\Events\InstallationRepositoriesEvent;
 use Perspikapps\LaravelGithubApp\Events\IssueEvent;
 use Perspikapps\LaravelGithubApp\Events\PullRequestEvent;
 use Perspikapps\LaravelGithubApp\Events\PushEvent;
@@ -33,6 +34,7 @@ class EventHandlerService
         'pull_request' => PullRequestEvent::class,
         'issues' => IssueEvent::class,
         'installation' => InstallEvent::class,
+        'installation_repositories' => InstallationRepositoriesEvent::class,
         'release' => ReleaseEvent::class,
     ];
 

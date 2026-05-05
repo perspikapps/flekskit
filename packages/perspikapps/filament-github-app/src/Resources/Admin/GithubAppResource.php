@@ -44,7 +44,7 @@ class GithubAppResource extends CommonGithubAppResource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->withCount('installs');
+        return parent::getEloquentQuery()->withCount('installations');
     }
 
     public static function getPages(): array

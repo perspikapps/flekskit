@@ -10,6 +10,9 @@
  *              The `github_target_id` field stores the GitHub numeric ID found in
  *              the `X-Github-Hook-Installation-Target-Id` webhook header, which
  *              allows incoming webhooks to be scoped to the correct tenant.
+ *
+ *              After creation, a RefreshTargetInstallations action is dispatched
+ *              automatically to pull any existing installations from the GitHub API.
  */
 
 namespace Perspikapps\LaravelGithubApp\Models;
@@ -20,6 +23,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
+use Perspikapps\LaravelGithubApp\Actions\RefreshTargetInstallations;
 
 class GithubTarget extends Model
 {
@@ -65,6 +70,28 @@ class GithubTarget extends Model
     }
 
     /**
+     * Boot the model.
+     *
+     * After a GithubTarget is created (OAuth authorisation completed), automatically
+     * trigger a refresh of existing GitHub App installations for this target so that
+     * any pre-existing installations are immediately visible.
+     */
+    protected static function booted(): void
+    {
+        static::created(function (self $target) {
+            try {
+                app(RefreshTargetInstallations::class)->handle($target);
+            } catch (\Throwable $e) {
+                // Non-fatal: the refresh will succeed later via a manual action or webhook.
+                Log::warning('RefreshTargetInstallations failed after target creation', [
+                    'target_id' => $target->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        });
+    }
+
+    /**
      * Get the GitHub App that this target authorised.
      */
     public function app(): BelongsTo
@@ -99,5 +126,13 @@ class GithubTarget extends Model
     {
         return $this->hasMany(GithubInstallation::class, 'github_target_id', 'github_target_id')
             ->where('app_id', $this->app_id);
+    }
+
+    /**
+     * Get the repositories accessible through this target's installations.
+     */
+    public function repositories(): HasMany
+    {
+        return $this->hasMany(GithubRepository::class, 'github_target_id', 'github_target_id');
     }
 }

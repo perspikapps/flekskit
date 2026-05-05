@@ -5,6 +5,7 @@ namespace Perspikapps\LaravelGithubApp\Tests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Perspikapps\LaravelGithubApp\Events\InstallationRepositoriesEvent;
 use Perspikapps\LaravelGithubApp\Events\ReleaseEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
@@ -223,5 +224,165 @@ class GithubWebhookEventHandlingTest extends TestCase
             'action' => 'published',
             'target_id' => 9999,
         ]);
+    }
+
+    /**
+     * @test
+     */
+    public function it_maps_installation_repositories_event_to_its_event_class(): void
+    {
+        $service = new EventHandlerService;
+
+        $this->assertSame(
+            InstallationRepositoriesEvent::class,
+            $service->getEventClassForName('installation_repositories')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function it_dispatches_installation_repositories_event_on_webhook(): void
+    {
+        Event::fake([InstallationRepositoriesEvent::class]);
+
+        $app = GithubApp::create([
+            'id' => 40010,
+            'name' => 'Test App',
+            'client_id' => 'client-10',
+            'client_secret' => 'secret-10',
+        ]);
+
+        $installation = GithubInstallation::create([
+            'id' => 6001,
+            'app_id' => $app->id,
+            'status' => 'active',
+            'github_target_id' => 777,
+        ]);
+
+        $payload = [
+            'action' => 'added',
+            'installation' => ['id' => $installation->id],
+            'repositories_added' => [
+                ['full_name' => 'org/new-repo', 'name' => 'new-repo'],
+            ],
+        ];
+
+        $service = new EventHandlerService;
+        $service->dispatchEvent($app, $installation, 'installation_repositories', $payload, 'delivery-ir-01');
+
+        Event::assertDispatched(InstallationRepositoriesEvent::class);
+    }
+
+    /**
+     * @test
+     */
+    public function it_creates_repositories_when_installation_repositories_added_is_handled(): void
+    {
+        $app = GithubApp::create([
+            'id' => 40020,
+            'name' => 'Repo App',
+            'client_id' => 'client-20',
+            'client_secret' => 'secret-20',
+        ]);
+
+        $installation = GithubInstallation::create([
+            'id' => 7001,
+            'app_id' => $app->id,
+            'status' => 'active',
+            'github_target_id' => 888,
+        ]);
+
+        $payload = [
+            'action' => 'added',
+            'installation' => ['id' => $installation->id],
+            'repositories_added' => [
+                ['full_name' => 'org/added-repo', 'name' => 'added-repo'],
+            ],
+        ];
+
+        $service = new EventHandlerService;
+        $service->dispatchEvent($app, $installation, 'installation_repositories', $payload, 'delivery-ir-02');
+
+        $this->assertDatabaseHas('github_repositories', [
+            'full_name' => 'org/added-repo',
+            'installation_id' => $installation->id,
+            'app_id' => $app->id,
+        ]);
+    }
+
+    /**
+     * @test
+     */
+    public function it_soft_deletes_repositories_when_installation_repositories_removed_is_handled(): void
+    {
+        $app = GithubApp::create([
+            'id' => 40030,
+            'name' => 'Delete Repo App',
+            'client_id' => 'client-30',
+            'client_secret' => 'secret-30',
+        ]);
+
+        $installation = GithubInstallation::create([
+            'id' => 8001,
+            'app_id' => $app->id,
+            'status' => 'active',
+            'github_target_id' => 999,
+        ]);
+
+        GithubRepository::create([
+            'app_id' => $app->id,
+            'installation_id' => $installation->id,
+            'full_name' => 'org/removed-repo',
+            'name' => 'removed-repo',
+        ]);
+
+        $payload = [
+            'action' => 'removed',
+            'installation' => ['id' => $installation->id],
+            'repositories_removed' => [
+                ['full_name' => 'org/removed-repo', 'name' => 'removed-repo'],
+            ],
+        ];
+
+        $service = new EventHandlerService;
+        $service->dispatchEvent($app, $installation, 'installation_repositories', $payload, 'delivery-ir-03');
+
+        $this->assertSoftDeleted('github_repositories', [
+            'full_name' => 'org/removed-repo',
+        ]);
+    }
+
+    /**
+     * @test
+     */
+    public function it_handles_installation_edited_action(): void
+    {
+        $app = GithubApp::create([
+            'id' => 40040,
+            'name' => 'Edit App',
+            'client_id' => 'client-40',
+            'client_secret' => 'secret-40',
+        ]);
+
+        $installation = GithubInstallation::create([
+            'id' => 9001,
+            'app_id' => $app->id,
+            'status' => 'active',
+        ]);
+
+        $payload = [
+            'action' => 'edited',
+            'installation' => [
+                'id' => $installation->id,
+                'permissions' => ['contents' => 'read', 'issues' => 'write'],
+            ],
+        ];
+
+        $service = new EventHandlerService;
+        $service->dispatchEvent($app, $installation, 'installation', $payload, 'delivery-inst-edited');
+
+        $installation->refresh();
+        $this->assertArrayHasKey('permissions', $installation->metadata ?? []);
     }
 }
