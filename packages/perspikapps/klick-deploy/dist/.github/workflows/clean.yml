@@ -7,17 +7,17 @@ on:
   workflow_dispatch:
     inputs:
       workflows:
-        description: 'Comma separated list of workflow files to delete'
+        description: 'Comma separated list of workflow files to clean (empty = all)'
         required: false
         default: ''
-      status:
-        description: 'Comma separated list of workflow status to delete'
+      min_days:
+        description: 'Minimum number of days of history to keep per workflow'
         required: false
-        default: ''
-      older:
-        description: 'Specify the number of days to delete workflow runs older than this value'
+        default: '10'
+      min_runs:
+        description: 'Minimum number of most-recent runs to keep per workflow'
         required: false
-        default: ''
+        default: '10'
 
 jobs:
   clean-history:
@@ -26,11 +26,10 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
-      - name: Clean with perspikapps/klick-deploy
-        uses: ./packages/perspikapps/klick-deploy/actions/clean-history
+      - name: Clean History
+        uses: ./packages/tomgrv/actions/clean-history
         with:
-          workflows: ${{ github.event.inputs.workflows }}
-          status: ${{ github.event.inputs.status }}
-          older: ${{ github.event.inputs.older }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          workflows: ${{ inputs.workflows }}
+          min-days: ${{ inputs.min_days }}
+          min-runs: ${{ inputs.min_runs }}

@@ -6,8 +6,14 @@
         }
     },
     "conventionalCommits.gitmoji": false,
-    "doppler.autocomplete.enable": true,
-    "doppler.hover.enable": true,
+    "doppler": {
+        "autocomplete": {
+            "enable": true
+        },
+        "hover": {
+            "enable": true
+        }
+    },
     "github.copilot.chat.commitMessageGeneration.instructions": [
         {
             "file": ".github/instructions/commit.instructions.md"
