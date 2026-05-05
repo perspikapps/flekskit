@@ -80,7 +80,7 @@
                                         class="h-4 w-4 text-gray-400 shrink-0"
                                     />
                                     <a
-                                        href="{{ $repo->url ?: ('https://github.com/'.rawurlencode(explode('/', $repo->full_name)[0] ?? '').'/'.rawurlencode(explode('/', $repo->full_name)[1] ?? '')) }}"
+                                        href="{{ $this->getRepositoryUrl($repo) }}"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         class="text-primary-600 hover:underline font-mono"

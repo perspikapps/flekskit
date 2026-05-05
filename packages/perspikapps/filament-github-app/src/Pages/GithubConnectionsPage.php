@@ -21,6 +21,7 @@ use Filament\Pages\Page;
 use Illuminate\Support\Collection;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
+use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
 class GithubConnectionsPage extends Page
@@ -65,6 +66,27 @@ class GithubConnectionsPage extends Page
             ->where('tenant_id', $tenantId)
             ->latest()
             ->get();
+    }
+
+    /**
+     * Build a safe, clickable GitHub URL for a repository record.
+     * Encodes each path segment individually, preserving the literal slash.
+     */
+    public function getRepositoryUrl(GithubRepository $repo): string
+    {
+        if ($repo->url) {
+            return $repo->url;
+        }
+
+        $fullName = $repo->full_name ?? '';
+
+        if (! str_contains($fullName, '/')) {
+            return '#';
+        }
+
+        [$owner, $name] = explode('/', $fullName, 2);
+
+        return 'https://github.com/'.rawurlencode($owner).'/'.rawurlencode($name);
     }
 
     /**
