@@ -32,6 +32,8 @@ abstract class GithubAppInstallResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
+    protected static ?int $navigationSort = 20;
+
     protected static ?string $slug = 'github-app-installations';
 
     protected static bool $isScopedToTenant = false;
@@ -92,7 +94,6 @@ abstract class GithubAppInstallResource extends Resource
 
                         return e($type.': #'.$id);
                     }),
-                TextInput::make('user_id')->disabled(),
                 TextInput::make('access_token')->label('Access Token (Encrypted)')->disabled(),
                 TextInput::make('refresh_token')->label('Refresh Token (Encrypted)')->disabled(),
                 DateTimePicker::make('token_expires_at')->disabled(),
@@ -111,11 +112,6 @@ abstract class GithubAppInstallResource extends Resource
             ->columns([
                 TextColumn::make('id')->sortable(),
                 TextColumn::make('app.name')->label('App')->sortable(),
-                TextColumn::make('user.name')
-                    ->label('User')
-                    ->placeholder('N/A')
-                    ->searchable()
-                    ->sortable(),
                 TextColumn::make('target_login')
                     ->label('Target')
                     ->formatStateUsing(fn ($state, $record) => $state

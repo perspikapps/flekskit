@@ -32,6 +32,8 @@ abstract class GithubAppResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
+    protected static ?int $navigationSort = 10;
+
     protected static ?string $slug = 'github-apps';
 
     protected static bool $isScopedToTenant = false;

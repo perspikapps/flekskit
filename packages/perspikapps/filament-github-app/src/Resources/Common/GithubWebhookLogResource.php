@@ -2,7 +2,10 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Common;
 
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -22,6 +25,8 @@ abstract class GithubWebhookLogResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
+    protected static ?int $navigationSort = 40;
+
     protected static ?string $slug = 'github-webhook-events';
 
     protected static bool $isScopedToTenant = false;
@@ -32,6 +37,24 @@ abstract class GithubWebhookLogResource extends Resource
     public static function getNavigationBadge(): ?string
     {
         return static::getModel()::count();
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Textarea::make('payload')
+                    ->rows(20)
+                    ->disabled()
+                    ->columnSpanFull()
+                    ->afterStateHydrated(function ($component, $state): void {
+                        $component->state(
+                            is_array($state)
+                                ? json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+                                : $state
+                        );
+                    }),
+            ]);
     }
 
     public static function table(Table $table): Table
@@ -62,11 +85,6 @@ abstract class GithubWebhookLogResource extends Resource
                     ->label('Target ID')
                     ->placeholder('N/A')
                     ->sortable(),
-                TextColumn::make('repository.full_name')
-                    ->label('Repository')
-                    ->placeholder('N/A')
-                    ->sortable()
-                    ->searchable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable(),
@@ -77,6 +95,9 @@ abstract class GithubWebhookLogResource extends Resource
                         GithubAppEvent::KNOWN_EVENT_TYPES,
                         array_map('ucwords', str_replace('_', ' ', GithubAppEvent::KNOWN_EVENT_TYPES))
                     )),
+            ])
+            ->recordActions([
+                ViewAction::make(),
             ]);
     }
 
