@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Crypt;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
+use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
 class GithubApp extends Model
 {
@@ -138,6 +139,14 @@ class GithubApp extends Model
     public function installations(): HasMany
     {
         return $this->hasMany(GithubInstallation::class, 'app_id');
+    }
+
+    /**
+     * Get the OAuth-authorised targets for this app.
+     */
+    public function targets(): HasMany
+    {
+        return $this->hasMany(GithubTarget::class, 'app_id');
     }
 
     /**

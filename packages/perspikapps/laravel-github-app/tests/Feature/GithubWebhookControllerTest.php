@@ -31,6 +31,7 @@ class GithubWebhookControllerTest extends TestCase
         ], [
             'X-GitHub-Event' => 'release',
             'X-GitHub-Delivery' => 'delivery-123',
+            'X-GitHub-Hook-Installation-Target-ID' => '12345',
         ]);
 
         $response->assertOk();
@@ -41,7 +42,7 @@ class GithubWebhookControllerTest extends TestCase
 
         $this->assertSame($app->id, $log->app_id);
         $this->assertSame('release', $log->event_type);
-        $this->assertFalse($log->is_blocked);
+        $this->assertSame(12345, $log->target_id);
     }
 
     public function test_it_processes_installation_level_webhooks_through_the_event_route(): void
@@ -61,13 +62,15 @@ class GithubWebhookControllerTest extends TestCase
             'status' => 'active',
         ]);
 
+        // GitHub sends the installation ID inside the payload for installation-level webhooks
         $response = $this->postJson(route('github-app.event'), [
+            'installation' => ['id' => 987654],
             'repository' => ['full_name' => 'owner/repo'],
             'release' => ['tag_name' => 'v4.0.0', 'html_url' => 'https://github.com/owner/repo/releases/tag/v4.0.0'],
         ], [
             'X-GitHub-Event' => 'release',
             'X-GitHub-Delivery' => 'delivery-456',
-            'X-GitHub-Hook-Installation-Target-ID' => '987654',
+            'X-GitHub-Hook-Installation-Target-ID' => '11111',
         ]);
 
         $response->assertOk();
@@ -79,6 +82,6 @@ class GithubWebhookControllerTest extends TestCase
         $this->assertSame($app->id, $log->app_id);
         $this->assertSame(987654, $log->installation_id);
         $this->assertSame('release', $log->event_type);
-        $this->assertFalse($log->is_blocked);
+        $this->assertSame(11111, $log->target_id);
     }
 }

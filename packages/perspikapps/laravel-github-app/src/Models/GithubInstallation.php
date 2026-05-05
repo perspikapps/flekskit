@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Config;
-
 class GithubInstallation extends Model
 {
     use SoftDeletes;
@@ -56,6 +55,8 @@ class GithubInstallation extends Model
         'token_expires_at',
         'target_type',
         'target_id',
+        'github_target_id',
+        'target_login',
         'metadata',
         'status',
         'installed_at',
@@ -70,6 +71,7 @@ class GithubInstallation extends Model
         return [
             'id' => 'integer',
             'app_id' => 'integer',
+            'github_target_id' => 'integer',
             'metadata' => 'array',
             'token_expires_at' => 'datetime',
             'installed_at' => 'datetime',
@@ -109,5 +111,22 @@ class GithubInstallation extends Model
     public function webhookLogs(): HasMany
     {
         return $this->hasMany(GithubWebhookLog::class, 'installation_id');
+    }
+
+    /**
+     * Get the repositories linked to this installation.
+     */
+    public function repositories(): HasMany
+    {
+        return $this->hasMany(GithubRepository::class, 'installation_id');
+    }
+
+    /**
+     * Get the OAuth target record that matches this installation's GitHub account.
+     */
+    public function target(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(GithubTarget::class, 'github_target_id', 'github_target_id')
+            ->where('app_id', $this->app_id);
     }
 }

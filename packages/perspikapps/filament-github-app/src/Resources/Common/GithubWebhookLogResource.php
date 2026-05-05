@@ -3,10 +3,8 @@
 namespace Perspikapps\FilamentGithubApp\Resources\Common;
 
 use Filament\Resources\Resource;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubWebhookLog;
@@ -54,15 +52,21 @@ abstract class GithubWebhookLogResource extends Resource
                     ->badge()
                     ->sortable()
                     ->searchable(),
+                TextColumn::make('action')
+                    ->badge()
+                    ->color('gray')
+                    ->placeholder('—')
+                    ->sortable()
+                    ->searchable(),
+                TextColumn::make('target_id')
+                    ->label('Target ID')
+                    ->placeholder('N/A')
+                    ->sortable(),
                 TextColumn::make('repository.full_name')
                     ->label('Repository')
                     ->placeholder('N/A')
                     ->sortable()
                     ->searchable(),
-                IconColumn::make('is_blocked')
-                    ->label('Blocked')
-                    ->boolean()
-                    ->sortable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable(),
@@ -73,11 +77,6 @@ abstract class GithubWebhookLogResource extends Resource
                         GithubAppEvent::KNOWN_EVENT_TYPES,
                         array_map('ucwords', str_replace('_', ' ', GithubAppEvent::KNOWN_EVENT_TYPES))
                     )),
-                TernaryFilter::make('is_blocked')
-                    ->label('Blocked')
-                    ->placeholder('All')
-                    ->trueLabel('Blocked')
-                    ->falseLabel('Not Blocked'),
             ]);
     }
 

@@ -3,13 +3,22 @@
 /**
  * InstallationEventListener
  *
- * @description Listener that synchronises GitHub App installations when installation events arrive.
+ * @description Listener that synchronises GitHub App installations when
+ *              installation webhook events arrive.
+ *
+ *              - action=created  : create (or restore) a GithubInstallation and
+ *                                  link any repositories included in the payload.
+ *              - action=deleted  : soft-delete the GithubInstallation.
+ *              - action=suspend  : mark status=suspended.
+ *              - action=unsuspend: mark status=active.
  */
 
 namespace Perspikapps\LaravelGithubApp\Listeners;
 
 use Illuminate\Support\Facades\Date;
 use Perspikapps\LaravelGithubApp\Events\InstallEvent;
+use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
 class InstallationEventListener
 {
@@ -19,7 +28,7 @@ class InstallationEventListener
     public function handle(InstallEvent $event): void
     {
         $payload = $event->payload;
-        $action = $payload['action'] ?? null;
+        $action = $payload['action'] ?? $event->action ?? null;
 
         if (! $action || ! isset($payload['installation']['id'])) {
             return;
@@ -28,46 +37,80 @@ class InstallationEventListener
         $app = $event->app;
         $installationId = (int) $payload['installation']['id'];
 
-        // Get the target type (user or organization)
-        $targetType = isset($payload['installation']['account']['type'])
-            ? strtolower($payload['installation']['account']['type'])
-            : 'user';
-
-        // Get the target ID (GitHub ID)
-        $targetId = $payload['installation']['account']['id'] ?? null;
+        // GitHub account info (the organisation/user that installed the app)
+        $account = $payload['installation']['account'] ?? [];
+        $targetType = strtolower($account['type'] ?? 'user');
+        $targetId = $account['id'] ?? null;
+        $targetLogin = $account['login'] ?? null;
+        $githubTargetId = $targetId ? (int) $targetId : null;
 
         switch ($action) {
             case 'created':
-                $app->installations()->updateOrCreate(
-                    ['id' => $installationId],
-                    [
+                // Restore soft-deleted record if it exists, otherwise create new
+                $installation = GithubInstallation::withTrashed()
+                    ->where('id', $installationId)
+                    ->first();
+
+                if ($installation) {
+                    $installation->restore();
+                    $installation->update([
                         'app_id' => $app->id,
                         'target_type' => $targetType,
                         'target_id' => $targetId,
+                        'github_target_id' => $githubTargetId,
+                        'target_login' => $targetLogin,
                         'status' => 'active',
                         'installed_at' => Date::now(),
-                    ]
-                );
+                        'uninstalled_at' => null,
+                    ]);
+                } else {
+                    $installation = GithubInstallation::create([
+                        'id' => $installationId,
+                        'app_id' => $app->id,
+                        'target_type' => $targetType,
+                        'target_id' => $targetId,
+                        'github_target_id' => $githubTargetId,
+                        'target_login' => $targetLogin,
+                        'status' => 'active',
+                        'installed_at' => Date::now(),
+                    ]);
+                }
+
+                // Link repositories from the installation payload
+                $repositories = $payload['repositories'] ?? [];
+                foreach ($repositories as $repoData) {
+                    if (empty($repoData['full_name'])) {
+                        continue;
+                    }
+
+                    GithubRepository::updateOrCreate(
+                        ['full_name' => $repoData['full_name']],
+                        [
+                            'app_id' => $app->id,
+                            'installation_id' => $installation->id,
+                            'name' => $repoData['name'] ?? null,
+                        ]
+                    );
+                }
                 break;
 
             case 'deleted':
-                $app->installations()
-                    ->where('id', $installationId)
-                    ->update([
-                        'status' => 'uninstalled',
-                        'uninstalled_at' => Date::now(),
-                    ]);
+                // Soft-delete the installation; SoftDeletes trait handles deleted_at
+                GithubInstallation::where('id', $installationId)
+                    ->where('app_id', $app->id)
+                    ->get()
+                    ->each(fn (GithubInstallation $i) => $i->delete());
                 break;
 
             case 'suspend':
-                $app->installations()
-                    ->where('id', $installationId)
+                GithubInstallation::where('id', $installationId)
+                    ->where('app_id', $app->id)
                     ->update(['status' => 'suspended']);
                 break;
 
             case 'unsuspend':
-                $app->installations()
-                    ->where('id', $installationId)
+                GithubInstallation::where('id', $installationId)
+                    ->where('app_id', $app->id)
                     ->update(['status' => 'active']);
                 break;
         }

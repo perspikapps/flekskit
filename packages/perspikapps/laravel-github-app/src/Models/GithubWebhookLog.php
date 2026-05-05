@@ -23,9 +23,10 @@ class GithubWebhookLog extends Model
         'installation_id',
         'repository_id',
         'event_type',
+        'action',
+        'target_id',
         'delivery_id',
         'payload',
-        'is_blocked',
     ];
 
     /**
@@ -37,7 +38,7 @@ class GithubWebhookLog extends Model
     {
         return [
             'payload' => 'array',
-            'is_blocked' => 'boolean',
+            'target_id' => 'integer',
         ];
     }
 

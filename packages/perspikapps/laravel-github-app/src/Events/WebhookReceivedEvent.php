@@ -3,9 +3,12 @@
 /**
  * WebhookReceivedEvent
  *
- * @description Dispatched for every GitHub webhook, always — even when the event is blocked.
+ * @description Dispatched for every GitHub webhook, always.
  *              Used by WebhookLogListener to persist the log entry.
  *              This is a standalone event and does NOT extend GithubAppEvent.
+ *
+ *              Fields match the webhook log schema:
+ *                event / action / app_id / target_id / timestamp
  */
 
 namespace Perspikapps\LaravelGithubApp\Events;
@@ -27,9 +30,10 @@ class WebhookReceivedEvent
         public readonly GithubApp $app,
         public readonly ?GithubInstallation $installation,
         public readonly string $eventName,
+        public readonly string $action,
+        public readonly ?int $targetId,
         public readonly array $payload,
         public readonly string $deliveryId,
         public readonly ?int $repositoryId,
-        public readonly bool $isBlocked,
     ) {}
 }

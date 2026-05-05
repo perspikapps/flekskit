@@ -25,9 +25,10 @@ class WebhookLogListener
                 'installation_id' => $event->installation?->id,
                 'repository_id' => $event->repositoryId,
                 'event_type' => $event->eventName,
+                'action' => $event->action,
+                'target_id' => $event->targetId,
                 'delivery_id' => $event->deliveryId,
                 'payload' => $event->payload,
-                'is_blocked' => $event->isBlocked,
             ]);
         } catch (\Throwable $e) {
             Log::warning('Failed to log GitHub webhook event', ['error' => $e->getMessage()]);

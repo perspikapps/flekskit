@@ -61,9 +61,14 @@ class GithubAppEvent
     public ?int $repositoryId;
 
     /**
-     * Whether this event is blocked (not dispatched to downstream listeners).
+     * The webhook action (e.g. "created", "deleted", "published").
      */
-    public bool $isBlocked;
+    public string $action;
+
+    /**
+     * The GitHub target ID (value of X-Github-Hook-Installation-Target-Id).
+     */
+    public ?int $targetId;
 
     /**
      * Create a new event instance.
@@ -75,7 +80,8 @@ class GithubAppEvent
         ?array $payload = [],
         ?string $deliveryId = '',
         ?int $repositoryId = null,
-        bool $isBlocked = false
+        string $action = '',
+        ?int $targetId = null
     ) {
         $this->app = $app;
         $this->installation = $installation;
@@ -83,6 +89,7 @@ class GithubAppEvent
         $this->payload = $payload;
         $this->deliveryId = $deliveryId;
         $this->repositoryId = $repositoryId;
-        $this->isBlocked = $isBlocked;
+        $this->action = $action;
+        $this->targetId = $targetId;
     }
 }

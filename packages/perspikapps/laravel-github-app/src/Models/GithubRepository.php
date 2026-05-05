@@ -21,6 +21,7 @@ class GithubRepository extends Model
      */
     protected $fillable = [
         'app_id',
+        'installation_id',
         'tenant_id',
         'full_name',
         'name',
@@ -55,6 +56,14 @@ class GithubRepository extends Model
     public function app(): BelongsTo
     {
         return $this->belongsTo(GithubApp::class, 'app_id');
+    }
+
+    /**
+     * Get the installation that linked this repository.
+     */
+    public function installation(): BelongsTo
+    {
+        return $this->belongsTo(GithubInstallation::class, 'installation_id');
     }
 
     /**

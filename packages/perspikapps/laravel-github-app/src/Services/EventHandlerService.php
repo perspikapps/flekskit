@@ -45,20 +45,34 @@ class EventHandlerService
     }
 
     /**
-     * Dispatch the appropriate event for a GitHub webhook event.
+     * Dispatch the appropriate event for a GitHub webhook.
      *
-     * A repository may define `allowed_event_types`. When set, only events whose
-     * type appears in that list are dispatched; all others are blocked.
-     * When `allowed_event_types` is empty or null, all events are dispatched.
+     * Every webhook unconditionally:
+     *   1. Fires WebhookReceivedEvent → WebhookLogListener (writes GithubWebhookLog).
+     *   2. Fires the specific typed event (InstallEvent, PushEvent, ReleaseEvent …).
+     *
+     * The blocking feature has been removed. All received webhooks are dispatched.
+     *
+     * @param  int|null  $targetId  Value of X-Github-Hook-Installation-Target-Id header
      */
     public function dispatchEvent(
         GithubApp $app,
         ?GithubInstallation $installation,
         string $eventName,
         array $payload,
-        string $deliveryId
+        string $deliveryId,
+        ?int $targetId = null
     ): void {
         $eventClass = $this->getEventClassForName($eventName);
+
+        // Extract the action sub-type from the payload (e.g. "created", "published")
+        $action = $payload['action'] ?? '';
+
+        // Derive target_id from the header value; fall back to the installation account id
+        $resolvedTargetId = $targetId
+            ?? (isset($payload['installation']['account']['id'])
+                ? (int) $payload['installation']['account']['id']
+                : null);
 
         // Find repository if available in payload
         $repository = null;
@@ -67,34 +81,19 @@ class EventHandlerService
             $repository = GithubRepository::where('full_name', $fullName)->first();
         }
 
-        // Check if this event type is allowed for this repository.
-        // If allowed_event_types is set and not empty, only those events are processed.
-        $allowedTypes = $repository?->allowed_event_types ?? null;
-        $isBlocked = $allowedTypes !== null
-            && count($allowedTypes) > 0
-            && ! in_array($eventName, $allowedTypes, true);
-
-        // Always dispatch WebhookReceivedEvent so the dedicated WebhookLogListener can record it.
+        // Always fire WebhookReceivedEvent so WebhookLogListener can record it
         Event::dispatch(new WebhookReceivedEvent(
             $app,
             $installation,
             $eventName,
+            $action,
+            $resolvedTargetId,
             $payload,
             $deliveryId,
             $repository?->id,
-            $isBlocked
         ));
 
-        if ($isBlocked) {
-            Log::info("GitHub event '{$eventName}' not in allowed types for repository '{$fullName}'", [
-                'app_id' => $app->id,
-                'delivery_id' => $deliveryId,
-            ]);
-
-            return;
-        }
-
-        // Dispatch the specific event for downstream listeners
+        // Always dispatch the typed event — no blocking
         Event::dispatch(new $eventClass(
             $app,
             $installation,
@@ -102,12 +101,15 @@ class EventHandlerService
             $payload,
             $deliveryId,
             $repository?->id,
-            false
+            $action,
+            $resolvedTargetId,
         ));
 
         Log::info("Dispatched {$eventClass} for {$eventName}", [
             'app_id' => $app->id,
             'installation_id' => $installation?->id,
+            'action' => $action,
+            'target_id' => $resolvedTargetId,
             'delivery_id' => $deliveryId,
         ]);
     }
