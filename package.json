@@ -4,6 +4,7 @@
         "build": "vite build",
         "dev": "vite --force",
         "lint": "npx --yes lint-staged -p false",
+        "smee": "dotenv -e .env -- sh -c 'smee --url https://smee.io/${SMEE_CHANNEL} --target ${APP_URL}/${SMEE_TARGET}'",
         "test": "echo \"Warning: no test specified\"",
         "update": "npx --yes npm-check-updates -i -u",
         "update-all": "npm run update -ws --root",
@@ -25,6 +26,10 @@
         "postcss-nesting": "^14.0.0",
         "tailwindcss": "^4.2.4",
         "vite": "^8.0.10"
+    },
+    "devDependencies": {
+        "dotenv-cli": "^11.0.0",
+        "smee": "^0.2.0"
     },
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.60.2",
