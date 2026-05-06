@@ -47,7 +47,6 @@ class RegisterInstallation
         // to creating a minimal record so it can be refreshed later.
         $installation = GithubInstallation::withTrashed()
             ->where('id', $installationId)
-            ->when($appId, fn ($q) => $q->where('app_id', $appId))
             ->first();
 
         if ($installation && $installation->trashed()) {
@@ -74,7 +73,6 @@ class RegisterInstallation
         Log::info('GitHub App installation registered', [
             'installation_id' => $installationId,
             'setup_action' => $setupAction,
-            'app_id' => $installation->app_id,
         ]);
 
         return $installation;
@@ -104,11 +102,7 @@ class RegisterInstallation
 
         return GithubInstallation::create([
             'id' => $installationId,
-            'app_id' => $app->id,
-            'tenant_id' => $target?->tenant_id,
-            'target_type' => $targetType,
             'target_id' => $targetId,
-            'github_target_id' => $targetId,
             'target_login' => $targetLogin,
             'status' => 'active',
             'installed_at' => Date::now(),

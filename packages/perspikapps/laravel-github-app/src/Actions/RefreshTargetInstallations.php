@@ -35,7 +35,6 @@ class RefreshTargetInstallations
         if (! $accessToken) {
             Log::warning('RefreshTargetInstallations: no access token for target', [
                 'target_id' => $target->id,
-                'github_target_id' => $target->id,
             ]);
 
             return;
@@ -54,15 +53,12 @@ class RefreshTargetInstallations
 
         foreach ($installations as $data) {
             $installationId = (int) ($data['id'] ?? 0);
-            $appId = (int) ($data['app_id'] ?? 0);
 
-            if (! $installationId || ! $appId) {
+            if (! $installationId) {
                 continue;
             }
 
             $account = $data['account'] ?? [];
-            $targetType = strtolower($account['type'] ?? 'user');
-            $targetId = isset($account['id']) ? (int) $account['id'] : null;
             $targetLogin = $account['login'] ?? null;
 
             $existing = GithubInstallation::withTrashed()->where('id', $installationId)->first();
@@ -75,11 +71,7 @@ class RefreshTargetInstallations
                 }
 
                 $existing->fill([
-                    'app_id' => $appId,
-                    'tenant_id' => $target->tenant_id,
-                    'target_type' => $targetType,
-                    'target_id' => $targetId,
-                    'github_target_id' => $targetId,
+                    'target_id' => $target->id,
                     'target_login' => $targetLogin,
                     'status' => 'active',
                     'metadata' => [
@@ -92,11 +84,7 @@ class RefreshTargetInstallations
             } else {
                 $newInstallation = GithubInstallation::create([
                     'id' => $installationId,
-                    'app_id' => $appId,
-                    'tenant_id' => $target->tenant_id,
-                    'target_type' => $targetType,
-                    'target_id' => $targetId,
-                    'github_target_id' => $targetId,
+                    'target_id' => $target->id,
                     'target_login' => $targetLogin,
                     'status' => 'active',
                     'installed_at' => Date::now(),

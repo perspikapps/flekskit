@@ -64,13 +64,11 @@ class HandleInstallation
 
             case 'suspend':
                 GithubInstallation::where('id', $installationId)
-                    ->where('app_id', $app->id)
                     ->update(['status' => 'suspended']);
                 break;
 
             case 'unsuspend':
                 GithubInstallation::where('id', $installationId)
-                    ->where('app_id', $app->id)
                     ->update(['status' => 'active']);
                 break;
         }
@@ -93,10 +91,7 @@ class HandleInstallation
             ->first();
 
         $data = [
-            'app_id' => $app->id,
-            'target_type' => $targetType,
             'target_id' => $targetId,
-            'github_target_id' => $targetId,
             'target_login' => $targetLogin,
             'status' => 'active',
             'installed_at' => Date::now(),
@@ -121,9 +116,7 @@ class HandleInstallation
      */
     protected function handleDeleted(GithubApp $app, int $installationId): void
     {
-        $installation = GithubInstallation::where('id', $installationId)
-            ->where('app_id', $app->id)
-            ->first();
+        $installation = GithubInstallation::where('id', $installationId)->first();
 
         if (! $installation) {
             return;
@@ -140,9 +133,7 @@ class HandleInstallation
      */
     protected function handleEdited(GithubApp $app, int $installationId, array $payload): void
     {
-        $installation = GithubInstallation::where('id', $installationId)
-            ->where('app_id', $app->id)
-            ->first();
+        $installation = GithubInstallation::where('id', $installationId)->first();
 
         if (! $installation) {
             return;
@@ -175,11 +166,9 @@ class HandleInstallation
             }
 
             GithubRepository::withTrashed()->updateOrCreate(
-                ['full_name' => $repoData['full_name'], 'app_id' => $app->id],
+                ['full_name' => $repoData['full_name'], 'installation_id' => $installation->id],
                 [
-                    'app_id' => $app->id,
                     'installation_id' => $installation->id,
-                    'github_target_id' => $installation->github_target_id,
                     'name' => $repoData['name'] ?? null,
                     'deleted_at' => null,
                 ]

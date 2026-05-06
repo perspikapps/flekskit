@@ -95,7 +95,6 @@ class GithubWebhookEventHandlingTest extends TestCase
         ]);
 
         GithubRepository::create([
-            'app_id' => $app->id,
             'full_name' => 'owner/restricted-repo',
             'allowed_event_types' => ['push'],  // push only — but blocking is removed
         ]);
@@ -133,7 +132,6 @@ class GithubWebhookEventHandlingTest extends TestCase
         ]);
 
         GithubRepository::create([
-            'app_id' => $app->id,
             'full_name' => 'owner/allowed-repo',
             'allowed_event_types' => ['release', 'push'],
         ]);
@@ -145,7 +143,6 @@ class GithubWebhookEventHandlingTest extends TestCase
 
         $installation = GithubInstallation::create([
             'id' => 5001,
-            'app_id' => $app->id,
             'status' => 'active',
         ]);
 
@@ -176,7 +173,6 @@ class GithubWebhookEventHandlingTest extends TestCase
         ]);
 
         GithubRepository::create([
-            'app_id' => $app->id,
             'full_name' => 'owner/open-repo',
             'allowed_event_types' => null,
         ]);
@@ -255,9 +251,8 @@ class GithubWebhookEventHandlingTest extends TestCase
 
         $installation = GithubInstallation::create([
             'id' => 6001,
-            'app_id' => $app->id,
             'status' => 'active',
-            'github_target_id' => 777,
+            'target_id' => 777,
         ]);
 
         $payload = [
@@ -288,9 +283,8 @@ class GithubWebhookEventHandlingTest extends TestCase
 
         $installation = GithubInstallation::create([
             'id' => 7001,
-            'app_id' => $app->id,
             'status' => 'active',
-            'github_target_id' => 888,
+            'target_id' => 888,
         ]);
 
         $payload = [
@@ -307,7 +301,6 @@ class GithubWebhookEventHandlingTest extends TestCase
         $this->assertDatabaseHas('github_repositories', [
             'full_name' => 'org/added-repo',
             'installation_id' => $installation->id,
-            'app_id' => $app->id,
         ]);
     }
 
@@ -325,13 +318,11 @@ class GithubWebhookEventHandlingTest extends TestCase
 
         $installation = GithubInstallation::create([
             'id' => 8001,
-            'app_id' => $app->id,
             'status' => 'active',
-            'github_target_id' => 999,
+            'target_id' => 999,
         ]);
 
         GithubRepository::create([
-            'app_id' => $app->id,
             'installation_id' => $installation->id,
             'full_name' => 'org/removed-repo',
             'name' => 'removed-repo',
@@ -367,7 +358,6 @@ class GithubWebhookEventHandlingTest extends TestCase
 
         $installation = GithubInstallation::create([
             'id' => 9001,
-            'app_id' => $app->id,
             'status' => 'active',
         ]);
 

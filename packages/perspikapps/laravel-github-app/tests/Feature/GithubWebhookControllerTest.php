@@ -58,7 +58,6 @@ class GithubWebhookControllerTest extends TestCase
 
         GithubInstallation::query()->create([
             'id' => 987654,
-            'app_id' => $app->id,
             'status' => 'active',
         ]);
 

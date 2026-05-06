@@ -56,23 +56,6 @@ abstract class GithubInstallationResource extends Resource
                     ->label('Installation ID')
                     ->helperText('GitHub-assigned installation ID.')
                     ->disabled(),
-                Placeholder::make('app_link')
-                    ->label('GitHub App')
-                    ->content(function ($record): HtmlString|string {
-                        if (! $record?->app_id) {
-                            return 'N/A';
-                        }
-
-                        $name = $record->app?->name ?? "App #{$record->app_id}";
-
-                        try {
-                            $url = GithubAppResource::getUrl('edit', ['record' => $record->app_id]);
-
-                            return new HtmlString('<a href="'.e($url).'" class="text-primary-600 hover:underline">'.e($name).'</a>');
-                        } catch (\Throwable) {
-                            return $name;
-                        }
-                    }),
                 Placeholder::make('target_link')
                     ->label('Target (GitHub Account)')
                     ->content(function ($record): HtmlString|string {
@@ -81,7 +64,6 @@ abstract class GithubInstallationResource extends Resource
                         }
 
                         $login = $record->target_login;
-                        $type = $record->target_type ?? 'user';
                         $id = $record->target_id;
 
                         if ($login && preg_match('/^[a-zA-Z0-9][a-zA-Z0-9\-]{0,38}$/', $login)) {
@@ -89,17 +71,16 @@ abstract class GithubInstallationResource extends Resource
 
                             return new HtmlString(
                                 '<a href="'.e($url).'" target="_blank" rel="noopener noreferrer" class="text-primary-600 hover:underline">'.
-                                    e($type.': '.$login).
+                                    e($login).
                                     ' <span class="text-xs text-gray-400">(#'.e($id).')</span></a>'
                             );
                         }
 
-                        return e($type.': #'.$id);
+                        return e('#'.$id);
                     }),
                 TextInput::make('access_token')->label('Access Token (Encrypted)')->disabled(),
                 TextInput::make('refresh_token')->label('Refresh Token (Encrypted)')->disabled(),
                 DateTimePicker::make('token_expires_at')->disabled(),
-                TextInput::make('target_type')->disabled(),
                 TextInput::make('target_id')->disabled(),
                 TextInput::make('status')->disabled(),
                 DateTimePicker::make('installed_at')->disabled(),
@@ -113,24 +94,16 @@ abstract class GithubInstallationResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('id')->sortable(),
-                TextColumn::make('app.name')->label('App')->sortable(),
                 TextColumn::make('target_login')
                     ->label('Target')
                     ->formatStateUsing(fn ($state, $record) => $state
-                        ? ($record->target_type.': '.$state)
-                        : ($record->target_type ? $record->target_type.': #'.$record->target_id : 'N/A'))
+                        ? $state
+                        : ($record->target_id ? '#'.$record->target_id : 'N/A'))
                     ->placeholder('N/A')
                     ->url(fn ($record) => ($record->target_login && preg_match('/^[a-zA-Z0-9][a-zA-Z0-9\-]{0,38}$/', $record->target_login))
                         ? 'https://github.com/'.rawurlencode($record->target_login)
                         : null)
                     ->openUrlInNewTab(),
-                TextColumn::make('target_type')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'user' => 'info',
-                        'organization' => 'warning',
-                        default => 'gray',
-                    }),
                 TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -153,11 +126,6 @@ abstract class GithubInstallationResource extends Resource
                         'active' => 'Active',
                         'pending' => 'Pending',
                         'suspended' => 'Suspended',
-                    ]),
-                SelectFilter::make('target_type')
-                    ->options([
-                        'user' => 'User',
-                        'organization' => 'Organization',
                     ]),
                 Filter::make('uninstalled')
                     ->query(fn (Builder $query): Builder => $query->whereNotNull('uninstalled_at'))

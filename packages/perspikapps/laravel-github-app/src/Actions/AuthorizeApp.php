@@ -111,8 +111,6 @@ class AuthorizeApp
                 'app_id' => $app->id,
             ],
             [
-                'tenant_id' => $tenantId,
-                'user_id' => $user->id,
                 'github_target_type' => strtolower($userData['type'] ?? 'user'),
                 'github_target_login' => $userData['login'] ?? null,
                 'access_token' => $tokenData['access_token'],
