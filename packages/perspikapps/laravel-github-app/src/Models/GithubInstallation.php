@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Config;
+
 class GithubInstallation extends Model
 {
     use SoftDeletes;
@@ -124,7 +125,7 @@ class GithubInstallation extends Model
     /**
      * Get the OAuth target record that matches this installation's GitHub account.
      */
-    public function target(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function target(): BelongsTo
     {
         return $this->belongsTo(GithubTarget::class, 'github_target_id', 'id')
             ->where('app_id', $this->app_id);

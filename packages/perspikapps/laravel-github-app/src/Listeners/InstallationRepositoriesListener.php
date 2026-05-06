@@ -58,10 +58,6 @@ class InstallationRepositoriesListener
 
     /**
      * Upsert repositories that were added to the installation.
-     *
-     * @param  InstallationRepositoriesEvent  $event
-     * @param  GithubInstallation|null  $installation
-     * @param  array  $payload
      */
     protected function handleAdded(
         InstallationRepositoriesEvent $event,
@@ -79,8 +75,6 @@ class InstallationRepositoriesListener
 
     /**
      * Soft-delete repositories that were removed from the installation.
-     *
-     * @param  array  $payload
      */
     protected function handleRemoved(array $payload): void
     {

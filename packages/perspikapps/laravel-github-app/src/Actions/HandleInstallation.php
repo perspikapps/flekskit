@@ -79,13 +79,6 @@ class HandleInstallation
     /**
      * Handle `installation.created`: create or restore the installation record and
      * upsert any repositories listed in the payload.
-     *
-     * @param  GithubApp  $app
-     * @param  int  $installationId
-     * @param  string  $targetType
-     * @param  int|null  $targetId
-     * @param  string|null  $targetLogin
-     * @param  array  $payload
      */
     protected function handleCreated(
         GithubApp $app,
@@ -125,9 +118,6 @@ class HandleInstallation
 
     /**
      * Handle `installation.deleted`: soft-delete the installation and its repos.
-     *
-     * @param  GithubApp  $app
-     * @param  int  $installationId
      */
     protected function handleDeleted(GithubApp $app, int $installationId): void
     {
@@ -147,10 +137,6 @@ class HandleInstallation
 
     /**
      * Handle `installation.edited`: update metadata from the payload.
-     *
-     * @param  GithubApp  $app
-     * @param  int  $installationId
-     * @param  array  $payload
      */
     protected function handleEdited(GithubApp $app, int $installationId, array $payload): void
     {
@@ -179,8 +165,6 @@ class HandleInstallation
     /**
      * Upsert repository records from a webhook payload list.
      *
-     * @param  GithubApp  $app
-     * @param  GithubInstallation  $installation
      * @param  array  $repositories  Array of repository data from GitHub payload.
      */
     public function upsertRepositories(GithubApp $app, GithubInstallation $installation, array $repositories): void
