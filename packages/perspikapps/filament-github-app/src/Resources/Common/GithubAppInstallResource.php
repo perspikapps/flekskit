@@ -31,7 +31,7 @@ abstract class GithubAppInstallResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-link';
 
-    protected static ?string $navigationLabel = 'App Installations';
+    protected static ?string $navigationLabel = 'Installations';
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
