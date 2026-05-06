@@ -107,7 +107,7 @@ abstract class GithubAppResource extends Resource
                     ])
                     ->maxLength(255),
                 TextInput::make('webhook_secret')
-                    ->helperText('A random string used by GitHub to sign webhook deliveries. Used to verify that requests come from GitHub.')
+                    ->helperText('A random string used by GitHub to sign webhook deliveries, verifying that requests originate from GitHub.')
                     ->required(static::isSecretRequired('webhook_secret'))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
