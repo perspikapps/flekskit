@@ -76,4 +76,12 @@ class GithubAppInstall extends Model
 
         return $this->belongsTo($userModel, 'user_id', 'id');
     }
+
+    /**
+     * Get the webhook logs for this installation.
+     */
+    public function webhookLogs(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(GithubWebhookLog::class, 'installation_id');
+    }
 }

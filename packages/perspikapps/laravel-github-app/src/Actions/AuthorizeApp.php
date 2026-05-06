@@ -3,7 +3,13 @@
 /**
  * AuthorizeApp Action
  *
- * @description Action to authorize a GitHub App for a user and handle OAuth callbacks.
+ * @description Handles the GitHub OAuth callback: exchanges code for an access
+ *              token and creates a GithubTarget record linking the authorised
+ *              GitHub user/organisation to the local team (tenant).
+ *
+ *              OAuth authorisation does NOT create a GithubInstallation. That
+ *              record is created later when GitHub sends an `installation.created`
+ *              webhook, which is handled by InstallationEventListener.
  */
 
 namespace Perspikapps\LaravelGithubApp\Actions;
@@ -12,10 +18,8 @@ use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
-use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
 class AuthorizeApp
 {
@@ -23,8 +27,9 @@ class AuthorizeApp
      * Handle the OAuth callback and exchange the code for an access token.
      * Uses the state parameter (registration token) to find the app being registered.
      *
+     * Creates a GithubTarget (not a GithubInstallation) linked to the team.
+     *
      * @param  string  $state  Registration token from OAuth callback
-     * @param  int|null  $userId
      *
      * @throws Exception
      */
@@ -37,8 +42,7 @@ class AuthorizeApp
         }
         $appId = $registration['app_id'];
 
-        $app = GithubApp::where('id', $appId)
-            ->first();
+        $app = GithubApp::where('id', $appId)->first();
 
         if (! $app) {
             throw new Exception('AuthorizeApp.handle: GitHub App not found');
@@ -72,7 +76,7 @@ class AuthorizeApp
             throw new Exception('AuthorizeApp.handle: Access token not found in response');
         }
 
-        // Get installation details from GitHub
+        // Get the authorised GitHub user's profile
         $userResponse = Http::withToken($tokenData['access_token'])
             ->get('https://api.github.com/user');
 
@@ -84,58 +88,38 @@ class AuthorizeApp
             ]);
         }
 
-        $userData = $userResponse->json();
+        $userData = $userResponse->json() ?? [];
+
+        if (empty($userData['id'])) {
+            throw new Exception('AuthorizeApp.handle: GitHub user ID missing from /user response');
+        }
 
         // Calculate token expiration
         $expiresAt = null;
         if (isset($tokenData['expires_in'])) {
-            // Ensure expires_in is an integer for addSeconds()
             $expiresAt = now()->addSeconds((int) $tokenData['expires_in']);
         }
 
         $tenantId = filled($tenantId) ? (int) $tenantId : null;
 
-        $installTable = (new GithubAppInstall)->getTable();
-        $supportsTenantColumn = Schema::hasColumn($installTable, 'tenant_id');
-
-        // Create or update the installation record
-        $attributes = [
-            'app_id' => $app->id,
-            'user_id' => $user->id,
-        ];
-
-        if ($supportsTenantColumn && $tenantId !== null) {
-            $attributes['tenant_id'] = $tenantId;
-        }
-
-        $values = [
-            'app_id' => $app->id,
-            'user_id' => $user->id,
-            'access_token' => $tokenData['access_token'],
-            'refresh_token' => $tokenData['refresh_token'] ?? null,
-            'token_expires_at' => $expiresAt,
-            'target_type' => 'user',
-            'target_id' => $userData['id'] ?? null,
-            'metadata' => $metadata,
-            'status' => 'active',
-            'installed_at' => now(),
-        ];
-
-        if ($supportsTenantColumn) {
-            $values['tenant_id'] = $tenantId;
-        }
-
-        $inst = GithubAppInstall::updateOrCreate(
-            $attributes,
-            $values
+        // Create or update the GithubTarget record for this OAuth authorisation.
+        // id = GitHub numeric ID of the authorised user/org (non-auto-increment PK),
+        // which matches the X-Github-Hook-Installation-Target-Id webhook header.
+        GithubTarget::updateOrCreate(
+            [
+                'id' => (int) $userData['id'],
+                'app_id' => $app->id,
+            ],
+            [
+                'tenant_id' => $tenantId,
+                'user_id' => $user->id,
+                'github_target_type' => strtolower($userData['type'] ?? 'user'),
+                'github_target_login' => $userData['login'] ?? null,
+                'access_token' => $tokenData['access_token'],
+                'refresh_token' => $tokenData['refresh_token'] ?? null,
+                'token_expires_at' => $expiresAt,
+                'metadata' => $metadata ?: null,
+            ]
         );
-
-        if ($inst) {
-            GithubAppEvent::dispatch(
-                $app,
-                $inst,
-                'install'
-            );
-        }
     }
 }

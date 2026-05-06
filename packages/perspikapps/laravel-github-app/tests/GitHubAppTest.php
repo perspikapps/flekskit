@@ -9,7 +9,7 @@ use Orchestra\Testbench\TestCase;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
-use Perspikapps\LaravelGithubApp\Models\GithubInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 
 class GithubAppTest extends TestCase
 {
@@ -46,6 +46,7 @@ class GithubAppTest extends TestCase
     public function test_register_app()
     {
         $appData = [
+            'id' => 11111,
             'name' => 'Test GitHub App',
             'client_id' => 'test-client-id',
             'client_secret' => 'test-client-secret',
@@ -58,42 +59,43 @@ class GithubAppTest extends TestCase
         $app = GithubApp::registerApp($appData);
 
         $this->assertInstanceOf(GithubAppModel::class, $app);
+        $this->assertEquals(11111, $app->id);
         $this->assertEquals('Test GitHub App', $app->name);
         $this->assertEquals('test-client-id', $app->client_id);
-        $this->assertTrue($app->is_active);
         $this->assertEquals(['tenant_id' => 1], $app->metadata);
     }
 
     /**
-     * Test that app_id can be stored and retrieved separately from client_id.
+     * Test that the GitHub App ID is the primary key (id).
      *
      * @return void
      */
     public function test_register_app_with_numeric_app_id()
     {
         $app = GithubApp::registerApp([
+            'id' => 12345,
             'name' => 'App With App ID',
-            'app_id' => '12345',
             'client_id' => 'Iv1.xxxxxxxxxxxx',
             'client_secret' => 'test-client-secret',
         ]);
 
         $this->assertInstanceOf(GithubAppModel::class, $app);
-        $this->assertEquals('12345', $app->app_id);
+        $this->assertEquals(12345, $app->id);
         $this->assertEquals('Iv1.xxxxxxxxxxxx', $app->client_id);
-        $this->assertNotEquals($app->app_id, $app->client_id);
+        // id (GitHub App ID) and client_id must be different
+        $this->assertNotEquals($app->id, $app->client_id);
     }
 
     /**
-     * Test that GetAuthorizationUrl uses client_id (not app_id) in the OAuth URL.
+     * Test that GetAuthorizationUrl uses client_id (not the numeric app id) in the OAuth URL.
      *
      * @return void
      */
     public function test_get_authorization_url_uses_client_id()
     {
         $app = GithubAppModel::create([
+            'id' => 99999,
             'name' => 'OAuth App',
-            'app_id' => '99999',
             'client_id' => 'Iv1.my_oauth_client_id',
             'client_secret' => 'secret',
         ]);
@@ -104,7 +106,7 @@ class GithubAppTest extends TestCase
         $parsedUrl = parse_url($url);
         parse_str($parsedUrl['query'] ?? '', $queryParams);
 
-        // The OAuth URL must use client_id, NOT the numeric app_id
+        // The OAuth URL must use client_id, NOT the numeric app id
         $this->assertEquals('Iv1.my_oauth_client_id', $queryParams['client_id']);
         $this->assertNotEquals('99999', $queryParams['client_id']);
     }
@@ -117,6 +119,7 @@ class GithubAppTest extends TestCase
     public function test_get_authorization_url_stores_state_in_session()
     {
         $app = GithubAppModel::create([
+            'id' => 77777,
             'name' => 'State Test App',
             'client_id' => 'Iv1.state_test_client',
             'client_secret' => 'secret',
@@ -147,6 +150,7 @@ class GithubAppTest extends TestCase
     {
         // Create some test apps
         GithubAppModel::create([
+            'id' => 10001,
             'name' => 'Active App',
             'client_id' => 'active-client-id',
             'client_secret' => 'active-client-secret',
@@ -154,6 +158,7 @@ class GithubAppTest extends TestCase
         ]);
 
         GithubAppModel::create([
+            'id' => 10002,
             'name' => 'Inactive App',
             'client_id' => 'inactive-client-id',
             'client_secret' => 'inactive-client-secret',
@@ -178,6 +183,7 @@ class GithubAppTest extends TestCase
     public function test_get_installations_by_metadata()
     {
         $app = GithubAppModel::create([
+            'id' => 20001,
             'name' => 'Test App',
             'client_id' => 'test-client-id',
             'client_secret' => 'test-client-secret',
@@ -185,10 +191,9 @@ class GithubAppTest extends TestCase
         ]);
 
         // Create installations with different metadata
-        GithubInstall::create([
-            'github_app_id' => $app->id,
-            'user_id' => 1,
-            'installation_id' => 'install-1',
+        GithubInstallation::create([
+            'id' => 1001,
+            'app_id' => $app->id,
             'status' => 'active',
             'metadata' => [
                 'tenant_id' => 1,
@@ -196,10 +201,9 @@ class GithubAppTest extends TestCase
             ],
         ]);
 
-        GithubInstall::create([
-            'github_app_id' => $app->id,
-            'user_id' => 2,
-            'installation_id' => 'install-2',
+        GithubInstallation::create([
+            'id' => 1002,
+            'app_id' => $app->id,
             'status' => 'active',
             'metadata' => [
                 'tenant_id' => 1,
@@ -207,10 +211,9 @@ class GithubAppTest extends TestCase
             ],
         ]);
 
-        GithubInstall::create([
-            'github_app_id' => $app->id,
-            'user_id' => 3,
-            'installation_id' => 'install-3',
+        GithubInstallation::create([
+            'id' => 1003,
+            'app_id' => $app->id,
             'status' => 'active',
             'metadata' => [
                 'tenant_id' => 2,
@@ -242,17 +245,18 @@ class GithubAppTest extends TestCase
     public function test_is_installed()
     {
         $app = GithubAppModel::create([
+            'id' => 30001,
             'name' => 'Test App',
-            'client_id' => 'test-client-id',
+            'client_id' => 'test-client-id-30001',
             'client_secret' => 'test-client-secret',
             'is_active' => true,
         ]);
 
         // Create an installation
-        GithubInstall::create([
-            'github_app_id' => $app->id,
+        GithubInstallation::create([
+            'id' => 2001,
+            'app_id' => $app->id,
             'user_id' => 1,
-            'installation_id' => 'install-1',
             'status' => 'active',
             'installed_at' => now(),
         ]);

@@ -111,6 +111,20 @@ class SyncGithubAppConfig
             ];
         }
 
+        // Skip gracefully when app_id (GitHub numeric App ID) is not configured
+        if (! isset($appConfig['app_id']) || $appConfig['app_id'] === null || $appConfig['app_id'] === '') {
+            if ($command) {
+                $command->warn("Skipping GitHub App '{$appName}': app_id is not configured (GITHUB_APP_ID env var may not be set).");
+            }
+
+            return [
+                'key' => $appKey,
+                'name' => $appName,
+                'action' => 'skipped',
+                'reason' => 'not_configured',
+            ];
+        }
+
         // Validate required configuration
         if (! $this->validateAppConfig($appConfig, $appKey, $command)) {
             throw new Exception("Invalid configuration for app '{$appKey}'");
@@ -122,6 +136,9 @@ class SyncGithubAppConfig
         }
 
         $existingApp = GithubApp::where('client_id', $appConfig['client_id'])->first();
+
+        // If app_id changed (different GitHub App ID), we need to re-create the record
+        $githubAppId = (int) $appConfig['app_id'];
 
         // If the record has been overwritten by an admin, skip unless --force is used
         if ($existingApp && $existingApp->sync_status === SyncStatus::Overwritten && ! $force) {
@@ -140,6 +157,7 @@ class SyncGithubAppConfig
         $action = $existingApp ? 'updated' : 'created';
 
         $appData = [
+            'id' => $githubAppId,
             'name' => $appName,
             'client_id' => $appConfig['client_id'],
             'permissions' => $appConfig['permissions'] ?? [],
@@ -244,7 +262,7 @@ class SyncGithubAppConfig
         $metadata['source'] = 'config';
 
         // Add any additional configuration that doesn't have dedicated columns
-        $reservedKeys = ['name', 'client_id', 'client_secret', 'webhook_secret', 'private_key', 'permissions', 'events', 'metadata'];
+        $reservedKeys = ['name', 'app_id', 'client_id', 'client_secret', 'webhook_secret', 'private_key', 'permissions', 'events', 'metadata'];
         foreach ($appConfig as $key => $value) {
             if (! in_array($key, $reservedKeys)) {
                 $metadata['config'][$key] = $value;

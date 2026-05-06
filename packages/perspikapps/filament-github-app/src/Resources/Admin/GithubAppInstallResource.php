@@ -14,6 +14,11 @@ use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppInstallResource as C
  */
 class GithubAppInstallResource extends CommonGithubAppInstallResource
 {
+    public static function canAccess(): bool
+    {
+        return true;
+    }
+
     public static function getPages(): array
     {
         return [

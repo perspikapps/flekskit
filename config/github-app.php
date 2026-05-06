@@ -18,6 +18,7 @@ return [
     'app' => [
         'synopkghub' => [
             'name' => 'SynoPkgHub GitHub App',
+            'app_id' => env('SYNOPKGHUB_APP_ID'),
             'client_id' => env('SYNOPKGHUB_APP_CLIENT_ID'),
             'client_secret' => env('SYNOPKGHUB_APP_CLIENT_SECRET'),
             'webhook_secret' => env('SYNOPKGHUB_APP_WEBHOOK_SECRET'),
@@ -48,6 +49,9 @@ return [
         'apps' => 'github_apps',
         'installs' => 'github_app_installs',
         'visibilities' => 'github_app_visibilities',
+        'repositories' => 'github_repositories',
+        'releases' => 'github_releases',
+        'webhook_logs' => 'github_webhook_logs',
     ],
 
     /*
@@ -61,7 +65,7 @@ return [
     */
     'routes' => [
         'enabled' => true,
-        'prefix' => 'github',
+        'prefix' => 'github-app',
         'middleware' => ['web', 'auth'],
         'name' => 'github-app.',
     ],

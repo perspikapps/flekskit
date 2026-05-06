@@ -4,6 +4,7 @@
  * GithubApp model
  *
  * @description Represents a GitHub application registration with client ID and secret.
+ *              The primary key is the GitHub-assigned numeric App ID.
  */
 
 namespace Perspikapps\LaravelGithubApp\Models;
@@ -18,13 +19,35 @@ use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
 class GithubApp extends Model
 {
     /**
+     * The primary key is the GitHub-assigned numeric App ID (not auto-incremented).
+     *
+     * @var string
+     */
+    protected $primaryKey = 'id';
+
+    /**
+     * The primary key is not auto-incrementing (GitHub assigns it).
+     *
+     * @var bool
+     */
+    public $incrementing = false;
+
+    /**
+     * The primary key type.
+     *
+     * @var string
+     */
+    protected $keyType = 'integer';
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<string>
      */
     protected $fillable = [
+        'id',
         'name',
-        'app_id',
+        'slug',
         'client_id',
         'client_secret',
         'webhook_secret',
@@ -44,6 +67,7 @@ class GithubApp extends Model
     protected function casts(): array
     {
         return [
+            'id' => 'integer',
             'permissions' => 'array',
             'events' => 'array',
             'metadata' => 'array',
@@ -112,9 +136,33 @@ class GithubApp extends Model
     /**
      * Get the app installations.
      */
-    public function installs(): HasMany
+    public function installations(): HasMany
     {
-        return $this->hasMany(GithubAppInstall::class, 'app_id');
+        return $this->hasMany(GithubInstallation::class, 'app_id');
+    }
+
+    /**
+     * Get the OAuth-authorised targets for this app.
+     */
+    public function targets(): HasMany
+    {
+        return $this->hasMany(GithubTarget::class, 'app_id');
+    }
+
+    /**
+     * Get the repositories registered for this app.
+     */
+    public function repositories(): HasMany
+    {
+        return $this->hasMany(GithubRepository::class, 'app_id');
+    }
+
+    /**
+     * Get the webhook logs for this app.
+     */
+    public function webhookLogs(): HasMany
+    {
+        return $this->hasMany(GithubWebhookLog::class, 'app_id');
     }
 
     /**
@@ -130,10 +178,10 @@ class GithubApp extends Model
     }
 
     /**
-     * Determine if the app is active (has at least one installation).
+     * Determine if the app is active (has at least one authorised target).
      */
     public function getIsActiveAttribute(): bool
     {
-        return $this->installs()->count() > 0;
+        return $this->targets()->count() > 0;
     }
 }

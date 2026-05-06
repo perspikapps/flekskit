@@ -10,14 +10,15 @@ return [
     |--------------------------------------------------------------------------
     | GitHub App Configuration
     |--------------------------------------------------------------------------
-    || Here you can set the configuration for your GitHub App. Make sure to
+    | Here you can set the configuration for your GitHub App. Make sure to
     | fill in the required fields with your GitHub App details.
     |*/
     'app' => [
         'myapp' => [
             'name' => 'My GitHub App',
-            'client_id' => env('GITHUB_CLIENT_ID'),
-            'client_secret' => env('GITHUB_CLIENT_SECRET'),
+            'app_id' => env('GITHUB_APP_ID'),
+            'client_id' => env('GITHUB_APP_CLIENT_ID'),
+            'client_secret' => env('GITHUB_APP_CLIENT_SECRET'),
             'webhook_secret' => env('GITHUB_APP_WEBHOOK_SECRET'),
             'private_key' => env('GITHUB_APP_PRIVATE_KEY'),
             'permissions' => [
@@ -44,7 +45,11 @@ return [
     */
     'table_names' => [
         'apps' => 'github_apps',
-        'installs' => 'github_app_installs',
+        'targets' => 'github_targets',
+        'installations' => 'github_installations',
+        'repositories' => 'github_repositories',
+        'releases' => 'github_releases',
+        'webhook_logs' => 'github_webhook_logs',
     ],
 
     /*
@@ -58,7 +63,7 @@ return [
     */
     'routes' => [
         'enabled' => true,
-        'prefix' => 'github',
+        'prefix' => 'github-app',
         'middleware' => ['web', 'auth'],
         'name' => 'github-app.',
     ],
