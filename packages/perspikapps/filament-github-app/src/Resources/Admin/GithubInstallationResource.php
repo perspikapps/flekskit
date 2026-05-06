@@ -2,9 +2,7 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin;
 
-use Filament\Actions\EditAction;
 use Filament\Tables\Table;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubInstallationResource\Pages\EditGithubInstallation;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubInstallationResource\Pages\ListGithubInstallations;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubInstallationResource\Pages\ViewGithubInstallation;
 use Perspikapps\FilamentGithubApp\Resources\Common\GithubInstallationResource as CommonGithubInstallationResource;
@@ -22,7 +20,6 @@ class GithubInstallationResource extends CommonGithubInstallationResource
     {
         return parent::table($table)
             ->recordActions([
-                EditAction::make(),
                 static::refreshRepositoriesAction(),
             ]);
     }
@@ -37,7 +34,6 @@ class GithubInstallationResource extends CommonGithubInstallationResource
         return [
             'index' => ListGithubInstallations::route('/'),
             'view' => ViewGithubInstallation::route('/{record}'),
-            'edit' => EditGithubInstallation::route('/{record}/edit'),
         ];
     }
 }

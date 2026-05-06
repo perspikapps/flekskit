@@ -6,7 +6,6 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
@@ -165,7 +164,6 @@ abstract class GithubInstallationResource extends Resource
                     ->label('Uninstalled'),
             ])
             ->recordActions([
-                ViewAction::make(),
                 static::refreshRepositoriesAction(),
                 DeleteAction::make(),
             ])
