@@ -35,7 +35,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run PHP Insights
-        uses: tomgrv/actions/run-phpinsights@v0
+        uses: tomgrv/actions/run-phpstan@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           paths: app,config,database,resources,routes,tests,modules,packages
