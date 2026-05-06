@@ -126,7 +126,7 @@ class GithubInstallation extends Model
      */
     public function target(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
-        return $this->belongsTo(GithubTarget::class, 'github_target_id', 'github_target_id')
+        return $this->belongsTo(GithubTarget::class, 'github_target_id', 'id')
             ->where('app_id', $this->app_id);
     }
 }

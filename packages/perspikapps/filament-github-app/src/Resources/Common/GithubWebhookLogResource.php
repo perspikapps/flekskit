@@ -25,7 +25,7 @@ abstract class GithubWebhookLogResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
-    protected static ?int $navigationSort = 40;
+    protected static ?int $navigationSort = 50;
 
     protected static ?string $slug = 'github-webhook-events';
 

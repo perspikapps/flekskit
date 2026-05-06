@@ -16,6 +16,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Actions\AuthorizeApp;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
+use Perspikapps\LaravelGithubApp\Actions\RegisterInstallation;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 
 class GithubAppController extends Controller
@@ -102,6 +103,38 @@ class GithubAppController extends Controller
             ]);
 
             return response('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Authorization Failed</title></head><body style="font-family:sans-serif;text-align:center;padding:2em;"><h2>GitHub authorization failed</h2><p>'.htmlspecialchars($e->getMessage()).'</p><button onclick="window.close()" style="margin-top:1em;padding:0.5em 1em;">Close Window</button></body></html>');
+        }
+    }
+
+    /**
+     * Handle the GitHub App post-installation callback.
+     *
+     * GitHub redirects to this URL after the user installs the App:
+     *   {setup_url}?installation_id={id}&setup_action=install
+     *
+     * Creates or updates the local GithubInstallation record and closes
+     * the window (for popup flows) or redirects the user.
+     */
+    public function register(Request $request, RegisterInstallation $registerInstallation): Response
+    {
+        $installationId = (int) $request->input('installation_id', 0);
+        $setupAction = $request->input('setup_action', 'install');
+
+        if (! $installationId) {
+            return response('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Error</title></head><body style="font-family:sans-serif;text-align:center;padding:2em;"><h2>Missing installation_id</h2><button onclick="window.close()" style="margin-top:1em;padding:0.5em 1em;">Close Window</button></body></html>');
+        }
+
+        try {
+            $registerInstallation->handle($installationId, $setupAction);
+
+            return response('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Installed</title></head><body><script>window.close();</script></body></html>');
+        } catch (Exception $e) {
+            Log::error('GitHub App installation registration failed', [
+                'installation_id' => $installationId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Installation Failed</title></head><body style="font-family:sans-serif;text-align:center;padding:2em;"><h2>GitHub App installation failed</h2><p>'.htmlspecialchars($e->getMessage()).'</p><button onclick="window.close()" style="margin-top:1em;padding:0.5em 1em;">Close Window</button></body></html>');
         }
     }
 }

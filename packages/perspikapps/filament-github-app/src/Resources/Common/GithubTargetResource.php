@@ -2,16 +2,19 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Common;
 
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\HtmlString;
+use Perspikapps\LaravelGithubApp\Actions\RefreshTargetInstallations;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
 /**
@@ -27,7 +30,7 @@ abstract class GithubTargetResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 20;
 
     protected static ?string $slug = 'github-targets';
 
@@ -46,7 +49,8 @@ abstract class GithubTargetResource extends Resource
         return $schema
             ->components([
                 TextInput::make('id')
-                    ->label('Target Record ID')
+                    ->label('GitHub Target ID')
+                    ->helperText('GitHub numeric user or organisation ID (non-editable)')
                     ->disabled(),
                 Placeholder::make('app_link')
                     ->label('GitHub App')
@@ -65,9 +69,6 @@ abstract class GithubTargetResource extends Resource
                             return $name;
                         }
                     }),
-                TextInput::make('github_target_id')
-                    ->label('GitHub Target ID')
-                    ->disabled(),
                 TextInput::make('github_target_type')
                     ->label('Type')
                     ->disabled(),
@@ -102,7 +103,9 @@ abstract class GithubTargetResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('id')->sortable(),
+                TextColumn::make('id')
+                    ->label('GitHub ID')
+                    ->sortable(),
                 TextColumn::make('app.name')
                     ->label('App')
                     ->sortable(),
@@ -124,9 +127,6 @@ abstract class GithubTargetResource extends Resource
                         default => 'gray',
                     })
                     ->placeholder('N/A'),
-                TextColumn::make('github_target_id')
-                    ->label('GitHub ID')
-                    ->sortable(),
                 TextColumn::make('created_at')
                     ->label('Authorized At')
                     ->dateTime()
@@ -142,6 +142,25 @@ abstract class GithubTargetResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make(),
+                Action::make('refresh_installations')
+                    ->label('Refresh Installations')
+                    ->icon('heroicon-o-arrow-path')
+                    ->color('gray')
+                    ->action(function (GithubTarget $record): void {
+                        try {
+                            app(RefreshTargetInstallations::class)->handle($record);
+                            Notification::make()
+                                ->title('Installations refreshed')
+                                ->success()
+                                ->send();
+                        } catch (\Throwable $e) {
+                            Notification::make()
+                                ->title('Refresh failed')
+                                ->body($e->getMessage())
+                                ->danger()
+                                ->send();
+                        }
+                    }),
             ]);
     }
 

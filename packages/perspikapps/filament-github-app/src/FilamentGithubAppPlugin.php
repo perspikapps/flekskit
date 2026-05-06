@@ -4,23 +4,23 @@ namespace Perspikapps\FilamentGithubApp;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
+use Perspikapps\FilamentGithubApp\Pages\GithubConnectionsPage;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubRepositoryResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubTargetResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubWebhookLogResource;
-use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource as UserGithubAppInstallResource;
-use Perspikapps\FilamentGithubApp\Resources\User\GithubAppResource as UserGithubAppResource;
-use Perspikapps\FilamentGithubApp\Resources\User\GithubRepositoryResource as UserGithubRepositoryResource;
-use Perspikapps\FilamentGithubApp\Resources\User\GithubTargetResource as UserGithubTargetResource;
-use Perspikapps\FilamentGithubApp\Resources\User\GithubWebhookLogResource as UserGithubWebhookLogResource;
 
 /**
  * Filament GitHub App Plugin
  *
  * @description A Filament panel plugin for GitHub App management with multi-tenant support.
- * This plugin provides resources for managing GitHub Apps and installations across
- * both admin and tenant panels with proper visibility controls.
+ *
+ *              Admin panel registers all five GitHub Integration resources:
+ *                  Apps / Targets / Installations / Repositories / Webhook Events
+ *
+ *              All other panels (user / tenant) get a single "GitHub Connections" page
+ *              that lets users connect GitHub Apps and see their accessible repositories.
  */
 class FilamentGithubAppPlugin implements Plugin
 {
@@ -31,31 +31,17 @@ class FilamentGithubAppPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        $panelId = $panel->getId();
-
-        switch ($panelId) {
-            case 'admin':
-                $panel->resources(
-                    [
-                        GithubAppResource::class,
-                        GithubAppInstallResource::class,
-                        GithubTargetResource::class,
-                        GithubWebhookLogResource::class,
-                        GithubRepositoryResource::class,
-                    ]
-                );
-                break;
-            default:
-                $panel->resources(
-                    [
-                        UserGithubAppResource::class,
-                        UserGithubAppInstallResource::class,
-                        UserGithubTargetResource::class,
-                        UserGithubWebhookLogResource::class,
-                        UserGithubRepositoryResource::class,
-                    ]
-                );
-                break;
+        if ($panel->getId() === 'admin') {
+            $panel->resources([
+                GithubAppResource::class,
+                GithubTargetResource::class,
+                GithubAppInstallResource::class,
+                GithubRepositoryResource::class,
+                GithubWebhookLogResource::class,
+            ]);
+        } else {
+            // Non-admin panels get a lightweight "Connections" page only.
+            $panel->pages([GithubConnectionsPage::class]);
         }
     }
 

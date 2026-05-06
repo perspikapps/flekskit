@@ -15,6 +15,11 @@ use Perspikapps\FilamentGithubApp\Resources\Common\GithubWebhookLogResource as C
  */
 class GithubWebhookLogResource extends CommonGithubWebhookLogResource
 {
+    public static function canAccess(): bool
+    {
+        return true;
+    }
+
     public static function getPages(): array
     {
         return [

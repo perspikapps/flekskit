@@ -2,6 +2,7 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Common;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -9,6 +10,7 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
@@ -17,6 +19,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
+use Perspikapps\LaravelGithubApp\Actions\SyncInstallationRepositories;
 use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 
 /**
@@ -32,7 +35,7 @@ abstract class GithubAppInstallResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 30;
 
     protected static ?string $slug = 'github-app-installations';
 
@@ -87,8 +90,8 @@ abstract class GithubAppInstallResource extends Resource
 
                             return new HtmlString(
                                 '<a href="'.e($url).'" target="_blank" rel="noopener noreferrer" class="text-primary-600 hover:underline">'.
-                                e($type.': '.$login).
-                                ' <span class="text-xs text-gray-400">(#'.e($id).')</span></a>'
+                                    e($type.': '.$login).
+                                    ' <span class="text-xs text-gray-400">(#'.e($id).')</span></a>'
                             );
                         }
 
@@ -163,6 +166,25 @@ abstract class GithubAppInstallResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make(),
+                Action::make('refresh_repositories')
+                    ->label('Refresh Repos')
+                    ->icon('heroicon-o-arrow-path')
+                    ->color('gray')
+                    ->action(function (GithubInstallation $record): void {
+                        try {
+                            app(SyncInstallationRepositories::class)->handle($record);
+                            Notification::make()
+                                ->title('Repositories refresh queued')
+                                ->success()
+                                ->send();
+                        } catch (\Throwable $e) {
+                            Notification::make()
+                                ->title('Refresh failed')
+                                ->body($e->getMessage())
+                                ->danger()
+                                ->send();
+                        }
+                    }),
                 DeleteAction::make(),
             ])
             ->toolbarActions([

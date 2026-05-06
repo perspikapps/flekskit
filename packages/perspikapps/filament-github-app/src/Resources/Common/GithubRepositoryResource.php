@@ -20,7 +20,7 @@ abstract class GithubRepositoryResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
-    protected static ?int $navigationSort = 50;
+    protected static ?int $navigationSort = 40;
 
     protected static ?string $slug = 'github-repositories';
 
@@ -43,16 +43,17 @@ abstract class GithubRepositoryResource extends Resource
                     ->label('Repository')
                     ->searchable()
                     ->sortable()
-                    ->url(fn ($record) => $record->url ?: ($record->full_name ? 'https://github.com/'.rawurlencode($record->full_name) : null))
+                    ->url(fn ($record) => static::getRepositoryUrl($record))
                     ->openUrlInNewTab(),
-                TextColumn::make('installation.id')
-                    ->label('Installation')
+                TextColumn::make('installation.target_login')
+                    ->label('Target')
                     ->placeholder('N/A')
                     ->sortable()
-                    ->url(fn ($record): ?string => static::getInstallationUrl($record)),
+                    ->url(fn ($record): ?string => static::getTargetUrl($record)),
                 TextColumn::make('app.name')
                     ->label('App')
-                    ->sortable(),
+                    ->sortable()
+                    ->url(fn ($record): ?string => static::getAppUrl($record)),
                 TextColumn::make('description')
                     ->limit(50)
                     ->placeholder('N/A'),
@@ -68,16 +69,66 @@ abstract class GithubRepositoryResource extends Resource
     }
 
     /**
-     * Resolve the URL to the GithubAppInstall resource record for the given repository.
+     * Maximum total length of a GitHub username (GitHub enforces 39 characters).
+     *
+     * @see https://docs.github.com/en/get-started/using-github/github-glossary#username
      */
-    protected static function getInstallationUrl($record): ?string
+    protected const GITHUB_USERNAME_MAX_LENGTH = 39;
+
+    /**
+     * Build a safe, clickable GitHub URL for a repository.
+     *
+     * Encodes each path segment individually so that special characters are safe,
+     * while preserving the slash separator (as required by the issue).
+     */
+    protected static function getRepositoryUrl($record): ?string
     {
-        if (! $record->installation_id) {
+        if ($record->url) {
+            return $record->url;
+        }
+
+        $fullName = $record->full_name;
+
+        if (! $fullName || ! str_contains($fullName, '/')) {
+            return null;
+        }
+
+        [$owner, $repo] = explode('/', $fullName, 2);
+
+        return 'https://github.com/'.rawurlencode($owner).'/'.rawurlencode($repo);
+    }
+
+    /**
+     * Resolve the URL to the GithubTargetResource for the given repository
+     * (via the installation's target_login).
+     */
+    protected static function getTargetUrl($record): ?string
+    {
+        $login = $record->installation?->target_login;
+
+        if (! $login) {
+            return null;
+        }
+
+        // GitHub usernames: 1 required char + 0 to (MAX-1) additional chars = 1..MAX total
+        if (preg_match('/^[a-zA-Z0-9][a-zA-Z0-9-]{0,'.(self::GITHUB_USERNAME_MAX_LENGTH - 1).'}$/', $login)) {
+            return 'https://github.com/'.rawurlencode($login);
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolve the URL to the GithubAppResource edit page.
+     */
+    protected static function getAppUrl($record): ?string
+    {
+        if (! $record->app_id) {
             return null;
         }
 
         try {
-            return GithubAppInstallResource::getUrl('view', ['record' => $record->installation_id]);
+            return GithubAppResource::getUrl('edit', ['record' => $record->app_id]);
         } catch (\Throwable) {
             return null;
         }

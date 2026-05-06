@@ -13,6 +13,11 @@ use Perspikapps\FilamentGithubApp\Resources\Common\GithubTargetResource as Commo
  */
 class GithubTargetResource extends CommonGithubTargetResource
 {
+    public static function canAccess(): bool
+    {
+        return true;
+    }
+
     public static function getPages(): array
     {
         return [
