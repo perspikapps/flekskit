@@ -8,7 +8,7 @@ on:
       environment:
         description: 'Environment to unlock'
         required: false
-        default: 'alpha'
+        default: 'staging'
       selector:
         description: 'Selector to filter hosts (default: all)'
         required: false
@@ -52,4 +52,3 @@ jobs:
           known-hosts: ${{ secrets.KNOWN_HOSTS }}
           environment: ${{ vars.ENVIRONMENT || inputs.environment }}
           selector: alias=${{ matrix.hosts.host }}\&${{ vars.SELECTOR || inputs.selector || 'all'}}
-

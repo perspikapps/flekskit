@@ -22,15 +22,13 @@ jobs:
         uses: tomgrv/actions/setup-node@v0
 
       - name: Update features
-        run: npm exec --yes -- tomgrv/devcontainer-features -u
+        run: npm exec --yes -- tomgrv/devcontainer-features -u -s
 
       - name: Detect changes
         id: changes
-        run: |
-          echo "has-changes=false" >> "$GITHUB_OUTPUT"
-          if ! git diff --quiet -- .; then
-            echo "has-changes=true" >> "$GITHUB_OUTPUT"
-          fi
+        uses: tomgrv/actions/detect-changes@v1
+        with:
+          path: ${{ github.workspace }}
 
       - name: Create pull request
         if: ${{ steps.changes.outputs.has-changes == 'true' }}
@@ -46,4 +44,4 @@ jobs:
             Automated weekly feature updates.
 
             Command run:
-            - npm exec --yes -- tomgrv/devcontainer-features -u
+            - npm exec --yes -- tomgrv/devcontainer-features -u -s
