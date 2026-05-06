@@ -52,10 +52,12 @@ return new class extends Migration
         }
 
         Schema::table($table, function (Blueprint $blueprint) use ($table) {
+            $this->dropIndexesReferencingColumns($blueprint, $table, ['app_id', 'tenant_id', 'github_target_id'], ['app_id']);
+
             if (Schema::hasColumn($table, 'app_id')) {
                 try {
                     $blueprint->dropForeign(['app_id']);
-                } catch (\Throwable) {
+                } catch (Throwable) {
                 }
                 $blueprint->dropColumn('app_id');
             }
@@ -82,6 +84,8 @@ return new class extends Migration
         }
 
         Schema::table($table, function (Blueprint $blueprint) use ($table) {
+            $this->dropIndexesReferencingColumns($blueprint, $table, ['user_id', 'tenant_id']);
+
             if (Schema::hasColumn($table, 'user_id')) {
                 $blueprint->dropColumn('user_id');
             }
@@ -89,7 +93,7 @@ return new class extends Migration
             if (Schema::hasColumn($table, 'tenant_id')) {
                 try {
                     $blueprint->dropForeign(['tenant_id']);
-                } catch (\Throwable) {
+                } catch (Throwable) {
                 }
                 $blueprint->dropColumn('tenant_id');
             }
@@ -109,10 +113,12 @@ return new class extends Migration
 
         // Step 1: drop legacy columns (including the old string target_id)
         Schema::table($table, function (Blueprint $blueprint) use ($table) {
+            $this->dropIndexesReferencingColumns($blueprint, $table, ['app_id', 'user_id', 'tenant_id', 'target_type', 'target_id'], ['app_id', 'user_id', 'tenant_id']);
+
             if (Schema::hasColumn($table, 'app_id')) {
                 try {
                     $blueprint->dropForeign(['app_id']);
-                } catch (\Throwable) {
+                } catch (Throwable) {
                 }
                 $blueprint->dropColumn('app_id');
             }
@@ -120,7 +126,7 @@ return new class extends Migration
             if (Schema::hasColumn($table, 'user_id')) {
                 try {
                     $blueprint->dropForeign(['user_id']);
-                } catch (\Throwable) {
+                } catch (Throwable) {
                 }
                 $blueprint->dropColumn('user_id');
             }
@@ -128,7 +134,7 @@ return new class extends Migration
             if (Schema::hasColumn($table, 'tenant_id')) {
                 try {
                     $blueprint->dropForeign(['tenant_id']);
-                } catch (\Throwable) {
+                } catch (Throwable) {
                 }
                 $blueprint->dropColumn('tenant_id');
             }
@@ -148,6 +154,34 @@ return new class extends Migration
             Schema::table($table, function (Blueprint $blueprint) {
                 $blueprint->renameColumn('github_target_id', 'target_id');
             });
+        }
+    }
+
+    /**
+     * Drop indexes that reference any of the given columns.
+     *
+     * Foreign-key columns are skipped when the matching index only contains
+     * that single column, since the foreign key drop already handles it.
+     *
+     * @param  array<int, string>  $columns
+     * @param  array<int, string>  $foreignKeyColumns
+     */
+    private function dropIndexesReferencingColumns(Blueprint $blueprint, string $table, array $columns, array $foreignKeyColumns = []): void
+    {
+        foreach (Schema::getIndexes($table) as $index) {
+            if ($index['primary']) {
+                continue;
+            }
+
+            if (empty(array_intersect($index['columns'], $columns))) {
+                continue;
+            }
+
+            if (count($index['columns']) === 1 && in_array($index['columns'][0], $foreignKeyColumns, true)) {
+                continue;
+            }
+
+            $blueprint->dropIndex($index['name']);
         }
     }
 
