@@ -29,7 +29,7 @@ class GithubConnectionsPage extends Page
 {
     protected string $view = 'filament-github-app::pages.github-connections';
 
-    protected static ?string $navigationLabel = 'GitHub Connections';
+    protected static ?string $navigationLabel = 'Connections';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-link';
 

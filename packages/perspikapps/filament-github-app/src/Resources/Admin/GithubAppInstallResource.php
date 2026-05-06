@@ -40,8 +40,6 @@ class GithubAppInstallResource extends CommonGithubAppInstallResource
             'edit' => EditGithubAppInstall::route('/{record}/edit'),
         ];
     }
-}
-
 
     // /**
     // * Only global admin can access this resource

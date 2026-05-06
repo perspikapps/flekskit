@@ -1,6 +1,8 @@
 <?php
 
+use Filament\Schemas\Schema;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppResource as CommonGithubAppResource;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Tests\TestCase;
@@ -92,4 +94,10 @@ it('dehydrated check skips masked value', function () {
         ->and($dehydrated(null))->toBeFalse()
         ->and($dehydrated(''))->toBeFalse()
         ->and($dehydrated('new-real-secret'))->toBeTrue();
+});
+
+it('builds the github app resource form', function () {
+    $schema = CommonGithubAppResource::form(Schema::make());
+
+    expect($schema)->toBeInstanceOf(Schema::class);
 });

@@ -6,18 +6,14 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Actions\Action as FormAction;
-use Filament\Forms\Set;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
@@ -56,37 +52,15 @@ abstract class GithubAppResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('id')
-                    ->label('GitHub App ID')
-                    ->helperText('The numeric App ID assigned by GitHub. Set automatically when the app is synced.')
-                    ->disabled()
-                    ->dehydrated(false),
-                Grid::make(2)
-                    ->schema([
-                        TextInput::make('name')
-                            ->autofocus()
-                            ->required(),
-                        TextInput::make('slug')
-                            ->label('App Slug')
-                            ->helperText('The URL slug from your GitHub App settings (e.g. my-app → https://github.com/apps/my-app).')
-                            ->unique(ignoreRecord: true)
-                            ->maxLength(255),
-                    ]),
-                Placeholder::make('github_app_url')
-                    ->label('GitHub App URL')
-                    ->content(function ($record): HtmlString|string {
-                        $slug = $record?->slug;
 
-                        if (! $slug) {
-                            return 'Enter a slug to see the GitHub App URL.';
-                        }
-
-                        $url = 'https://github.com/apps/'.rawurlencode($slug);
-
-                        return new HtmlString(
-                            '<a href="'.e($url).'" target="_blank" rel="noopener noreferrer" class="text-primary-600 hover:underline">'.e($url).'</a>'
-                        );
-                    }),
+                TextInput::make('name')
+                    ->autofocus()
+                    ->required(),
+                TextInput::make('slug')
+                    ->label('App Slug')
+                    ->helperText('The URL slug from your GitHub App settings (e.g. my-app → https://github.com/apps/my-app).')
+                    ->unique(ignoreRecord: true)
+                    ->maxLength(255),
                 TextInput::make('client_id')
                     ->label('OAuth Client ID')
                     ->helperText('The OAuth Client ID (e.g. Iv1.xxxxxxxxxxxx) from your GitHub App settings. Used for OAuth user authorization.')
@@ -114,7 +88,7 @@ abstract class GithubAppResource extends Resource
                         $component->state($record?->webhook_secret ? static::SECRET_MASK : null);
                     })
                     ->suffixActions([
-                        FormAction::make('generateWebhookSecret')
+                        Action::make('generateWebhookSecret')
                             ->label('Generate')
                             ->icon('heroicon-o-arrow-path')
                             ->tooltip('Generate a new random webhook secret')
@@ -122,8 +96,7 @@ abstract class GithubAppResource extends Resource
                                 $set('webhook_secret', Str::random(40));
                             }),
                     ])
-                    ->copyable()
-                    ->copyMessage('Webhook secret copied')
+                    ->copyable(copyMessage: 'Webhook secret copied')
                     ->maxLength(255),
                 Textarea::make('private_key')
                     ->helperText('The private key in PEM format, downloaded from your GitHub App settings.')
@@ -146,8 +119,7 @@ abstract class GithubAppResource extends Resource
      */
     private static function isSecretRequired(string $attribute): \Closure
     {
-        return fn (string $operation, ?GithubAppModel $record = null): bool =>
-            $operation === 'create' || blank($record?->{$attribute});
+        return fn (string $operation, ?GithubAppModel $record = null): bool => $operation === 'create' || blank($record?->{$attribute});
     }
 
     public static function table(Table $table): Table
@@ -202,4 +174,3 @@ abstract class GithubAppResource extends Resource
         return [];
     }
 }
-
