@@ -6,7 +6,6 @@ use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages\CreateGithubApp;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages\EditGithubApp;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages\ListGithubApps;
 use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppResource as CommonGithubAppResource;
@@ -51,7 +50,6 @@ class GithubAppResource extends CommonGithubAppResource
     {
         return [
             'index' => ListGithubApps::route('/'),
-            'create' => CreateGithubApp::route('/create'),
             'edit' => EditGithubApp::route('/{record}/edit'),
         ];
     }

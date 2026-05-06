@@ -84,7 +84,7 @@ abstract class GithubAppResource extends Resource
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
                 TextInput::make('client_secret')
-                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->required(fn (string $operation, ?GithubAppModel $record = null): bool => $operation === 'create' || blank($record?->client_secret))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->client_secret ? static::SECRET_MASK : null);
@@ -98,7 +98,7 @@ abstract class GithubAppResource extends Resource
                     ->maxLength(255),
                 TextInput::make('webhook_secret')
                     ->password()
-                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->required(fn (string $operation, ?GithubAppModel $record = null): bool => $operation === 'create' || blank($record?->webhook_secret))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->webhook_secret ? static::SECRET_MASK : null);
@@ -110,7 +110,7 @@ abstract class GithubAppResource extends Resource
                     ->maxLength(255),
                 TextInput::make('private_key')
                     ->password()
-                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->required(fn (string $operation, ?GithubAppModel $record = null): bool => $operation === 'create' || blank($record?->private_key))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->private_key ? static::SECRET_MASK : null);

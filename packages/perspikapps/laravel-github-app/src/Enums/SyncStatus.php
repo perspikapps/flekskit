@@ -7,12 +7,14 @@ use Filament\Support\Contracts\HasLabel;
 
 enum SyncStatus: string implements HasColor, HasLabel
 {
+    case Pending = 'pending';
     case Synced = 'synced';
     case Overwritten = 'overwritten';
 
     public function getLabel(): string
     {
         return match ($this) {
+            SyncStatus::Pending => 'Pending',
             SyncStatus::Synced => 'Synced',
             SyncStatus::Overwritten => 'Overwritten',
         };
@@ -21,6 +23,7 @@ enum SyncStatus: string implements HasColor, HasLabel
     public function getColor(): string
     {
         return match ($this) {
+            SyncStatus::Pending => 'gray',
             SyncStatus::Synced => 'success',
             SyncStatus::Overwritten => 'warning',
         };

@@ -6,6 +6,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
+use Perspikapps\LaravelGithubApp\Events\AppInstallationSyncRequested;
 
 class EditGithubApp extends EditRecord
 {
@@ -39,5 +40,10 @@ class EditGithubApp extends EditRecord
         }
 
         return $data;
+    }
+
+    protected function afterSave(): void
+    {
+        AppInstallationSyncRequested::dispatch($this->record);
     }
 }
