@@ -6,11 +6,18 @@ use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
-use Perspikapps\LaravelGithubApp\Events\AppInstallationSyncRequested;
+use Perspikapps\LaravelGithubApp\Events\GithubTargetSyncRequested;
 
 class EditGithubApp extends EditRecord
 {
     protected static string $resource = GithubAppResource::class;
+
+    public function getHeading(): string
+    {
+        $id = $this->record?->id;
+
+        return $id ? "Edit App · #{$id}" : 'Edit App';
+    }
 
     protected function getHeaderActions(): array
     {
@@ -30,7 +37,7 @@ class EditGithubApp extends EditRecord
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        $data['sync_status'] = SyncStatus::Overwritten->value;
+        $data['sync_status'] = SyncStatus::ActiveManual->value;
 
         // Remove fields left blank so the model retains the existing encrypted values
         foreach (['client_secret', 'webhook_secret', 'private_key'] as $field) {
@@ -44,6 +51,6 @@ class EditGithubApp extends EditRecord
 
     protected function afterSave(): void
     {
-        AppInstallationSyncRequested::dispatch($this->record);
+        GithubTargetSyncRequested::dispatch($this->record);
     }
 }

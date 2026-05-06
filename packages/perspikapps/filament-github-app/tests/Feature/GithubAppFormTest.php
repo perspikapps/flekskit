@@ -25,13 +25,13 @@ it('stores github app id separately from oauth client_id', function () {
 it('allows creating an app with only id and sync_status set', function () {
     $app = GithubApp::query()->create([
         'id' => 99999,
-        'sync_status' => SyncStatus::Pending,
+        'sync_status' => SyncStatus::InactivePending,
     ]);
 
     expect($app->name)->toBeNull()
         ->and($app->client_id)->toBeNull()
         ->and($app->client_secret)->toBeNull()
-        ->and($app->sync_status)->toBe(SyncStatus::Pending);
+        ->and($app->sync_status)->toBe(SyncStatus::InactivePending);
 });
 
 it('shows masked placeholder for set secrets when hydrating edit form', function () {

@@ -7,33 +7,46 @@ use Filament\Support\Contracts\HasLabel;
 
 enum SyncStatus: string implements HasColor, HasLabel
 {
-    case Pending = 'pending';
-    case Synced = 'synced';
-    case Overwritten = 'overwritten';
+    /** Newly registered via the App ID modal — awaiting configuration. */
+    case InactivePending = 'inactive-pending';
+
+    /** Fully synced from config by the CLI sync command. */
+    case ActiveSynced = 'active-synced';
+
+    /** Manually edited via the admin UI (CLI re-sync is skipped unless --force). */
+    case ActiveManual = 'active-manual';
 
     public function getLabel(): string
     {
         return match ($this) {
-            SyncStatus::Pending => 'Pending',
-            SyncStatus::Synced => 'Synced',
-            SyncStatus::Overwritten => 'Overwritten',
+            SyncStatus::InactivePending => 'Pending',
+            SyncStatus::ActiveSynced => 'Active (CLI)',
+            SyncStatus::ActiveManual => 'Active (Manual)',
         };
     }
 
     public function getColor(): string
     {
         return match ($this) {
-            SyncStatus::Pending => 'gray',
-            SyncStatus::Synced => 'success',
-            SyncStatus::Overwritten => 'warning',
+            SyncStatus::InactivePending => 'gray',
+            SyncStatus::ActiveSynced => 'success',
+            SyncStatus::ActiveManual => 'warning',
         };
     }
 
     /**
-     * Whether this status allows CLI sync updates.
+     * Whether the CLI sync command is allowed to overwrite this record.
      */
     public function allowsSync(): bool
     {
-        return $this === SyncStatus::Synced;
+        return $this === SyncStatus::ActiveSynced;
+    }
+
+    /**
+     * Whether this app is considered active (fully configured and usable).
+     */
+    public function isActive(): bool
+    {
+        return str_starts_with($this->value, 'active-');
     }
 }

@@ -6,14 +6,19 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Actions\Action as FormAction;
+use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 
@@ -56,12 +61,17 @@ abstract class GithubAppResource extends Resource
                     ->helperText('The numeric App ID assigned by GitHub. Set automatically when the app is synced.')
                     ->disabled()
                     ->dehydrated(false),
-                TextInput::make('name')->autofocus()->required(),
-                TextInput::make('slug')
-                    ->label('App Slug')
-                    ->helperText('The URL slug from your GitHub App settings (e.g. my-app → https://github.com/apps/my-app).')
-                    ->unique(ignoreRecord: true)
-                    ->maxLength(255),
+                Grid::make(2)
+                    ->schema([
+                        TextInput::make('name')
+                            ->autofocus()
+                            ->required(),
+                        TextInput::make('slug')
+                            ->label('App Slug')
+                            ->helperText('The URL slug from your GitHub App settings (e.g. my-app → https://github.com/apps/my-app).')
+                            ->unique(ignoreRecord: true)
+                            ->maxLength(255),
+                    ]),
                 Placeholder::make('github_app_url')
                     ->label('GitHub App URL')
                     ->content(function ($record): HtmlString|string {
@@ -97,30 +107,33 @@ abstract class GithubAppResource extends Resource
                     ])
                     ->maxLength(255),
                 TextInput::make('webhook_secret')
-                    ->password()
+                    ->helperText('A random string used by GitHub to sign webhook deliveries. Used to verify that requests come from GitHub.')
                     ->required(static::isSecretRequired('webhook_secret'))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->webhook_secret ? static::SECRET_MASK : null);
                     })
-                    ->extraInputAttributes([
-                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
-                        'onblur' => 'if(this.value === \'\') { this.value = \''.static::SECRET_MASK.'\'; this.type = \'password\'; }',
+                    ->suffixActions([
+                        FormAction::make('generateWebhookSecret')
+                            ->label('Generate')
+                            ->icon('heroicon-o-arrow-path')
+                            ->tooltip('Generate a new random webhook secret')
+                            ->action(function (Set $set): void {
+                                $set('webhook_secret', Str::random(40));
+                            }),
                     ])
+                    ->copyable()
+                    ->copyMessage('Webhook secret copied')
                     ->maxLength(255),
-                TextInput::make('private_key')
-                    ->password()
+                Textarea::make('private_key')
+                    ->helperText('The private key in PEM format, downloaded from your GitHub App settings.')
                     ->required(static::isSecretRequired('private_key'))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
-                    ->afterStateHydrated(function (TextInput $component, mixed $record) {
+                    ->afterStateHydrated(function (Textarea $component, mixed $record) {
                         $component->state($record?->private_key ? static::SECRET_MASK : null);
                     })
-                    ->extraInputAttributes([
-                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
-                        'onblur' => 'if(this.value === \'\') this.value = \''.static::SECRET_MASK.'\'',
-                    ])
-                    ->maxLength(65535)
-                    ->helperText('The private key should be in PEM format.'),
+                    ->rows(6)
+                    ->autosize(),
             ]);
     }
 
@@ -189,3 +202,4 @@ abstract class GithubAppResource extends Resource
         return [];
     }
 }
+

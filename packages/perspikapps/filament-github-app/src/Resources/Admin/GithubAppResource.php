@@ -33,9 +33,9 @@ class GithubAppResource extends CommonGithubAppResource
                     ->requiresConfirmation()
                     ->modalHeading('Reset sync status')
                     ->modalDescription('This will restore the sync status to "Synced" and re-apply the config file values to this record.')
-                    ->visible(fn (GithubAppModel $record): bool => $record->sync_status === SyncStatus::Overwritten)
+                    ->visible(fn (GithubAppModel $record): bool => $record->sync_status === SyncStatus::ActiveManual)
                     ->action(function (GithubAppModel $record): void {
-                        $record->update(['sync_status' => SyncStatus::Synced]);
+                        $record->update(['sync_status' => SyncStatus::ActiveSynced]);
                         (new SyncGithubAppConfig)->handle(force: true);
                     }),
             ]);
