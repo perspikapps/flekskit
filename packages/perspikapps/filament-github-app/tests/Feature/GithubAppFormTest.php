@@ -1,38 +1,44 @@
 <?php
 
+use Filament\Schemas\Schema;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppResource as CommonGithubAppResource;
+use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
-it('stores app_id separately from client_id', function () {
+it('stores github app id separately from oauth client_id', function () {
     $app = GithubApp::query()->create([
+        'id' => 12345,
         'name' => 'Test App',
-        'app_id' => '12345',
         'client_id' => 'Iv1.xxxxxxxxxxxx',
         'client_secret' => 'secret',
     ]);
 
     $fresh = GithubApp::find($app->id);
 
-    expect($fresh->app_id)->toBe('12345')
+    expect($fresh->id)->toBe(12345)
         ->and($fresh->client_id)->toBe('Iv1.xxxxxxxxxxxx')
-        ->and($fresh->app_id)->not->toBe($fresh->client_id);
+        ->and((string) $fresh->id)->not->toBe($fresh->client_id);
 });
 
-it('allows app_id to be null', function () {
+it('allows creating an app with only id and sync_status set', function () {
     $app = GithubApp::query()->create([
-        'name' => 'No App ID',
-        'client_id' => 'Iv1.no_app_id',
-        'client_secret' => 'secret',
+        'id' => 99999,
+        'sync_status' => SyncStatus::InactivePending,
     ]);
 
-    expect($app->app_id)->toBeNull();
+    expect($app->name)->toBeNull()
+        ->and($app->client_id)->toBeNull()
+        ->and($app->client_secret)->toBeNull()
+        ->and($app->sync_status)->toBe(SyncStatus::InactivePending);
 });
 
 it('shows masked placeholder for set secrets when hydrating edit form', function () {
     $app = GithubApp::query()->create([
+        'id' => 11111,
         'name' => 'Secret App',
         'client_id' => 'Iv1.secret_test',
         'client_secret' => 'real-client-secret',
@@ -62,6 +68,7 @@ it('shows masked placeholder for set secrets when hydrating edit form', function
 
 it('does not show masked placeholder for unset secrets', function () {
     $app = GithubApp::query()->create([
+        'id' => 22222,
         'name' => 'No Secrets App',
         'client_id' => 'Iv1.no_secrets',
         'client_secret' => 'required-secret',
@@ -87,4 +94,10 @@ it('dehydrated check skips masked value', function () {
         ->and($dehydrated(null))->toBeFalse()
         ->and($dehydrated(''))->toBeFalse()
         ->and($dehydrated('new-real-secret'))->toBeTrue();
+});
+
+it('builds the github app resource form', function () {
+    $schema = CommonGithubAppResource::form(Schema::make());
+
+    expect($schema)->toBeInstanceOf(Schema::class);
 });

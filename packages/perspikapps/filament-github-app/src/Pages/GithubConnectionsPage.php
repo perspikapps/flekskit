@@ -19,6 +19,7 @@ namespace Perspikapps\FilamentGithubApp\Pages;
 
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
+use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
@@ -28,7 +29,7 @@ class GithubConnectionsPage extends Page
 {
     protected string $view = 'filament-github-app::pages.github-connections';
 
-    protected static ?string $navigationLabel = 'GitHub Connections';
+    protected static ?string $navigationLabel = 'Connections';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-link';
 
@@ -55,7 +56,10 @@ class GithubConnectionsPage extends Page
 
     public function mount(): void
     {
-        $this->apps = GithubAppModel::get();
+        $this->apps = GithubAppModel::whereIn('sync_status', [
+            SyncStatus::ActiveSynced->value,
+            SyncStatus::ActiveManual->value,
+        ])->get();
 
         $tenantId = filament()->getTenant()?->id;
 

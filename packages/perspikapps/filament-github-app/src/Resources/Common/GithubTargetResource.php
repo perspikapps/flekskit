@@ -142,26 +142,35 @@ abstract class GithubTargetResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make(),
-                Action::make('refresh_installations')
-                    ->label('Refresh Installations')
-                    ->icon('heroicon-o-arrow-path')
-                    ->color('gray')
-                    ->action(function (GithubTarget $record): void {
-                        try {
-                            app(RefreshTargetInstallations::class)->handle($record);
-                            Notification::make()
-                                ->title('Installations refreshed')
-                                ->success()
-                                ->send();
-                        } catch (\Throwable $e) {
-                            Notification::make()
-                                ->title('Refresh failed')
-                                ->body($e->getMessage())
-                                ->danger()
-                                ->send();
-                        }
-                    }),
+                static::refreshInstallationsAction(),
             ]);
+    }
+
+    /**
+     * Record action that refreshes the target's GitHub App installations.
+     * Extracted so Admin can include it alongside an EditAction.
+     */
+    protected static function refreshInstallationsAction(): Action
+    {
+        return Action::make('refresh_installations')
+            ->label('Refresh Installations')
+            ->icon('heroicon-o-arrow-path')
+            ->color('gray')
+            ->action(function (GithubTarget $record): void {
+                try {
+                    app(RefreshTargetInstallations::class)->handle($record);
+                    Notification::make()
+                        ->title('Installations refreshed')
+                        ->success()
+                        ->send();
+                } catch (\Throwable $e) {
+                    Notification::make()
+                        ->title('Refresh failed')
+                        ->body($e->getMessage())
+                        ->danger()
+                        ->send();
+                }
+            });
     }
 
     public static function getRelations(): array

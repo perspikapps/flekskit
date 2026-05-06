@@ -2,6 +2,9 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin;
 
+use Filament\Actions\EditAction;
+use Filament\Tables\Table;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource\Pages\EditGithubAppInstall;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource\Pages\ListGithubAppInstalls;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource\Pages\ViewGithubAppInstall;
 use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppInstallResource as CommonGithubAppInstallResource;
@@ -9,11 +12,21 @@ use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppInstallResource as C
 /**
  * GitHub App Install Resource for Admin Panel
  *
- * This resource allows global administrators to view and delete GitHub App installations
- * across all tenants without tenant filtering. Editing is disabled for security.
+ * This resource allows global administrators to view and manage GitHub App installations
+ * across all tenants without tenant filtering.
+ * Saving an installation dispatches GithubRepositorySyncRequested.
  */
 class GithubAppInstallResource extends CommonGithubAppInstallResource
 {
+    public static function table(Table $table): Table
+    {
+        return parent::table($table)
+            ->recordActions([
+                EditAction::make(),
+                static::refreshRepositoriesAction(),
+            ]);
+    }
+
     public static function canAccess(): bool
     {
         return true;
@@ -24,6 +37,7 @@ class GithubAppInstallResource extends CommonGithubAppInstallResource
         return [
             'index' => ListGithubAppInstalls::route('/'),
             'view' => ViewGithubAppInstall::route('/{record}'),
+            'edit' => EditGithubAppInstall::route('/{record}/edit'),
         ];
     }
 

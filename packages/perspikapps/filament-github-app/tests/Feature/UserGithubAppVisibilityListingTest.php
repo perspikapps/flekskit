@@ -10,12 +10,14 @@ uses(TestCase::class, RefreshDatabase::class);
 
 it('lists all apps in user panel', function () {
     $appA = GithubApp::query()->create([
+        'id' => 1001,
         'name' => 'App A',
         'client_id' => 'app-a-id',
         'client_secret' => 'app-a-secret',
     ]);
 
     $appB = GithubApp::query()->create([
+        'id' => 1002,
         'name' => 'App B',
         'client_id' => 'app-b-id',
         'client_secret' => 'app-b-secret',
@@ -29,12 +31,14 @@ it('lists all apps in user panel', function () {
 
 it('lists all apps in admin panel', function () {
     $appA = GithubApp::query()->create([
+        'id' => 2001,
         'name' => 'App A',
         'client_id' => 'admin-app-a-id',
         'client_secret' => 'admin-app-a-secret',
     ]);
 
     $appB = GithubApp::query()->create([
+        'id' => 2002,
         'name' => 'App B',
         'client_id' => 'admin-app-b-id',
         'client_secret' => 'admin-app-b-secret',

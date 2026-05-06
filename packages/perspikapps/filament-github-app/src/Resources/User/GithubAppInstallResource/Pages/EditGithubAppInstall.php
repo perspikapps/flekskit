@@ -5,6 +5,7 @@ namespace Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource\
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource;
+use Perspikapps\LaravelGithubApp\Events\GithubRepositorySyncRequested;
 
 class EditGithubAppInstall extends EditRecord
 {
@@ -15,5 +16,10 @@ class EditGithubAppInstall extends EditRecord
         return [
             DeleteAction::make(),
         ];
+    }
+
+    protected function afterSave(): void
+    {
+        GithubRepositorySyncRequested::dispatch($this->record);
     }
 }

@@ -31,7 +31,7 @@ abstract class GithubAppInstallResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-link';
 
-    protected static ?string $navigationLabel = 'App Installations';
+    protected static ?string $navigationLabel = 'Installations';
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
@@ -166,25 +166,7 @@ abstract class GithubAppInstallResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make(),
-                Action::make('refresh_repositories')
-                    ->label('Refresh Repos')
-                    ->icon('heroicon-o-arrow-path')
-                    ->color('gray')
-                    ->action(function (GithubInstallation $record): void {
-                        try {
-                            app(SyncInstallationRepositories::class)->handle($record);
-                            Notification::make()
-                                ->title('Repositories refresh queued')
-                                ->success()
-                                ->send();
-                        } catch (\Throwable $e) {
-                            Notification::make()
-                                ->title('Refresh failed')
-                                ->body($e->getMessage())
-                                ->danger()
-                                ->send();
-                        }
-                    }),
+                static::refreshRepositoriesAction(),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
@@ -192,6 +174,33 @@ abstract class GithubAppInstallResource extends Resource
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Record action that refreshes the installation's repositories.
+     * Extracted so Admin can include it alongside an EditAction.
+     */
+    protected static function refreshRepositoriesAction(): Action
+    {
+        return Action::make('refresh_repositories')
+            ->label('Refresh Repos')
+            ->icon('heroicon-o-arrow-path')
+            ->color('gray')
+            ->action(function (GithubInstallation $record): void {
+                try {
+                    app(SyncInstallationRepositories::class)->handle($record);
+                    Notification::make()
+                        ->title('Repositories refresh queued')
+                        ->success()
+                        ->send();
+                } catch (\Throwable $e) {
+                    Notification::make()
+                        ->title('Refresh failed')
+                        ->body($e->getMessage())
+                        ->danger()
+                        ->send();
+                }
+            });
     }
 
     public static function getRelations(): array

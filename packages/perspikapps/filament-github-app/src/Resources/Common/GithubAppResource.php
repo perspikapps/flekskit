@@ -6,14 +6,15 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 
@@ -51,32 +52,15 @@ abstract class GithubAppResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('id')
-                    ->label('GitHub App ID')
-                    ->helperText('The numeric App ID assigned by GitHub. Set automatically when the app is synced.')
-                    ->disabled()
-                    ->dehydrated(false),
-                TextInput::make('name')->autofocus()->required(),
+
+                TextInput::make('name')
+                    ->autofocus()
+                    ->required(),
                 TextInput::make('slug')
                     ->label('App Slug')
                     ->helperText('The URL slug from your GitHub App settings (e.g. my-app → https://github.com/apps/my-app).')
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
-                Placeholder::make('github_app_url')
-                    ->label('GitHub App URL')
-                    ->content(function ($record): HtmlString|string {
-                        $slug = $record?->slug;
-
-                        if (! $slug) {
-                            return 'Enter a slug to see the GitHub App URL.';
-                        }
-
-                        $url = 'https://github.com/apps/'.rawurlencode($slug);
-
-                        return new HtmlString(
-                            '<a href="'.e($url).'" target="_blank" rel="noopener noreferrer" class="text-primary-600 hover:underline">'.e($url).'</a>'
-                        );
-                    }),
                 TextInput::make('client_id')
                     ->label('OAuth Client ID')
                     ->helperText('The OAuth Client ID (e.g. Iv1.xxxxxxxxxxxx) from your GitHub App settings. Used for OAuth user authorization.')
@@ -84,7 +68,7 @@ abstract class GithubAppResource extends Resource
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
                 TextInput::make('client_secret')
-                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->required(static::isSecretRequired('client_secret'))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->client_secret ? static::SECRET_MASK : null);
@@ -97,31 +81,45 @@ abstract class GithubAppResource extends Resource
                     ])
                     ->maxLength(255),
                 TextInput::make('webhook_secret')
-                    ->password()
-                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->helperText('A random string used by GitHub to sign webhook deliveries, verifying that requests originate from GitHub.')
+                    ->required(static::isSecretRequired('webhook_secret'))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->webhook_secret ? static::SECRET_MASK : null);
                     })
-                    ->extraInputAttributes([
-                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
-                        'onblur' => 'if(this.value === \'\') { this.value = \''.static::SECRET_MASK.'\'; this.type = \'password\'; }',
+                    ->suffixActions([
+                        Action::make('generateWebhookSecret')
+                            ->label('Generate')
+                            ->icon('heroicon-o-arrow-path')
+                            ->tooltip('Generate a new random webhook secret')
+                            ->action(function (Set $set): void {
+                                $set('webhook_secret', Str::random(40));
+                            }),
                     ])
+                    ->copyable(copyMessage: 'Webhook secret copied')
                     ->maxLength(255),
-                TextInput::make('private_key')
-                    ->password()
-                    ->required(fn (string $operation): bool => $operation === 'create')
+                Textarea::make('private_key')
+                    ->helperText('The private key in PEM format, downloaded from your GitHub App settings.')
+                    ->required(static::isSecretRequired('private_key'))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
-                    ->afterStateHydrated(function (TextInput $component, mixed $record) {
+                    ->afterStateHydrated(function (Textarea $component, mixed $record) {
                         $component->state($record?->private_key ? static::SECRET_MASK : null);
                     })
-                    ->extraInputAttributes([
-                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
-                        'onblur' => 'if(this.value === \'\') this.value = \''.static::SECRET_MASK.'\'',
-                    ])
-                    ->maxLength(65535)
-                    ->helperText('The private key should be in PEM format.'),
+                    ->rows(6)
+                    ->autosize(),
             ]);
+    }
+
+    /**
+     * Returns a closure for required() that enforces the field when it has no stored value.
+     *
+     * On create the field is always required. On edit it is required only when the record
+     * does not yet have a value for the given attribute (e.g. apps registered via the
+     * App ID modal that were created without secrets).
+     */
+    private static function isSecretRequired(string $attribute): \Closure
+    {
+        return fn (string $operation, ?GithubAppModel $record = null): bool => $operation === 'create' || blank($record?->{$attribute});
     }
 
     public static function table(Table $table): Table

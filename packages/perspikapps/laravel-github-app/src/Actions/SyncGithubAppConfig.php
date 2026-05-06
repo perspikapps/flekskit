@@ -6,6 +6,7 @@ use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Config;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
+use Perspikapps\LaravelGithubApp\Events\GithubTargetSyncRequested;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 
 /**
@@ -140,10 +141,10 @@ class SyncGithubAppConfig
         // If app_id changed (different GitHub App ID), we need to re-create the record
         $githubAppId = (int) $appConfig['app_id'];
 
-        // If the record has been overwritten by an admin, skip unless --force is used
-        if ($existingApp && $existingApp->sync_status === SyncStatus::Overwritten && ! $force) {
+        // If the record has been manually edited by an admin, skip unless --force is used
+        if ($existingApp && $existingApp->sync_status === SyncStatus::ActiveManual && ! $force) {
             if ($command) {
-                $command->warn("Skipping GitHub App '{$appName}': status is 'overwritten' by admin. Use --force to override.");
+                $command->warn("Skipping GitHub App '{$appName}': status is 'active-manual' (edited by admin). Use --force to override.");
             }
 
             return [
@@ -163,7 +164,7 @@ class SyncGithubAppConfig
             'permissions' => $appConfig['permissions'] ?? [],
             'events' => $appConfig['events'] ?? [],
             'metadata' => $this->buildMetadata($appKey, $appConfig),
-            'sync_status' => SyncStatus::Synced->value,
+            'sync_status' => SyncStatus::ActiveSynced->value,
         ];
 
         // Only update sensitive data if explicitly provided
@@ -184,11 +185,13 @@ class SyncGithubAppConfig
             if ($command) {
                 $command->info("Updated GitHub App: {$appName}");
             }
+            GithubTargetSyncRequested::dispatch($existingApp->fresh());
         } else {
-            GithubApp::create($appData);
+            $newApp = GithubApp::create($appData);
             if ($command) {
                 $command->info("Created GitHub App: {$appName}");
             }
+            GithubTargetSyncRequested::dispatch($newApp);
         }
 
         return [
