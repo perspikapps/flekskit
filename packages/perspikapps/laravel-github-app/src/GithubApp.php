@@ -70,11 +70,11 @@ class GithubApp
     }
 
     /**
-     * Get all installations.
+     * Get all installations, optionally scoped to a specific app.
      *
-     * @param  int|null  $appId  Optional GitHub App ID to scope the query via targets.
+     * @param  int|null  $appId  Optional GitHub App ID to filter via targets.
      */
-    public function getUserInstallations(int $userId, ?int $appId = null): Collection
+    public function getInstallations(?int $appId = null): Collection
     {
         $query = GithubInstallation::query();
 
@@ -104,7 +104,7 @@ class GithubApp
     /**
      * Check if a given GitHub App has at least one active installation.
      */
-    public function isInstalled(int $appId, int $userId): bool
+    public function isInstalled(int $appId): bool
     {
         return GithubInstallation::whereHas('target', fn ($q) => $q->where('app_id', $appId))
             ->where('status', 'active')

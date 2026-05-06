@@ -265,9 +265,9 @@ class GithubAppTest extends TestCase
         ]);
 
         // An active installation exists for this app
-        $this->assertTrue(GithubApp::isInstalled($app->id, 1));
+        $this->assertTrue(GithubApp::isInstalled($app->id));
 
         // A different app has no installations
-        $this->assertFalse(GithubApp::isInstalled(99999, 1));
+        $this->assertFalse(GithubApp::isInstalled(99999));
     }
 }
