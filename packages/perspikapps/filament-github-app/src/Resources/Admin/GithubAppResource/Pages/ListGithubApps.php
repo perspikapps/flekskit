@@ -25,7 +25,11 @@ class ListGithubApps extends ListRecords
                         ->helperText('The numeric App ID assigned by GitHub (found in your GitHub App settings).')
                         ->required()
                         ->integer()
-                        ->minValue(1),
+                        ->minValue(1)
+                        ->unique(
+                            table: fn () => (new GithubAppModel)->getTable(),
+                            column: 'id',
+                        ),
                 ])
                 ->action(function (array $data): void {
                     $app = GithubAppModel::create([

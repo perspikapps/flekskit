@@ -84,7 +84,7 @@ abstract class GithubAppResource extends Resource
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
                 TextInput::make('client_secret')
-                    ->required(fn (string $operation, ?GithubAppModel $record = null): bool => $operation === 'create' || blank($record?->client_secret))
+                    ->required(static::isSecretRequired('client_secret'))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->client_secret ? static::SECRET_MASK : null);
@@ -98,7 +98,7 @@ abstract class GithubAppResource extends Resource
                     ->maxLength(255),
                 TextInput::make('webhook_secret')
                     ->password()
-                    ->required(fn (string $operation, ?GithubAppModel $record = null): bool => $operation === 'create' || blank($record?->webhook_secret))
+                    ->required(static::isSecretRequired('webhook_secret'))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->webhook_secret ? static::SECRET_MASK : null);
@@ -110,7 +110,7 @@ abstract class GithubAppResource extends Resource
                     ->maxLength(255),
                 TextInput::make('private_key')
                     ->password()
-                    ->required(fn (string $operation, ?GithubAppModel $record = null): bool => $operation === 'create' || blank($record?->private_key))
+                    ->required(static::isSecretRequired('private_key'))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->private_key ? static::SECRET_MASK : null);
@@ -122,6 +122,19 @@ abstract class GithubAppResource extends Resource
                     ->maxLength(65535)
                     ->helperText('The private key should be in PEM format.'),
             ]);
+    }
+
+    /**
+     * Returns a closure for required() that enforces the field when it has no stored value.
+     *
+     * On create the field is always required. On edit it is required only when the record
+     * does not yet have a value for the given attribute (e.g. apps registered via the
+     * App ID modal that were created without secrets).
+     */
+    private static function isSecretRequired(string $attribute): \Closure
+    {
+        return fn (string $operation, ?GithubAppModel $record = null): bool =>
+            $operation === 'create' || blank($record?->{$attribute});
     }
 
     public static function table(Table $table): Table
