@@ -2,9 +2,7 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin;
 
-use Filament\Actions\EditAction;
 use Filament\Tables\Table;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubTargetResource\Pages\EditGithubTarget;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubTargetResource\Pages\ListGithubTargets;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubTargetResource\Pages\ViewGithubTarget;
 use Perspikapps\FilamentGithubApp\Resources\Common\GithubTargetResource as CommonGithubTargetResource;
@@ -21,7 +19,6 @@ class GithubTargetResource extends CommonGithubTargetResource
     {
         return parent::table($table)
             ->recordActions([
-                EditAction::make(),
                 static::refreshInstallationsAction(),
             ]);
     }
@@ -36,7 +33,6 @@ class GithubTargetResource extends CommonGithubTargetResource
         return [
             'index' => ListGithubTargets::route('/'),
             'view' => ViewGithubTarget::route('/{record}'),
-            'edit' => EditGithubTarget::route('/{record}/edit'),
         ];
     }
 }
