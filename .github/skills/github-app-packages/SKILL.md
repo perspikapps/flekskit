@@ -108,8 +108,6 @@ class HandleInstallation
 - Add `@param` PHPDoc for every `handle()` parameter.
 - Invoke actions via `app(HandleInstallation::class)->handle(...)` — never `new HandleInstallation`.
 
-> **Note**: The existing `HandleInstallationAction` and `LogWebhookAction` class names carry the `Action` suffix from a previous rename pass. They are scheduled to be brought in line with the no-suffix convention; do not propagate the suffix to new action classes.
-
 ---
 
 ## 3. Model Conventions
@@ -327,7 +325,7 @@ HTTP POST /github-app/webhook
 
 - `WebhookReceivedEvent` is always fired — don't block webhook logging.
 - Specific events are fired unconditionally (blocking feature was removed).
-- `LogWebhookAction` extracts `action` (sub-action) and `target_id` from payload headers/body.
+- `LogWebhook` extracts `action` (sub-action) and `target_id` from payload headers/body.
 
 ### Payload Fields
 

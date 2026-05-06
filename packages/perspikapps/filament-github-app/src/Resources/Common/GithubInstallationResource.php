@@ -23,9 +23,9 @@ use Perspikapps\LaravelGithubApp\Actions\SyncInstallationRepositories;
 use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 
 /**
- * Shared GitHub App install resource definition.
+ * Shared GitHub Installation resource definition.
  */
-abstract class GithubAppInstallResource extends Resource
+abstract class GithubInstallationResource extends Resource
 {
     protected static ?string $model = GithubInstallation::class;
 

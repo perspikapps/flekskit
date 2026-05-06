@@ -5,8 +5,8 @@ namespace Perspikapps\FilamentGithubApp;
 use Filament\Contracts\Plugin;
 use Filament\Panel;
 use Perspikapps\FilamentGithubApp\Pages\GithubConnectionsPage;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubInstallationResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubRepositoryResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubTargetResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubWebhookLogResource;
@@ -35,7 +35,7 @@ class FilamentGithubAppPlugin implements Plugin
             $panel->resources([
                 GithubAppResource::class,
                 GithubTargetResource::class,
-                GithubAppInstallResource::class,
+                GithubInstallationResource::class,
                 GithubRepositoryResource::class,
                 GithubWebhookLogResource::class,
             ]);

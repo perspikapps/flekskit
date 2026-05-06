@@ -1,15 +1,15 @@
 <?php
 
-namespace Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource\Pages;
+namespace Perspikapps\FilamentGithubApp\Resources\Admin\GithubInstallationResource\Pages;
 
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
-use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubInstallationResource;
 use Perspikapps\LaravelGithubApp\Events\GithubRepositorySyncRequested;
 
-class EditGithubAppInstall extends EditRecord
+class EditGithubInstallation extends EditRecord
 {
-    protected static string $resource = GithubAppInstallResource::class;
+    protected static string $resource = GithubInstallationResource::class;
 
     protected function getHeaderActions(): array
     {
