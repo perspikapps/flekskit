@@ -24,6 +24,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Actions\RefreshTargetInstallations;
@@ -147,7 +148,7 @@ class GithubTarget extends Model
      */
     public function installations(): HasMany
     {
-        return $this->hasMany(GithubInstallation::class, 'github_target_id', 'id')
+        return $this->hasMany(GithubInstallation::class, 'target_id', 'id')
             ->where('app_id', $this->app_id);
     }
 
@@ -155,8 +156,15 @@ class GithubTarget extends Model
      * Get the repositories accessible through this target's installations.
      * Joins via github_repositories.github_target_id = github_targets.id
      */
-    public function repositories(): HasMany
+    public function repositories(): HasManyThrough
     {
-        return $this->hasMany(GithubRepository::class, 'github_target_id', 'id');
+        return $this->hasManyThrough(
+            GithubRepository::class,
+            GithubInstallation::class,
+            'target_id', // Foreign key on installations table
+            'installation_id', // Foreign key on repositories table
+            'id', // Local key on targets table
+            'id'  // Local key on installations table
+        );
     }
 }
