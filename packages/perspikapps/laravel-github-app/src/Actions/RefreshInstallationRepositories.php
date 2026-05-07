@@ -1,7 +1,7 @@
 <?php
 
 /**
- * SyncInstallationRepositories Action
+ * RefreshInstallationRepositories Action
  *
  * @description Fetches the current list of repositories accessible to a GitHub App
  *              installation from the GitHub API and synchronises the local
@@ -20,7 +20,7 @@ use Perspikapps\LaravelGithubApp\Concerns\BuildsGithubJwt;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
-class SyncInstallationRepositories
+class RefreshInstallationRepositories
 {
     use BuildsGithubJwt;
 
@@ -35,7 +35,7 @@ class SyncInstallationRepositories
         $app = $installation->target?->app;
 
         if (! $app) {
-            Log::warning('SyncInstallationRepositories: no app found for installation', [
+            Log::warning('RefreshInstallationRepositories: no app found for installation', [
                 'installation_id' => $installation->id,
             ]);
 
@@ -45,7 +45,7 @@ class SyncInstallationRepositories
         $privateKey = $app->getPrivateKeyDecrypted();
 
         if (! $privateKey || ! $app->id) {
-            Log::warning('SyncInstallationRepositories: private key not configured for app', [
+            Log::warning('RefreshInstallationRepositories: private key not configured for app', [
                 'app_id' => $app->id,
             ]);
 
@@ -56,7 +56,7 @@ class SyncInstallationRepositories
             $accessToken = $this->getInstallationToken((int) $app->id, $privateKey, (int) $installation->id);
             $repositories = $this->fetchRepositories($accessToken);
         } catch (\Throwable $e) {
-            Log::warning('SyncInstallationRepositories: GitHub API error', [
+            Log::warning('RefreshInstallationRepositories: GitHub API error', [
                 'installation_id' => $installation->id,
                 'error' => $e->getMessage(),
             ]);
@@ -83,7 +83,7 @@ class SyncInstallationRepositories
             );
         }
 
-        Log::info('SyncInstallationRepositories: synced repositories', [
+        Log::info('RefreshInstallationRepositories: synced repositories', [
             'installation_id' => $installation->id,
             'count' => count($repositories),
         ]);

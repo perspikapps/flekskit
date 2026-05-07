@@ -18,9 +18,9 @@
 namespace Perspikapps\LaravelGithubApp\Listeners;
 
 use Perspikapps\LaravelGithubApp\Actions\HandleInstallation;
-use Perspikapps\LaravelGithubApp\Events\InstallEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubAppInstallationEvent;
 
-class InstallationEventListener
+class GithubAppInstallationListener
 {
     /**
      * @param  HandleInstallation  $handler  Action containing the installation logic.
@@ -30,7 +30,7 @@ class InstallationEventListener
     /**
      * Handle the installation event.
      */
-    public function handle(InstallEvent $event): void
+    public function handle(GithubAppInstallationEvent $event): void
     {
         $action = $event->action ?: ($event->payload['action'] ?? null);
 

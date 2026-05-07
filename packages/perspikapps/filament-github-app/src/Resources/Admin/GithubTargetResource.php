@@ -11,7 +11,7 @@ use Perspikapps\FilamentGithubApp\Resources\Common\GithubTargetResource as Commo
  * GitHub Target Resource for Admin Panel.
  *
  * Read/write access to all OAuth-authorised targets across all tenants.
- * Saving a target dispatches GithubAppInstallationSyncRequested.
+ * Saving a target dispatches GithubAppInstallationRefreshEvent.
  */
 class GithubTargetResource extends CommonGithubTargetResource
 {

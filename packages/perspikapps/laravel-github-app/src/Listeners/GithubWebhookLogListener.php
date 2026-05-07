@@ -11,9 +11,9 @@
 namespace Perspikapps\LaravelGithubApp\Listeners;
 
 use Perspikapps\LaravelGithubApp\Actions\LogWebhook;
-use Perspikapps\LaravelGithubApp\Events\WebhookReceivedEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubWebhookReceivedEvent;
 
-class WebhookLogListener
+class GithubWebhookLogListener
 {
     /**
      * @param  LogWebhook  $logAction  Action that persists the log entry.
@@ -23,7 +23,7 @@ class WebhookLogListener
     /**
      * Handle the event.
      */
-    public function handle(WebhookReceivedEvent $event): void
+    public function handle(GithubWebhookReceivedEvent $event): void
     {
         $this->logAction->handle(
             $event->app,

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * GithubRepositorySyncRequested
+ * GithubRepositoryRefreshEvent
  *
  * @description Fired whenever a GitHub Installation record is saved via the admin UI,
  *              signalling that the installation's repositories should be re-synced
@@ -15,7 +15,7 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
-class GithubRepositorySyncRequestedEvent
+class GithubRepositoryRefreshEvent
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 

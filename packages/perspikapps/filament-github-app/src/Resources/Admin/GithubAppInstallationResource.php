@@ -12,7 +12,7 @@ use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppInstallationResource
  *
  * This resource allows global administrators to view and manage GitHub App installations
  * across all tenants without tenant filtering.
- * Saving an installation dispatches GithubRepositorySyncRequested.
+ * Saving an installation dispatches GithubRepositoryRefreshEvent.
  */
 class GithubAppInstallationResource extends CommonGithubAppInstallationResource
 {

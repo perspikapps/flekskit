@@ -1,7 +1,7 @@
 <?php
 
 /**
- * GithubTargetSyncRequested
+ * GithubTargetRefreshEvent
  *
  * @description Fired whenever a GitHub App record is saved (via the admin UI or the
  *              CLI sync command), signalling that the app's OAuth targets should be
@@ -15,7 +15,7 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 
-class GithubTargetSyncRequestedEvent
+class GithubTargetRefreshEventEvent
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 

@@ -6,7 +6,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
-use Perspikapps\LaravelGithubApp\Events\GithubTargetSyncRequested;
+use Perspikapps\LaravelGithubApp\Events\GithubTargetRefreshEvent;
 
 class EditGithubApp extends EditRecord
 {
@@ -51,6 +51,6 @@ class EditGithubApp extends EditRecord
 
     protected function afterSave(): void
     {
-        GithubTargetSyncRequested::dispatch($this->record);
+        GithubTargetRefreshEvent::dispatch($this->record);
     }
 }

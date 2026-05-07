@@ -11,12 +11,12 @@ namespace Perspikapps\LaravelGithubApp;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
-use Perspikapps\LaravelGithubApp\Events\InstallationRepositoriesEvent;
-use Perspikapps\LaravelGithubApp\Events\InstallEvent;
-use Perspikapps\LaravelGithubApp\Events\WebhookReceivedEvent;
-use Perspikapps\LaravelGithubApp\Listeners\InstallationEventListener;
-use Perspikapps\LaravelGithubApp\Listeners\InstallationRepositoriesListener;
-use Perspikapps\LaravelGithubApp\Listeners\WebhookLogListener;
+use Perspikapps\LaravelGithubApp\Events\GithubAppInstallationEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubRepositoriesEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubWebhookReceivedEvent;
+use Perspikapps\LaravelGithubApp\Listeners\GithubAppInstallationListener;
+use Perspikapps\LaravelGithubApp\Listeners\GithubRepositoriesListener;
+use Perspikapps\LaravelGithubApp\Listeners\GithubWebhookLogListener;
 use Perspikapps\LaravelGithubApp\Services\EventHandlerService;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
 use Spatie\LaravelPackageTools\Package;
@@ -79,8 +79,8 @@ class GithubAppServiceProvider extends PackageServiceProvider
         });
 
         // Register dedicated listeners for GitHub webhook events
-        Event::listen(WebhookReceivedEvent::class, WebhookLogListener::class);
-        Event::listen(InstallEvent::class, InstallationEventListener::class);
-        Event::listen(InstallationRepositoriesEvent::class, InstallationRepositoriesListener::class);
+        Event::listen(GithubWebhookReceivedEvent::class, GithubWebhookLogListener::class);
+        Event::listen(GithubAppInstallationEvent::class, GithubAppInstallationListener::class);
+        Event::listen(GithubRepositoriesEvent::class, GithubRepositoriesListener::class);
     }
 }

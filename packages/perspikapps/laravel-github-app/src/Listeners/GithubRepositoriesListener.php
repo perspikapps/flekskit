@@ -1,7 +1,7 @@
 <?php
 
 /**
- * InstallationRepositoriesListener
+ * GithubRepositoriesListener
  *
  * @description Listener that keeps GithubRepository records in sync when GitHub
  *              sends an `installation_repositories` webhook.
@@ -16,11 +16,11 @@
 namespace Perspikapps\LaravelGithubApp\Listeners;
 
 use Perspikapps\LaravelGithubApp\Actions\HandleInstallation;
-use Perspikapps\LaravelGithubApp\Events\InstallationRepositoriesEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubRepositoriesEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
-class InstallationRepositoriesListener
+class GithubRepositoriesListener
 {
     /**
      * @param  HandleInstallation  $handler  Shared repository-upsert logic.
@@ -30,7 +30,7 @@ class InstallationRepositoriesListener
     /**
      * Handle the installation_repositories event.
      */
-    public function handle(InstallationRepositoriesEvent $event): void
+    public function handle(GithubRepositoriesEvent $event): void
     {
         $payload = $event->payload;
         $action = $event->action;
@@ -60,7 +60,7 @@ class InstallationRepositoriesListener
      * Upsert repositories that were added to the installation.
      */
     protected function handleAdded(
-        InstallationRepositoriesEvent $event,
+        GithubRepositoriesEvent $event,
         ?GithubAppInstallation $installation,
         array $payload
     ): void {
