@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial release of the Filament GitHub App package
 - Admin panel resources for GitHub Apps and GitHub App installations
 - Tenant panel resources for GitHub App installations with visibility filtering
-- **GithubAppVisibility** pivot model for controlling app access per tenant/module
+- **GithubVisibility** pivot model for controlling app access per tenant/module
 - Automatic service provider registration and resource discovery
 - Support for both global admin and tenant-scoped panels
 - Three-tier permission system (Global Admin → Tenant Owner → User)
@@ -28,9 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Refactored GitHub App resources from SynoPkgHub module into dedicated package
-- **Breaking**: Updated architecture to make GithubApp tenant-agnostic
-- **Breaking**: Added `tenant_id` to GithubAppInstall model for proper tenant isolation
-- **Breaking**: Implemented GithubAppVisibility-based access control
+- **Breaking**: Updated architecture to make GithubApp tenant-agnostic and use visibility system instead
 - Enhanced resource organization and maintainability
 - Updated permission model to use tenant ownership instead of role-based admin checks
 - Improved separation of concerns between global and tenant functionality

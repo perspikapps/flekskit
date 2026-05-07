@@ -14,7 +14,7 @@ The package implements a three-tier architecture:
 
 1. **GithubApp** - Tenant-agnostic GitHub App configurations
 2. **GithubAppVisibility** - Pivot model controlling app visibility per tenant/module
-3. **GithubAppInstall** - Tenant-scoped installations
+3. **GithubInstallation** - Tenant-scoped installations
 
 ### Permission Model
 
@@ -38,12 +38,12 @@ The package implements a three-tier architecture:
 ### Admin Panel
 
 - `GithubAppResource`: Full CRUD operations for GitHub Apps (global scope)
-- `GithubAppInstallResource`: View and manage GitHub App installations across all tenants (global scope)
+- `GithubInstallationResource`: View and manage GitHub App installations across all tenants (global scope)
 
 ### User Panel
 
 - `GithubAppResource`: Read-only list of available GitHub Apps
-- `GithubAppInstallResource`: Manage GitHub App installations within tenant scope, with visibility filtering
+- `GithubInstallationResource`: Manage GitHub App installations within tenant scope, with visibility filtering
 
 ## Installation
 

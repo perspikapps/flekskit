@@ -14,10 +14,10 @@ Reference guide for `laravel-github-app` and `filament-github-app`. Apply whenev
 
 ## Package Overview
 
-| Package | Path | Purpose |
-|---------|------|---------|
-| `perspikapps/laravel-github-app` | `packages/perspikapps/laravel-github-app/` | Core GitHub App logic: models, actions, services, webhooks, OAuth |
-| `perspikapps/filament-github-app` | `packages/perspikapps/filament-github-app/` | Filament admin/user UI for managing GitHub App resources |
+| Package                           | Path                                        | Purpose                                                           |
+| --------------------------------- | ------------------------------------------- | ----------------------------------------------------------------- |
+| `perspikapps/laravel-github-app`  | `packages/perspikapps/laravel-github-app/`  | Core GitHub App logic: models, actions, services, webhooks, OAuth |
+| `perspikapps/filament-github-app` | `packages/perspikapps/filament-github-app/` | Filament admin/user UI for managing GitHub App resources          |
 
 ---
 
@@ -27,23 +27,23 @@ Reference guide for `laravel-github-app` and `filament-github-app`. Apply whenev
 
 Follow the [Laravel Coding Guidelines](https://xqsit94.github.io/laravel-coding-guidelines/naming-conventions.html):
 
-| Entity | Convention | Examples |
-|--------|-----------|---------|
-| Models | `PascalCase` noun | `GithubApp`, `GithubInstallation`, `GithubTarget`, `GithubRepository`, `GithubWebhookLog`, `GithubRelease` |
-| Actions | `PascalCase` verb + object/noun (no suffix) | `HandleInstallation`, `LogWebhook`, `SyncInstallationRepositories`, `RefreshTargetInstallations` |
-| Services | `PascalCase` noun + `Service` suffix | `EventHandlerService`, `VisibilityManagerService` |
-| Listeners | `PascalCase` noun + `Listener` suffix | `InstallationEventListener`, `WebhookLogListener` |
-| Events | `PascalCase` noun + `Event` suffix | `WebhookReceivedEvent`, `InstallEvent`, `GithubAppEvent` |
-| Commands | `PascalCase` verb+noun + `Command` suffix | `SetupGithubAppCommand` |
-| Resources | `PascalCase` model name + `Resource` suffix | `GithubAppResource`, `GithubInstallationResource`, `GithubApplicationResource` |
-| Enums | `PascalCase` keys in TitleCase | `SyncStatus::ActiveSynced`, `SyncStatus::ActiveManual` |
+| Entity    | Convention                                  | Examples                                                                                                   |
+| --------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Models    | `PascalCase` noun                           | `GithubApp`, `GithubInstallation`, `GithubTarget`, `GithubRepository`, `GithubWebhookLog`, `GithubRelease` |
+| Actions   | `PascalCase` verb + object/noun (no suffix) | `HandleInstallation`, `LogWebhook`, `SyncInstallationRepositories`, `RefreshTargetInstallations`           |
+| Services  | `PascalCase` noun + `Service` suffix        | `EventHandlerService`, `VisibilityManagerService`                                                          |
+| Listeners | `PascalCase` noun + `Listener` suffix       | `InstallationEventListener`, `WebhookLogListener`                                                          |
+| Events    | `PascalCase` noun + `Event` suffix          | `WebhookReceivedEvent`, `InstallEvent`, `GithubAppEvent`                                                   |
+| Commands  | `PascalCase` verb+noun + `Command` suffix   | `SetupGithubAppCommand`                                                                                    |
+| Resources | `PascalCase` model name + `Resource` suffix | `GithubAppResource`, `GithubInstallationResource`, `GithubApplicationResource`                             |
+| Enums     | `PascalCase` keys in TitleCase              | `SyncStatus::ActiveSynced`, `SyncStatus::ActiveManual`                                                     |
 
 ### Established Entity Names (authoritative)
 
 These are the canonical names to use throughout the packages:
 
 - **`GithubApp`** — a registered GitHub Application (not `GithubApplication`)
-- **`GithubInstallation`** — an App Installation on a user/organisation account (not `GithubAppInstall`, not `GithubAppInstallation`)
+- **`GithubInstallation`** — an App Installation on a user/organisation account (not `GithubInstallation`, not `GithubAppInstallation`)
 - **`GithubTarget`** — an OAuth-authorised GitHub user or organisation
 - **`GithubRepository`** — a repository accessible through an installation
 - **`GithubWebhookLog`** — a logged incoming webhook event
@@ -51,15 +51,15 @@ These are the canonical names to use throughout the packages:
 
 ### Resource Class Names (filament-github-app)
 
-| Common (abstract) | Admin (concrete) | Navigation label |
-|---|---|---|
-| `Common\GithubAppResource` | `Admin\GithubAppResource` | Applications |
-| `Common\GithubInstallationResource` | `Admin\GithubInstallationResource` | Installations |
-| `Common\GithubTargetResource` | `Admin\GithubTargetResource` | Targets |
-| `Common\GithubRepositoryResource` | `Admin\GithubRepositoryResource` | Repositories |
-| `Common\GithubWebhookLogResource` | `Admin\GithubWebhookLogResource` | Webhook Events |
+| Common (abstract)                   | Admin (concrete)                   | Navigation label |
+| ----------------------------------- | ---------------------------------- | ---------------- |
+| `Common\GithubAppResource`          | `Admin\GithubAppResource`          | Applications     |
+| `Common\GithubInstallationResource` | `Admin\GithubInstallationResource` | Installations    |
+| `Common\GithubTargetResource`       | `Admin\GithubTargetResource`       | Targets          |
+| `Common\GithubRepositoryResource`   | `Admin\GithubRepositoryResource`   | Repositories     |
+| `Common\GithubWebhookLogResource`   | `Admin\GithubWebhookLogResource`   | Webhook Events   |
 
-> **Important**: The class name `GithubAppInstallResource` was renamed to `GithubInstallationResource`. Always use the final canonical names above.
+> **Important**: The class name `GithubInstallationResource` was renamed to `GithubInstallationResource`. Always use the final canonical names above.
 
 ---
 
@@ -148,13 +148,13 @@ public function getTable(): string
 
 Config keys:
 
-| Model | Config key | Default |
-|-------|-----------|---------|
-| `GithubApp` | `github-app.table_names.apps` | `github_apps` |
+| Model                | Config key                             | Default                |
+| -------------------- | -------------------------------------- | ---------------------- |
+| `GithubApp`          | `github-app.table_names.apps`          | `github_apps`          |
 | `GithubInstallation` | `github-app.table_names.installations` | `github_installations` |
-| `GithubTarget` | `github-app.table_names.targets` | `github_targets` |
-| `GithubRepository` | `github-app.table_names.repositories` | `github_repositories` |
-| `GithubWebhookLog` | `github-app.table_names.webhook_logs` | `github_webhook_logs` |
+| `GithubTarget`       | `github-app.table_names.targets`       | `github_targets`       |
+| `GithubRepository`   | `github-app.table_names.repositories`  | `github_repositories`  |
+| `GithubWebhookLog`   | `github-app.table_names.webhook_logs`  | `github_webhook_logs`  |
 
 ### Casts
 
@@ -227,13 +227,13 @@ if ($panel->getId() === 'admin') {
 
 All resources belong to the `'GitHub Integration'` navigation group:
 
-| Resource | Label | Sort | Slug | Icon |
-|----------|-------|------|------|------|
-| GithubAppResource | Applications | 10 | `github-apps` | `heroicon-o-square-2-stack` |
-| GithubTargetResource | Targets | 20 | `github-targets` | `heroicon-o-user-group` |
-| GithubInstallationResource | Installations | 30 | `github-app-installations` | `heroicon-o-link` |
-| GithubWebhookLogResource | Webhook Events | 50 | `github-webhook-events` | `heroicon-o-bell` |
-| GithubRepositoryResource | Repositories | 40 | `github-repositories` | `heroicon-o-code-bracket` |
+| Resource                   | Label          | Sort | Slug                       | Icon                        |
+| -------------------------- | -------------- | ---- | -------------------------- | --------------------------- |
+| GithubAppResource          | Applications   | 10   | `github-apps`              | `heroicon-o-square-2-stack` |
+| GithubTargetResource       | Targets        | 20   | `github-targets`           | `heroicon-o-user-group`     |
+| GithubInstallationResource | Installations  | 30   | `github-app-installations` | `heroicon-o-link`           |
+| GithubWebhookLogResource   | Webhook Events | 50   | `github-webhook-events`    | `heroicon-o-bell`           |
+| GithubRepositoryResource   | Repositories   | 40   | `github-repositories`      | `heroicon-o-code-bracket`   |
 
 All resources set `protected static bool $isScopedToTenant = false;` in Common (tenant scoping is handled in Admin/User query overrides, not Filament's built-in scoping).
 
@@ -300,13 +300,6 @@ The package defines a `github-webhooks` rate limiter (60 req/min by IP) in `pack
 
 ## 6. Multi-Tenant Scoping
 
-- `GithubInstallation` has `tenant_id` — use this to scope admin queries per tenant.
-- `GithubTarget` has `tenant_id` — OAuth targets are always created with the current tenant's ID.
-- `GithubRepository` scopes through `installation_id → GithubInstallation → tenant_id`.
-- `GithubWebhookLog` scopes through `installation_id → GithubInstallation → tenant_id`.
-- In `GithubConnectionsPage`, load data via `GithubTarget::where('tenant_id', filament()->getTenant()?->id)`.
-- In Admin resources, `canAccess()` returns `true` unconditionally — all tenants visible.
-
 ---
 
 ## 7. Webhook Handling
@@ -342,31 +335,31 @@ Apply these standards to every form, table, and action in `filament-github-app`.
 
 ### Form Fields
 
-| Requirement | How |
-|------------|-----|
-| Helper text on every non-obvious field | `->helperText('...')` |
-| Disabled for read-only/system fields | `->disabled()` |
-| `label()` when the auto-generated label is unclear | `->label('GitHub Target ID')` |
+| Requirement                                           | How                                            |
+| ----------------------------------------------------- | ---------------------------------------------- |
+| Helper text on every non-obvious field                | `->helperText('...')`                          |
+| Disabled for read-only/system fields                  | `->disabled()`                                 |
+| `label()` when the auto-generated label is unclear    | `->label('GitHub Target ID')`                  |
 | Placeholder when a nullable column can display a dash | `->placeholder('—')` or `->placeholder('N/A')` |
 
 ### Table Columns
 
-| Requirement | How |
-|------------|-----|
-| `badge()` for status/type enum columns | `->badge()` with `->color(fn($s) => match($s) {...})` |
-| `placeholder()` for nullable columns | `->placeholder('N/A')` or `->placeholder('Still installed')` |
-| `sortable()` on ID, date, and status columns | `->sortable()` |
-| `openUrlInNewTab()` for external GitHub URLs | `->url(...)->openUrlInNewTab()` |
-| `label()` when column name is unclear | `->label('Authorized At')` |
+| Requirement                                  | How                                                          |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| `badge()` for status/type enum columns       | `->badge()` with `->color(fn($s) => match($s) {...})`        |
+| `placeholder()` for nullable columns         | `->placeholder('N/A')` or `->placeholder('Still installed')` |
+| `sortable()` on ID, date, and status columns | `->sortable()`                                               |
+| `openUrlInNewTab()` for external GitHub URLs | `->url(...)->openUrlInNewTab()`                              |
+| `label()` when column name is unclear        | `->label('Authorized At')`                                   |
 
 ### Actions
 
-| Requirement | How |
-|------------|-----|
-| `tooltip()` on icon-only actions | `->tooltip('Generate a new random webhook secret')` |
-| `requiresConfirmation()` on destructive or side-effect actions | `->requiresConfirmation()` |
-| `color()` matching the action type | `success`, `warning`, `danger`, `gray` |
-| `icon()` on every action | e.g. `'heroicon-o-arrow-path'` |
+| Requirement                                                    | How                                                 |
+| -------------------------------------------------------------- | --------------------------------------------------- |
+| `tooltip()` on icon-only actions                               | `->tooltip('Generate a new random webhook secret')` |
+| `requiresConfirmation()` on destructive or side-effect actions | `->requiresConfirmation()`                          |
+| `color()` matching the action type                             | `success`, `warning`, `danger`, `gray`              |
+| `icon()` on every action                                       | e.g. `'heroicon-o-arrow-path'`                      |
 
 ### Notifications
 
@@ -448,13 +441,14 @@ static::saving(function ($model) {
 
 Each package must include the following docs under `docs/`:
 
-| File | Content |
-|------|---------|
-| `docs/README.md` | Overview, features, installation, basic usage |
-| `docs/SETUP.md` | Step-by-step setup guide (GitHub App creation, env vars, Filament registration) |
-| `docs/QUICK_REFERENCE.md` | Developer reference: config keys, event list, model relationships, action map |
+| File                      | Content                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `docs/README.md`          | Overview, features, installation, basic usage                                   |
+| `docs/SETUP.md`           | Step-by-step setup guide (GitHub App creation, env vars, Filament registration) |
+| `docs/QUICK_REFERENCE.md` | Developer reference: config keys, event list, model relationships, action map   |
 
 `README.md` at package root must include:
+
 - Package purpose
 - Installation (`composer require perspikapps/...`)
 - Quick usage example
@@ -467,12 +461,14 @@ Each package must include the following docs under `docs/`:
 Use this checklist when reviewing or finalising a change to these packages:
 
 ### Naming
+
 - [ ] Model names match the canonical list (§1)
 - [ ] Action classes do **not** have the `Action` suffix (e.g., `HandleInstallation`, not `HandleInstallationAction`)
 - [ ] Filament resource classes end in `Resource`
-- [ ] No stale names (`GithubAppInstall*`, `GithubApplication*`)
+- [ ] No stale names (`GithubInstallation*`, `GithubApplication*`)
 
 ### Code Quality
+
 - [ ] PHPDoc on every class and public/protected method
 - [ ] Inline comments only for non-obvious logic
 - [ ] `helperText()` on every non-trivial form input
@@ -483,12 +479,14 @@ Use this checklist when reviewing or finalising a change to these packages:
 - [ ] Notifications sent on action success **and** failure
 
 ### Structure
+
 - [ ] Common resource is `abstract`
 - [ ] Admin resource extends Common, adds admin-only actions
 - [ ] User panel registered via `GithubConnectionsPage` only
 - [ ] Plugin registers admin resources only for `panel->getId() === 'admin'`
 
 ### Security
+
 - [ ] Sensitive fields encrypted via `Crypt::encryptString()` in `saving` hook
 - [ ] Decrypt only via `getDecrypted*()` methods
 - [ ] `SECRET_MASK` used in form for masking + dehydration guard
@@ -496,15 +494,17 @@ Use this checklist when reviewing or finalising a change to these packages:
 - [ ] Rate limiter `github-webhooks` preserved in `packageBooted()`
 
 ### Multi-Tenancy
-- [ ] `GithubTarget` and `GithubInstallation` always created with `tenant_id`
+
 - [ ] `GithubConnectionsPage` loads targets scoped to current tenant
 - [ ] Admin resources do **not** filter by `tenant_id`
 
 ### Database
+
 - [ ] New DB changes are in new migration files (never edit existing migrations)
 - [ ] Non-auto-increment models include `'id'` in `$fillable`
 - [ ] Table names via `getTable()` → `config('github-app.table_names.*')`
 
 ### Documentation
+
 - [ ] `docs/README.md`, `docs/SETUP.md`, `docs/QUICK_REFERENCE.md` up to date
 - [ ] Package `README.md` reflects current model/action names
