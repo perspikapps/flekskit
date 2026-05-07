@@ -19,9 +19,9 @@ namespace Perspikapps\FilamentGithubApp\Pages;
 
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
-use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
+use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
@@ -52,24 +52,26 @@ class GithubConnectionsPage extends Page
      *
      * @var Collection<int, GithubTarget>
      */
-    public Collection $connections;
+    public Collection $targets;
 
     public function mount(): void
     {
-        $this->apps = GithubAppModel::whereIn('sync_status', [
-            SyncStatus::ActiveSynced->value,
-            SyncStatus::ActiveManual->value,
-        ])->get();
-
         $tenantId = filament()->getTenant()?->id;
 
-        $this->connections = GithubTarget::with([
-            'app',
-            'installations.repositories',
-        ])
+        $this->apps = GithubAppVisibility::query()
             ->where('tenant_id', $tenantId)
-            ->latest()
-            ->get();
+            ->where('enabled', true)
+            ->with('githubApp')
+            ->get()
+            ->pluck('githubApp');
+
+        $this->targets = GithubAppVisibility::query()
+            ->where('tenant_id', $tenantId)
+            ->where('enabled', true)
+            ->with('githubApp.targets')
+            ->get()
+            ->pluck('githubApp.targets')
+            ->flatten();
     }
 
     /**

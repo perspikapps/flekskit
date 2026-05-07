@@ -19,14 +19,14 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
 use Perspikapps\LaravelGithubApp\Actions\SyncInstallationRepositories;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
 /**
  * Shared GitHub Installation resource definition.
  */
-abstract class GithubInstallationResource extends Resource
+abstract class GithubAppInstallationResource extends Resource
 {
-    protected static ?string $model = GithubInstallation::class;
+    protected static ?string $model = GithubAppInstallation::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-link';
 
@@ -152,7 +152,7 @@ abstract class GithubInstallationResource extends Resource
             ->label('Refresh Repos')
             ->icon('heroicon-o-arrow-path')
             ->color('gray')
-            ->action(function (GithubInstallation $record): void {
+            ->action(function (GithubAppInstallation $record): void {
                 try {
                     app(SyncInstallationRepositories::class)->handle($record);
                     Notification::make()

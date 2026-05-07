@@ -1,7 +1,7 @@
 <?php
 
 /**
- * GithubInstallation model
+ * GithubAppInstallation model
  *
  * @description Represents an installation of a GitHub App for a specific user or organisation.
  *              The primary key is the GitHub-assigned installation ID (non-auto-increment).
@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class GithubInstallation extends Model
+class GithubAppInstallation extends Model
 {
     use SoftDeletes;
 

@@ -175,7 +175,7 @@ class GithubTarget extends Model
      */
     public function installations(): HasMany
     {
-        return $this->hasMany(GithubInstallation::class, 'target_id', 'id');
+        return $this->hasMany(GithubAppInstallation::class, 'target_id', 'id');
     }
 
     /**
@@ -186,7 +186,7 @@ class GithubTarget extends Model
     {
         return $this->hasManyThrough(
             GithubRepository::class,
-            GithubInstallation::class,
+            GithubAppInstallation::class,
             'target_id',       // Foreign key on installations table
             'installation_id', // Foreign key on repositories table
             'id',              // Local key on targets table

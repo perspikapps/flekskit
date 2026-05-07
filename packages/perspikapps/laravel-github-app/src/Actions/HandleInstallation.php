@@ -7,9 +7,9 @@
  *              incoming `installation` webhook events.
  *
  *              Supported actions:
- *                - created   : create (or restore) a GithubInstallation and link any
+ *                - created   : create (or restore) a GithubAppInstallation and link any
  *                              repositories included in the payload.
- *                - deleted   : soft-delete the GithubInstallation and its repositories.
+ *                - deleted   : soft-delete the GithubAppInstallation and its repositories.
  *                - edited    : update the installation metadata / permissions.
  *                - suspend   : mark status=suspended.
  *                - unsuspend : mark status=active.
@@ -23,7 +23,7 @@ namespace Perspikapps\LaravelGithubApp\Actions;
 
 use Illuminate\Support\Facades\Date;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
 class HandleInstallation
@@ -63,12 +63,12 @@ class HandleInstallation
                 break;
 
             case 'suspend':
-                GithubInstallation::where('id', $installationId)
+                GithubAppInstallation::where('id', $installationId)
                     ->update(['status' => 'suspended']);
                 break;
 
             case 'unsuspend':
-                GithubInstallation::where('id', $installationId)
+                GithubAppInstallation::where('id', $installationId)
                     ->update(['status' => 'active']);
                 break;
         }
@@ -86,7 +86,7 @@ class HandleInstallation
         ?string $targetLogin,
         array $payload
     ): void {
-        $installation = GithubInstallation::withTrashed()
+        $installation = GithubAppInstallation::withTrashed()
             ->where('id', $installationId)
             ->first();
 
@@ -102,7 +102,7 @@ class HandleInstallation
             $installation->restore();
             $installation->update($data);
         } else {
-            $installation = GithubInstallation::create(array_merge(
+            $installation = GithubAppInstallation::create(array_merge(
                 ['id' => $installationId],
                 $data
             ));
@@ -116,7 +116,7 @@ class HandleInstallation
      */
     protected function handleDeleted(GithubApp $app, int $installationId): void
     {
-        $installation = GithubInstallation::where('id', $installationId)->first();
+        $installation = GithubAppInstallation::where('id', $installationId)->first();
 
         if (! $installation) {
             return;
@@ -133,7 +133,7 @@ class HandleInstallation
      */
     protected function handleEdited(GithubApp $app, int $installationId, array $payload): void
     {
-        $installation = GithubInstallation::where('id', $installationId)->first();
+        $installation = GithubAppInstallation::where('id', $installationId)->first();
 
         if (! $installation) {
             return;
@@ -158,7 +158,7 @@ class HandleInstallation
      *
      * @param  array  $repositories  Array of repository data from GitHub payload.
      */
-    public function upsertRepositories(GithubApp $app, GithubInstallation $installation, array $repositories): void
+    public function upsertRepositories(GithubApp $app, GithubAppInstallation $installation, array $repositories): void
     {
         foreach ($repositories as $repoData) {
             if (empty($repoData['full_name'])) {

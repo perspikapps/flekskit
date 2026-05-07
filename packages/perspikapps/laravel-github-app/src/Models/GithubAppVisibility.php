@@ -25,6 +25,12 @@ class GithubAppVisibility extends Model
      *
      * @var array<string>
      */
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<string>
+     */
     protected $fillable = [
         'github_app_id',
         'tenant_type',
@@ -69,4 +75,8 @@ class GithubAppVisibility extends Model
     {
         return $this->morphTo('tenant');
     }
+
+    /**
+     * Get the
+     */
 }

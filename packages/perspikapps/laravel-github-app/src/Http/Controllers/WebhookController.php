@@ -13,7 +13,7 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Services\EventHandlerService;
 
 class WebhookController extends Controller
@@ -86,7 +86,7 @@ class WebhookController extends Controller
      *
      * Uses the X-GitHub-Hook-Installation-Target-ID header to identify the
      * target (GitHub organisation or user) and the payload's installation.id
-     * to look up the associated GithubInstallation record.
+     * to look up the associated GithubAppInstallation record.
      *
      * @return Response
      */
@@ -104,7 +104,7 @@ class WebhookController extends Controller
 
         $installation = null;
         if ($installationId) {
-            $installation = GithubInstallation::find($installationId);
+            $installation = GithubAppInstallation::find($installationId);
         }
 
         if (! $installation) {
@@ -164,7 +164,7 @@ class WebhookController extends Controller
      */
     protected function processWebhook(
         GithubApp $app,
-        ?GithubInstallation $installation,
+        ?GithubAppInstallation $installation,
         string $event,
         string $deliveryId,
         string $payload,

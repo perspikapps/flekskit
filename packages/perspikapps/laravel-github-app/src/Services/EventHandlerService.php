@@ -19,7 +19,7 @@ use Perspikapps\LaravelGithubApp\Events\PushEvent;
 use Perspikapps\LaravelGithubApp\Events\ReleaseEvent;
 use Perspikapps\LaravelGithubApp\Events\WebhookReceivedEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
 class EventHandlerService
@@ -59,7 +59,7 @@ class EventHandlerService
      */
     public function dispatchEvent(
         GithubApp $app,
-        ?GithubInstallation $installation,
+        ?GithubAppInstallation $installation,
         string $eventName,
         array $payload,
         string $deliveryId,

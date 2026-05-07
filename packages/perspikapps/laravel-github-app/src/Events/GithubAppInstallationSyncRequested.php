@@ -1,7 +1,7 @@
 <?php
 
 /**
- * GithubInstallationSyncRequested
+ * GithubAppInstallationSyncRequested
  *
  * @description Fired whenever a GitHub Target record is saved via the admin UI,
  *              signalling that the target's GitHub App installations should be
@@ -15,7 +15,7 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
-class GithubInstallationSyncRequested
+class GithubAppInstallationSyncRequested
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 

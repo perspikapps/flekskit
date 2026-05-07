@@ -17,7 +17,7 @@ namespace Perspikapps\LaravelGithubApp\Actions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Concerns\BuildsGithubJwt;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
 class SyncInstallationRepositories
@@ -28,9 +28,9 @@ class SyncInstallationRepositories
      * Synchronise local GithubRepository records with the GitHub API for the
      * given installation.
      *
-     * @param  GithubInstallation  $installation  The installation whose repos to sync.
+     * @param  GithubAppInstallation  $installation  The installation whose repos to sync.
      */
-    public function handle(GithubInstallation $installation): void
+    public function handle(GithubAppInstallation $installation): void
     {
         $app = $installation->target?->app;
 

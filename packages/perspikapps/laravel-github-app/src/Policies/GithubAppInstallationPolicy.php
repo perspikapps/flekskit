@@ -1,9 +1,9 @@
 <?php
 
 /**
- * GithubInstallationPolicy
+ * GithubAppInstallationPolicy
  *
- * @description Policy for controlling access to GithubInstallation resources.
+ * @description Policy for controlling access to GithubAppInstallation resources.
  *
  * This policy enforces:
  * - RW for admin and the owner
@@ -16,41 +16,41 @@ namespace Perspikapps\LaravelGithubApp\Policies;
 
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
-class GithubInstallationPolicy
+class GithubAppInstallationPolicy
 {
     use HandlesAuthorization;
 
     /**
-     * Determine whether the user can view the GithubInstallation.
+     * Determine whether the user can view the GithubAppInstallation.
      */
-    public function view(User $user, GithubInstallation $install): bool
+    public function view(User $user, GithubAppInstallation $install): bool
     {
         // Only admin or owner can view
         return $user->is_admin || $install->user_id === $user->id;
     }
 
     /**
-     * Determine whether the user can update the GithubInstallation.
+     * Determine whether the user can update the GithubAppInstallation.
      */
-    public function update(User $user, GithubInstallation $install): bool
+    public function update(User $user, GithubAppInstallation $install): bool
     {
         // Only admin or owner can update
         return $user->is_admin || $install->user_id === $user->id;
     }
 
     /**
-     * Determine whether the user can delete the GithubInstallation.
+     * Determine whether the user can delete the GithubAppInstallation.
      */
-    public function delete(User $user, GithubInstallation $install): bool
+    public function delete(User $user, GithubAppInstallation $install): bool
     {
         // Only admin or owner can delete
         return $user->is_admin || $install->user_id === $user->id;
     }
 
     /**
-     * Determine whether the user can create GithubInstallations.
+     * Determine whether the user can create GithubAppInstallations.
      */
     public function create(User $user): bool
     {
@@ -59,7 +59,7 @@ class GithubInstallationPolicy
     }
 
     /**
-     * Determine whether the user can view any GithubInstallations.
+     * Determine whether the user can view any GithubAppInstallations.
      */
     public function viewAny(User $user): bool
     {

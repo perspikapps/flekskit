@@ -25,9 +25,9 @@
     {{-- ================================================================ --}}
     {{-- CONNECTED apps — collapsible, with repositories inside --}}
     {{-- ================================================================ --}}
-    @if($connections->isNotEmpty())
+    @if($targets->isNotEmpty())
     <div class="space-y-4">
-        @foreach($connections as $target)
+        @foreach($targets as $target)
         <x-filament::section :collapsible="true" :collapsed="false">
             <x-slot name="heading">
                 <span class="flex items-center gap-2">

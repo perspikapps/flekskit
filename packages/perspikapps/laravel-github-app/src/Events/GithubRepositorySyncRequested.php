@@ -13,7 +13,7 @@ namespace Perspikapps\LaravelGithubApp\Events;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
 class GithubRepositorySyncRequested
 {
@@ -22,12 +22,12 @@ class GithubRepositorySyncRequested
     /**
      * The GitHub Installation whose repositories should be synced.
      */
-    public GithubInstallation $installation;
+    public GithubAppInstallation $installation;
 
     /**
      * Create a new event instance.
      */
-    public function __construct(GithubInstallation $installation)
+    public function __construct(GithubAppInstallation $installation)
     {
         $this->installation = $installation;
     }

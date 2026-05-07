@@ -147,7 +147,7 @@ class GithubApp extends Model
     public function installations(): HasManyThrough
     {
         return $this->hasManyThrough(
-            GithubInstallation::class,
+            GithubAppInstallation::class,
             GithubTarget::class,
             'app_id',   // FK on github_targets
             'target_id', // FK on github_installations

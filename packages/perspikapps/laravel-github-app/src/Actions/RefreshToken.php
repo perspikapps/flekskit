@@ -11,7 +11,7 @@ namespace Perspikapps\LaravelGithubApp\Actions;
 use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
 class RefreshToken
 {
@@ -20,9 +20,9 @@ class RefreshToken
      *
      * @throws Exception
      */
-    public function handle(int $installationId): GithubInstallation
+    public function handle(int $installationId): GithubAppInstallation
     {
-        $installation = GithubInstallation::find($installationId);
+        $installation = GithubAppInstallation::find($installationId);
         if (! $installation) {
             throw new Exception('RefreshToken.handle: GitHub Installation not found');
         }

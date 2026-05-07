@@ -3,9 +3,9 @@
 namespace Perspikapps\FilamentGithubApp\Resources\Admin;
 
 use Filament\Tables\Table;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubInstallationResource\Pages\ListGithubInstallations;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubInstallationResource\Pages\ViewGithubInstallation;
-use Perspikapps\FilamentGithubApp\Resources\Common\GithubInstallationResource as CommonGithubInstallationResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallationResource\Pages\ListGithubAppInstallations;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallationResource\Pages\ViewGithubAppInstallation;
+use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppInstallationResource as CommonGithubAppInstallationResource;
 
 /**
  * GitHub Installation Resource for Admin Panel
@@ -14,7 +14,7 @@ use Perspikapps\FilamentGithubApp\Resources\Common\GithubInstallationResource as
  * across all tenants without tenant filtering.
  * Saving an installation dispatches GithubRepositorySyncRequested.
  */
-class GithubInstallationResource extends CommonGithubInstallationResource
+class GithubAppInstallationResource extends CommonGithubAppInstallationResource
 {
     public static function table(Table $table): Table
     {
@@ -32,8 +32,8 @@ class GithubInstallationResource extends CommonGithubInstallationResource
     public static function getPages(): array
     {
         return [
-            'index' => ListGithubInstallations::route('/'),
-            'view' => ViewGithubInstallation::route('/{record}'),
+            'index' => ListGithubAppInstallations::route('/'),
+            'view' => ViewGithubAppInstallation::route('/{record}'),
         ];
     }
 }

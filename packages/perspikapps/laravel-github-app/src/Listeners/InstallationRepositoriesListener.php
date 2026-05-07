@@ -17,7 +17,7 @@ namespace Perspikapps\LaravelGithubApp\Listeners;
 
 use Perspikapps\LaravelGithubApp\Actions\HandleInstallation;
 use Perspikapps\LaravelGithubApp\Events\InstallationRepositoriesEvent;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
 class InstallationRepositoriesListener
@@ -43,7 +43,7 @@ class InstallationRepositoriesListener
             return;
         }
 
-        $installation = GithubInstallation::find($installationId);
+        $installation = GithubAppInstallation::find($installationId);
 
         switch ($action) {
             case 'added':
@@ -61,7 +61,7 @@ class InstallationRepositoriesListener
      */
     protected function handleAdded(
         InstallationRepositoriesEvent $event,
-        ?GithubInstallation $installation,
+        ?GithubAppInstallation $installation,
         array $payload
     ): void {
         $repositories = $payload['repositories_added'] ?? [];

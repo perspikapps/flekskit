@@ -12,7 +12,7 @@ namespace Perspikapps\LaravelGithubApp\Actions;
 
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubWebhookLog;
 
 class LogWebhook
@@ -21,7 +21,7 @@ class LogWebhook
      * Persist a webhook event entry to the database.
      *
      * @param  GithubApp  $app  The GitHub App that received the webhook.
-     * @param  GithubInstallation|null  $installation  The associated installation, if any.
+     * @param  GithubAppInstallation|null  $installation  The associated installation, if any.
      * @param  string  $eventName  GitHub event type (e.g. "push", "installation").
      * @param  string  $action  GitHub event action sub-type (e.g. "created", "deleted").
      * @param  int|null  $targetId  Value of X-Github-Hook-Installation-Target-Id header.
@@ -31,7 +31,7 @@ class LogWebhook
      */
     public function handle(
         GithubApp $app,
-        ?GithubInstallation $installation,
+        ?GithubAppInstallation $installation,
         string $eventName,
         string $action,
         ?int $targetId,

@@ -112,7 +112,7 @@ class GithubAppController extends Controller
      * GitHub redirects to this URL after the user installs the App:
      *   {setup_url}?installation_id={id}&setup_action=install
      *
-     * Creates or updates the local GithubInstallation record and closes
+     * Creates or updates the local GithubAppInstallation record and closes
      * the window (for popup flows) or redirects the user.
      */
     public function register(Request $request, RegisterInstallation $registerInstallation): Response

@@ -8,8 +8,8 @@
  *              HandleInstallation action which contains the core logic.
  *
  *              Supported actions (via HandleInstallation):
- *                - created   : create or restore a GithubInstallation.
- *                - deleted   : soft-delete the GithubInstallation and its repos.
+ *                - created   : create or restore a GithubAppInstallation.
+ *                - deleted   : soft-delete the GithubAppInstallation and its repos.
  *                - edited    : update installation metadata / permissions.
  *                - suspend   : mark status=suspended.
  *                - unsuspend : mark status=active.

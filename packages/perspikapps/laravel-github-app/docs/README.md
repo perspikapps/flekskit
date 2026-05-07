@@ -116,9 +116,9 @@ Properties:
 > provided by GitHub when you register an app. The OAuth authorization flow requires the `client_id`.
 > Using the numeric `app_id` in OAuth will result in a 404 error from GitHub.
 
-### GithubInstallation
+### GithubAppInstallation
 
-The `GithubInstallation` model represents an installation of a GitHub App for a specific user or organization.
+The `GithubAppInstallation` model represents an installation of a GitHub App for a specific user or organization.
 
 Properties:
 

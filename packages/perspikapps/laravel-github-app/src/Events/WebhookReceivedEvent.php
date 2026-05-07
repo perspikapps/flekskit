@@ -17,7 +17,7 @@ use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
 class WebhookReceivedEvent
 {
@@ -28,7 +28,7 @@ class WebhookReceivedEvent
      */
     public function __construct(
         public readonly GithubApp $app,
-        public readonly ?GithubInstallation $installation,
+        public readonly ?GithubAppInstallation $installation,
         public readonly string $eventName,
         public readonly string $action,
         public readonly ?int $targetId,

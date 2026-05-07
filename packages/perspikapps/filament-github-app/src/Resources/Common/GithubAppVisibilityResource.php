@@ -26,7 +26,7 @@ abstract class GithubAppVisibilityResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-eye';
 
-    protected static ?string $navigationLabel = 'App Visibility';
+    protected static ?string $navigationLabel = 'Tenant Visibility';
 
     protected static string|\UnitEnum|null $navigationGroup = 'GitHub Integration';
 
@@ -56,7 +56,8 @@ abstract class GithubAppVisibilityResource extends Resource
                     ->options(fn () => GithubApp::query()->pluck('name', 'id')->all())
                     ->required()
                     ->searchable()
-                    ->preload(),
+                    ->preload()
+                    ->reactive(),
 
                 Select::make('tenant_id')
                     ->label('Tenant')
