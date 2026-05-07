@@ -8,4 +8,4 @@
 
 namespace Perspikapps\LaravelGithubApp\Events;
 
-class ReleaseEvent extends GithubAppEvent {}
+class GithubReleaseEvent extends GithubAppEvent {}

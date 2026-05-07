@@ -15,7 +15,7 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 
-class GithubTargetSyncRequested
+class GithubTargetSyncRequestedEvent
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 

@@ -13,4 +13,4 @@
 
 namespace Perspikapps\LaravelGithubApp\Events;
 
-class InstallationRepositoriesEvent extends GithubAppEvent {}
+class GithubRepositoriesEvent extends GithubAppEvent {}

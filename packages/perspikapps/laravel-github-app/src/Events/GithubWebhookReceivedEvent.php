@@ -19,7 +19,7 @@ use Illuminate\Queue\SerializesModels;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
-class WebhookReceivedEvent
+class GithubWebhookReceivedEvent
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 

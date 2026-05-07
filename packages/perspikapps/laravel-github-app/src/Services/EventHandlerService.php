@@ -11,13 +11,13 @@ namespace Perspikapps\LaravelGithubApp\Services;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
-use Perspikapps\LaravelGithubApp\Events\InstallationRepositoriesEvent;
-use Perspikapps\LaravelGithubApp\Events\InstallEvent;
-use Perspikapps\LaravelGithubApp\Events\IssueEvent;
-use Perspikapps\LaravelGithubApp\Events\PullRequestEvent;
-use Perspikapps\LaravelGithubApp\Events\PushEvent;
-use Perspikapps\LaravelGithubApp\Events\ReleaseEvent;
-use Perspikapps\LaravelGithubApp\Events\WebhookReceivedEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubAppInstallationEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubIssueEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubPullRequestEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubPushEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubReleaseEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubRepositoriesEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubWebhookReceivedEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
@@ -30,12 +30,12 @@ class EventHandlerService
      * @var array<string, string>
      */
     protected array $eventMap = [
-        'push' => PushEvent::class,
-        'pull_request' => PullRequestEvent::class,
-        'issues' => IssueEvent::class,
-        'installation' => InstallEvent::class,
-        'installation_repositories' => InstallationRepositoriesEvent::class,
-        'release' => ReleaseEvent::class,
+        'push' => GithubPushEvent::class,
+        'pull_request' => GithubPullRequestEvent::class,
+        'issues' => GithubIssueEvent::class,
+        'installation' => GithubAppInstallationEvent::class,
+        'installation_repositories' => GithubRepositoriesEvent::class,
+        'release' => GithubReleaseEvent::class,
     ];
 
     /**
@@ -84,7 +84,7 @@ class EventHandlerService
         }
 
         // Always fire WebhookReceivedEvent so WebhookLogListener can record it
-        Event::dispatch(new WebhookReceivedEvent(
+        Event::dispatch(new GithubWebhookReceivedEvent(
             $app,
             $installation,
             $eventName,
