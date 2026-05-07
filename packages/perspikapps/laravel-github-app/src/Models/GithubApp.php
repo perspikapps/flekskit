@@ -13,6 +13,7 @@ use App\Models\Team;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Crypt;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
 
@@ -134,11 +135,18 @@ class GithubApp extends Model
     }
 
     /**
-     * Get the app installations.
+     * Get the app installations (via OAuth-authorised targets).
      */
-    public function installations(): HasMany
+    public function installations(): HasManyThrough
     {
-        return $this->hasMany(GithubInstallation::class, 'app_id');
+        return $this->hasManyThrough(
+            GithubInstallation::class,
+            GithubTarget::class,
+            'app_id',   // FK on github_targets
+            'target_id', // FK on github_installations
+            'id',        // Local key on github_apps
+            'id'         // Local key on github_targets
+        );
     }
 
     /**
@@ -147,14 +155,6 @@ class GithubApp extends Model
     public function targets(): HasMany
     {
         return $this->hasMany(GithubTarget::class, 'app_id');
-    }
-
-    /**
-     * Get the repositories registered for this app.
-     */
-    public function repositories(): HasMany
-    {
-        return $this->hasMany(GithubRepository::class, 'app_id');
     }
 
     /**

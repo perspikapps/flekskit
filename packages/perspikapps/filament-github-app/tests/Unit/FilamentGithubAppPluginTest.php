@@ -2,12 +2,12 @@
 
 use Filament\Panel;
 use Perspikapps\FilamentGithubApp\FilamentGithubAppPlugin;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallResource;
+use Perspikapps\FilamentGithubApp\Pages\GithubConnectionsPage;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubInstallationResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubRepositoryResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubTargetResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubWebhookLogResource;
-use Perspikapps\FilamentGithubApp\Resources\User\GithubAppInstallResource as UserGithubAppInstallResource;
-use Perspikapps\FilamentGithubApp\Resources\User\GithubAppResource as UserGithubAppResource;
-use Perspikapps\FilamentGithubApp\Resources\User\GithubWebhookLogResource as UserGithubWebhookLogResource;
 use Tests\TestCase;
 
 uses(TestCase::class);
@@ -21,7 +21,9 @@ it('registers admin resources', function () {
         ->once()
         ->with([
             GithubAppResource::class,
-            GithubAppInstallResource::class,
+            GithubTargetResource::class,
+            GithubInstallationResource::class,
+            GithubRepositoryResource::class,
             GithubWebhookLogResource::class,
         ])
         ->andReturnSelf();
@@ -29,18 +31,14 @@ it('registers admin resources', function () {
     $plugin->register($panel);
 });
 
-it('registers user resources on non admin panels', function () {
+it('registers connections page on non-admin panels', function () {
     $plugin = new FilamentGithubAppPlugin;
 
     $panel = Mockery::mock(Panel::class);
     $panel->shouldReceive('getId')->once()->andReturn('app');
-    $panel->shouldReceive('resources')
+    $panel->shouldReceive('pages')
         ->once()
-        ->with([
-            UserGithubAppResource::class,
-            UserGithubAppInstallResource::class,
-            UserGithubWebhookLogResource::class,
-        ])
+        ->with([GithubConnectionsPage::class])
         ->andReturnSelf();
 
     $plugin->register($panel);

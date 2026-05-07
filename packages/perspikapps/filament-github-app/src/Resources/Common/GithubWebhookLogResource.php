@@ -123,7 +123,7 @@ abstract class GithubWebhookLogResource extends Resource
     }
 
     /**
-     * Resolve the URL to the GithubAppInstall resource record for the given log entry.
+     * Resolve the URL to the GithubInstallationResource record for the given log entry.
      */
     protected static function getInstallationUrl(GithubWebhookLog $record): ?string
     {
@@ -132,7 +132,7 @@ abstract class GithubWebhookLogResource extends Resource
         }
 
         try {
-            return GithubAppInstallResource::getUrl('view', ['record' => $record->installation_id]);
+            return GithubInstallationResource::getUrl('view', ['record' => $record->installation_id]);
         } catch (\Throwable) {
             return null;
         }

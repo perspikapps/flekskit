@@ -32,7 +32,7 @@ class SyncInstallationRepositories
      */
     public function handle(GithubInstallation $installation): void
     {
-        $app = $installation->app;
+        $app = $installation->target?->app;
 
         if (! $app) {
             Log::warning('SyncInstallationRepositories: no app found for installation', [
@@ -72,11 +72,9 @@ class SyncInstallationRepositories
             }
 
             GithubRepository::withTrashed()->updateOrCreate(
-                ['full_name' => $fullName, 'app_id' => $app->id],
+                ['full_name' => $fullName, 'installation_id' => $installation->id],
                 [
-                    'app_id' => $app->id,
                     'installation_id' => $installation->id,
-                    'github_target_id' => $installation->github_target_id,
                     'name' => $repoData['name'] ?? null,
                     'description' => $repoData['description'] ?? null,
                     'url' => $repoData['html_url'] ?? null,

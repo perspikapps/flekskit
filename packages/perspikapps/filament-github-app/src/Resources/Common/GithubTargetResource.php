@@ -3,7 +3,6 @@
 namespace Perspikapps\FilamentGithubApp\Resources\Common;
 
 use Filament\Actions\Action;
-use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
@@ -141,7 +140,6 @@ abstract class GithubTargetResource extends Resource
                     ]),
             ])
             ->recordActions([
-                ViewAction::make(),
                 static::refreshInstallationsAction(),
             ]);
     }

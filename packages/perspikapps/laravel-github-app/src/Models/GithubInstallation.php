@@ -3,18 +3,18 @@
 /**
  * GithubInstallation model
  *
- * @description Represents an installation of a GitHub App for a specific user or organization.
- *              The primary key is the GitHub-assigned installation ID.
+ * @description Represents an installation of a GitHub App for a specific user or organisation.
+ *              The primary key is the GitHub-assigned installation ID (non-auto-increment).
+ *              Linked to a GithubTarget via `target_id` (GitHub numeric account ID).
  */
 
 namespace Perspikapps\LaravelGithubApp\Models;
 
-use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Config;
+
 class GithubInstallation extends Model
 {
     use SoftDeletes;
@@ -47,15 +47,10 @@ class GithubInstallation extends Model
      */
     protected $fillable = [
         'id',
-        'app_id',
-        'tenant_id',
-        'user_id',
         'access_token',
         'refresh_token',
         'token_expires_at',
-        'target_type',
         'target_id',
-        'github_target_id',
         'target_login',
         'metadata',
         'status',
@@ -70,8 +65,7 @@ class GithubInstallation extends Model
     {
         return [
             'id' => 'integer',
-            'app_id' => 'integer',
-            'github_target_id' => 'integer',
+            'target_id' => 'integer',
             'metadata' => 'array',
             'token_expires_at' => 'datetime',
             'installed_at' => 'datetime',
@@ -85,24 +79,6 @@ class GithubInstallation extends Model
     public function getTable(): string
     {
         return config('github-app.table_names.installations', 'github_installations');
-    }
-
-    /**
-     * Get the app.
-     */
-    public function app(): BelongsTo
-    {
-        return $this->belongsTo(GithubApp::class, 'app_id', 'id');
-    }
-
-    /**
-     * Get the user that created this installation.
-     */
-    public function user(): BelongsTo
-    {
-        $userModel = Config::get('auth.providers.users.model', User::class);
-
-        return $this->belongsTo($userModel, 'user_id', 'id');
     }
 
     /**
@@ -122,11 +98,10 @@ class GithubInstallation extends Model
     }
 
     /**
-     * Get the OAuth target record that matches this installation's GitHub account.
+     * Get the OAuth target (GitHub user/org) that authorised this installation.
      */
-    public function target(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function target(): BelongsTo
     {
-        return $this->belongsTo(GithubTarget::class, 'github_target_id', 'id')
-            ->where('app_id', $this->app_id);
+        return $this->belongsTo(GithubTarget::class, 'target_id', 'id');
     }
 }

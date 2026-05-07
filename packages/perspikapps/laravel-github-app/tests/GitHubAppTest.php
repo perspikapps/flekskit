@@ -5,11 +5,12 @@ namespace Perspikapps\LaravelGithubApp\Tests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Session;
-use Orchestra\Testbench\TestCase;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubTarget;
+use PHPUnit\Framework\TestCase;
 
 class GithubAppTest extends TestCase
 {
@@ -193,7 +194,6 @@ class GithubAppTest extends TestCase
         // Create installations with different metadata
         GithubInstallation::create([
             'id' => 1001,
-            'app_id' => $app->id,
             'status' => 'active',
             'metadata' => [
                 'tenant_id' => 1,
@@ -203,7 +203,6 @@ class GithubAppTest extends TestCase
 
         GithubInstallation::create([
             'id' => 1002,
-            'app_id' => $app->id,
             'status' => 'active',
             'metadata' => [
                 'tenant_id' => 1,
@@ -213,7 +212,6 @@ class GithubAppTest extends TestCase
 
         GithubInstallation::create([
             'id' => 1003,
-            'app_id' => $app->id,
             'status' => 'active',
             'metadata' => [
                 'tenant_id' => 2,
@@ -238,7 +236,7 @@ class GithubAppTest extends TestCase
     }
 
     /**
-     * Test checking if an app is installed for a user.
+     * Test checking if an app is installed.
      *
      * @return void
      */
@@ -252,19 +250,24 @@ class GithubAppTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Create an installation
+        // Create a target linked to the app
+        GithubTarget::create([
+            'id' => 9001,
+            'app_id' => $app->id,
+        ]);
+
+        // Create an installation linked to the target
         GithubInstallation::create([
             'id' => 2001,
-            'app_id' => $app->id,
-            'user_id' => 1,
+            'target_id' => 9001,
             'status' => 'active',
             'installed_at' => now(),
         ]);
 
-        // Check if installed for user 1
-        $this->assertTrue(GithubApp::isInstalled($app->id, 1));
+        // An active installation exists for this app
+        $this->assertTrue(GithubApp::isInstalled($app->id));
 
-        // Check if installed for user 2 (should not be)
-        $this->assertFalse(GithubApp::isInstalled($app->id, 2));
+        // A different app has no installations
+        $this->assertFalse(GithubApp::isInstalled(99999));
     }
 }

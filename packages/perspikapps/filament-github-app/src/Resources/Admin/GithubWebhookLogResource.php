@@ -2,7 +2,6 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin;
 
-use Filament\Tables\Table;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubWebhookLogResource\Pages\ListGithubWebhookLogs;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubWebhookLogResource\Pages\ViewGithubWebhookLog;
 use Perspikapps\FilamentGithubApp\Resources\Common\GithubWebhookLogResource as CommonGithubWebhookLogResource;

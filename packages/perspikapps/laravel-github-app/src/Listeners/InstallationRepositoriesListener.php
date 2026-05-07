@@ -15,7 +15,7 @@
 
 namespace Perspikapps\LaravelGithubApp\Listeners;
 
-use Perspikapps\LaravelGithubApp\Actions\HandleInstallationAction;
+use Perspikapps\LaravelGithubApp\Actions\HandleInstallation;
 use Perspikapps\LaravelGithubApp\Events\InstallationRepositoriesEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
@@ -23,9 +23,9 @@ use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 class InstallationRepositoriesListener
 {
     /**
-     * @param  HandleInstallationAction  $handler  Shared repository-upsert logic.
+     * @param  HandleInstallation  $handler  Shared repository-upsert logic.
      */
-    public function __construct(protected HandleInstallationAction $handler) {}
+    public function __construct(protected HandleInstallation $handler) {}
 
     /**
      * Handle the installation_repositories event.
@@ -58,10 +58,6 @@ class InstallationRepositoriesListener
 
     /**
      * Upsert repositories that were added to the installation.
-     *
-     * @param  InstallationRepositoriesEvent  $event
-     * @param  GithubInstallation|null  $installation
-     * @param  array  $payload
      */
     protected function handleAdded(
         InstallationRepositoriesEvent $event,
@@ -79,8 +75,6 @@ class InstallationRepositoriesListener
 
     /**
      * Soft-delete repositories that were removed from the installation.
-     *
-     * @param  array  $payload
      */
     protected function handleRemoved(array $payload): void
     {

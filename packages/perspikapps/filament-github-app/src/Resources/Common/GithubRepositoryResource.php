@@ -50,10 +50,6 @@ abstract class GithubRepositoryResource extends Resource
                     ->placeholder('N/A')
                     ->sortable()
                     ->url(fn ($record): ?string => static::getTargetUrl($record)),
-                TextColumn::make('app.name')
-                    ->label('App')
-                    ->sortable()
-                    ->url(fn ($record): ?string => static::getAppUrl($record)),
                 TextColumn::make('description')
                     ->limit(50)
                     ->placeholder('N/A'),
@@ -116,21 +112,5 @@ abstract class GithubRepositoryResource extends Resource
         }
 
         return null;
-    }
-
-    /**
-     * Resolve the URL to the GithubAppResource edit page.
-     */
-    protected static function getAppUrl($record): ?string
-    {
-        if (! $record->app_id) {
-            return null;
-        }
-
-        try {
-            return GithubAppResource::getUrl('edit', ['record' => $record->app_id]);
-        } catch (\Throwable) {
-            return null;
-        }
     }
 }

@@ -70,14 +70,16 @@ class GithubApp
     }
 
     /**
-     * Get installations for a specific user.
+     * Get all installations, optionally scoped to a specific app.
+     *
+     * @param  int|null  $appId  Optional GitHub App ID to filter via targets.
      */
-    public function getUserInstallations(int $userId, ?int $appId = null): Collection
+    public function getInstallations(?int $appId = null): Collection
     {
-        $query = GithubInstallation::where('user_id', $userId);
+        $query = GithubInstallation::query();
 
         if ($appId !== null) {
-            $query->where('app_id', $appId);
+            $query->whereHas('target', fn ($q) => $q->where('app_id', $appId));
         }
 
         return $query->get();
@@ -100,12 +102,11 @@ class GithubApp
     }
 
     /**
-     * Check if an app is installed for a specific user.
+     * Check if a given GitHub App has at least one active installation.
      */
-    public function isInstalled(int $appId, int $userId): bool
+    public function isInstalled(int $appId): bool
     {
-        return GithubInstallation::where('app_id', $appId)
-            ->where('user_id', $userId)
+        return GithubInstallation::whereHas('target', fn ($q) => $q->where('app_id', $appId))
             ->where('status', 'active')
             ->whereNotNull('installed_at')
             ->whereNull('uninstalled_at')
@@ -141,8 +142,6 @@ class GithubApp
         // TODO: Implement OAuth token exchange with GitHub
         // For now, create a basic installation record
         return GithubInstallation::create([
-            'app_id' => $appId,
-            'user_id' => $userId,
             'metadata' => $metadata,
             'status' => 'pending',
         ]);

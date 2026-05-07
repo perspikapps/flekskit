@@ -11,6 +11,7 @@ namespace Perspikapps\LaravelGithubApp\Models;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Config;
 
@@ -80,7 +81,7 @@ class GithubAppInstall extends Model
     /**
      * Get the webhook logs for this installation.
      */
-    public function webhookLogs(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function webhookLogs(): HasMany
     {
         return $this->hasMany(GithubWebhookLog::class, 'installation_id');
     }

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * LogWebhookAction Action
+ * LogWebhook
  *
  * @description Persists a GitHub webhook event to the database log.
  *              Extracted from WebhookLogListener so it can also be called
@@ -15,7 +15,7 @@ use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubWebhookLog;
 
-class LogWebhookAction
+class LogWebhook
 {
     /**
      * Persist a webhook event entry to the database.

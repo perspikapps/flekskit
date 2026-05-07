@@ -47,7 +47,6 @@ class RegisterInstallation
         // to creating a minimal record so it can be refreshed later.
         $installation = GithubInstallation::withTrashed()
             ->where('id', $installationId)
-            ->when($appId, fn ($q) => $q->where('app_id', $appId))
             ->first();
 
         if ($installation && $installation->trashed()) {
@@ -74,7 +73,6 @@ class RegisterInstallation
         Log::info('GitHub App installation registered', [
             'installation_id' => $installationId,
             'setup_action' => $setupAction,
-            'app_id' => $installation->app_id,
         ]);
 
         return $installation;
@@ -85,9 +83,6 @@ class RegisterInstallation
      *
      * Uses a JWT-signed request if the app has a private key configured;
      * falls back to a minimal record otherwise.
-     *
-     * @param  GithubApp  $app
-     * @param  int  $installationId
      */
     protected function createFromGithubApi(GithubApp $app, int $installationId): GithubInstallation
     {
@@ -107,11 +102,7 @@ class RegisterInstallation
 
         return GithubInstallation::create([
             'id' => $installationId,
-            'app_id' => $app->id,
-            'tenant_id' => $target?->tenant_id,
-            'target_type' => $targetType,
             'target_id' => $targetId,
-            'github_target_id' => $targetId,
             'target_login' => $targetLogin,
             'status' => 'active',
             'installed_at' => Date::now(),
@@ -126,8 +117,6 @@ class RegisterInstallation
      * Call the GitHub API to retrieve a single installation's details.
      * Returns an empty array if the request fails or no private key is available.
      *
-     * @param  GithubApp  $app
-     * @param  int  $installationId
      * @return array<string, mixed>
      */
     protected function fetchInstallationFromApi(GithubApp $app, int $installationId): array
