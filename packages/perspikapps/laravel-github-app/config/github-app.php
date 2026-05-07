@@ -50,7 +50,20 @@ return [
         'repositories' => 'github_repositories',
         'releases' => 'github_releases',
         'webhook_logs' => 'github_webhook_logs',
+        'visibility_records' => 'github_app_visibilities',
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Tenant Relation
+    |--------------------------------------------------------------------------
+    |
+    | The name of the relation on the authenticated user model that returns
+    | the collection of tenants (e.g. teams) the user belongs to.
+    | Used when resolving User-type GithubTarget visibility per tenant.
+    |
+    */
+    'tenant_relation' => 'teams',
 
     /*
     |--------------------------------------------------------------------------

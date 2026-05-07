@@ -6,6 +6,7 @@ use Filament\Contracts\Plugin;
 use Filament\Panel;
 use Perspikapps\FilamentGithubApp\Pages\GithubConnectionsPage;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubInstallationResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubRepositoryResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubTargetResource;
@@ -38,6 +39,7 @@ class FilamentGithubAppPlugin implements Plugin
                 GithubInstallationResource::class,
                 GithubRepositoryResource::class,
                 GithubWebhookLogResource::class,
+                GithubAppVisibilityResource::class,
             ]);
         } else {
             // Non-admin panels get a lightweight "Connections" page only.

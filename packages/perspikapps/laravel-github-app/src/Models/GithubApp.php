@@ -10,11 +10,13 @@
 namespace Perspikapps\LaravelGithubApp\Models;
 
 use App\Models\Team;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
 
 class GithubApp extends Model
@@ -108,6 +110,11 @@ class GithubApp extends Model
                 $model->private_key = Crypt::encryptString($model->private_key);
             }
         });
+
+        // Cascade-delete all visibility records when the app is deleted.
+        static::deleting(function (self $model) {
+            $model->visibilities()->delete();
+        });
     }
 
     /**
@@ -163,6 +170,37 @@ class GithubApp extends Model
     public function webhookLogs(): HasMany
     {
         return $this->hasMany(GithubWebhookLog::class, 'app_id');
+    }
+
+    /**
+     * Get the per-tenant visibility records for this app.
+     */
+    public function visibilities(): HasMany
+    {
+        return $this->hasMany(GithubAppVisibility::class, 'github_app_id');
+    }
+
+    /**
+     * Scope to apps that are explicitly enabled for the given tenant.
+     *
+     * Visibility is opt-in: an app with no `GithubAppVisibility` record for the tenant is hidden.
+     * Only records with `enabled = true` are returned.
+     *
+     * @param  Model  $tenant  Any tenant model (polymorphic via getMorphClass).
+     */
+    public function scopeVisibleForTenant(Builder $query, Model $tenant): Builder
+    {
+        $visibilityTable = config('github-app.table_names.visibility_records', 'github_app_visibilities');
+        $appsTable = config('github-app.table_names.apps', 'github_apps');
+
+        return $query->whereExists(function (\Illuminate\Database\Query\Builder $sub) use ($visibilityTable, $appsTable, $tenant) {
+            $sub->select(DB::raw(1))
+                ->from($visibilityTable)
+                ->whereColumn("{$visibilityTable}.github_app_id", "{$appsTable}.id")
+                ->where("{$visibilityTable}.tenant_type", $tenant->getMorphClass())
+                ->where("{$visibilityTable}.tenant_id", $tenant->getKey())
+                ->where("{$visibilityTable}.enabled", true);
+        });
     }
 
     /**
