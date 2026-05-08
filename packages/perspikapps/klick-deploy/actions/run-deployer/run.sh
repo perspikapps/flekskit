@@ -76,11 +76,6 @@ resolve_deployer_binary() {
 DEPLOYER_BIN="$(resolve_deployer_binary)"
 TARGET_ENVIRONMENT="$(resolve_environment)"
 TARGET_SELECTOR="${SELECTOR:-all}"
-
-if [ -z "${TARGET_SELECTOR}" ]; then
-  TARGET_SELECTOR='all'
-fi
-
 TARGET="${TARGET_SELECTOR}&env=${TARGET_ENVIRONMENT}"
 REVISION_ARG=""
 
@@ -103,7 +98,15 @@ echo "Running Deployer command: ${DEP_COMMAND} ${REVISION_ARG} -- ${TARGET}" >&2
 
 set -- "${DEPLOYER_BIN}" "${DEP_COMMAND}"
 if [ -n "${OPTIONS:-}" ]; then
-  set -- "$@" ${OPTIONS}
+  OLD_IFS="$IFS"
+  IFS='
+'
+  for option in ${OPTIONS}; do
+    if [ -n "${option}" ]; then
+      set -- "$@" "${option}"
+    fi
+  done
+  IFS="$OLD_IFS"
 fi
 if [ -n "${REVISION_ARG}" ]; then
   set -- "$@" "${REVISION_ARG}"
