@@ -30,7 +30,7 @@ Follow the [Laravel Coding Guidelines](https://xqsit94.github.io/laravel-coding-
 | Entity    | Convention                                  | Examples                                                                                                      |
 | --------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Models    | `PascalCase` noun                           | `GithubApp`, `GithubAppInstallation`, `GithubTarget`, `GithubRepository`, `GithubWebhookLog`, `GithubRelease` |
-| Actions   | `PascalCase` verb + object/noun (no suffix) | `HandleInstallation`, `LogWebhook`, `SyncInstallationRepositories`, `RefreshTargetInstallations`              |
+| Actions   | `PascalCase` verb + object/noun (no suffix) | `HandleInstallation`, `LogWebhook`, `RefreshInstallationRepositories`, `RefreshTargetInstallations`           |
 | Services  | `PascalCase` noun + `Service` suffix        | `EventHandlerService`, `VisibilityManagerService`                                                             |
 | Listeners | `PascalCase` noun + `Listener` suffix       | `InstallationEventListener`, `WebhookLogListener`                                                             |
 | Events    | `PascalCase` noun + `Event` suffix          | `WebhookReceivedEvent`, `InstallEvent`, `GithubAppEvent`                                                      |

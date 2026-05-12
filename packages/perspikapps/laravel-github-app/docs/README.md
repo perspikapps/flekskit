@@ -131,15 +131,15 @@ GithubAppVisibility          (github_app_id, polymorphic tenant)
 
 ### Tables
 
-| Table | Key Type | PK notes |
-|---|---|---|
-| `github_apps` | Non-auto-increment | GitHub numeric App ID |
-| `github_targets` | Non-auto-increment | GitHub numeric user/org ID |
-| `github_installations` | Non-auto-increment | GitHub Installation ID |
-| `github_repositories` | Auto-increment | — |
-| `github_releases` | Auto-increment | — |
-| `github_webhook_logs` | Auto-increment | — |
-| `github_app_visibilities` | Auto-increment | — |
+| Table                     | Key Type           | PK notes                   |
+| ------------------------- | ------------------ | -------------------------- |
+| `github_apps`             | Non-auto-increment | GitHub numeric App ID      |
+| `github_targets`          | Non-auto-increment | GitHub numeric user/org ID |
+| `github_installations`    | Non-auto-increment | GitHub Installation ID     |
+| `github_repositories`     | Auto-increment     | —                          |
+| `github_releases`         | Auto-increment     | —                          |
+| `github_webhook_logs`     | Auto-increment     | —                          |
+| `github_app_visibilities` | Auto-increment     | —                          |
 
 ---
 
@@ -149,19 +149,19 @@ GithubAppVisibility          (github_app_id, polymorphic tenant)
 
 Represents a registered GitHub Application.
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | bigint PK | GitHub-assigned numeric App ID |
-| `name` | string nullable | |
-| `slug` | string nullable unique | |
-| `client_id` | string nullable | OAuth Client ID (`Iv1.xxx`) |
-| `client_secret` | text nullable | Encrypted |
-| `webhook_secret` | text nullable | Encrypted |
-| `private_key` | text nullable | Encrypted (PEM) |
-| `permissions` | json nullable | |
-| `events` | json nullable | |
-| `metadata` | json nullable | |
-| `sync_status` | string nullable | `inactive-pending \| active-synced \| active-manual` |
+| Column           | Type                   | Notes                                                |
+| ---------------- | ---------------------- | ---------------------------------------------------- |
+| `id`             | bigint PK              | GitHub-assigned numeric App ID                       |
+| `name`           | string nullable        |                                                      |
+| `slug`           | string nullable unique |                                                      |
+| `client_id`      | string nullable        | OAuth Client ID (`Iv1.xxx`)                          |
+| `client_secret`  | text nullable          | Encrypted                                            |
+| `webhook_secret` | text nullable          | Encrypted                                            |
+| `private_key`    | text nullable          | Encrypted (PEM)                                      |
+| `permissions`    | json nullable          |                                                      |
+| `events`         | json nullable          |                                                      |
+| `metadata`       | json nullable          |                                                      |
+| `sync_status`    | string nullable        | `inactive-pending \| active-synced \| active-manual` |
 
 > **Note:** `client_id` (e.g. `Iv1.xxxx`) is the OAuth identifier used for user authorization.
 > The numeric `id` is the App ID used for JWT authentication. Do not confuse them.
@@ -170,90 +170,90 @@ Represents a registered GitHub Application.
 
 Represents a GitHub user or organization that authorized the App via OAuth.
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | bigint PK | GitHub numeric target ID |
-| `app_id` | bigint FK | → `github_apps.id` (cascade) |
-| `owner_id` | bigint nullable FK | → `users.id` (nullOnDelete); local user that authorized |
-| `github_target_type` | string | `user` or `organization` |
-| `github_target_login` | string nullable | GitHub login |
-| `access_token` | text nullable | Encrypted |
-| `refresh_token` | text nullable | Encrypted |
-| `token_expires_at` | timestamp nullable | |
-| `metadata` | json nullable | |
+| Column                | Type               | Notes                                                   |
+| --------------------- | ------------------ | ------------------------------------------------------- |
+| `id`                  | bigint PK          | GitHub numeric target ID                                |
+| `app_id`              | bigint FK          | → `github_apps.id` (cascade)                            |
+| `owner_id`            | bigint nullable FK | → `users.id` (nullOnDelete); local user that authorized |
+| `github_target_type`  | string             | `user` or `organization`                                |
+| `github_target_login` | string nullable    | GitHub login                                            |
+| `access_token`        | text nullable      | Encrypted                                               |
+| `refresh_token`       | text nullable      | Encrypted                                               |
+| `token_expires_at`    | timestamp nullable |                                                         |
+| `metadata`            | json nullable      |                                                         |
 
 ### GithubAppInstallation
 
 Represents an installation of a GitHub App on a user or organization account.
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | bigint PK | GitHub-assigned installation ID |
-| `target_id` | bigint nullable FK | → `github_targets.id` (nullOnDelete) |
-| `target_login` | string nullable | GitHub login of installed account |
-| `access_token` | text nullable | Encrypted |
-| `refresh_token` | text nullable | Encrypted |
-| `token_expires_at` | timestamp nullable | |
-| `metadata` | json nullable | |
-| `status` | string | `pending \| active \| suspended \| uninstalled` |
-| `installed_at` | timestamp nullable | |
-| `uninstalled_at` | timestamp nullable | |
-| `deleted_at` | timestamp nullable | Soft deletes |
+| Column             | Type               | Notes                                           |
+| ------------------ | ------------------ | ----------------------------------------------- |
+| `id`               | bigint PK          | GitHub-assigned installation ID                 |
+| `target_id`        | bigint nullable FK | → `github_targets.id` (nullOnDelete)            |
+| `target_login`     | string nullable    | GitHub login of installed account               |
+| `access_token`     | text nullable      | Encrypted                                       |
+| `refresh_token`    | text nullable      | Encrypted                                       |
+| `token_expires_at` | timestamp nullable |                                                 |
+| `metadata`         | json nullable      |                                                 |
+| `status`           | string             | `pending \| active \| suspended \| uninstalled` |
+| `installed_at`     | timestamp nullable |                                                 |
+| `uninstalled_at`   | timestamp nullable |                                                 |
+| `deleted_at`       | timestamp nullable | Soft deletes                                    |
 
 ### GithubRepository
 
 Represents a GitHub repository tracked by an installation.
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | bigint auto-increment PK | |
-| `installation_id` | bigint nullable FK | → `github_installations.id` (nullOnDelete) |
-| `full_name` | string unique | `owner/repo` format |
-| `name` | string nullable | |
-| `description` | text nullable | |
-| `url` | string nullable | |
-| `allowed_event_types` | json nullable | Null = all events allowed |
-| `deleted_at` | timestamp nullable | Soft deletes |
+| Column                | Type                     | Notes                                      |
+| --------------------- | ------------------------ | ------------------------------------------ |
+| `id`                  | bigint auto-increment PK |                                            |
+| `installation_id`     | bigint nullable FK       | → `github_installations.id` (nullOnDelete) |
+| `full_name`           | string unique            | `owner/repo` format                        |
+| `name`                | string nullable          |                                            |
+| `description`         | text nullable            |                                            |
+| `url`                 | string nullable          |                                            |
+| `allowed_event_types` | json nullable            | Null = all events allowed                  |
+| `deleted_at`          | timestamp nullable       | Soft deletes                               |
 
 ### GithubRelease
 
 Represents a GitHub release for a tracked repository.
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | bigint auto-increment PK | |
-| `repository_id` | bigint FK | → `github_repositories.id` (cascade) |
-| `release_tag` | string | |
-| `release_url` | string | |
-| `metadata` | json nullable | |
+| Column          | Type                     | Notes                                |
+| --------------- | ------------------------ | ------------------------------------ |
+| `id`            | bigint auto-increment PK |                                      |
+| `repository_id` | bigint FK                | → `github_repositories.id` (cascade) |
+| `release_tag`   | string                   |                                      |
+| `release_url`   | string                   |                                      |
+| `metadata`      | json nullable            |                                      |
 
 ### GithubWebhookLog
 
 Records every incoming webhook event.
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | bigint auto-increment PK | |
-| `app_id` | bigint FK | → `github_apps.id` (cascade) |
-| `installation_id` | bigint nullable | |
-| `repository_id` | bigint nullable | |
-| `event_type` | string | `X-GitHub-Event` header |
-| `action` | string nullable | Webhook sub-action (e.g. `created`) |
-| `target_id` | bigint nullable | `X-Github-Hook-Installation-Target-Id` |
-| `delivery_id` | string nullable | `X-GitHub-Delivery` header |
-| `payload` | json nullable | |
+| Column            | Type                     | Notes                                  |
+| ----------------- | ------------------------ | -------------------------------------- |
+| `id`              | bigint auto-increment PK |                                        |
+| `app_id`          | bigint FK                | → `github_apps.id` (cascade)           |
+| `installation_id` | bigint nullable          |                                        |
+| `repository_id`   | bigint nullable          |                                        |
+| `event_type`      | string                   | `X-GitHub-Event` header                |
+| `action`          | string nullable          | Webhook sub-action (e.g. `created`)    |
+| `target_id`       | bigint nullable          | `X-Github-Hook-Installation-Target-Id` |
+| `delivery_id`     | string nullable          | `X-GitHub-Delivery` header             |
+| `payload`         | json nullable            |                                        |
 
 ### GithubAppVisibility
 
 Controls per-tenant opt-in visibility for GitHub Apps. **No record = hidden.**
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | bigint auto-increment PK | |
-| `github_app_id` | bigint FK | → `github_apps.id` (cascade delete) |
-| `tenant_type` | string | Polymorphic morph class |
-| `tenant_id` | bigint | Polymorphic tenant ID |
-| `enabled` | boolean | `false` = soft-disabled; record kept for audit |
+| Column          | Type                     | Notes                                          |
+| --------------- | ------------------------ | ---------------------------------------------- |
+| `id`            | bigint auto-increment PK |                                                |
+| `github_app_id` | bigint FK                | → `github_apps.id` (cascade delete)            |
+| `tenant_type`   | string                   | Polymorphic morph class                        |
+| `tenant_id`     | bigint                   | Polymorphic tenant ID                          |
+| `enabled`       | boolean                  | `false` = soft-disabled; record kept for audit |
 
 ---
 
@@ -265,18 +265,18 @@ All business logic lives in action classes. Invoke via the service container:
 app(HandleInstallation::class)->handle($app, $payload, $action);
 ```
 
-| Action | Description |
-|---|---|
-| `AuthorizeApp` | Generates OAuth URL; handles callback and stores `GithubTarget` |
-| `GetAuthorizationUrl` | Returns the GitHub OAuth authorization URL |
-| `HandleInstallation` | Processes `installation.*` webhook events |
-| `LogWebhook` | Persists an incoming webhook to `GithubWebhookLog` |
-| `RefreshTargetInstallations` | Pulls existing installations from the GitHub API for a target |
-| `RefreshToken` | Refreshes an expired OAuth token |
-| `RegisterInstallation` | Creates/updates a `GithubAppInstallation` record |
-| `SetWebhookSecret` | Generates and stores a new webhook secret |
-| `SyncGithubAppConfig` | Syncs app configuration from `config/github-app.php` |
-| `SyncInstallationRepositories` | Syncs repository list from a GitHub installation |
+| Action                            | Description                                                     |
+| --------------------------------- | --------------------------------------------------------------- |
+| `AuthorizeApp`                    | Generates OAuth URL; handles callback and stores `GithubTarget` |
+| `GetAuthorizationUrl`             | Returns the GitHub OAuth authorization URL                      |
+| `HandleInstallation`              | Processes `installation.*` webhook events                       |
+| `LogWebhook`                      | Persists an incoming webhook to `GithubWebhookLog`              |
+| `RefreshTargetInstallations`      | Pulls existing installations from the GitHub API for a target   |
+| `RefreshToken`                    | Refreshes an expired OAuth token                                |
+| `RegisterInstallation`            | Creates/updates a `GithubAppInstallation` record                |
+| `SetWebhookSecret`                | Generates and stores a new webhook secret                       |
+| `SyncGithubAppConfig`             | Syncs app configuration from `config/github-app.php`            |
+| `RefreshInstallationRepositories` | Syncs repository list from a GitHub installation                |
 
 ---
 

@@ -20,7 +20,7 @@
             @endforeach
         </div>
     </x-filament::section>
-    @endif
+
 
     {{-- ================================================================ --}}
     {{-- CONNECTED apps — collapsible, with repositories inside --}}
@@ -87,4 +87,12 @@
         </p>
     </x-filament::section>
     @endif
+    @else
+    <x-filament::section>
+        <p class="text-sm text-gray-500">
+            {{ __('No GitHub Apps declared. Contact your administrator.') }}
+        </p>
+    </x-filament::section>
+    @endif
+
 </x-filament-panels::page>

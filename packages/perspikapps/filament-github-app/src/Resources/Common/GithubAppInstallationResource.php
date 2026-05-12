@@ -18,7 +18,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
-use Perspikapps\LaravelGithubApp\Actions\SyncInstallationRepositories;
+use Perspikapps\LaravelGithubApp\Actions\RefreshInstallationRepositories;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
 /**
@@ -154,7 +154,7 @@ abstract class GithubAppInstallationResource extends Resource
             ->color('gray')
             ->action(function (GithubAppInstallation $record): void {
                 try {
-                    app(SyncInstallationRepositories::class)->handle($record);
+                    app(RefreshInstallationRepositories::class)->handle($record);
                     Notification::make()
                         ->title('Repositories refresh queued')
                         ->success()
