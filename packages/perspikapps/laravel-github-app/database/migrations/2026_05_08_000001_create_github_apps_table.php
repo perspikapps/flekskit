@@ -44,6 +44,10 @@ return new class extends Migration
             // Arbitrary metadata for extensibility
             $table->json('metadata')->nullable();
 
+            // Default visibility: public = visible to all tenants; private = opt-in per-tenant
+            $table->string('visibility')->default('private')
+                ->comment('public | private');
+
             // Sync status: tracks whether the record was synced from config or manually edited
             $table->string('sync_status')->nullable()
                 ->comment('inactive-pending | active-synced | active-manual');

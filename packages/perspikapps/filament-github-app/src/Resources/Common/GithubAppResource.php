@@ -6,6 +6,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -107,6 +108,15 @@ abstract class GithubAppResource extends Resource
                     })
                     ->rows(6)
                     ->autosize(),
+                Select::make('visibility')
+                    ->label('Default Visibility')
+                    ->helperText('Controls whether this app is visible to all tenants by default. "Public" creates visibility records automatically; "Private" requires explicit per-tenant setup.')
+                    ->options([
+                        'public' => 'Public — visible to all tenants',
+                        'private' => 'Private — opt-in per tenant',
+                    ])
+                    ->default('private')
+                    ->required(),
             ]);
     }
 

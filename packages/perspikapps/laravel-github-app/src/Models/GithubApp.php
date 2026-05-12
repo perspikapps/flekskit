@@ -60,6 +60,7 @@ class GithubApp extends Model
         'events',
         'metadata',
         'sync_status',
+        'visibility',
     ];
 
     /**
