@@ -31,6 +31,7 @@ return [
                 'pull_request',
                 'issues',
             ],
+            'visibility' => 'public', // public=all tenants see the app, private=only tenants with explicit visibility see the app,
         ],
     ],
 
