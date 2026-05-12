@@ -3,6 +3,7 @@
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Perspikapps\LaravelGithubApp\Actions\SyncGithubVisibility;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
@@ -272,4 +273,98 @@ it('hides user-type targets when the owner is not a member of the tenant', funct
     $ids = GithubTarget::visibleForTenant($otherTeam)->pluck('id')->all();
 
     expect($ids)->not->toContain($target->id);
+});
+
+// ---------------------------------------------------------------------------
+// SyncGithubVisibility action
+// ---------------------------------------------------------------------------
+
+it('creates visibility records for apps with visibility=public', function () {
+    $app = GithubApp::create(['id' => 7001, 'name' => 'Public App', 'client_id' => 'pub-sync-1', 'client_secret' => 'sec']);
+    $team = Team::factory()->create();
+
+    config(['github-app.app' => [
+        'myapp' => [
+            'name' => 'Public App',
+            'client_id' => 'pub-sync-1',
+            'visibility' => 'public',
+        ],
+    ]]);
+    config(['github-app.tenant_model' => Team::class]);
+
+    (new SyncGithubVisibility)->handle();
+
+    expect(GithubAppVisibility::where('github_app_id', $app->id)
+        ->where('tenant_id', $team->id)
+        ->where('enabled', true)
+        ->exists()
+    )->toBeTrue();
+});
+
+it('skips apps without visibility=public', function () {
+    $app = GithubApp::create(['id' => 7002, 'name' => 'Private App', 'client_id' => 'prv-sync-1', 'client_secret' => 'sec']);
+    Team::factory()->create();
+
+    config(['github-app.app' => [
+        'myapp' => [
+            'name' => 'Private App',
+            'client_id' => 'prv-sync-1',
+            'visibility' => 'private',
+        ],
+    ]]);
+    config(['github-app.tenant_model' => Team::class]);
+
+    $results = (new SyncGithubVisibility)->handle();
+
+    expect($results['skipped'])->toBeGreaterThan(0)
+        ->and(GithubAppVisibility::where('github_app_id', $app->id)->count())->toBe(0);
+});
+
+it('upserts existing visibility records rather than duplicating them', function () {
+    $app = GithubApp::create(['id' => 7003, 'name' => 'Upsert App', 'client_id' => 'ups-sync-1', 'client_secret' => 'sec']);
+    $team = Team::factory()->create();
+
+    // Pre-create a disabled record
+    GithubAppVisibility::create([
+        'github_app_id' => $app->id,
+        'tenant_type' => (new Team)->getMorphClass(),
+        'tenant_id' => $team->id,
+        'enabled' => false,
+    ]);
+
+    config(['github-app.app' => [
+        'myapp' => ['name' => 'Upsert App', 'client_id' => 'ups-sync-1', 'visibility' => 'public'],
+    ]]);
+    config(['github-app.tenant_model' => Team::class]);
+
+    (new SyncGithubVisibility)->handle();
+
+    $records = GithubAppVisibility::where('github_app_id', $app->id)->get();
+
+    // Should have exactly one record (updated, not duplicated)
+    expect($records)->toHaveCount(1)
+        ->and($records->first()->enabled)->toBeTrue();
+});
+
+it('gracefully skips when no tenant model is configured', function () {
+    config(['github-app.tenant_model' => null]);
+
+    $results = (new SyncGithubVisibility)->handle();
+
+    expect($results)->toMatchArray(['created' => 0, 'updated' => 0, 'skipped' => 0]);
+});
+
+it('gracefully skips when no tenants exist in the database', function () {
+    $app = GithubApp::create(['id' => 7004, 'name' => 'No Tenants App', 'client_id' => 'no-ten-1', 'client_secret' => 'sec']);
+
+    config(['github-app.app' => [
+        'myapp' => ['name' => 'No Tenants App', 'client_id' => 'no-ten-1', 'visibility' => 'public'],
+    ]]);
+    config(['github-app.tenant_model' => Team::class]);
+
+    // No teams exist — all existing teams were created in other tests but
+    // RefreshDatabase isolates state, so Team::count() == 0 here.
+    $results = (new SyncGithubVisibility)->handle();
+
+    expect($results)->toMatchArray(['created' => 0, 'updated' => 0, 'skipped' => 0]);
 });
