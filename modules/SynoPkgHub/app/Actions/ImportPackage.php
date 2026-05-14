@@ -3,137 +3,249 @@
 namespace Modules\SynoPkgHub\Actions;
 
 use Exception;
-use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
+use Modules\SynoPkgHub\Models\Firmware;
+use Modules\SynoPkgHub\Models\GithubRepository;
+use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
 use Modules\SynoPkgHub\Models\Version;
 
+/**
+ * ImportPackage Action
+ *
+ * Imports a specific GitHub release tag for a repository and creates
+ * or updates the corresponding Package, Version and Build records.
+ * Writes an ImportLog on success or failure.
+ *
+ * @package Modules\SynoPkgHub\Actions
+ */
 class ImportPackage
 {
     /**
-     * Execute the action to import package from GitHub.
-     */
-    public function execute(string $repository, ?string $token = null): array
-    {
-        try {
-            // Fetch repository information from GitHub
-            $repo_info = $this->callGithubApi($repository, $token);
-
-            if ($repo_info->failed()) {
-                return ['status' => 'error', 'message' => 'Failed to fetch repo from GitHub'];
-            }
-
-            // Create or update the package
-            $package = Package::updateOrCreate(
-                ['package' => $repo_info['full_name']],
-                [
-                    'name' => $repo_info['name'],
-                    'description' => $repo_info['description'],
-                    'url' => $repo_info['html_url'],
-                    'insert_date' => now(),
-                ]
-            );
-
-            // Fetch the latest release from GitHub
-            $release = $this->callGithubApi($repository.'/releases/latest', $token);
-
-            if ($release->failed()) {
-                return ['status' => 'error', 'message' => 'Failed to fetch latest release from GitHub'];
-            }
-
-            // Create or update the version
-            $version = Version::updateOrCreate(
-                ['package_id' => $package->id, 'version' => $release['tag_name']],
-                [
-                    'upstream_version' => $release['tag_name'],
-                    'changelog' => $release['body'] ?? 'No changelog provided',
-                    'release_date' => $release['published_at'],
-                    'insert_date' => now(),
-                ]
-            );
-
-            // Process release assets as builds
-            foreach ($release['assets'] as $asset) {
-                $url = $asset['browser_download_url'];
-                $name = $asset['name'];
-
-                // Handle only .spk files
-                if (pathinfo($name, PATHINFO_EXTENSION) !== 'spk') {
-                    continue;
-                }
-
-                // Do not handle debug assets
-                if (stripos($name, 'debug') !== false) {
-                    continue;
-                }
-
-                // Infer the path to store the asset
-                $architecture = $this->inferArchitecture($name);
-
-                if (! $architecture) {
-                    continue;
-                }
-
-                // Download the asset to storage via download_url
-                Storage::disk('public')->makeDirectory('synopkg');
-                Storage::disk('public')->put('synopkg/'.$name, Http::get($url)->body());
-
-                // Get the path to the file
-                $file = Storage::disk('public')->path('synopkg/'.$name);
-                $md5 = md5_file($file);
-
-                // Download the asset to storage
-                Build::updateOrCreate(
-                    ['version_id' => $version->id, 'checksum' => $md5],
-                    [
-                        'architecture_id' => $architecture->id,
-                        'firmware_id' => 1, // Assuming a default firmware ID
-                        'publisher_user_id' => 1, // Assuming a default user ID
-                        'path' => $file,
-                        'checksum' => $md5,
-                        'asset_id' => $asset['id'],
-                        'insert_date' => now(),
-                        'active' => true,
-                    ]
-                );
-            }
-
-            return ['status' => 'success', 'message' => 'Latest package '.$repository.'@'.$release['tag_name'].' imported successfully'];
-        } catch (Exception $e) {
-            return ['status' => 'error', 'message' => 'Failed to import '.$repository.' from GitHub: '.$e->getMessage()];
-        }
-    }
-
-    /**
-     * Call the GitHub API.
+     * Import a specific release tag from a GitHub repository.
      *
-     * @return Response
+     * @param  string  $githubPath   GitHub repository path (e.g. owner/repo) OR full URL
+     * @param  string  $releaseTag   The release tag to import (e.g. v1.2.3)
+     * @param  int     $teamId       The team this import is scoped to
+     * @param  string  $triggeredBy  Who/what triggered the import (webhook|manual|command)
+     * @return array{packages_found: int, builds_created: int, missing: bool}
+     *
+     * @throws Exception
      */
-    private function callGithubApi(string $path, ?string $token = null)
-    {
-        $url = "https://api.github.com/repos/{$path}";
+    public function handle(
+        string $githubPath,
+        string $releaseTag,
+        int $teamId,
+        string $triggeredBy = 'command'
+    ): array {
+        // Normalise: accept full URL or owner/repo path
+        $githubPath = $this->normaliseGithubPath($githubPath);
+        $repositoryUrl = "https://github.com/{$githubPath}";
 
-        if (empty($token)) {
-            return Http::get($url);
-        } else {
-            return Http::withToken($token)->get($url);
+        /** @var GithubRepository|null $githubRepository */
+        $githubRepository = GithubRepository::where('url', $repositoryUrl)
+            ->where('team_id', $teamId)
+            ->first();
+
+        if (! $githubRepository) {
+            throw new Exception("No GithubRepository record found for URL {$repositoryUrl} and team {$teamId}.");
+        }
+
+        try {
+            $result = $this->importRelease($githubPath, $releaseTag, $teamId, $githubRepository);
+
+            ImportLog::create([
+                'github_repository_id' => $githubRepository->id,
+                'team_id' => $teamId,
+                'release_tag' => $releaseTag,
+                'triggered_by' => $triggeredBy,
+                'packages_found' => $result['packages_found'],
+                'builds_created' => $result['builds_created'],
+                'missing_flag' => $result['missing'],
+                'error_message' => null,
+            ]);
+
+            return $result;
+        } catch (Exception $e) {
+            ImportLog::create([
+                'github_repository_id' => $githubRepository->id,
+                'team_id' => $teamId,
+                'release_tag' => $releaseTag,
+                'triggered_by' => $triggeredBy,
+                'packages_found' => 0,
+                'builds_created' => 0,
+                'missing_flag' => true,
+                'error_message' => $e->getMessage(),
+            ]);
+
+            Log::error('SynoPkgHub: ImportPackage failed', [
+                'github_path' => $githubPath,
+                'release_tag' => $releaseTag,
+                'team_id' => $teamId,
+                'error' => $e->getMessage(),
+            ]);
+
+            throw $e;
         }
     }
 
     /**
-     * Infer the architecture from the asset name.
+     * Perform the actual release import and return statistics.
+     *
+     * @param  string           $githubPath
+     * @param  string           $releaseTag
+     * @param  int              $teamId
+     * @param  GithubRepository $githubRepository
+     * @return array{packages_found: int, builds_created: int, missing: bool}
+     *
+     * @throws Exception
+     */
+    private function importRelease(
+        string $githubPath,
+        string $releaseTag,
+        int $teamId,
+        GithubRepository $githubRepository
+    ): array {
+        $releaseResponse = Http::withHeaders(['Accept' => 'application/vnd.github+json'])
+            ->get("https://api.github.com/repos/{$githubPath}/releases/tags/{$releaseTag}");
+
+        if ($releaseResponse->failed()) {
+            throw new Exception("Failed to fetch release {$releaseTag} from GitHub for {$githubPath}: HTTP {$releaseResponse->status()}");
+        }
+
+        $release = $releaseResponse->json();
+
+        // Create or update the package
+        $package = Package::updateOrCreate(
+            ['package' => $githubPath, 'github_repository_id' => $githubRepository->id],
+            [
+                'name' => $release['name'] ?? basename($githubPath),
+                'url' => "https://github.com/{$githubPath}",
+                'description' => $release['body'] ?? null,
+            ]
+        );
+
+        // Create or update the version for this tag
+        $version = Version::updateOrCreate(
+            ['package_id' => $package->id, 'version' => $releaseTag],
+            [
+                'upstream_version' => $releaseTag,
+                'changelog' => $release['body'] ?? '',
+                'insert_date' => now(),
+                'missing' => false,
+            ]
+        );
+
+        $spkCount = 0;
+        $buildsCreated = 0;
+
+        foreach ($release['assets'] ?? [] as $asset) {
+            $name = $asset['name'] ?? '';
+
+            // Handle only .spk files
+            if (pathinfo($name, PATHINFO_EXTENSION) !== 'spk') {
+                continue;
+            }
+
+            // Skip debug variants
+            if (str_contains(strtolower($name), 'debug')) {
+                continue;
+            }
+
+            $spkCount++;
+
+            $architecture = $this->inferArchitecture($name);
+
+            if (! $architecture) {
+                continue;
+            }
+
+            $firmware = $this->inferFirmware($name);
+
+            $downloadUrl = $asset['browser_download_url'];
+            $assetId = (string) $asset['id'];
+
+            // Try to find existing build by asset_id first, then by url to avoid duplicates
+            $existing = Build::where('version_id', $version->id)
+                ->where(function ($q) use ($assetId, $downloadUrl) {
+                    $q->where('asset_id', $assetId)
+                        ->orWhere('url', $downloadUrl);
+                })
+                ->first();
+
+            $buildData = [
+                'asset_id' => $assetId,
+                'url' => $downloadUrl,
+                'checksum' => null,
+                'firmware_id' => $firmware?->id ?? Firmware::orderBy('id')->value('id'),
+                'insert_date' => now(),
+                'active' => true,
+            ];
+
+            if ($existing) {
+                $existing->update($buildData);
+            } else {
+                Build::create(array_merge($buildData, ['version_id' => $version->id]));
+                $buildsCreated++;
+            }
+
+            // Associate the architecture via the pivot table
+            $build = $existing ?? Build::where('version_id', $version->id)
+                ->where('asset_id', $assetId)
+                ->first();
+
+            if ($build) {
+                $build->architectures()->syncWithoutDetaching([$architecture->id]);
+            }
+        }
+
+        // Mark version as missing when no .spk assets were found
+        if ($spkCount === 0) {
+            $version->update(['missing' => true]);
+        }
+
+        return [
+            'packages_found' => $spkCount,
+            'builds_created' => $buildsCreated,
+            'missing' => $spkCount === 0,
+        ];
+    }
+
+    /**
+     * Normalise a github path or full URL to "owner/repo" format.
+     */
+    private function normaliseGithubPath(string $path): string
+    {
+        if (str_starts_with($path, 'https://github.com/')) {
+            return ltrim(str_replace('https://github.com/', '', rtrim($path, '/')), '/');
+        }
+
+        return $path;
+    }
+
+    /**
+     * Infer the architecture from a .spk filename using the patterns column.
+     *
+     * Returns null when no architecture matches.
      */
     private function inferArchitecture(string $name): ?Architecture
     {
         $architectures = Architecture::all();
 
         foreach ($architectures as $architecture) {
+            if (empty($architecture->patterns)) {
+                continue;
+            }
+
             $patterns = explode(',', $architecture->patterns);
+
             foreach ($patterns as $pattern) {
-                if (stripos($name, trim($pattern)) !== false) {
+                $trimmed = trim($pattern);
+
+                if ($trimmed !== '' && stripos($name, $trimmed) !== false) {
                     return $architecture;
                 }
             }
@@ -141,4 +253,38 @@ class ImportPackage
 
         return null;
     }
+
+    /**
+     * Infer the target firmware from a .spk filename.
+     *
+     * Tokenises the filename on `-`, `.` and `_`, then checks each token
+     * against firmware version and type values (case-insensitive).
+     * Falls back to the firmware with the lowest id when nothing matches.
+     */
+    private function inferFirmware(string $name): ?Firmware
+    {
+        $tokens = preg_split('/[-._]/', strtolower(pathinfo($name, PATHINFO_FILENAME)));
+
+        $firmwares = Firmware::all();
+
+        foreach ($tokens as $token) {
+            $token = trim($token);
+
+            if ($token === '') {
+                continue;
+            }
+
+            foreach ($firmwares as $firmware) {
+                if (
+                    stripos((string) $firmware->version, $token) !== false
+                    || stripos((string) $firmware->type, $token) !== false
+                ) {
+                    return $firmware;
+                }
+            }
+        }
+
+        return Firmware::orderBy('id')->first();
+    }
 }
+

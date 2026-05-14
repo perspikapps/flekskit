@@ -6,6 +6,7 @@ use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\SynoPkgHub\Database\Factories\GithubRepositoryFactory;
 
 /**
@@ -61,5 +62,15 @@ class GithubRepository extends Model
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
+    }
+
+    /**
+     * Get the import log entries for this repository.
+     *
+     * @return HasMany<ImportLog>
+     */
+    public function importLogs(): HasMany
+    {
+        return $this->hasMany(ImportLog::class);
     }
 }

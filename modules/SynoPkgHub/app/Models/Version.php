@@ -47,6 +47,7 @@ class Version extends Model
         'startable',
         'license',
         'insert_date',
+        'missing',
     ];
 
     /**
