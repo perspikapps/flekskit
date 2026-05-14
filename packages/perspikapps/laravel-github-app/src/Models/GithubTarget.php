@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Log;
-use Perspikapps\LaravelGithubApp\Actions\RefreshTargetInstallations;
+use Perspikapps\LaravelGithubApp\Events\GithubTargetUpdatedEvent;
 
 class GithubTarget extends Model
 {
@@ -101,15 +101,37 @@ class GithubTarget extends Model
     {
         static::created(function (self $target) {
             try {
-                app(RefreshTargetInstallations::class)->handle($target);
+                GithubTargetUpdatedEvent::dispatch($target);
             } catch (\Throwable $e) {
                 // Non-fatal: the refresh will succeed later via a manual action or webhook.
-                Log::warning('RefreshTargetInstallations failed after target creation', [
+                Log::warning('GithubTargetUpdatedEvent failed after target creation', [
                     'target_id' => $target->id,
                     'error' => $e->getMessage(),
                 ]);
             }
         });
+    }
+
+    /**
+     * Boot the model.
+     *
+     * @return void
+     */
+    public static function boot()
+    {
+        parent::boot();
+
+        // Register model event listeners for saving
+        static::saving(
+            function (self $model) {}
+        );
+
+        // Register model event listeners for deleting
+        static::deleting(
+            function (self $model) {
+                $model->installations()->delete();
+            }
+        );
     }
 
     /**

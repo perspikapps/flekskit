@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Log;
+use Perspikapps\LaravelGithubApp\Events\GithubAppInstallationUpdatedEvent;
 
 class GithubAppInstallation extends Model
 {
@@ -73,6 +75,21 @@ class GithubAppInstallation extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::updated(function (self $appInstallation) {
+            try {
+                GithubAppInstallationUpdatedEvent::dispatch($appInstallation);
+            } catch (\Throwable $e) {
+                // Non-fatal: the refresh will succeed later via a manual action or webhook.
+                Log::warning('RefreshTargetInstallations failed after target creation', [
+                    'installation_id' => $appInstallation->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        });
+    }
+
     /**
      * Get the table associated with the model.
      */
@@ -82,7 +99,8 @@ class GithubAppInstallation extends Model
     }
 
     /**
-     * Get the webhook logs for this installation.
+     * Get the webhook logs for this installati
+     * on.
      */
     public function webhookLogs(): HasMany
     {

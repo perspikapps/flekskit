@@ -17,7 +17,6 @@ namespace Perspikapps\LaravelGithubApp\Actions;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Perspikapps\LaravelGithubApp\Events\GithubRepositoryRefreshEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
@@ -79,8 +78,6 @@ class RefreshTargetInstallations
                         'events' => $data['events'] ?? [],
                     ],
                 ])->save();
-
-                GithubRepositoryRefreshEvent::dispatch($existing);
             } else {
                 $newInstallation = GithubAppInstallation::create([
                     'id' => $installationId,
@@ -93,8 +90,6 @@ class RefreshTargetInstallations
                         'events' => $data['events'] ?? [],
                     ],
                 ]);
-
-                GithubRepositoryRefreshEvent::dispatch($newInstallation);
             }
         }
 

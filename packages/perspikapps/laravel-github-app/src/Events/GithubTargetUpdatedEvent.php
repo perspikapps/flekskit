@@ -1,10 +1,10 @@
 <?php
 
 /**
- * GithubAppInstallationRefreshEvent
+ * GithubTargetUpdatedEvent
  *
- * @description Fired whenever a GitHub Target record is saved via the admin UI,
- *              signalling that the target's GitHub App installations should be
+ * @description Fired whenever a GitHub target record is updated (via the admin UI or the
+ *              CLI sync command), signalling that the target's data should be
  *              re-synced from GitHub.
  */
 
@@ -15,12 +15,12 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
-class GithubAppInstallationRefreshEvent
+class GithubTargetUpdatedEvent
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     /**
-     * The GitHub Target whose installations should be synced.
+     * The GitHub target whose data should be refreshed.
      */
     public GithubTarget $target;
 

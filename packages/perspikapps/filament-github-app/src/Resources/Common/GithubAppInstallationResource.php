@@ -7,8 +7,8 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -18,7 +18,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
-use Perspikapps\LaravelGithubApp\Actions\RefreshInstallationRepositories;
+use Perspikapps\LaravelGithubApp\Events\GithubAppInstallationUpdatedEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
 /**
@@ -56,9 +56,9 @@ abstract class GithubAppInstallationResource extends Resource
                     ->label('Installation ID')
                     ->helperText('GitHub-assigned installation ID.')
                     ->disabled(),
-                Placeholder::make('target_link')
+                TextEntry::make('target_link')
                     ->label('Target (GitHub Account)')
-                    ->content(function ($record): HtmlString|string {
+                    ->state(function ($record): HtmlString|string {
                         if (! $record?->target_login && ! $record?->target_id) {
                             return 'N/A';
                         }
@@ -154,9 +154,9 @@ abstract class GithubAppInstallationResource extends Resource
             ->color('gray')
             ->action(function (GithubAppInstallation $record): void {
                 try {
-                    app(RefreshInstallationRepositories::class)->handle($record);
+                    GithubAppInstallationUpdatedEvent::dispatch($record);
                     Notification::make()
-                        ->title('Repositories refresh queued')
+                        ->title('Refresh requested')
                         ->success()
                         ->send();
                 } catch (\Throwable $e) {

@@ -20,7 +20,7 @@ use Perspikapps\LaravelGithubApp\Concerns\BuildsGithubJwt;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
-class RefreshInstallationRepositories
+class RefreshAppInstallationRepositories
 {
     use BuildsGithubJwt;
 

@@ -98,7 +98,7 @@ class GithubApp extends Model
         parent::boot();
 
         // Encrypt sensitive data before saving
-        static::saving(function ($model) {
+        static::saving(function (self $model) {
             if ($model->isDirty('client_secret')) {
                 $model->client_secret = Crypt::encryptString($model->client_secret);
             }
@@ -114,7 +114,7 @@ class GithubApp extends Model
 
         // Cascade-delete all visibility records when the app is deleted.
         static::deleting(function (self $model) {
-            $model->visibilities()->delete();
+            $model->targets()->delete();
         });
     }
 
@@ -189,18 +189,6 @@ class GithubApp extends Model
         $result = base64_encode($sha256Binary);
 
         return 'SHA256:'.$result;
-    }
-
-    /**
-     * Convert PEM formatted key to DER
-     */
-    private function pemToDer(string $pem): string
-    {
-        $pem = preg_replace('/-----BEGIN PUBLIC KEY-----/', '', $pem);
-        $pem = preg_replace('/-----END PUBLIC KEY-----/', '', $pem);
-        $pem = str_replace(["\r", "\n", ' '], '', $pem);
-
-        return base64_decode($pem);
     }
 
     /**

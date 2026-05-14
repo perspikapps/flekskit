@@ -17,27 +17,26 @@
 
 namespace Perspikapps\LaravelGithubApp\Listeners;
 
-use Perspikapps\LaravelGithubApp\Actions\HandleInstallation;
-use Perspikapps\LaravelGithubApp\Events\GithubAppInstallationEvent;
+use Perspikapps\LaravelGithubApp\Actions\RefreshAppInstallationRepositories;
+use Perspikapps\LaravelGithubApp\Events\GithubAppInstallationUpdatedEvent;
 
-class GithubAppInstallationListener
+class GithubAppInstallationUpdatedListener
 {
+    private RefreshAppInstallationRepositories $handler;
+
     /**
-     * @param  HandleInstallation  $handler  Action containing the installation logic.
+     * @param  RefreshAppInstallationRepositories  $handler  Action containing the installation logic.
      */
-    public function __construct(protected HandleInstallation $handler) {}
+    public function __construct(RefreshAppInstallationRepositories $handler)
+    {
+        $this->handler = $handler;
+    }
 
     /**
      * Handle the installation event.
      */
-    public function handle(GithubAppInstallationEvent $event): void
+    public function handle(GithubAppInstallationUpdatedEvent $event): void
     {
-        $action = $event->action ?: ($event->payload['action'] ?? null);
-
-        if (! $action) {
-            return;
-        }
-
-        $this->handler->handle($event->app, $event->payload, $action);
+        $this->handler->handle($event->appInstallation);
     }
 }
