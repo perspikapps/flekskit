@@ -18,7 +18,7 @@ return new class extends Migration
     {
         Schema::create('synopkg_github_repositories', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('team_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('team_id')->constrained('teams')->cascadeOnDelete();
             $table->string('url');
             $table->string('name')->nullable();
             $table->timestamps();

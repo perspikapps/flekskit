@@ -13,7 +13,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\GithubRepositoryResource\Pages\CreateGithubRepository;
@@ -79,7 +78,7 @@ class GithubRepositoryResource extends Resource
                             ->helperText('The full URL of the GitHub repository (e.g. https://github.com/owner/repo)')
                             ->rules([
                                 fn ($record) => Rule::unique('synopkg_github_repositories', 'url')
-                                    ->where('team_id', Filament::getTenant()?->id)
+                                    ->where('team_id', Filament::getTenant()->id)
                                     ->ignore($record?->id),
                             ]),
 
@@ -91,15 +90,6 @@ class GithubRepositoryResource extends Resource
                             ->helperText('Optional friendly name for this repository'),
                     ]),
             ]);
-    }
-
-    /**
-     * Scope the query to the current team tenant.
-     */
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()
-            ->where('team_id', Filament::getTenant()?->id);
     }
 
     /**

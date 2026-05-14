@@ -37,7 +37,7 @@ class GithubRepositoryFactory extends Factory
         return [
             'team_id' => Team::factory(),
             'url' => "https://github.com/{$owner}/{$repo}",
-            'name' => $this->faker->optional()->words(3, true),
+            'name' => $this->faker->optional()->catchPhrase(),
         ];
     }
 }
