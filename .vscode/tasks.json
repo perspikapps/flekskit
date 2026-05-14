@@ -236,7 +236,7 @@
                 "panel": "dedicated",
                 "clear": true,
                 "reveal": "always",
-                "close": true
+                "close": false
             }
         },
         {
