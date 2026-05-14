@@ -70,10 +70,10 @@ abstract class GithubAppResource extends Resource
                     ->maxLength(255),
                 TextInput::make('client_secret')
                     ->required(static::isSecretRequired('client_secret'))
-                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
-                    ->afterStateHydrated(function (TextInput $component, mixed $record) {
-                        $component->state($record?->client_secret ? $record->getClientSecretMasked() : null);
-                    })
+                    ->dehydrated(fn (mixed $record, ?string $state): bool => $state != '' && $state !== $record->getClientSecretMasked())
+                    ->afterStateHydrated(
+                        fn (TextInput $component, mixed $record) => $component->state($record?->client_secret ? $record->getClientSecretMasked() : null)
+                    )
                     ->extraInputAttributes(function (TextInput $component, mixed $record) {
                         $clientSecretMask = $record?->client_secret ? $record->getClientSecretMasked() : null;
 
@@ -86,7 +86,7 @@ abstract class GithubAppResource extends Resource
                 TextInput::make('webhook_secret')
                     ->helperText('A random string used by GitHub to sign webhook deliveries, verifying that requests originate from GitHub.')
                     ->required(static::isSecretRequired('webhook_secret'))
-                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
+                    ->dehydrated(fn (mixed $record, ?string $state): bool => $state != '' && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->webhook_secret ? static::SECRET_MASK : null);
                         // Set input type to password only if masked
@@ -109,7 +109,7 @@ abstract class GithubAppResource extends Resource
                 Textarea::make('private_key')
                     ->helperText('The private key in PEM format, downloaded from your GitHub App settings.')
                     ->required(static::isSecretRequired('private_key'))
-                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
+                    ->dehydrated(fn (mixed $record, ?string $state): bool => $state != '' && $state !== $record?->getPrivateKeyFingerprint())
                     ->afterStateHydrated(function (Textarea $component, mixed $record) {
                         $component->state($record?->private_key ? $record->getPrivateKeyFingerprint() : null);
                     })

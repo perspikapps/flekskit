@@ -8,7 +8,6 @@ use Filament\Resources\Pages\EditRecord;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
-use Perspikapps\LaravelGithubApp\Events\GithubTargetRefreshEvent;
 
 class EditGithubApp extends EditRecord
 {
@@ -92,10 +91,5 @@ class EditGithubApp extends EditRecord
         }
 
         return $data;
-    }
-
-    protected function afterSave(): void
-    {
-        GithubTargetRefreshEvent::dispatch($this->record);
     }
 }
