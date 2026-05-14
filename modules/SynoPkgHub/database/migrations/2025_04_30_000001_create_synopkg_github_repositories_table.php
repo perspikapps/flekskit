@@ -7,7 +7,12 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Create the synopkg_github_repositories table.
+     *
+     * This table stores GitHub repository declarations scoped to a team.
+     * The unique constraint on (team_id, url) prevents duplicate declarations
+     * within the same team while allowing the same repository URL to be
+     * declared by multiple teams.
      */
     public function up(): void
     {

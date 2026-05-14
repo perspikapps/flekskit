@@ -54,9 +54,11 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
      */
     public function packageBooted()
     {
-        // Register GitHub App interests for this module
-        // First parameter is the config key, second is the module name
-
+        // Register the githubRepositories relationship on Team without coupling
+        // the core Team model to this module directly.
+        \App\Models\Team::resolveRelationUsing('githubRepositories', function (\App\Models\Team $team) {
+            return $team->hasMany(\Modules\SynoPkgHub\Models\GithubRepository::class);
+        });
     }
 
     /**

@@ -12,7 +12,6 @@ use Laravel\Jetstream\Events\TeamCreated;
 use Laravel\Jetstream\Events\TeamDeleted;
 use Laravel\Jetstream\Events\TeamUpdated;
 use Laravel\Jetstream\Team as JetstreamTeam;
-use Modules\SynoPkgHub\Models\GithubRepository;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -117,15 +116,5 @@ class Team extends JetstreamTeam
     public function owner()
     {
         return $this->belongsTo(User::class, 'user_id');
-    }
-
-    /**
-     * Get the GitHub repositories declared for this team.
-     *
-     * @return HasMany<GithubRepository>
-     */
-    public function githubRepositories(): HasMany
-    {
-        return $this->hasMany(GithubRepository::class);
     }
 }

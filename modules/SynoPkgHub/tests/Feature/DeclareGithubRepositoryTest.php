@@ -1,9 +1,7 @@
 <?php
 
 use App\Models\Team;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Validation\ValidationException;
 use Modules\SynoPkgHub\Models\GithubRepository;
 use Tests\TestCase;
 

@@ -6,6 +6,12 @@ use Filament\Facades\Filament;
 use Filament\Resources\Pages\CreateRecord;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\GithubRepositoryResource;
 
+/**
+ * Creation page for declaring a new GitHub repository for the current team.
+ *
+ * Automatically injects the current tenant's team_id before the record is
+ * persisted, ensuring the repository is always saved against the active team.
+ */
 class CreateGithubRepository extends CreateRecord
 {
     protected static string $resource = GithubRepositoryResource::class;
