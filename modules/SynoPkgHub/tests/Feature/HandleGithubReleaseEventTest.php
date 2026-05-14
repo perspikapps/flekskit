@@ -13,6 +13,8 @@ use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
+afterEach(fn () => Mockery::close());
+
 beforeEach(function () {
     $this->makeEvent = function (array $payload, string $action = 'published'): GithubReleaseEvent {
         $app = Mockery::mock(GithubApp::class);
