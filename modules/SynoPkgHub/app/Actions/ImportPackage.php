@@ -145,13 +145,7 @@ class ImportPackage
         foreach ($release['assets'] ?? [] as $asset) {
             $name = $asset['name'] ?? '';
 
-            // Handle only .spk files
-            if (pathinfo($name, PATHINFO_EXTENSION) !== 'spk') {
-                continue;
-            }
-
-            // Skip debug variants
-            if (str_contains(strtolower($name), 'debug')) {
+            if (! $this->isValidSpkAsset($name)) {
                 continue;
             }
 
@@ -212,6 +206,22 @@ class ImportPackage
             'builds_created' => $buildsCreated,
             'missing' => $spkCount === 0,
         ];
+    }
+
+    /**
+     * Determine whether a release asset filename is a valid (non-debug) .spk file.
+     */
+    private function isValidSpkAsset(string $name): bool
+    {
+        if (pathinfo($name, PATHINFO_EXTENSION) !== 'spk') {
+            return false;
+        }
+
+        if (str_contains(strtolower($name), 'debug')) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
