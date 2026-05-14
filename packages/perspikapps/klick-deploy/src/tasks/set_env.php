@@ -236,7 +236,7 @@ task('deploy:set_env', function () {
         $generatedAppKey = trim((string) run('cd {{release_or_current_path}} && {{bin/php}} artisan key:generate --show'));
 
         if ($generatedAppKey === '') {
-            throw new RuntimeException('Missing mandatory APP_KEY and failed to generate a new one.');
+            throw new RuntimeException('Failed to generate APP_KEY. Ensure artisan key:generate --show works and deploy path is writable.');
         }
 
         setSecretEnv('APP_KEY', normalizeSecretEnvFileValue($generatedAppKey));

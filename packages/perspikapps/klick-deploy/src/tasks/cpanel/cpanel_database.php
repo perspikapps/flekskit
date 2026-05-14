@@ -65,8 +65,10 @@ task('cpanel:database', function () {
     } else {
         info('Database user <fg=bright-magenta>'.$db_name.'</> already exists');
 
+        // For existing users, keep the previously stored password instead of rotating it
+        // to ensure retries are idempotent and do not break existing app connectivity.
         if (getenvFromShared('DB_PASSWORD') === null) {
-            throw new RuntimeException('Missing mandatory DB_PASSWORD in shared .env for existing database user.');
+            throw new RuntimeException('Missing mandatory DB_PASSWORD in shared .env for existing database user. Set DB_PASSWORD in shared/.env before retrying.');
         }
     }
 

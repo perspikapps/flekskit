@@ -19,7 +19,10 @@ function isAlreadyEncrypted(string $value, string $privateKey): bool
         return false;
     }
 
-    $probe = trim((string) run('set +e; value=$(echo \'%secret%\' | base64 -d 2>/dev/null | openssl pkeyutl -decrypt -inkey '.escapeshellarg($privateKey).' 2>/dev/null); if [ -n "$value" ]; then echo encrypted; fi', secret: $value));
+    $probeCommand = 'set +e; '
+        .'value=$(echo \'%secret%\' | base64 -d 2>/dev/null | openssl pkeyutl -decrypt -inkey '.escapeshellarg($privateKey).' 2>/dev/null); '
+        .'if [ -n "$value" ]; then echo encrypted; fi';
+    $probe = trim((string) run($probeCommand, secret: $value));
 
     return $probe === 'encrypted';
 }
@@ -46,7 +49,7 @@ function decrypt($value, $private_key = '~/.ssh/id_rsa')
     }
 
     if (! test('[ -f '.escapeshellarg($private_key).' ]')) {
-        throw new RuntimeException("Private key file not found: {$private_key}. Configure crypto_private_key in deploy.yml.");
+        throw new RuntimeException("Private key file not found: {$private_key}. Set crypto_private_key in deploy.yml (example: crypto_private_key: ~/.ssh/id_rsa).");
     }
 
     // Run OpenSSL decryption command on the remote host
@@ -84,7 +87,7 @@ function encrypt($value, $public_key = '~/.ssh/id_rsa.pub')
 
     // Check if the public key file exists
     if (! test('[ -f '.escapeshellarg($public_key).' ]')) {
-        throw new RuntimeException("Public key file not found: {$public_key}. Configure crypto_public_key in deploy.yml.");
+        throw new RuntimeException("Public key file not found: {$public_key}. Set crypto_public_key in deploy.yml (example: crypto_public_key: ~/.ssh/id_rsa.pub).");
     }
 
     // Run OpenSSL encryption command on the remote host

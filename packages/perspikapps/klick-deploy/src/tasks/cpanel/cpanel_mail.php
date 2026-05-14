@@ -52,7 +52,7 @@ task('cpanel:mail', function () {
     }
 
     $mailerPassword = getenvFromShared('MAIL_PASSWORD');
-    if (empty($mailerPassword)) {
+    if ($mailerPassword === null) {
         $mailerPassword = bin2hex(random_bytes(16));
     }
 
