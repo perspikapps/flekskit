@@ -142,6 +142,11 @@ class ImportPackage
         $spkCount = 0;
         $buildsCreated = 0;
 
+        // Pre-load architectures and default firmware to avoid repeated queries in the asset loop
+        $architectures = Architecture::all();
+        $firmwares = Firmware::all();
+        $defaultFirmwareId = $firmwares->sortBy('id')->first()?->id;
+
         foreach ($release['assets'] ?? [] as $asset) {
             $name = $asset['name'] ?? '';
 
@@ -151,49 +156,44 @@ class ImportPackage
 
             $spkCount++;
 
-            $architecture = $this->inferArchitecture($name);
+            $architecture = $this->inferArchitectureFromCollection($name, $architectures);
 
             if (! $architecture) {
                 continue;
             }
 
-            $firmware = $this->inferFirmware($name);
+            $firmware = $this->inferFirmwareFromCollection($name, $firmwares);
 
             $downloadUrl = $asset['browser_download_url'];
             $assetId = (string) $asset['id'];
 
             // Try to find existing build by asset_id first, then by url to avoid duplicates
             $existing = Build::where('version_id', $version->id)
-                ->where(function ($q) use ($assetId, $downloadUrl) {
-                    $q->where('asset_id', $assetId)
-                        ->orWhere('url', $downloadUrl);
-                })
-                ->first();
+                ->where('asset_id', $assetId)
+                ->first()
+                ?? Build::where('version_id', $version->id)
+                    ->where('url', $downloadUrl)
+                    ->first();
 
             $buildData = [
                 'asset_id' => $assetId,
                 'url' => $downloadUrl,
                 'checksum' => null,
-                'firmware_id' => $firmware?->id ?? Firmware::orderBy('id')->value('id'),
+                'firmware_id' => $firmware?->id ?? $defaultFirmwareId,
                 'insert_date' => now(),
                 'active' => true,
             ];
 
             if ($existing) {
                 $existing->update($buildData);
+                $build = $existing;
             } else {
-                Build::create(array_merge($buildData, ['version_id' => $version->id]));
+                $build = Build::create(array_merge($buildData, ['version_id' => $version->id]));
                 $buildsCreated++;
             }
 
             // Associate the architecture via the pivot table
-            $build = $existing ?? Build::where('version_id', $version->id)
-                ->where('asset_id', $assetId)
-                ->first();
-
-            if ($build) {
-                $build->architectures()->syncWithoutDetaching([$architecture->id]);
-            }
+            $build->architectures()->syncWithoutDetaching([$architecture->id]);
         }
 
         // Mark version as missing when no .spk assets were found
@@ -237,14 +237,14 @@ class ImportPackage
     }
 
     /**
-     * Infer the architecture from a .spk filename using the patterns column.
+     * Infer the architecture from a .spk filename using a pre-loaded collection.
      *
      * Returns null when no architecture matches.
+     *
+     * @param  \Illuminate\Database\Eloquent\Collection<int, Architecture>  $architectures
      */
-    private function inferArchitecture(string $name): ?Architecture
+    private function inferArchitectureFromCollection(string $name, \Illuminate\Support\Collection $architectures): ?Architecture
     {
-        $architectures = Architecture::all();
-
         foreach ($architectures as $architecture) {
             if (empty($architecture->patterns)) {
                 continue;
@@ -265,17 +265,27 @@ class ImportPackage
     }
 
     /**
-     * Infer the target firmware from a .spk filename.
+     * Infer the architecture from a .spk filename using the patterns column.
+     *
+     * Returns null when no architecture matches.
+     */
+    private function inferArchitecture(string $name): ?Architecture
+    {
+        return $this->inferArchitectureFromCollection($name, Architecture::all());
+    }
+
+    /**
+     * Infer the target firmware from a .spk filename using a pre-loaded collection.
      *
      * Tokenises the filename on `-`, `.` and `_`, then checks each token
      * against firmware version and type values (case-insensitive).
      * Falls back to the firmware with the lowest id when nothing matches.
+     *
+     * @param  \Illuminate\Database\Eloquent\Collection<int, Firmware>  $firmwares
      */
-    private function inferFirmware(string $name): ?Firmware
+    private function inferFirmwareFromCollection(string $name, \Illuminate\Support\Collection $firmwares): ?Firmware
     {
         $tokens = preg_split('/[-._]/', strtolower(pathinfo($name, PATHINFO_FILENAME)));
-
-        $firmwares = Firmware::all();
 
         foreach ($tokens as $token) {
             $token = trim($token);
@@ -294,7 +304,19 @@ class ImportPackage
             }
         }
 
-        return Firmware::orderBy('id')->first();
+        return $firmwares->sortBy('id')->first();
+    }
+
+    /**
+     * Infer the target firmware from a .spk filename.
+     *
+     * Tokenises the filename on `-`, `.` and `_`, then checks each token
+     * against firmware version and type values (case-insensitive).
+     * Falls back to the firmware with the lowest id when nothing matches.
+     */
+    private function inferFirmware(string $name): ?Firmware
+    {
+        return $this->inferFirmwareFromCollection($name, Firmware::all());
     }
 }
 

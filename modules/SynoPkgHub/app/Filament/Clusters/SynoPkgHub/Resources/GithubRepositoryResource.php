@@ -166,8 +166,18 @@ class GithubRepositoryResource extends Resource
      */
     public static function dispatchSyncJobs(GithubRepository $record): void
     {
-        // Derive owner/repo from the URL
-        $path = ltrim(str_replace('https://github.com/', '', rtrim($record->url, '/')), '/');
+        // Derive owner/repo from the URL safely
+        $parsed = parse_url($record->url);
+        $path = ltrim($parsed['path'] ?? '', '/');
+
+        if (! $path) {
+            Notification::make()
+                ->title('Invalid repository URL')
+                ->danger()
+                ->send();
+
+            return;
+        }
 
         $response = Http::withHeaders(['Accept' => 'application/vnd.github+json'])
             ->get("https://api.github.com/repos/{$path}/releases");
@@ -186,10 +196,10 @@ class GithubRepositoryResource extends Resource
             ->filter()
             ->values();
 
-        // Collect tags that have already been imported for this team's packages
+        // Collect tags that have already been imported for this team's packages (limited to 1000)
         $importedTags = Version::whereHas('package', function ($q) use ($record) {
             $q->where('github_repository_id', $record->id);
-        })->pluck('version')->unique()->values();
+        })->limit(1000)->pluck('version')->unique()->values();
 
         $missingTags = $remoteTags->diff($importedTags)->values();
 

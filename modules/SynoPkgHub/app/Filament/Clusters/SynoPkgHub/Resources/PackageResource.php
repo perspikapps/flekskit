@@ -136,10 +136,11 @@ class PackageResource extends Resource
 
                 TextColumn::make('builds_count')
                     ->label('Builds')
-                    ->getStateUsing(fn (Package $record) => $record->versions()
-                        ->withCount('builds')
-                        ->get()
-                        ->sum('builds_count'))
+                    ->counts('versions')
+                    ->getStateUsing(fn (Package $record) => $record
+                        ->versions()
+                        ->join('synopkg_builds', 'synopkg_builds.version_id', '=', 'synopkg_versions.id')
+                        ->count())
                     ->sortable(false),
 
                 TextColumn::make('githubRepository.url')
@@ -184,7 +185,8 @@ class PackageResource extends Resource
                             return;
                         }
 
-                        $latestTag = $record->versions()->orderByDesc('created_at')->value('version');
+                        // Use upstream_version ordering for semantic release order
+                        $latestTag = $record->versions()->orderByDesc('upstream_version')->value('version');
 
                         if (! $latestTag) {
                             Notification::make()
