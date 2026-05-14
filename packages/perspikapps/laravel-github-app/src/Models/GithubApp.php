@@ -142,6 +142,67 @@ class GithubApp extends Model
         return $this->private_key ? Crypt::decryptString($this->private_key) : null;
     }
 
+    public function getClientSecretMasked(): ?string
+    {
+        return $this->getClientSecretDecrypted() ? str_repeat('*', 5).substr($this->getClientSecretDecrypted(), -8) : null;
+    }
+
+    /**
+     * Get the private key fingerprint (SHA256 hash of the DER-encoded public key extracted from the private key).
+     *
+     * This is used by GitHub to identify the key, and is not a hash of the private key.
+     */
+    public function getPrivateKeyFingerprint(): ?string
+    {
+        $privateKeyPem = $this->getPrivateKeyDecrypted();
+        if (! $privateKeyPem) {
+            return null;
+        }
+
+        // Extract private key resource/object
+        $privateKey = openssl_pkey_get_private($privateKeyPem);
+
+        if ($privateKey === false) {
+            throw new \InvalidArgumentException('Invalid private key provided:'.print_r(openssl_error_string(), true));
+        }
+
+        // Export public key details
+        $keyDetails = openssl_pkey_get_details($privateKey);
+
+        if ($keyDetails === false || ! isset($keyDetails['key'])) {
+            throw new \RuntimeException('Failed to extract public key from private key.'.print_r(openssl_error_string(), true));
+        }
+
+        // Public key in PEM format
+        $publicKeyPem = $keyDetails['key'];
+
+        // Remove PEM headers/footers and whitespace to get DER-encoded key
+        $publicKeyPem = preg_replace('/-----BEGIN PUBLIC KEY-----/', '', $publicKeyPem);
+        $publicKeyPem = preg_replace('/-----END PUBLIC KEY-----/', '', $publicKeyPem);
+        $publicKeyPem = str_replace(["\r", "\n", ' '], '', $publicKeyPem);
+        $publicKeyDer = base64_decode($publicKeyPem);
+
+        // SHA256 hash (binary output)
+        $sha256Binary = hash('sha256', $publicKeyDer, true);
+
+        // Base64 encode final result
+        $result = base64_encode($sha256Binary);
+
+        return 'SHA256:'.$result;
+    }
+
+    /**
+     * Convert PEM formatted key to DER
+     */
+    private function pemToDer(string $pem): string
+    {
+        $pem = preg_replace('/-----BEGIN PUBLIC KEY-----/', '', $pem);
+        $pem = preg_replace('/-----END PUBLIC KEY-----/', '', $pem);
+        $pem = str_replace(["\r", "\n", ' '], '', $pem);
+
+        return base64_decode($pem);
+    }
+
     /**
      * Get the app installations (via OAuth-authorised targets).
      */

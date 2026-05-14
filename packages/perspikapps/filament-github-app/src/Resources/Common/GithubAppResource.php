@@ -72,14 +72,16 @@ abstract class GithubAppResource extends Resource
                     ->required(static::isSecretRequired('client_secret'))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
-                        $component->state($record?->client_secret ? static::SECRET_MASK : null);
-                        // Set input type to password only if masked
-                        $component->password($record?->client_secret ? true : false);
+                        $component->state($record?->client_secret ? $record->getClientSecretMasked() : null);
                     })
-                    ->extraInputAttributes([
-                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
-                        'onblur' => 'if(this.value === \'\') { this.value = \''.static::SECRET_MASK.'\'; this.type = \'password\'; }',
-                    ])
+                    ->extraInputAttributes(function (TextInput $component, mixed $record) {
+                        $clientSecretMask = $record?->client_secret ? $record->getClientSecretMasked() : null;
+
+                        return [
+                            'onfocus' => 'if(this.value === \''.$clientSecretMask.'\') { this.value = \'\'; }',
+                            'onblur' => 'if(this.value === \'\') { this.value = \''.$clientSecretMask.'\'; }',
+                        ];
+                    })
                     ->maxLength(255),
                 TextInput::make('webhook_secret')
                     ->helperText('A random string used by GitHub to sign webhook deliveries, verifying that requests originate from GitHub.')
@@ -87,6 +89,8 @@ abstract class GithubAppResource extends Resource
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->webhook_secret ? static::SECRET_MASK : null);
+                        // Set input type to password only if masked
+                        $component->password($record?->webhook_secret ? true : false);
                     })
                     ->suffixActions([
                         Action::make('generateWebhookSecret')
@@ -96,6 +100,9 @@ abstract class GithubAppResource extends Resource
                             ->action(function (Set $set): void {
                                 $set('webhook_secret', Str::random(40));
                             }),
+                    ])->extraInputAttributes([
+                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
+                        'onblur' => 'if(this.value === \'\') { this.value = \''.static::SECRET_MASK.'\'; this.type = \'password\'; }',
                     ])
                     ->copyable(copyMessage: 'Webhook secret copied')
                     ->maxLength(255),
@@ -104,7 +111,15 @@ abstract class GithubAppResource extends Resource
                     ->required(static::isSecretRequired('private_key'))
                     ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (Textarea $component, mixed $record) {
-                        $component->state($record?->private_key ? static::SECRET_MASK : null);
+                        $component->state($record?->private_key ? $record->getPrivateKeyFingerprint() : null);
+                    })
+                    ->extraInputAttributes(function (Textarea $component, mixed $record): array {
+                        $privateKeyFingerprint = $record?->private_key ? $record->getPrivateKeyFingerprint() : null;
+
+                        return [
+                            'onfocus' => 'if(this.value === \''.$privateKeyFingerprint.'\') { this.value = \'\'; this.type = \'text\'; }',
+                            'onblur' => 'if(this.value === \'\') { this.value = \''.$privateKeyFingerprint.'\'; this.type = \'password\'; }',
+                        ];
                     })
                     ->rows(6)
                     ->autosize(),

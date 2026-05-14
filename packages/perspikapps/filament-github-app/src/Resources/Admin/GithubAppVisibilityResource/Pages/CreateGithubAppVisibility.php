@@ -5,8 +5,8 @@ namespace Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResou
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
-use Filament\Forms\Get;
 use Filament\Resources\Pages\CreateRecord;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
