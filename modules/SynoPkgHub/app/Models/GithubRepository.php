@@ -1,0 +1,65 @@
+<?php
+
+namespace Modules\SynoPkgHub\Models;
+
+use App\Models\Team;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\SynoPkgHub\Database\Factories\GithubRepositoryFactory;
+
+/**
+ * Class GithubRepository
+ *
+ * Represents a GitHub repository declared by a team in the SynoPkgHub module.
+ * A repository is uniquely identified within a team, but the same repository
+ * URL may be declared by multiple teams.
+ *
+ * @property int $id
+ * @property int $team_id
+ * @property string $url
+ * @property string|null $name
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read Team $team
+ */
+class GithubRepository extends Model
+{
+    use HasFactory;
+
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'synopkg_github_repositories';
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
+    protected $fillable = [
+        'team_id',
+        'url',
+        'name',
+    ];
+
+    /**
+     * Create a new factory instance for the model.
+     */
+    protected static function newFactory(): GithubRepositoryFactory
+    {
+        return GithubRepositoryFactory::new();
+    }
+
+    /**
+     * Get the team that owns this repository declaration.
+     *
+     * @return BelongsTo<Team, GithubRepository>
+     */
+    public function team(): BelongsTo
+    {
+        return $this->belongsTo(Team::class);
+    }
+}
