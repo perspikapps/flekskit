@@ -3,7 +3,7 @@
 namespace Modules\SynoPkgHub\Console;
 
 use Illuminate\Console\Command;
-use Modules\SynoPkgHub\Actions\ImportPackageFromGithubAction;
+use Modules\SynoPkgHub\Actions\ImportPackage;
 
 class ImportPackageFromGithub extends Command
 {
@@ -31,7 +31,7 @@ class ImportPackageFromGithub extends Command
         $repository = $this->argument('repository');
         $token = $this->argument('token');
 
-        $action = new ImportPackageFromGithubAction;
+        $action = new ImportPackage;
         $result = $action->execute($repository, $token);
 
         if ($result['status'] === 'error') {

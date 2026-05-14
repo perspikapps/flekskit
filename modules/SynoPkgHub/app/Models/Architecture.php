@@ -27,6 +27,7 @@ class Architecture extends Model
     protected $fillable = [
         'code',
         'family',
+        'patterns',
     ];
 
     /**

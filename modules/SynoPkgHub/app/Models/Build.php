@@ -35,6 +35,7 @@ class Build extends Model
         'asset_id', // Updated field
         'extract_size',
         'path',
+        'url',
         'checksum', // Updated field
         'insert_date',
         'active',
