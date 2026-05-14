@@ -10,10 +10,13 @@ namespace Deployer;
  */
 desc('Configure writable for cpanel');
 task('cpanel:writable', function () {
+    if (! hasPlatformLabel()) {
+        return;
+    }
 
     // Set writable mode to 'chmod' for compatibility with cPanel
     set('writable_mode', 'chmod');
-})->select('type=cpanel');
+});
 
 // Ensure the task runs after the setup step
 before('deploy:writable', 'cpanel:writable');

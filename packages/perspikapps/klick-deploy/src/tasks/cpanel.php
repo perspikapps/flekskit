@@ -68,6 +68,16 @@ function searchDomain($domains, $fdqn)
     return array_search($fdqn, array_column($domains, 'domain'));
 }
 
+function hasPlatformLabel(): bool
+{
+    return ! empty(currentHost()->getLabels()['platform'] ?? null);
+}
+
+function hasHostLabelValue(string $label, string $value): bool
+{
+    return (currentHost()->getLabels()[$label] ?? null) === $value;
+}
+
 // Load additional cPanel-related deployment tasks
 require_once __DIR__.'/crypto.php';
 require_once __DIR__.'/set_env.php';

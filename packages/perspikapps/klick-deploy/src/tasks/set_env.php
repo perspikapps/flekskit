@@ -153,7 +153,9 @@ function resolveHostSecrets(array $definitions, ?callable $resolver = null): arr
  */
 function touch($key)
 {
-    run("grep -c '^$key=' {{deploy_path}}/shared/.env || echo '$key=' >>  {{deploy_path}}/shared/.env");
+    ensureSharedEnvFile();
+    $escapedKey = preg_quote($key, '/');
+    run("grep -q '^{$escapedKey}=' {{deploy_path}}/shared/.env || printf '%s=\\n' ".escapeshellarg($key).' >> {{deploy_path}}/shared/.env');
 }
 
 /**
@@ -167,8 +169,10 @@ function touch($key)
  */
 function setenv($key, $value = null)
 {
+    ensureSharedEnvFile();
     $value = $value ?? '';
-    run("if grep -q '^$key=' {{deploy_path}}/shared/.env; then sed -i -e '/^$key=/d' {{deploy_path}}/shared/.env; fi; printf '%s=%s\\n' '$key' ".escapeshellarg($value).' >> {{deploy_path}}/shared/.env');
+    $escapedKey = preg_quote($key, '/');
+    run("if grep -q '^{$escapedKey}=' {{deploy_path}}/shared/.env; then sed -i -e '/^{$escapedKey}=/d' {{deploy_path}}/shared/.env; fi; printf '%s=%s\\n' ".escapeshellarg($key).' '.escapeshellarg($value).' >> {{deploy_path}}/shared/.env');
 }
 
 /**
@@ -179,7 +183,29 @@ function setenv($key, $value = null)
  */
 function setSecretEnv($key, $value)
 {
-    run("if grep -q '^$key=' {{deploy_path}}/shared/.env; then sed -i -e '/^$key=/d' {{deploy_path}}/shared/.env; fi; printf '%s=%s\\n' '$key' %secret% >> {{deploy_path}}/shared/.env", secret: escapeshellarg($value));
+    ensureSharedEnvFile();
+    $escapedKey = preg_quote($key, '/');
+    run("if grep -q '^{$escapedKey}=' {{deploy_path}}/shared/.env; then sed -i -e '/^{$escapedKey}=/d' {{deploy_path}}/shared/.env; fi; printf '%s=%s\\n' ".escapeshellarg($key).' %secret% >> {{deploy_path}}/shared/.env', secret: escapeshellarg($value));
+}
+
+/**
+ * Ensures the shared .env file exists.
+ */
+function ensureSharedEnvFile(): void
+{
+    run('if [ ! -f {{deploy_path}}/shared/.env ]; then touch {{deploy_path}}/shared/.env; fi');
+}
+
+/**
+ * Reads an env value from the shared .env file.
+ */
+function getenvFromShared(string $key): ?string
+{
+    ensureSharedEnvFile();
+    $escapedKey = preg_quote($key, '/');
+    $value = trim((string) run("sed -n 's/^{$escapedKey}=//p' {{deploy_path}}/shared/.env | tail -n1"));
+
+    return $value === '' ? null : $value;
 }
 
 /**
@@ -202,9 +228,19 @@ task('deploy:set_env', function () {
         setenv($key, $value);
     }
 
-    // Ensure APP_KEY is set, generate a new one if not
+    // Ensure APP_KEY is set, generate a new one if missing
     info('Ensure <fg=magenta>APP_KEY</> is set');
-    touch('APP_KEY');
+    $currentAppKey = getenvFromShared('APP_KEY');
+    if (empty($currentAppKey)) {
+        warning('APP_KEY is missing from shared .env, generating one...');
+        $generatedAppKey = trim((string) run('cd {{release_or_current_path}} && {{bin/php}} artisan key:generate --show'));
+
+        if ($generatedAppKey === '') {
+            throw new RuntimeException('Missing mandatory APP_KEY and failed to generate a new one.');
+        }
+
+        setSecretEnv('APP_KEY', normalizeSecretEnvFileValue($generatedAppKey));
+    }
 
     // Ensure APP_URL is set, default to the current host alias
     info('Ensure <fg=magenta>APP_URL</> is set');

@@ -12,6 +12,9 @@ option('default-user-name', null, InputOption::VALUE_OPTIONAL, 'Default user nam
 
 // Define a task to configure mail server and ensure mailer account exists
 task('cpanel:mail', function () {
+    if (! hasPlatformLabel() || ! hasHostLabelValue('mail', 'smtp')) {
+        return;
+    }
 
     $appDomain = get('alias');
     $clientSettings = uapi('Email', 'get_client_settings', null);
@@ -48,11 +51,14 @@ task('cpanel:mail', function () {
         warning("No email accounts found for domain <fg=bright-cyan>{$appDomain}</>");
     }
 
-    // Generate a random password for the mailer account
-    $randomPassword = bin2hex(random_bytes(16)); // Generate random 32-character password
+    $mailerPassword = getenvFromShared('MAIL_PASSWORD');
+    if (empty($mailerPassword)) {
+        $mailerPassword = bin2hex(random_bytes(16));
+    }
+
     // Set environment variables for the smtp server
     setenv('MAIL_USERNAME', $mailerEmail);
-    setenv('MAIL_PASSWORD', $randomPassword);
+    setSecretEnv('MAIL_PASSWORD', normalizeSecretEnvFileValue($mailerPassword));
     setenv('MAIL_MAILER', 'smtp');
     setenv('MAIL_HOST', $smtpHost);
     setenv('MAIL_PORT', $smtpPort);
@@ -64,7 +70,7 @@ task('cpanel:mail', function () {
         $createResult = uapi('Email', 'add_pop', [
             'domain' => $appDomain,
             'email' => 'no-reply',
-            'password' => $randomPassword,
+            'password' => $mailerPassword,
             'quota' => 0, // Unlimited quota
         ]);
 
@@ -75,12 +81,6 @@ task('cpanel:mail', function () {
         }
     } else {
         info("Email account <fg=bright-green>{$mailerEmail}</> already exists");
-
-        $updateResult = uapi('Email', 'passwd_pop', [
-            'domain' => $appDomain,
-            'email' => 'no-reply',
-            'password' => $randomPassword,
-        ]);
     }
 
     // Suspend incoming mail
@@ -99,7 +99,7 @@ task('cpanel:mail', function () {
     setenv('MAIL_FROM_NAME', 'Mailer');
 
     info('Mail server <fg=bright-magenta>'.$smtpHost.':'.$smtpPort.'</> configured with account <fg=bright-green>'.$mailerEmail.'</>');
-})->select('type=cpanel&mail=smtp');
+});
 
 // Ensure the mail task runs after the release task
 after('deploy:release', 'cpanel:mail');

@@ -11,6 +11,9 @@ namespace Deployer;
  */
 desc('Deploy htaccess on cpanel');
 task('cpanel:htaccess', function () {
+    if (! hasPlatformLabel()) {
+        return;
+    }
     // Define the .htaccess content with necessary configurations
     $hta = <<<'EOT'
 <IfModule mod_rewrite.c>
@@ -53,7 +56,7 @@ EOT;
 
     // Write the .htaccess content to the deploy path
     run('echo "'.$hta.'" > {{deploy_path}}/.htaccess');
-})->select('type=cpanel');
+});
 
 // Ensure the task runs after the release step
 after('deploy:release', 'cpanel:htaccess');

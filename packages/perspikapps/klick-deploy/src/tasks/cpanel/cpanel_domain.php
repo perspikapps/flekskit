@@ -8,6 +8,9 @@ desc('Add subdomain if not exists');
 
 // Define a task to add a subdomain if it doesn't already exist
 task('cpanel:subdomain', function () {
+    if (! hasPlatformLabel()) {
+        return;
+    }
 
     // Retrieve the alias (subdomain) and deployment path from the current host configuration
     $alias = get('alias');
@@ -94,7 +97,7 @@ task('cpanel:subdomain', function () {
         'rootdomain' => $rootdomain,
         'dir' => $deploy_path, // Set the document root
     ]);
-})->select('type=cpanel');
+});
 
 // Ensure the subdomain task runs after the release task
 after('deploy:release', 'cpanel:subdomain');

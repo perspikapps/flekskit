@@ -25,6 +25,10 @@ namespace Deployer {
     if (! function_exists(__NAMESPACE__.'\\before')) {
         function before(string $task, string $do): void {}
     }
+
+    if (! function_exists(__NAMESPACE__.'\\warning')) {
+        function warning(string $message): void {}
+    }
 }
 
 namespace {
@@ -66,6 +70,14 @@ namespace {
             'APP_KEY' => '%APP_KEY',
         ], fn (string $name): string|false => false))
             ->toThrow(RuntimeException::class, 'Invalid %VAR% reference for host secret [APP_KEY].');
+    });
+
+    it('skips optional %VAR% host secret when environment variable is missing', function () {
+        $resolved = \Deployer\resolveHostSecrets([
+            'MAIL_PASSWORD' => '%OPTIONAL_MAIL_PASSWORD%',
+        ], fn (string $name): string|false => false);
+
+        expect($resolved)->toBe([]);
     });
 
     it('treats keyed scalar values as encrypted inline secrets', function () {

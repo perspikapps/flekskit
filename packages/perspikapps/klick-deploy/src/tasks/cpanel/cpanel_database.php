@@ -12,6 +12,9 @@ use RuntimeException;
  */
 desc('Add database if not exists');
 task('cpanel:database', function () {
+    if (! hasPlatformLabel() || ! hasHostLabelValue('db', 'mysql')) {
+        return;
+    }
 
     // Retrieve the remote user
     $user = currentHost()->get('remote_user');
@@ -39,6 +42,7 @@ task('cpanel:database', function () {
     setenv('DB_HOST', 'localhost');
     setenv('DB_PORT', '3306');
     setenv('DB_DATABASE', $db_name);
+    setenv('DB_USERNAME', $db_name);
 
     // Check if the database exists
     $bases = uapi('Mysql', 'list_databases', null);
@@ -52,19 +56,21 @@ task('cpanel:database', function () {
 
     // Check if the user exists
     $users = uapi('Mysql', 'list_users', null);
-    $password = bin2hex(random_bytes(8)); // Generate a random password
+    $password = getenvFromShared('DB_PASSWORD') ?? bin2hex(random_bytes(8));
 
     if (! in_array($db_name, array_column($users->data, 'user'))) {
         // Create the user if it does not exist
         info('Create database user <fg=bright-magenta>'.$db_name.'</>');
         uapi('Mysql', 'create_user', ['name' => $db_name, 'password' => $password]);
-
-        // Set environment variables for the user
-        setenv('DB_USERNAME', $db_name);
-        setenv('DB_PASSWORD', $password);
     } else {
         info('Database user <fg=bright-magenta>'.$db_name.'</> already exists');
+
+        if (getenvFromShared('DB_PASSWORD') === null) {
+            throw new RuntimeException('Missing mandatory DB_PASSWORD in shared .env for existing database user.');
+        }
     }
+
+    setSecretEnv('DB_PASSWORD', normalizeSecretEnvFileValue($password));
 
     // Grant all privileges to the user on the database
     uapi('Mysql', 'set_privileges_on_database', [
@@ -72,7 +78,7 @@ task('cpanel:database', function () {
         'database' => $db_name,
         'privileges' => 'ALL PRIVILEGES',
     ]);
-})->select('type=cpanel&db=mysql');
+});
 
 // Ensure the task runs after the release step
 after('deploy:release', 'cpanel:database');
