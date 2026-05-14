@@ -8,7 +8,7 @@
  *
  *              GitHub redirects the user to this URL after they install the App
  *              through the GitHub Marketplace or the App's installation page.
- *              This action creates (or restores) the GithubInstallation record and
+ *              This action creates (or restores) the GithubAppInstallation record and
  *              links it to the correct tenant via the GithubTarget that was previously
  *              created during OAuth authorisation.
  */
@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Concerns\BuildsGithubJwt;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
 class RegisterInstallation
@@ -29,7 +29,7 @@ class RegisterInstallation
     use BuildsGithubJwt;
 
     /**
-     * Create or update a GithubInstallation record from a GitHub post-install callback.
+     * Create or update a GithubAppInstallation record from a GitHub post-install callback.
      *
      * When a GitHub App is installed, GitHub redirects the installer to
      * `{setup_url}?installation_id={id}&setup_action=install`.  This action
@@ -41,11 +41,11 @@ class RegisterInstallation
      *
      * @throws Exception
      */
-    public function handle(int $installationId, string $setupAction = 'install', ?int $appId = null): GithubInstallation
+    public function handle(int $installationId, string $setupAction = 'install', ?int $appId = null): GithubAppInstallation
     {
         // Locate the installation via GitHub API if possible, otherwise fall back
         // to creating a minimal record so it can be refreshed later.
-        $installation = GithubInstallation::withTrashed()
+        $installation = GithubAppInstallation::withTrashed()
             ->where('id', $installationId)
             ->first();
 
@@ -84,7 +84,7 @@ class RegisterInstallation
      * Uses a JWT-signed request if the app has a private key configured;
      * falls back to a minimal record otherwise.
      */
-    protected function createFromGithubApi(GithubApp $app, int $installationId): GithubInstallation
+    protected function createFromGithubApi(GithubApp $app, int $installationId): GithubAppInstallation
     {
         $installationData = $this->fetchInstallationFromApi($app, $installationId);
 
@@ -100,7 +100,7 @@ class RegisterInstallation
                 ->first()
             : null;
 
-        return GithubInstallation::create([
+        return GithubAppInstallation::create([
             'id' => $installationId,
             'target_id' => $targetId,
             'target_login' => $targetLogin,

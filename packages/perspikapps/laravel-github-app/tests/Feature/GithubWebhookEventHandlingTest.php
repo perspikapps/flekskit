@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Event;
 use Perspikapps\LaravelGithubApp\Events\InstallationRepositoriesEvent;
 use Perspikapps\LaravelGithubApp\Events\ReleaseEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 use Perspikapps\LaravelGithubApp\Services\EventHandlerService;
 use Tests\TestCase;
@@ -141,7 +141,7 @@ class GithubWebhookEventHandlingTest extends TestCase
             'release' => ['tag_name' => 'v2.0.0', 'html_url' => 'https://github.com/owner/allowed-repo/releases/tag/v2.0.0'],
         ];
 
-        $installation = GithubInstallation::create([
+        $installation = GithubAppInstallation::create([
             'id' => 5001,
             'status' => 'active',
         ]);
@@ -249,7 +249,7 @@ class GithubWebhookEventHandlingTest extends TestCase
             'client_secret' => 'secret-10',
         ]);
 
-        $installation = GithubInstallation::create([
+        $installation = GithubAppInstallation::create([
             'id' => 6001,
             'status' => 'active',
             'target_id' => 777,
@@ -281,7 +281,7 @@ class GithubWebhookEventHandlingTest extends TestCase
             'client_secret' => 'secret-20',
         ]);
 
-        $installation = GithubInstallation::create([
+        $installation = GithubAppInstallation::create([
             'id' => 7001,
             'status' => 'active',
             'target_id' => 888,
@@ -316,7 +316,7 @@ class GithubWebhookEventHandlingTest extends TestCase
             'client_secret' => 'secret-30',
         ]);
 
-        $installation = GithubInstallation::create([
+        $installation = GithubAppInstallation::create([
             'id' => 8001,
             'status' => 'active',
             'target_id' => 999,
@@ -356,7 +356,7 @@ class GithubWebhookEventHandlingTest extends TestCase
             'client_secret' => 'secret-40',
         ]);
 
-        $installation = GithubInstallation::create([
+        $installation = GithubAppInstallation::create([
             'id' => 9001,
             'status' => 'active',
         ]);

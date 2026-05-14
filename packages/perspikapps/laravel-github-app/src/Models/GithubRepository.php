@@ -6,7 +6,7 @@
  * @description Represents a GitHub repository tracked by a GitHub App installation.
  *              Soft-deletes are used so that removed repositories can be restored
  *              if the installation is re-authorised. The app and target are
- *              accessible through the related GithubInstallation record.
+ *              accessible through the related GithubAppInstallation record.
  */
 
 namespace Perspikapps\LaravelGithubApp\Models;
@@ -59,7 +59,7 @@ class GithubRepository extends Model
      */
     public function installation(): BelongsTo
     {
-        return $this->belongsTo(GithubInstallation::class, 'installation_id');
+        return $this->belongsTo(GithubAppInstallation::class, 'installation_id');
     }
 
     /**

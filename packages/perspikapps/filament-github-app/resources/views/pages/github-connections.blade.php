@@ -20,14 +20,14 @@
             @endforeach
         </div>
     </x-filament::section>
-    @endif
+
 
     {{-- ================================================================ --}}
     {{-- CONNECTED apps — collapsible, with repositories inside --}}
     {{-- ================================================================ --}}
-    @if($connections->isNotEmpty())
+    @if($targets->isNotEmpty())
     <div class="space-y-4">
-        @foreach($connections as $target)
+        @foreach($targets as $target)
         <x-filament::section :collapsible="true" :collapsed="false">
             <x-slot name="heading">
                 <span class="flex items-center gap-2">
@@ -87,4 +87,12 @@
         </p>
     </x-filament::section>
     @endif
+    @else
+    <x-filament::section>
+        <p class="text-sm text-gray-500">
+            {{ __('No GitHub Apps declared. Contact your administrator.') }}
+        </p>
+    </x-filament::section>
+    @endif
+
 </x-filament-panels::page>

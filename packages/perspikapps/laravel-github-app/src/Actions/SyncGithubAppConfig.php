@@ -6,7 +6,7 @@ use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Config;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
-use Perspikapps\LaravelGithubApp\Events\GithubTargetSyncRequested;
+use Perspikapps\LaravelGithubApp\Events\GithubTargetRefreshEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 
 /**
@@ -185,13 +185,13 @@ class SyncGithubAppConfig
             if ($command) {
                 $command->info("Updated GitHub App: {$appName}");
             }
-            GithubTargetSyncRequested::dispatch($existingApp->fresh());
+            GithubTargetRefreshEvent::dispatch($existingApp->fresh());
         } else {
             $newApp = GithubApp::create($appData);
             if ($command) {
                 $command->info("Created GitHub App: {$appName}");
             }
-            GithubTargetSyncRequested::dispatch($newApp);
+            GithubTargetRefreshEvent::dispatch($newApp);
         }
 
         return [

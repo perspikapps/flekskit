@@ -7,7 +7,7 @@
  *              token and creates a GithubTarget record linking the authorised
  *              GitHub user/organisation to the local team (tenant).
  *
- *              OAuth authorisation does NOT create a GithubInstallation. That
+ *              OAuth authorisation does NOT create a GithubAppInstallation. That
  *              record is created later when GitHub sends an `installation.created`
  *              webhook, which is handled by InstallationEventListener.
  */
@@ -27,7 +27,7 @@ class AuthorizeApp
      * Handle the OAuth callback and exchange the code for an access token.
      * Uses the state parameter (registration token) to find the app being registered.
      *
-     * Creates a GithubTarget (not a GithubInstallation) linked to the team.
+     * Creates a GithubTarget (not a GithubAppInstallation) linked to the team.
      *
      * @param  string  $state  Registration token from OAuth callback
      *
@@ -111,6 +111,7 @@ class AuthorizeApp
                 'app_id' => $app->id,
             ],
             [
+                'owner_id' => $user->getKey(),
                 'github_target_type' => strtolower($userData['type'] ?? 'user'),
                 'github_target_login' => $userData['login'] ?? null,
                 'access_token' => $tokenData['access_token'],

@@ -5,7 +5,7 @@
  *
  * @description Fetches the current list of GitHub App installations for a given
  *              GithubTarget (authorised GitHub user/org) from the GitHub API and
- *              synchronises the local GithubInstallation records.
+ *              synchronises the local GithubAppInstallation records.
  *
  *              Requires the target to have a valid OAuth access token.
  *              Falls back gracefully (logs a warning) when the token is missing or
@@ -17,14 +17,13 @@ namespace Perspikapps\LaravelGithubApp\Actions;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Perspikapps\LaravelGithubApp\Events\GithubRepositorySyncRequested;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
 class RefreshTargetInstallations
 {
     /**
-     * Synchronise local GithubInstallation records with the GitHub API.
+     * Synchronise local GithubAppInstallation records with the GitHub API.
      *
      * @param  GithubTarget  $target  The authorised target whose installations to refresh.
      */
@@ -61,7 +60,7 @@ class RefreshTargetInstallations
             $account = $data['account'] ?? [];
             $targetLogin = $account['login'] ?? null;
 
-            $existing = GithubInstallation::withTrashed()->where('id', $installationId)->first();
+            $existing = GithubAppInstallation::withTrashed()->where('id', $installationId)->first();
 
             if ($existing) {
                 // Restore soft-deleted record if needed and update non-timestamp fields;
@@ -79,10 +78,8 @@ class RefreshTargetInstallations
                         'events' => $data['events'] ?? [],
                     ],
                 ])->save();
-
-                GithubRepositorySyncRequested::dispatch($existing);
             } else {
-                $newInstallation = GithubInstallation::create([
+                $newInstallation = GithubAppInstallation::create([
                     'id' => $installationId,
                     'target_id' => $target->id,
                     'target_login' => $targetLogin,
@@ -93,8 +90,6 @@ class RefreshTargetInstallations
                         'events' => $data['events'] ?? [],
                     ],
                 ]);
-
-                GithubRepositorySyncRequested::dispatch($newInstallation);
             }
         }
 

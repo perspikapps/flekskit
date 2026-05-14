@@ -3,8 +3,8 @@
 use Filament\Panel;
 use Perspikapps\FilamentGithubApp\FilamentGithubAppPlugin;
 use Perspikapps\FilamentGithubApp\Pages\GithubConnectionsPage;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppInstallationResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubInstallationResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubRepositoryResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubTargetResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubWebhookLogResource;
@@ -22,7 +22,7 @@ it('registers admin resources', function () {
         ->with([
             GithubAppResource::class,
             GithubTargetResource::class,
-            GithubInstallationResource::class,
+            GithubAppInstallationResource::class,
             GithubRepositoryResource::class,
             GithubWebhookLogResource::class,
         ])

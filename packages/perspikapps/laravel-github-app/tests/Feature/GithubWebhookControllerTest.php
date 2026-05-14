@@ -6,7 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Perspikapps\LaravelGithubApp\Events\ReleaseEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubWebhookLog;
 use Tests\TestCase;
 
@@ -56,7 +56,7 @@ class GithubWebhookControllerTest extends TestCase
             'client_secret' => 'secret-5',
         ]);
 
-        GithubInstallation::query()->create([
+        GithubAppInstallation::query()->create([
             'id' => 987654,
             'status' => 'active',
         ]);

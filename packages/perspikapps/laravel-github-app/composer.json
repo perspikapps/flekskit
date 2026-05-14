@@ -50,5 +50,10 @@
                 "Perspikapps\\LaravelGithubApp\\GithubAppServiceProvider"
             ]
         }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
     }
 }

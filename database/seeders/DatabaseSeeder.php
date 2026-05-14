@@ -31,6 +31,10 @@ class DatabaseSeeder extends Seeder
             $this->call(UserSeeder::class);
             $this->call(TeamSeeder::class);
             $this->call(TaskSeeder::class);
+
+            // Sync GitHub App config from the config file, then create visibility records.
+            $this->command->call('github-app:setup');
+            $this->command->call('github-app:setup-visibility');
         } else {
             $this->command->info('Skipping development seeders (not in local/unstable environment)');
         }

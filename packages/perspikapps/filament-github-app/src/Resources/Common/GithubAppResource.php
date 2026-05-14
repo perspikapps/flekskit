@@ -6,6 +6,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -69,23 +70,27 @@ abstract class GithubAppResource extends Resource
                     ->maxLength(255),
                 TextInput::make('client_secret')
                     ->required(static::isSecretRequired('client_secret'))
-                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
-                    ->afterStateHydrated(function (TextInput $component, mixed $record) {
-                        $component->state($record?->client_secret ? static::SECRET_MASK : null);
-                        // Set input type to password only if masked
-                        $component->password($record?->client_secret ? true : false);
+                    ->dehydrated(fn (mixed $record, ?string $state): bool => $state != '' && $state !== $record->getClientSecretMasked())
+                    ->afterStateHydrated(
+                        fn (TextInput $component, mixed $record) => $component->state($record?->client_secret ? $record->getClientSecretMasked() : null)
+                    )
+                    ->extraInputAttributes(function (TextInput $component, mixed $record) {
+                        $clientSecretMask = $record?->client_secret ? $record->getClientSecretMasked() : null;
+
+                        return [
+                            'onfocus' => 'if(this.value === \''.$clientSecretMask.'\') { this.value = \'\'; }',
+                            'onblur' => 'if(this.value === \'\') { this.value = \''.$clientSecretMask.'\'; }',
+                        ];
                     })
-                    ->extraInputAttributes([
-                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
-                        'onblur' => 'if(this.value === \'\') { this.value = \''.static::SECRET_MASK.'\'; this.type = \'password\'; }',
-                    ])
                     ->maxLength(255),
                 TextInput::make('webhook_secret')
                     ->helperText('A random string used by GitHub to sign webhook deliveries, verifying that requests originate from GitHub.')
                     ->required(static::isSecretRequired('webhook_secret'))
-                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
+                    ->dehydrated(fn (mixed $record, ?string $state): bool => $state != '' && $state !== static::SECRET_MASK)
                     ->afterStateHydrated(function (TextInput $component, mixed $record) {
                         $component->state($record?->webhook_secret ? static::SECRET_MASK : null);
+                        // Set input type to password only if masked
+                        $component->password($record?->webhook_secret ? true : false);
                     })
                     ->suffixActions([
                         Action::make('generateWebhookSecret')
@@ -95,18 +100,38 @@ abstract class GithubAppResource extends Resource
                             ->action(function (Set $set): void {
                                 $set('webhook_secret', Str::random(40));
                             }),
+                    ])->extraInputAttributes([
+                        'onfocus' => 'if(this.value === \''.static::SECRET_MASK.'\') { this.value = \'\'; this.type = \'text\'; }',
+                        'onblur' => 'if(this.value === \'\') { this.value = \''.static::SECRET_MASK.'\'; this.type = \'password\'; }',
                     ])
                     ->copyable(copyMessage: 'Webhook secret copied')
                     ->maxLength(255),
                 Textarea::make('private_key')
                     ->helperText('The private key in PEM format, downloaded from your GitHub App settings.')
                     ->required(static::isSecretRequired('private_key'))
-                    ->dehydrated(fn (?string $state): bool => filled($state) && $state !== static::SECRET_MASK)
+                    ->dehydrated(fn (mixed $record, ?string $state): bool => $state != '' && $state !== $record?->getPrivateKeyFingerprint())
                     ->afterStateHydrated(function (Textarea $component, mixed $record) {
-                        $component->state($record?->private_key ? static::SECRET_MASK : null);
+                        $component->state($record?->private_key ? $record->getPrivateKeyFingerprint() : null);
+                    })
+                    ->extraInputAttributes(function (Textarea $component, mixed $record): array {
+                        $privateKeyFingerprint = $record?->private_key ? $record->getPrivateKeyFingerprint() : null;
+
+                        return [
+                            'onfocus' => 'if(this.value === \''.$privateKeyFingerprint.'\') { this.value = \'\'; this.type = \'text\'; }',
+                            'onblur' => 'if(this.value === \'\') { this.value = \''.$privateKeyFingerprint.'\'; this.type = \'password\'; }',
+                        ];
                     })
                     ->rows(6)
                     ->autosize(),
+                Select::make('visibility')
+                    ->label('Default Visibility')
+                    ->helperText('Controls whether this app is visible to all tenants by default. "Public" creates visibility records automatically; "Private" requires explicit per-tenant setup.')
+                    ->options([
+                        'public' => 'Public — visible to all tenants',
+                        'private' => 'Private — opt-in per tenant',
+                    ])
+                    ->default('private')
+                    ->required(),
             ]);
     }
 

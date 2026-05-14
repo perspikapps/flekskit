@@ -55,7 +55,7 @@ This document outlines the refined permission model for GitHub App management wi
 - **Removed**: Authorize action (admins cannot authorize)
 - **Added**: Clear separation between management and usage
 
-### GitHub App Install Resource (`GithubInstallationResource`)
+### GitHub App Install Resource (`GithubAppInstallationResource`)
 
 - **Admin Panel**: Read + Delete only
 - **Tenant Panel**: Full access to own installations

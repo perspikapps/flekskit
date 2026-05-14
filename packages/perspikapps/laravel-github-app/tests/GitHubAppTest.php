@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Session;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 use PHPUnit\Framework\TestCase;
 
@@ -192,7 +192,7 @@ class GithubAppTest extends TestCase
         ]);
 
         // Create installations with different metadata
-        GithubInstallation::create([
+        GithubAppInstallation::create([
             'id' => 1001,
             'status' => 'active',
             'metadata' => [
@@ -201,7 +201,7 @@ class GithubAppTest extends TestCase
             ],
         ]);
 
-        GithubInstallation::create([
+        GithubAppInstallation::create([
             'id' => 1002,
             'status' => 'active',
             'metadata' => [
@@ -210,7 +210,7 @@ class GithubAppTest extends TestCase
             ],
         ]);
 
-        GithubInstallation::create([
+        GithubAppInstallation::create([
             'id' => 1003,
             'status' => 'active',
             'metadata' => [
@@ -257,7 +257,7 @@ class GithubAppTest extends TestCase
         ]);
 
         // Create an installation linked to the target
-        GithubInstallation::create([
+        GithubAppInstallation::create([
             'id' => 2001,
             'target_id' => 9001,
             'status' => 'active',

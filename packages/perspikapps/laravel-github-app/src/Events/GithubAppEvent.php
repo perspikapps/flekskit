@@ -12,7 +12,7 @@ use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
 class GithubAppEvent
 {
@@ -39,7 +39,7 @@ class GithubAppEvent
     /**
      * The GitHub installation.
      */
-    public ?GithubInstallation $installation;
+    public ?GithubAppInstallation $installation;
 
     /**
      * The event name.
@@ -76,7 +76,7 @@ class GithubAppEvent
      */
     public function __construct(
         GithubApp $app,
-        ?GithubInstallation $installation,
+        ?GithubAppInstallation $installation,
         string $eventName,
         ?array $payload = [],
         ?string $deliveryId = '',

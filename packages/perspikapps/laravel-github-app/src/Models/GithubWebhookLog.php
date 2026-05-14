@@ -63,7 +63,7 @@ class GithubWebhookLog extends Model
      */
     public function installation(): BelongsTo
     {
-        return $this->belongsTo(GithubInstallation::class, 'installation_id');
+        return $this->belongsTo(GithubAppInstallation::class, 'installation_id');
     }
 
     /**
