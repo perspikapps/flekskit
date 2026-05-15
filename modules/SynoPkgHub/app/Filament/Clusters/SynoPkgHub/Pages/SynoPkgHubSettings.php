@@ -17,8 +17,6 @@ use Modules\SynoPkgHub\Models\SynoPkgTeamSettings;
  *
  * Allows the team owner to configure per-tenant options such as
  * whether pre-release imports are permitted.
- *
- * @package Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Pages
  */
 class SynoPkgHubSettings extends Page
 {
@@ -45,7 +43,7 @@ class SynoPkgHubSettings extends Page
     /**
      * The Blade view for this page.
      */
-    protected string $view = 'filament-panels::pages.settings';
+    protected string $view = 'filament-panels::pages.page';
 
     /**
      * Whether pre-release imports are permitted for this team.
