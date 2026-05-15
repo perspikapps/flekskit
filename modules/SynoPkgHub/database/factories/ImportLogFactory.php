@@ -5,8 +5,8 @@ namespace Modules\SynoPkgHub\Database\Factories;
 use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Modules\SynoPkgHub\Enums\TriggeredBy;
-use Modules\SynoPkgHub\Models\GithubRepository;
 use Modules\SynoPkgHub\Models\ImportLog;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 
 /**
  * ImportLog Factory
@@ -32,7 +32,7 @@ class ImportLogFactory extends Factory
     public function definition(): array
     {
         return [
-            'github_repository_id' => GithubRepository::factory(),
+            'github_repository_id' => PackageGitRepository::factory(),
             'team_id' => Team::factory(),
             'release_tag' => 'v'.$this->faker->semver(),
             'triggered_by' => $this->faker->randomElement(TriggeredBy::cases())->value,
