@@ -167,4 +167,6 @@ arch('controllers')
 ## FleksKit-specific Testing Notes
 
 - When creating a `Role` in tests, include `description` in `firstOrCreate()` defaults because `roles.description` is NOT NULL.
+- Example:
+  `Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web'], ['description' => 'Super Admin']);`
 - Keep `tests/TestCase.php` cache-reset behavior for `nwidart/laravel-modules`; stale `FileRepository` module cache can break subsequent tests after app teardown.
