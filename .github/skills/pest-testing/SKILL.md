@@ -163,3 +163,8 @@ arch('controllers')
 - Forgetting datasets for repetitive validation tests
 - Deleting tests without approval
 - Forgetting `assertNoJavaScriptErrors()` in browser tests
+
+## FleksKit-specific Testing Notes
+
+- When creating a `Role` in tests, include `description` in `firstOrCreate()` defaults because `roles.description` is NOT NULL.
+- Keep `tests/TestCase.php` cache-reset behavior for `nwidart/laravel-modules`; stale `FileRepository` module cache can break subsequent tests after app teardown.

@@ -18,7 +18,10 @@ class InviteTeamMemberTest extends TestCase
 
     private function createSuperAdminUser(): User
     {
-        $superAdminRole = Role::firstOrCreate(['name' => config('filament-shield.super_admin.name', 'super-admin'), 'guard_name' => 'web']);
+        $superAdminRole = Role::firstOrCreate(
+            ['name' => config('filament-shield.super_admin.name', 'super-admin'), 'guard_name' => 'web'],
+            ['description' => 'Super Admin'],
+        );
         $user = User::factory()->withPersonalTeam()->create();
         setPermissionsTeamId($user->currentTeam->id);
         $user->assignRole($superAdminRole);

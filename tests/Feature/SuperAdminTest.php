@@ -18,10 +18,13 @@ function superAdminRoleName(): string
 
 function createSuperAdminRole(): Role
 {
-    return Role::firstOrCreate([
-        'name' => superAdminRoleName(),
-        'guard_name' => 'web',
-    ]);
+    return Role::firstOrCreate(
+        [
+            'name' => superAdminRoleName(),
+            'guard_name' => 'web',
+        ],
+        ['description' => 'Super Admin'],
+    );
 }
 
 /**
