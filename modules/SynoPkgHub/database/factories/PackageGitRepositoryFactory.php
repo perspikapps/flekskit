@@ -4,25 +4,25 @@ namespace Modules\SynoPkgHub\Database\Factories;
 
 use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SynoPkgHub\Models\GithubRepository;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 
 /**
- * GithubRepository Factory
+ * PackageGitRepository Factory
  *
- * Factory for generating GithubRepository model instances for testing and seeding.
+ * Factory for generating PackageGitRepository model instances for testing and seeding.
  *
- * @description Factory for creating GithubRepository model instances with realistic test data
+ * @description Factory for creating PackageGitRepository model instances with realistic test data
  *
- * @extends Factory<GithubRepository>
+ * @extends Factory<PackageGitRepository>
  */
-class GithubRepositoryFactory extends Factory
+class PackageGitRepositoryFactory extends Factory
 {
     /**
      * The name of the factory's corresponding model.
      *
-     * @var class-string<GithubRepository>
+     * @var class-string<PackageGitRepository>
      */
-    protected $model = GithubRepository::class;
+    protected $model = PackageGitRepository::class;
 
     /**
      * Define the model's default state.

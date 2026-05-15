@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\GithubRepositoryResource\RelationManagers;
+namespace Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\RelationManagers;
 
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
@@ -10,12 +10,10 @@ use Filament\Tables\Table;
 use Modules\SynoPkgHub\Models\ImportLog;
 
 /**
- * Relation manager showing ImportLog entries for the current GithubRepository.
+ * Relation manager showing ImportLog entries for the current PackageGitRepository.
  *
  * Displays the import history within the repository's view page.
  * Read-only; no create, edit or delete actions are exposed.
- *
- * @package Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\GithubRepositoryResource\RelationManagers
  */
 class ImportLogsRelationManager extends RelationManager
 {

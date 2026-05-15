@@ -3,14 +3,15 @@
 namespace Modules\SynoPkgHub\Actions;
 
 use Exception;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\Firmware;
-use Modules\SynoPkgHub\Models\GithubRepository;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Modules\SynoPkgHub\Models\Version;
 
 /**
@@ -19,17 +20,15 @@ use Modules\SynoPkgHub\Models\Version;
  * Imports a specific GitHub release tag for a repository and creates
  * or updates the corresponding Package, Version and Build records.
  * Writes an ImportLog on success or failure.
- *
- * @package Modules\SynoPkgHub\Actions
  */
 class ImportPackage
 {
     /**
      * Import a specific release tag from a GitHub repository.
      *
-     * @param  string  $githubPath   GitHub repository path (e.g. owner/repo) OR full URL
-     * @param  string  $releaseTag   The release tag to import (e.g. v1.2.3)
-     * @param  int     $teamId       The team this import is scoped to
+     * @param  string  $githubPath  GitHub repository path (e.g. owner/repo) OR full URL
+     * @param  string  $releaseTag  The release tag to import (e.g. v1.2.3)
+     * @param  int  $teamId  The team this import is scoped to
      * @param  string  $triggeredBy  Who/what triggered the import (webhook|manual|command)
      * @return array{packages_found: int, builds_created: int, missing: bool}
      *
@@ -45,8 +44,8 @@ class ImportPackage
         $githubPath = $this->normaliseGithubPath($githubPath);
         $repositoryUrl = "https://github.com/{$githubPath}";
 
-        /** @var GithubRepository|null $githubRepository */
-        $githubRepository = GithubRepository::where('url', $repositoryUrl)
+        /** @var PackageGitRepository|null $githubRepository */
+        $githubRepository = PackageGitRepository::where('url', $repositoryUrl)
             ->where('team_id', $teamId)
             ->first();
 
@@ -95,10 +94,6 @@ class ImportPackage
     /**
      * Perform the actual release import and return statistics.
      *
-     * @param  string           $githubPath
-     * @param  string           $releaseTag
-     * @param  int              $teamId
-     * @param  GithubRepository $githubRepository
      * @return array{packages_found: int, builds_created: int, missing: bool}
      *
      * @throws Exception
@@ -107,7 +102,7 @@ class ImportPackage
         string $githubPath,
         string $releaseTag,
         int $teamId,
-        GithubRepository $githubRepository
+        PackageGitRepository $githubRepository
     ): array {
         $releaseResponse = Http::withHeaders(['Accept' => 'application/vnd.github+json'])
             ->get("https://api.github.com/repos/{$githubPath}/releases/tags/{$releaseTag}");
@@ -243,7 +238,7 @@ class ImportPackage
      *
      * @param  \Illuminate\Database\Eloquent\Collection<int, Architecture>  $architectures
      */
-    private function inferArchitectureFromCollection(string $name, \Illuminate\Support\Collection $architectures): ?Architecture
+    private function inferArchitectureFromCollection(string $name, Collection $architectures): ?Architecture
     {
         foreach ($architectures as $architecture) {
             if (empty($architecture->patterns)) {
@@ -283,7 +278,7 @@ class ImportPackage
      *
      * @param  \Illuminate\Database\Eloquent\Collection<int, Firmware>  $firmwares
      */
-    private function inferFirmwareFromCollection(string $name, \Illuminate\Support\Collection $firmwares): ?Firmware
+    private function inferFirmwareFromCollection(string $name, Collection $firmwares): ?Firmware
     {
         $tokens = preg_split('/[-._]/', strtolower(pathinfo($name, PATHINFO_FILENAME)));
 
@@ -319,4 +314,3 @@ class ImportPackage
         return $this->inferFirmwareFromCollection($name, Firmware::all());
     }
 }
-

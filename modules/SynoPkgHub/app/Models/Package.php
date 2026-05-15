@@ -37,11 +37,11 @@ class Package extends Model
     /**
      * Get the GitHub repository this package was imported from.
      *
-     * @return BelongsTo<GithubRepository, Package>
+     * @return BelongsTo<PackageGitRepository, Package>
      */
     public function githubRepository(): BelongsTo
     {
-        return $this->belongsTo(GithubRepository::class);
+        return $this->belongsTo(PackageGitRepository::class);
     }
 
     /**

@@ -3,15 +3,15 @@
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\SynoPkgHub\Enums\TriggeredBy;
-use Modules\SynoPkgHub\Models\GithubRepository;
 use Modules\SynoPkgHub\Models\ImportLog;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
 it('saves import log with all fields', function () {
     $team = Team::factory()->create();
-    $repo = GithubRepository::factory()->create(['team_id' => $team->id]);
+    $repo = PackageGitRepository::factory()->create(['team_id' => $team->id]);
 
     $log = ImportLog::create([
         'github_repository_id' => $repo->id,
@@ -58,10 +58,10 @@ it('casts missing flag to boolean', function () {
 });
 
 it('belongs to github repository', function () {
-    $repo = GithubRepository::factory()->create();
+    $repo = PackageGitRepository::factory()->create();
     $log = ImportLog::factory()->create(['github_repository_id' => $repo->id]);
 
-    expect($log->githubRepository)->toBeInstanceOf(GithubRepository::class)
+    expect($log->githubRepository)->toBeInstanceOf(PackageGitRepository::class)
         ->and($log->githubRepository->id)->toBe($repo->id);
 });
 

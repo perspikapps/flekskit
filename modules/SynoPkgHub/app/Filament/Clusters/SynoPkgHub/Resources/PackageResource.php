@@ -28,8 +28,6 @@ use Modules\SynoPkgHub\Models\Package;
  *
  * Packages are scoped to the current team tenant via their github_repository
  * relation so the built-in Filament tenant scoping is not used.
- *
- * @package Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources
  */
 class PackageResource extends Resource
 {
@@ -47,6 +45,11 @@ class PackageResource extends Resource
      * The navigation label for this resource.
      */
     protected static ?string $navigationLabel = 'Packages';
+
+    /**
+     * The navigation sort order.
+     */
+    protected static ?int $navigationSort = 1;
 
     /**
      * The model label for this resource.
@@ -230,4 +233,3 @@ class PackageResource extends Resource
         ];
     }
 }
-

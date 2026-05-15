@@ -2,6 +2,7 @@
 
 namespace Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources;
 
+use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
@@ -10,6 +11,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Modules\SynoPkgHub\Enums\TriggeredBy;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\ImportLogResource\Pages\ListImportLogs;
@@ -19,8 +21,6 @@ use Modules\SynoPkgHub\Models\ImportLog;
  * Read-only Filament resource for browsing import log entries.
  *
  * Scoped to the current team tenant via the team_id column.
- *
- * @package Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources
  */
 class ImportLogResource extends Resource
 {
@@ -38,6 +38,11 @@ class ImportLogResource extends Resource
      * The navigation label for this resource.
      */
     protected static ?string $navigationLabel = 'Import Logs';
+
+    /**
+     * The navigation sort order.
+     */
+    protected static ?int $navigationSort = 3;
 
     /**
      * The model label for this resource.
@@ -151,8 +156,8 @@ class ImportLogResource extends Resource
                 Filter::make('created_at')
                     ->label('Date range')
                     ->form([
-                        \Filament\Forms\Components\DatePicker::make('from')->label('From'),
-                        \Filament\Forms\Components\DatePicker::make('until')->label('Until'),
+                        DatePicker::make('from')->label('From'),
+                        DatePicker::make('until')->label('Until'),
                     ])
                     ->query(function (Builder $query, array $data) {
                         return $query
@@ -187,7 +192,7 @@ class ImportLogResource extends Resource
     /**
      * Disable editing individual records.
      */
-    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    public static function canEdit(Model $record): bool
     {
         return false;
     }
@@ -195,7 +200,7 @@ class ImportLogResource extends Resource
     /**
      * Disable deletion of individual records.
      */
-    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    public static function canDelete(Model $record): bool
     {
         return false;
     }

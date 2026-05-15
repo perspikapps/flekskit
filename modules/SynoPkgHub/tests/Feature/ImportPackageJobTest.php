@@ -5,8 +5,8 @@ use Illuminate\Support\Facades\Http;
 use Modules\SynoPkgHub\Jobs\ImportPackageJob;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Firmware;
-use Modules\SynoPkgHub\Models\GithubRepository;
 use Modules\SynoPkgHub\Models\ImportLog;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
@@ -15,7 +15,7 @@ it('dispatches the import package action with correct arguments', function () {
     Architecture::create(['code' => 'x86_64', 'family' => 'x86', 'patterns' => 'x86_64']);
     Firmware::create(['version' => '7.2', 'build' => 42818, 'type' => 'DSM']);
 
-    $repo = GithubRepository::factory()->create([
+    $repo = PackageGitRepository::factory()->create([
         'url' => 'https://github.com/owner/repo',
     ]);
 

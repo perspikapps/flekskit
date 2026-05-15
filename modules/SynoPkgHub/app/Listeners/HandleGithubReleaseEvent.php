@@ -12,7 +12,7 @@ namespace Modules\SynoPkgHub\Listeners;
 
 use Illuminate\Support\Facades\Log;
 use Modules\SynoPkgHub\Jobs\ImportPackageJob;
-use Modules\SynoPkgHub\Models\GithubRepository;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Modules\SynoPkgHub\Models\SynoPkgTeamSettings;
 use Perspikapps\LaravelGithubApp\Events\GithubReleaseEvent;
 
@@ -57,10 +57,10 @@ class HandleGithubReleaseEvent
 
         $repositoryUrl = "https://github.com/{$fullName}";
 
-        $repositories = GithubRepository::where('url', $repositoryUrl)->get();
+        $repositories = PackageGitRepository::where('url', $repositoryUrl)->get();
 
         if ($repositories->isEmpty()) {
-            Log::warning('SynoPkgHub: no GithubRepository records found for release event', [
+            Log::warning('SynoPkgHub: no PackageGitRepository records found for release event', [
                 'url' => $repositoryUrl,
                 'tag' => $releaseTag,
             ]);
@@ -86,4 +86,3 @@ class HandleGithubReleaseEvent
         }
     }
 }
-

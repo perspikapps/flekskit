@@ -6,6 +6,7 @@ use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Modules\SynoPkgHub\Database\Factories\ImportLogFactory;
 use Modules\SynoPkgHub\Enums\TriggeredBy;
 
@@ -23,9 +24,9 @@ use Modules\SynoPkgHub\Enums\TriggeredBy;
  * @property int $builds_created
  * @property bool $missing_flag
  * @property string|null $error_message
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read GithubRepository $githubRepository
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read PackageGitRepository $githubRepository
  * @property-read Team $team
  */
 class ImportLog extends Model
@@ -79,11 +80,11 @@ class ImportLog extends Model
     /**
      * Get the GitHub repository associated with this log entry.
      *
-     * @return BelongsTo<GithubRepository, ImportLog>
+     * @return BelongsTo<PackageGitRepository, ImportLog>
      */
     public function githubRepository(): BelongsTo
     {
-        return $this->belongsTo(GithubRepository::class);
+        return $this->belongsTo(PackageGitRepository::class);
     }
 
     /**

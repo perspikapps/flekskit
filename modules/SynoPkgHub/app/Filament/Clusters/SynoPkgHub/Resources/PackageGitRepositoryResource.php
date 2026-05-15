@@ -9,6 +9,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -20,30 +21,29 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\GithubRepositoryResource\Pages\CreateGithubRepository;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\GithubRepositoryResource\Pages\EditGithubRepository;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\GithubRepositoryResource\Pages\ListGithubRepositories;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\GithubRepositoryResource\Pages\ViewGithubRepository;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\GithubRepositoryResource\RelationManagers\ImportLogsRelationManager;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\CreatePackageGitRepository;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\EditPackageGitRepository;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\ListPackageGitRepositories;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\ViewPackageGitRepository;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\RelationManagers\ImportLogsRelationManager;
 use Modules\SynoPkgHub\Jobs\ImportPackageJob;
-use Modules\SynoPkgHub\Models\GithubRepository;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Modules\SynoPkgHub\Models\Version;
+use Perspikapps\LaravelGithubApp\Models\GithubRepository as GithubAppRepository;
 
 /**
- * Filament resource for managing GitHub repository declarations per team.
+ * Filament resource for managing Git repository declarations per team.
  *
  * Each team can declare one or more GitHub repositories to be tracked by SynoPkgHub.
  * The same repository URL may be declared by multiple teams, but within a single team
  * each URL must be unique.
- *
- * @package Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources
  */
-class GithubRepositoryResource extends Resource
+class PackageGitRepositoryResource extends Resource
 {
     /**
      * The model associated with this resource.
      */
-    protected static ?string $model = GithubRepository::class;
+    protected static ?string $model = PackageGitRepository::class;
 
     /**
      * The navigation icon for this resource.
@@ -53,12 +53,17 @@ class GithubRepositoryResource extends Resource
     /**
      * The navigation label for this resource.
      */
-    protected static ?string $navigationLabel = 'GitHub Repositories';
+    protected static ?string $navigationLabel = 'Git Repositories';
 
     /**
      * The model label for this resource.
      */
-    protected static ?string $modelLabel = 'GitHub Repository';
+    protected static ?string $modelLabel = 'Git Repository';
+
+    /**
+     * The navigation sort order.
+     */
+    protected static ?int $navigationSort = 2;
 
     /**
      * The cluster this resource belongs to.
@@ -71,7 +76,7 @@ class GithubRepositoryResource extends Resource
     protected static bool $isScopedToTenant = true;
 
     /**
-     * Define the form schema for declaring / editing a GitHub repository.
+     * Define the form schema for declaring / editing a Git repository.
      */
     public static function form(Schema $schema): Schema
     {
@@ -80,13 +85,23 @@ class GithubRepositoryResource extends Resource
                 Section::make('Repository Details')
                     ->description('Declare a GitHub repository to track its releases automatically.')
                     ->schema([
-                        TextInput::make('url')
-                            ->label('GitHub Repository URL')
-                            ->placeholder('https://github.com/owner/repository')
-                            ->url()
+                        Select::make('url')
+                            ->label('GitHub Repository')
+                            ->options(fn () => GithubAppRepository::orderBy('full_name')
+                                ->pluck('full_name', 'url')
+                                ->toArray())
+                            ->searchable()
                             ->required()
-                            ->maxLength(255)
-                            ->helperText('The full URL of the GitHub repository (e.g. https://github.com/owner/repo)')
+                            ->helperText('Select a repository available through the GitHub App integration.')
+                            ->afterStateUpdated(function ($state, callable $set) {
+                                if ($state) {
+                                    $repo = GithubAppRepository::where('url', $state)->first();
+                                    if ($repo) {
+                                        $set('name', $repo->name ?? $repo->full_name);
+                                    }
+                                }
+                            })
+                            ->live()
                             ->rules([
                                 fn ($record) => Rule::unique('synopkg_github_repositories', 'url')
                                     ->where('team_id', Filament::getTenant()->id)
@@ -95,10 +110,9 @@ class GithubRepositoryResource extends Resource
 
                         TextInput::make('name')
                             ->label('Display Name')
-                            ->placeholder('My Package')
                             ->maxLength(255)
                             ->nullable()
-                            ->helperText('Optional friendly name for this repository'),
+                            ->helperText('Optional friendly name; auto-filled from the repository selection.'),
                     ]),
             ]);
     }
@@ -129,7 +143,7 @@ class GithubRepositoryResource extends Resource
 
                 TextColumn::make('last_import_at')
                     ->label('Last Import')
-                    ->getStateUsing(fn (GithubRepository $record) => $record->importLogs()->latest()->value('created_at'))
+                    ->getStateUsing(fn (PackageGitRepository $record) => $record->importLogs()->latest()->value('created_at'))
                     ->dateTime()
                     ->placeholder('Never'),
 
@@ -148,7 +162,7 @@ class GithubRepositoryResource extends Resource
                     ->icon('heroicon-o-arrow-path')
                     ->requiresConfirmation()
                     ->visible(fn () => Filament::getTenant()?->user_id === Auth::id())
-                    ->action(function (GithubRepository $record) {
+                    ->action(function (PackageGitRepository $record) {
                         static::dispatchSyncJobs($record);
                     }),
             ])
@@ -164,9 +178,8 @@ class GithubRepositoryResource extends Resource
      * tags have not yet been imported for the current tenant, and dispatch
      * ImportPackageJob for each missing tag.
      */
-    public static function dispatchSyncJobs(GithubRepository $record): void
+    public static function dispatchSyncJobs(PackageGitRepository $record): void
     {
-        // Derive owner/repo from the URL safely
         $parsed = parse_url($record->url);
         $path = ltrim($parsed['path'] ?? '', '/');
 
@@ -196,7 +209,6 @@ class GithubRepositoryResource extends Resource
             ->filter()
             ->values();
 
-        // Collect tags that have already been imported for this team's packages (limited to 1000)
         $importedTags = Version::whereHas('package', function ($q) use ($record) {
             $q->where('github_repository_id', $record->id);
         })->limit(1000)->pluck('version')->unique()->values();
@@ -223,7 +235,7 @@ class GithubRepositoryResource extends Resource
     }
 
     /**
-     * Get the relation managers for the GithubRepository view page.
+     * Get the relation managers for the PackageGitRepository view page.
      *
      * @return array<class-string>
      */
@@ -242,11 +254,10 @@ class GithubRepositoryResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ListGithubRepositories::route('/'),
-            'create' => CreateGithubRepository::route('/create'),
-            'view' => ViewGithubRepository::route('/{record}'),
-            'edit' => EditGithubRepository::route('/{record}/edit'),
+            'index' => ListPackageGitRepositories::route('/'),
+            'create' => CreatePackageGitRepository::route('/create'),
+            'view' => ViewPackageGitRepository::route('/{record}'),
+            'edit' => EditPackageGitRepository::route('/{record}/edit'),
         ];
     }
 }
-

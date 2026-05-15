@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\Http;
 use Modules\SynoPkgHub\Actions\ImportPackage;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Firmware;
-use Modules\SynoPkgHub\Models\GithubRepository;
 use Modules\SynoPkgHub\Models\ImportLog;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Modules\SynoPkgHub\Models\Version;
 use Tests\TestCase;
 
@@ -26,7 +26,7 @@ it('throws when no github repository is declared for the team', function () {
 });
 
 it('writes a failure import log and rethrows when github api returns error', function () {
-    $repo = GithubRepository::factory()->create([
+    $repo = PackageGitRepository::factory()->create([
         'url' => 'https://github.com/owner/repo',
     ]);
 
@@ -47,7 +47,7 @@ it('writes a failure import log and rethrows when github api returns error', fun
 });
 
 it('creates package version and build on successful import', function () {
-    $repo = GithubRepository::factory()->create([
+    $repo = PackageGitRepository::factory()->create([
         'url' => 'https://github.com/owner/repo',
     ]);
 
@@ -84,7 +84,7 @@ it('creates package version and build on successful import', function () {
 });
 
 it('skips debug spk files', function () {
-    $repo = GithubRepository::factory()->create([
+    $repo = PackageGitRepository::factory()->create([
         'url' => 'https://github.com/owner/repo',
     ]);
 
@@ -112,7 +112,7 @@ it('skips debug spk files', function () {
 });
 
 it('marks version as missing when no valid spk assets', function () {
-    $repo = GithubRepository::factory()->create([
+    $repo = PackageGitRepository::factory()->create([
         'url' => 'https://github.com/owner/repo',
     ]);
 
@@ -140,7 +140,7 @@ it('marks version as missing when no valid spk assets', function () {
 });
 
 it('does not create duplicate builds when same release imported twice', function () {
-    $repo = GithubRepository::factory()->create([
+    $repo = PackageGitRepository::factory()->create([
         'url' => 'https://github.com/owner/repo',
     ]);
 
@@ -165,7 +165,7 @@ it('does not create duplicate builds when same release imported twice', function
 });
 
 it('normalises full github url to owner slash repo path', function () {
-    $repo = GithubRepository::factory()->create([
+    $repo = PackageGitRepository::factory()->create([
         'url' => 'https://github.com/owner/repo',
     ]);
 

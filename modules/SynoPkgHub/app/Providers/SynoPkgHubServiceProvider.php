@@ -2,10 +2,12 @@
 
 namespace Modules\SynoPkgHub\Providers;
 
+use App\Models\Team;
 use Config;
 use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentColor;
 use Illuminate\Support\Facades\Blade;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Nwidart\Modules\Facades\Module;
 use Nwidart\Modules\Traits\PathNamespace;
 use Spatie\LaravelPackageTools\Package;
@@ -56,8 +58,8 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
     {
         // Register the githubRepositories relationship on Team without coupling
         // the core Team model to this module directly.
-        \App\Models\Team::resolveRelationUsing('githubRepositories', function (\App\Models\Team $team) {
-            return $team->hasMany(\Modules\SynoPkgHub\Models\GithubRepository::class);
+        Team::resolveRelationUsing('githubRepositories', function (Team $team) {
+            return $team->hasMany(PackageGitRepository::class);
         });
     }
 

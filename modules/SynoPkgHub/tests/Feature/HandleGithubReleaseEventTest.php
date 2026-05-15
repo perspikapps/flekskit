@@ -5,7 +5,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Modules\SynoPkgHub\Jobs\ImportPackageJob;
 use Modules\SynoPkgHub\Listeners\HandleGithubReleaseEvent;
-use Modules\SynoPkgHub\Models\GithubRepository;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Modules\SynoPkgHub\Models\SynoPkgTeamSettings;
 use Perspikapps\LaravelGithubApp\Events\GithubReleaseEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
@@ -95,8 +95,8 @@ it('dispatches import job for each team that declared the repository', function 
     $teamB = Team::factory()->create();
     $url = 'https://github.com/owner/shared-repo';
 
-    GithubRepository::create(['team_id' => $teamA->id, 'url' => $url]);
-    GithubRepository::create(['team_id' => $teamB->id, 'url' => $url]);
+    PackageGitRepository::create(['team_id' => $teamA->id, 'url' => $url]);
+    PackageGitRepository::create(['team_id' => $teamB->id, 'url' => $url]);
 
     $event = ($this->makeEvent)([
         'action' => 'published',
@@ -114,7 +114,7 @@ it('dispatches import job for each team that declared the repository', function 
 it('skips prerelease for teams without allow prerelease setting', function () {
     Queue::fake();
 
-    $repo = GithubRepository::factory()->create([
+    $repo = PackageGitRepository::factory()->create([
         'url' => 'https://github.com/owner/repo',
     ]);
 
@@ -134,7 +134,7 @@ it('skips prerelease for teams without allow prerelease setting', function () {
 it('imports prerelease for team with allow prerelease enabled', function () {
     Queue::fake();
 
-    $repo = GithubRepository::factory()->create([
+    $repo = PackageGitRepository::factory()->create([
         'url' => 'https://github.com/owner/repo',
     ]);
 

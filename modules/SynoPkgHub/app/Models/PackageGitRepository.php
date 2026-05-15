@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Modules\SynoPkgHub\Database\Factories\GithubRepositoryFactory;
+use Illuminate\Support\Carbon;
+use Modules\SynoPkgHub\Database\Factories\PackageGitRepositoryFactory;
 
 /**
- * Class GithubRepository
+ * Class PackageGitRepository
  *
  * Represents a GitHub repository declared by a team in the SynoPkgHub module.
  * A repository is uniquely identified within a team, but the same repository
@@ -20,11 +21,11 @@ use Modules\SynoPkgHub\Database\Factories\GithubRepositoryFactory;
  * @property int $team_id
  * @property string $url
  * @property string|null $name
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read Team $team
  */
-class GithubRepository extends Model
+class PackageGitRepository extends Model
 {
     use HasFactory;
 
@@ -49,15 +50,15 @@ class GithubRepository extends Model
     /**
      * Create a new factory instance for the model.
      */
-    protected static function newFactory(): GithubRepositoryFactory
+    protected static function newFactory(): PackageGitRepositoryFactory
     {
-        return GithubRepositoryFactory::new();
+        return PackageGitRepositoryFactory::new();
     }
 
     /**
      * Get the team that owns this repository declaration.
      *
-     * @return BelongsTo<Team, GithubRepository>
+     * @return BelongsTo<Team, PackageGitRepository>
      */
     public function team(): BelongsTo
     {

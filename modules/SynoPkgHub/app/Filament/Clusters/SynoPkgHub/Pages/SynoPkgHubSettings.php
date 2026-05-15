@@ -31,6 +31,11 @@ class SynoPkgHubSettings extends Page
     protected static ?string $navigationLabel = 'Settings';
 
     /**
+     * The navigation sort order.
+     */
+    protected static ?int $navigationSort = 4;
+
+    /**
      * The page title.
      */
     protected static ?string $title = 'SynoPkgHub Settings';
@@ -60,6 +65,16 @@ class SynoPkgHubSettings extends Page
         $tenant = Filament::getTenant();
 
         return $tenant && $tenant->user_id === Auth::id();
+    }
+
+    /**
+     * Always show in navigation; canAccess() controls who can use the page.
+     *
+     * @param  array<string, mixed>  $parameters
+     */
+    public static function shouldRegisterNavigation(array $parameters = []): bool
+    {
+        return true;
     }
 
     /**
