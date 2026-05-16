@@ -7,6 +7,8 @@ use Config;
 use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentColor;
 use Illuminate\Support\Facades\Blade;
+use Modules\SynoPkgHub\Console\ImportPackageCommand;
+use Modules\SynoPkgHub\Console\InstallCommand;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Nwidart\Modules\Facades\Module;
 use Nwidart\Modules\Traits\PathNamespace;
@@ -34,7 +36,11 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
             ->name($this->moduleNameLower)
             ->hasConfigFile()
             ->hasViews($this->moduleNameLower)
-            ->setBasePath(Module::getModulePath($this->moduleNameLower).'app');
+            ->setBasePath(Module::getModulePath($this->moduleNameLower).'app')
+            ->HasCommands([
+                ImportPackageCommand::class,
+                InstallCommand::class,
+            ]);
     }
 
     /**

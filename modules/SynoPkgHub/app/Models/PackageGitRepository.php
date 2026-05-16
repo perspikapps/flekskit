@@ -72,6 +72,6 @@ class PackageGitRepository extends Model
      */
     public function importLogs(): HasMany
     {
-        return $this->hasMany(ImportLog::class);
+        return $this->hasMany(ImportLog::class, 'github_repository_id');
     }
 }

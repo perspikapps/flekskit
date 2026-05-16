@@ -73,6 +73,17 @@ it('belongs to team', function () {
         ->and($log->team->id)->toBe($team->id);
 });
 
+it('can be counted from the github repository relation', function () {
+    $repo = PackageGitRepository::factory()->create();
+    ImportLog::factory()->count(2)->create(['github_repository_id' => $repo->id]);
+
+    $freshRepo = PackageGitRepository::query()
+        ->withCount('importLogs')
+        ->findOrFail($repo->id);
+
+    expect($freshRepo->import_logs_count)->toBe(2);
+});
+
 it('can be created in failed state via factory', function () {
     $log = ImportLog::factory()->failed()->create();
 

@@ -7,17 +7,15 @@ use Modules\SynoPkgHub\Actions\ImportPackage;
 
 /**
  * Artisan command to import a specific GitHub release tag for a repository.
- *
- * @package Modules\SynoPkgHub\Console
  */
-class ImportPackageFromGithub extends Command
+class ImportPackageCommand extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = 'SynoPkgHub:import-github
+    protected $signature = 'synopkghub:import
                             {repository : GitHub repository path (owner/repo) or full URL}
                             {tag : Release tag to import (e.g. v1.2.3)}
                             {team_id : ID of the team this import is scoped to}';
@@ -55,4 +53,3 @@ class ImportPackageFromGithub extends Command
         return 0;
     }
 }
-

@@ -1,10 +1,10 @@
 <?php
 
-namespace Modules\SynoPkgHub\Console\Commands;
+namespace Modules\SynoPkgHub\Console;
 
 use Illuminate\Console\Command;
 
-class InstallGithubAppCommand extends Command
+class InstallCommand extends Command
 {
     protected $signature = 'synopkghub:install
                             {--force : Force update even for overwritten records}';
