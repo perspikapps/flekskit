@@ -124,6 +124,8 @@ class ImportPackage
         );
 
         // Create or update the version for this tag
+        $spkDownloadUrl = $this->findSpkDownloadUrl($release['assets'] ?? []);
+
         $version = Version::updateOrCreate(
             ['package_id' => $package->id, 'version' => $releaseTag],
             [
@@ -131,6 +133,7 @@ class ImportPackage
                 'changelog' => $release['body'] ?? '',
                 'insert_date' => now(),
                 'missing' => false,
+                'spk_download_url' => $spkDownloadUrl,
             ]
         );
 
@@ -217,6 +220,24 @@ class ImportPackage
         }
 
         return true;
+    }
+
+    /**
+     * Find the first non-debug SPK asset download URL from a GitHub release.
+     */
+    private function findSpkDownloadUrl(array $assets): ?string
+    {
+        foreach ($assets as $asset) {
+            $name = $asset['name'] ?? '';
+
+            if (! $this->isValidSpkAsset($name)) {
+                continue;
+            }
+
+            return $asset['browser_download_url'] ?? null;
+        }
+
+        return null;
     }
 
     /**

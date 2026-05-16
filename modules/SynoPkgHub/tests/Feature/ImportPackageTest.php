@@ -72,7 +72,11 @@ it('creates package version and build on successful import', function () {
         ->and($result['missing'])->toBeFalse();
 
     $this->assertDatabaseHas('synopkg_packages', ['package' => 'owner/repo']);
-    $this->assertDatabaseHas('synopkg_versions', ['version' => 'v1.0.0', 'missing' => 0]);
+    $this->assertDatabaseHas('synopkg_versions', [
+        'version' => 'v1.0.0',
+        'missing' => 0,
+        'spk_download_url' => 'https://github.com/owner/repo/releases/download/v1.0.0/my-package-x86_64.spk',
+    ]);
     $this->assertDatabaseHas('synopkg_builds', ['asset_id' => '12345', 'active' => 1]);
 
     $log = ImportLog::where('github_repository_id', $repo->id)->first();
