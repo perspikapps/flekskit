@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
 use InvalidArgumentException;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
 use Perspikapps\LaravelGithubApp\Actions\SetWebhookSecret;
@@ -180,5 +181,29 @@ class GithubApp
         }
 
         return $installation->getWebhookSecretDecrypted();
+    }
+
+    /**
+     * Register a GitHub App configuration from an external module or package.
+     *
+     * This method allows modules or packages to inject their GitHub App credentials into the main
+     * github-app config without modifying the package's default configuration file.
+     *
+     * The module's GitHub App config should be defined under the module's config file
+     * (e.g. config/<appIndex>.php) with the key 'github-app'. This method will merge
+     * those credentials into the main github-app config under a namespaced key to avoid
+     * conflicts between multiple modules using laravel-github-app.
+     */
+    public function registerConfig(string $appIndex): void
+    {
+        $githubAppConfig = Config::get("{$appIndex}.github-app", []);
+
+        Config::set(
+            "github-app.app.{$appIndex}",
+            array_replace(
+                Config::get("github-app.app.{$appIndex}", []),
+                $githubAppConfig
+            )
+        );
     }
 }
