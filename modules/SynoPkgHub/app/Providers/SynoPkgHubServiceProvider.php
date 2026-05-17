@@ -18,6 +18,20 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
 {
     use PathNamespace;
 
+    /**
+     * The SynoPkgHub GitHub App credential keys managed by the module config.
+     *
+     * @var array<int, string>
+     */
+    private const GITHUB_APP_CREDENTIAL_KEYS = [
+        'app_id',
+        'client_id',
+        'client_secret',
+        'enabled_domain',
+        'webhook_secret',
+        'private_key',
+    ];
+
     protected $defer = true;
 
     protected string $moduleName = 'SynoPkgHub';
@@ -102,7 +116,7 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
     {
         $githubAppCredentials = Arr::only(
             Config::get("{$this->moduleNameLower}.github-app", []),
-            ['app_id', 'client_id', 'client_secret', 'enabled_domain', 'webhook_secret', 'private_key']
+            self::GITHUB_APP_CREDENTIAL_KEYS
         );
 
         Config::set(

@@ -5,7 +5,8 @@ return [
     |--------------------------------------------------------------------------
     | Module Name
     |--------------------------------------------------------------------------
-    | Used by module views and other SynoPkgHub-specific UI integrations.
+    | Used by module views such as `synopkghub::index` and other
+    | SynoPkgHub-specific UI integrations that read config('synopkghub.name').
     */
     'name' => 'SynoPkgHub',
 
