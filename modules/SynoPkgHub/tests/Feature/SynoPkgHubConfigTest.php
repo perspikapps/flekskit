@@ -30,7 +30,7 @@ beforeEach(function () {
         $_SERVER[$key] = $value;
     });
 
-    // Rebuild the application so config values are reloaded from the env vars above.
+    // Rebuild the application container so providers register against the env vars above.
     $this->refreshApplication();
 });
 

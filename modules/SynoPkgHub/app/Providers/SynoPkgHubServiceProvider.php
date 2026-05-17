@@ -32,8 +32,6 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
         'private_key',
     ];
 
-    protected $defer = true;
-
     protected string $moduleName = 'SynoPkgHub';
 
     protected string $moduleNameLower = 'synopkghub';
