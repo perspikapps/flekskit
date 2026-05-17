@@ -6,6 +6,7 @@ use App\Models\Team;
 use Config;
 use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentColor;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Blade;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Nwidart\Modules\Facades\Module;
@@ -92,18 +93,23 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
     }
 
     /**
-     * Overlay module-specific GitHub App credentials onto the shared package config.
+     * Overlay module-specific GitHub App credential fields onto the shared package config.
      *
      * This keeps package defaults such as the app name, permissions, and events
-     * while replacing any overlapping credential fields with SynoPkgHub values.
+     * while replacing the scalar credential values required by laravel-github-app.
      */
     private function registerGithubAppConfig(): void
     {
+        $githubAppCredentials = Arr::only(
+            Config::get("{$this->moduleNameLower}.github-app", []),
+            ['app_id', 'client_id', 'client_secret', 'enabled_domain', 'webhook_secret', 'private_key']
+        );
+
         Config::set(
             "github-app.app.{$this->moduleNameLower}",
             array_replace(
                 Config::get("github-app.app.{$this->moduleNameLower}", []),
-                Config::get("{$this->moduleNameLower}.github-app", [])
+                $githubAppCredentials
             )
         );
     }
