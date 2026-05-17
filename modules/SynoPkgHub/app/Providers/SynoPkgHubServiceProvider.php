@@ -76,6 +76,8 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
         $this->app->register(AuthServiceProvider::class); // Register policies
         $this->app->register(ConsoleServiceProvider::class); // Register console commands
 
+        // Overlay the shared laravel-github-app config with module-specific
+        // credentials while preserving package defaults like name, events, and permissions.
         Config::set(
             "github-app.app.{$this->moduleNameLower}",
             array_replace(
