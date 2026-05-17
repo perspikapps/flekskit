@@ -76,6 +76,14 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
         $this->app->register(AuthServiceProvider::class); // Register policies
         $this->app->register(ConsoleServiceProvider::class); // Register console commands
 
+        Config::set(
+            "github-app.app.{$this->moduleNameLower}",
+            array_replace(
+                Config::get("github-app.app.{$this->moduleNameLower}", []),
+                Config::get("{$this->moduleNameLower}.github-app", [])
+            )
+        );
+
         // If module is enabled, register Filament colors
         if (Module::isEnabled($this->moduleName)) {
             FilamentColor::register([

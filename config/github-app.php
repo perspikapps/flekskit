@@ -19,10 +19,11 @@ return [
         'synopkghub' => [
             'name' => 'SynoPkgHub GitHub App',
             'app_id' => env('SYNOPKGHUB_APP_ID'),
-            'client_id' => env('SYNOPKGHUB_APP_CLIENT_ID'),
-            'client_secret' => env('SYNOPKGHUB_APP_CLIENT_SECRET'),
-            'webhook_secret' => env('SYNOPKGHUB_APP_WEBHOOK_SECRET'),
-            'private_key' => env('SYNOPKGHUB_APP_PRIVATE_KEY'),
+            'client_id' => env('SYNOPKGHUB_CLIENT_ID'),
+            'client_secret' => env('SYNOPKGHUB_CLIENT_SECRET'),
+            'enabled_domain' => env('SYNOPKGHUB_ENABLED_DOMAIN'),
+            'webhook_secret' => env('SYNOPKGHUB_WEBHOOK_SECRET'),
+            'private_key' => env('SYNOPKGHUB_PRIVATE_KEY'),
             'permissions' => [
                 'contents' => 'write',
                 'issues' => 'write',

@@ -24,7 +24,7 @@ class GithubAppController
     public function authorize(Request $request): RedirectResponse
     {
         // Get the GitHub App for SynoPkgHub
-        $app = GithubAppModel::where('client_id', config('synopkghub.github.client_id'))->first();
+        $app = GithubAppModel::where('client_id', config('synopkghub.github-app.client_id'))->first();
 
         if (! $app) {
             return Redirect::route('filament.app.sph.pages.register-app', ['tenant' => 1])
@@ -55,7 +55,7 @@ class GithubAppController
         $code = $request->input('code');
 
         // Get the GitHub App for SynoPkgHub
-        $app = GithubAppModel::where('client_id', config('synopkghub.github.client_id'))->first();
+        $app = GithubAppModel::where('client_id', config('synopkghub.github-app.client_id'))->first();
 
         if (! $app || ! $code) {
             return Redirect::route('filament.app.sph.pages.register-app', ['tenant' => 1])
