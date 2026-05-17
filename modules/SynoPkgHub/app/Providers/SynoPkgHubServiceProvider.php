@@ -76,15 +76,7 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
         $this->app->register(AuthServiceProvider::class); // Register policies
         $this->app->register(ConsoleServiceProvider::class); // Register console commands
 
-        // Overlay module-specific credential fields onto the shared laravel-github-app
-        // entry while leaving any non-overridden defaults, like name, events, and permissions, intact.
-        Config::set(
-            "github-app.app.{$this->moduleNameLower}",
-            array_replace(
-                Config::get("github-app.app.{$this->moduleNameLower}", []),
-                Config::get("{$this->moduleNameLower}.github-app", [])
-            )
-        );
+        $this->registerGithubAppConfig();
 
         // If module is enabled, register Filament colors
         if (Module::isEnabled($this->moduleName)) {
@@ -97,5 +89,22 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
                 'warning' => Color::Amber,
             ]);
         }
+    }
+
+    /**
+     * Overlay module-specific GitHub App credentials onto the shared package config.
+     *
+     * This keeps package defaults such as the app name, permissions, and events
+     * while replacing any overlapping credential fields with SynoPkgHub values.
+     */
+    private function registerGithubAppConfig(): void
+    {
+        Config::set(
+            "github-app.app.{$this->moduleNameLower}",
+            array_replace(
+                Config::get("github-app.app.{$this->moduleNameLower}", []),
+                Config::get("{$this->moduleNameLower}.github-app", [])
+            )
+        );
     }
 }

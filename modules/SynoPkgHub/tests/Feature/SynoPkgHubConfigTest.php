@@ -2,6 +2,9 @@
 
 use Tests\TestCase;
 
+/**
+ * SynoPkgHub GitHub App configuration tests.
+ */
 uses(TestCase::class);
 
 beforeEach(function () {

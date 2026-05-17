@@ -1,6 +1,12 @@
 <?php
 
 return [
+    /*
+    |--------------------------------------------------------------------------
+    | Module Name
+    |--------------------------------------------------------------------------
+    | Used by module views and other SynoPkgHub-specific UI integrations.
+    */
     'name' => 'SynoPkgHub',
 
     /*
