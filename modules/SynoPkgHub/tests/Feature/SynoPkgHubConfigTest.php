@@ -4,37 +4,36 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-function setTestEnv(string $key, string $value): void
-{
-    putenv("{$key}={$value}");
-    $_ENV[$key] = $value;
-    $_SERVER[$key] = $value;
-}
-
-function clearTestEnv(string $key): void
-{
-    putenv($key);
-    unset($_ENV[$key], $_SERVER[$key]);
-}
-
 beforeEach(function () {
-    setTestEnv('SYNOPKGHUB_APP_ID', '123456');
-    setTestEnv('SYNOPKGHUB_CLIENT_ID', 'Iv1.synopkghub-client-id');
-    setTestEnv('SYNOPKGHUB_CLIENT_SECRET', 'synopkghub-client-secret');
-    setTestEnv('SYNOPKGHUB_ENABLED_DOMAIN', 'packages.example.com');
-    setTestEnv('SYNOPKGHUB_WEBHOOK_SECRET', 'synopkghub-webhook-secret');
-    setTestEnv('SYNOPKGHUB_PRIVATE_KEY', "-----BEGIN RSA PRIVATE KEY-----\nprivate-key\n-----END RSA PRIVATE KEY-----");
+    collect([
+        'SYNOPKGHUB_APP_ID' => '123456',
+        'SYNOPKGHUB_CLIENT_ID' => 'Iv1.synopkghub-client-id',
+        'SYNOPKGHUB_CLIENT_SECRET' => 'synopkghub-client-secret',
+        'SYNOPKGHUB_ENABLED_DOMAIN' => 'packages.example.com',
+        'SYNOPKGHUB_WEBHOOK_SECRET' => 'synopkghub-webhook-secret',
+        'SYNOPKGHUB_PRIVATE_KEY' => "-----BEGIN RSA PRIVATE KEY-----\nprivate-key\n-----END RSA PRIVATE KEY-----",
+    ])->each(function (string $value, string $key): void {
+        putenv("{$key}={$value}");
+        $_ENV[$key] = $value;
+        $_SERVER[$key] = $value;
+    });
 
+    // Rebuild the application so config values are reloaded from the env vars above.
     $this->refreshApplication();
 });
 
 afterEach(function () {
-    clearTestEnv('SYNOPKGHUB_APP_ID');
-    clearTestEnv('SYNOPKGHUB_CLIENT_ID');
-    clearTestEnv('SYNOPKGHUB_CLIENT_SECRET');
-    clearTestEnv('SYNOPKGHUB_ENABLED_DOMAIN');
-    clearTestEnv('SYNOPKGHUB_WEBHOOK_SECRET');
-    clearTestEnv('SYNOPKGHUB_PRIVATE_KEY');
+    collect([
+        'SYNOPKGHUB_APP_ID',
+        'SYNOPKGHUB_CLIENT_ID',
+        'SYNOPKGHUB_CLIENT_SECRET',
+        'SYNOPKGHUB_ENABLED_DOMAIN',
+        'SYNOPKGHUB_WEBHOOK_SECRET',
+        'SYNOPKGHUB_PRIVATE_KEY',
+    ])->each(function (string $key): void {
+        putenv($key);
+        unset($_ENV[$key], $_SERVER[$key]);
+    });
 });
 
 it('loads synopkghub github app config from environment variables', function () {
