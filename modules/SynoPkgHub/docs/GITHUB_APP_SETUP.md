@@ -11,11 +11,11 @@ This guide covers the SynoPkgHub-specific GitHub App setup. For comprehensive Gi
 ```env
 # GitHub App Configuration for SynoPkgHub
 SYNOPKGHUB_APP_ID=your_github_app_id
-SYNOPKGHUB_CLIENT_ID=your_github_client_id
-SYNOPKGHUB_CLIENT_SECRET=your_github_client_secret
-SYNOPKGHUB_ENABLED_DOMAIN=app.example.com
-SYNOPKGHUB_WEBHOOK_SECRET=your_webhook_secret
-SYNOPKGHUB_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----
+SYNOPKGHUB_APP_CLIENT_ID=your_github_app_client_id
+SYNOPKGHUB_APP_CLIENT_SECRET=your_github_app_client_secret
+SYNOPKGHUB_APP_ENABLED_DOMAIN=app.example.com
+SYNOPKGHUB_APP_WEBHOOK_SECRET=your_github_app_webhook_secret
+SYNOPKGHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----
 your_private_key_content_here
 -----END RSA PRIVATE KEY-----"
 ```
@@ -42,11 +42,11 @@ Update `config/synopkghub.php` if needed:
 ```php
 'github-app' => [
     'app_id' => env('SYNOPKGHUB_APP_ID'),
-    'client_id' => env('SYNOPKGHUB_CLIENT_ID'),
-    'client_secret' => env('SYNOPKGHUB_CLIENT_SECRET'),
-    'enabled_domain' => env('SYNOPKGHUB_ENABLED_DOMAIN'),
-    'webhook_secret' => env('SYNOPKGHUB_WEBHOOK_SECRET'),
-    'private_key' => env('SYNOPKGHUB_PRIVATE_KEY'),
+    'client_id' => env('SYNOPKGHUB_APP_CLIENT_ID'),
+    'client_secret' => env('SYNOPKGHUB_APP_CLIENT_SECRET'),
+    'enabled_domain' => env('SYNOPKGHUB_APP_ENABLED_DOMAIN'),
+    'webhook_secret' => env('SYNOPKGHUB_APP_WEBHOOK_SECRET'),
+    'private_key' => env('SYNOPKGHUB_APP_PRIVATE_KEY'),
 ],
 ```
 

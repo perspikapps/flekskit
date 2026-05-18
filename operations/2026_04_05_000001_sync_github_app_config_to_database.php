@@ -1,6 +1,5 @@
 <?php
 
-use Perspikapps\LaravelGithubApp\Actions\SyncGithubAppConfig;
 use TimoKoerber\LaravelOneTimeOperations\OneTimeOperation;
 
 return new class extends OneTimeOperation
@@ -22,8 +21,5 @@ return new class extends OneTimeOperation
      * Records created by this sync are flagged with sync_status = 'synced'.
      * Future CLI syncs will only update records that still carry that status.
      */
-    public function process(): void
-    {
-        (new SyncGithubAppConfig)->handle();
-    }
+    public function process(): void {}
 };

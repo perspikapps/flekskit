@@ -20,7 +20,6 @@ class GithubAppConfigSeeder extends Seeder
      */
     public function run(): void
     {
-        $action = new SyncGithubAppConfig;
-        $action->handle($this->command);
+        (new SyncGithubAppConfig)->handle($this->command);
     }
 }

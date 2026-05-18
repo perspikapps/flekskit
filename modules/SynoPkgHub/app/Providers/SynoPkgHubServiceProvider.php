@@ -12,7 +12,6 @@ use Modules\SynoPkgHub\Console\InstallCommand;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Nwidart\Modules\Facades\Module;
 use Nwidart\Modules\Traits\PathNamespace;
-use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -81,8 +80,6 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
         $this->app->register(AuthServiceProvider::class); // Register policies
         $this->app->register(ConsoleServiceProvider::class); // Register console commands
 
-        $this->registerGithubApp();
-
         // If module is enabled, register Filament colors
         if (Module::isEnabled($this->moduleName)) {
             FilamentColor::register([
@@ -94,16 +91,5 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
                 'warning' => Color::Amber,
             ]);
         }
-    }
-
-    /**
-     * Overlay module-specific GitHub App credential fields onto the shared package config.
-     *
-     * This keeps package defaults such as the app name, permissions, and events
-     * while replacing the scalar credential values required by laravel-github-app.
-     */
-    private function registerGithubApp(): void
-    {
-        GithubApp::registerConfig($this->moduleNameLower);
     }
 }

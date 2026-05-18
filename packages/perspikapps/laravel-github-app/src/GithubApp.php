@@ -13,6 +13,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
 use Perspikapps\LaravelGithubApp\Actions\SetWebhookSecret;
@@ -196,6 +197,8 @@ class GithubApp
      */
     public function registerConfig(string $appIndex): void
     {
+        Log::info("Registering GitHub App config for app index: {$appIndex}");
+
         $githubAppConfig = Config::get("{$appIndex}.github-app", []);
 
         Config::set(
