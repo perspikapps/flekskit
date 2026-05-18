@@ -20,6 +20,7 @@ class VersionSeeder extends Seeder
             'upstream_version' => '1.0.0',
             'changelog' => 'Initial release.',
             'report_url' => 'http://example.com/report',
+            'spk_download_url' => 'http://example.com/download.spk',
             'distributor' => 'Example Distributor',
             'distributor_url' => 'http://example.com',
             'maintainer' => 'Example Maintainer',

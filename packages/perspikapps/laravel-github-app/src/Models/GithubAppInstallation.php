@@ -77,12 +77,24 @@ class GithubAppInstallation extends Model
 
     protected static function booted(): void
     {
+        static::created(function (self $appInstallation) {
+            try {
+                GithubAppInstallationUpdatedEvent::dispatch($appInstallation);
+            } catch (\Throwable $e) {
+                // Non-fatal: the refresh will succeed later via a manual action or webhook.
+                Log::warning('GithubAppInstallationUpdatedEvent failed after installation creation', [
+                    'installation_id' => $appInstallation->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        });
+
         static::updated(function (self $appInstallation) {
             try {
                 GithubAppInstallationUpdatedEvent::dispatch($appInstallation);
             } catch (\Throwable $e) {
                 // Non-fatal: the refresh will succeed later via a manual action or webhook.
-                Log::warning('RefreshTargetInstallations failed after target creation', [
+                Log::warning('GithubAppInstallationUpdatedEvent failed after installation update', [
                     'installation_id' => $appInstallation->id,
                     'error' => $e->getMessage(),
                 ]);

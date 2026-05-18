@@ -221,12 +221,22 @@ class CatalogController extends Controller
             );
 
             // Create or update the version
+            $spkAsset = collect($release['assets'] ?? [])
+                ->first(function (array $asset): bool {
+                    return isset($asset['browser_download_url'])
+                        && str_ends_with(strtolower($asset['name'] ?? ''), '.spk')
+                        && ! str_contains(strtolower($asset['name'] ?? ''), 'debug');
+                });
+
+            $spkDownloadUrl = $spkAsset['browser_download_url'] ?? null;
+
             $version = Version::updateOrCreate(
                 ['package_id' => $package->id, 'version' => $release['id']],
                 [
                     'upstream_version' => $release['tag_name'],
                     'changelog' => $release['body'],
                     'insert_date' => now(),
+                    'spk_download_url' => $spkDownloadUrl,
                 ]
             );
 

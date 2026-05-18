@@ -6,7 +6,7 @@ use Filament\Pages\SimplePage;
 
 class Welcome extends SimplePage
 {
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
     protected string $view = 'synopkghub::filament.pages.welcome';
 

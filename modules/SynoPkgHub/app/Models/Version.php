@@ -32,6 +32,7 @@ class Version extends Model
         'upstream_version',
         'changelog',
         'report_url',
+        'spk_download_url',
         'distributor',
         'distributor_url',
         'maintainer',
@@ -47,6 +48,7 @@ class Version extends Model
         'startable',
         'license',
         'insert_date',
+        'missing',
     ];
 
     /**

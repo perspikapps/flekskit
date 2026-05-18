@@ -15,12 +15,12 @@ return [
     |*/
     'app' => [
         'myapp' => [
-            'name' => 'My GitHub App',
-            'app_id' => env('GITHUB_APP_ID'),
-            'client_id' => env('GITHUB_APP_CLIENT_ID'),
-            'client_secret' => env('GITHUB_APP_CLIENT_SECRET'),
-            'webhook_secret' => env('GITHUB_APP_WEBHOOK_SECRET'),
-            'private_key' => env('GITHUB_APP_PRIVATE_KEY'),
+            'name' => env('APP_NAME', 'My GitHub App'),
+            'app_id' => env('GITHUBAPP_ID'),
+            'client_id' => env('GITHUBAPP_CLIENT_ID'),
+            'client_secret' => env('GITHUBAPP_CLIENT_SECRET'),
+            'webhook_secret' => env('GITHUBAPP_WEBHOOK_SECRET'),
+            'private_key' => env('GITHUBAPP_PRIVATE_KEY'),
             'permissions' => [
                 'contents' => 'write',
                 'issues' => 'write',

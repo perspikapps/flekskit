@@ -1,10 +1,11 @@
 <?php
 
-namespace Modules\SynoPkgHub\Console\Commands;
+namespace Modules\SynoPkgHub\Console;
 
 use Illuminate\Console\Command;
+use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 
-class InstallGithubAppCommand extends Command
+class InstallCommand extends Command
 {
     protected $signature = 'synopkghub:install
                             {--force : Force update even for overwritten records}';
@@ -18,6 +19,8 @@ class InstallGithubAppCommand extends Command
         if ($this->option('force')) {
             $arguments['--force'] = true;
         }
+
+        GithubApp::registerConfig('synopkghub');
 
         return $this->call('github-app:setup', $arguments);
     }

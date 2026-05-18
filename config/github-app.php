@@ -8,33 +8,15 @@ use Nwidart\Modules\Module;
  */
 
 return [
+
     /*
     |--------------------------------------------------------------------------
-    | GitHub App Configuration
+    | GitHub App Credentials
     |--------------------------------------------------------------------------
-    || Here you can set the configuration for your GitHub App. Make sure to
-    | fill in the required fields with your GitHub App details.
-    |*/
-    'app' => [
-        'synopkghub' => [
-            'name' => 'SynoPkgHub GitHub App',
-            'app_id' => env('SYNOPKGHUB_APP_ID'),
-            'client_id' => env('SYNOPKGHUB_APP_CLIENT_ID'),
-            'client_secret' => env('SYNOPKGHUB_APP_CLIENT_SECRET'),
-            'webhook_secret' => env('SYNOPKGHUB_APP_WEBHOOK_SECRET'),
-            'private_key' => env('SYNOPKGHUB_APP_PRIVATE_KEY'),
-            'permissions' => [
-                'contents' => 'write',
-                'issues' => 'write',
-                'pull_requests' => 'write',
-            ],
-            'events' => [
-                'push',
-                'pull_request',
-                'issues',
-            ],
-        ],
-    ],
+    | Empty by default.
+    |
+    */
+    'app' => [],
 
     /*
     |--------------------------------------------------------------------------

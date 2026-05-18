@@ -3,6 +3,7 @@
 namespace Modules\SynoPkgHub\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
@@ -26,11 +27,22 @@ class Package extends Model
      * @var array
      */
     protected $fillable = [
+        'github_repository_id',
         'name',
         'package',
         'url',
         'description',
     ];
+
+    /**
+     * Get the GitHub repository this package was imported from.
+     *
+     * @return BelongsTo<PackageGitRepository, Package>
+     */
+    public function githubRepository(): BelongsTo
+    {
+        return $this->belongsTo(PackageGitRepository::class);
+    }
 
     /**
      * Get the versions associated with the package.
