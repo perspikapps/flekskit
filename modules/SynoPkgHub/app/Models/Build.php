@@ -32,11 +32,11 @@ class Build extends Model
         'version_id',
         'firmware_id',
         'publisher_user_id',
-        'asset_id', // Updated field
+        'asset_id',
         'extract_size',
         'path',
         'url',
-        'checksum', // Updated field
+        'checksum',
         'insert_date',
         'active',
     ];

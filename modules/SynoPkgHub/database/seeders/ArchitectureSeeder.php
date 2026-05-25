@@ -36,7 +36,7 @@ class ArchitectureSeeder extends Seeder
             ['code' => 'evansport', 'family' => 'i686', 'patterns' => 'evansport'],
             ['code' => 'alpine', 'family' => 'armv7', 'patterns' => 'alpine'],
             ['code' => 'alpine4k', 'family' => 'armv7', 'patterns' => 'alpine4k'],
-            ['code' => '628x', 'family' => 'armv5', 'patterns' => '628x,88f628x'],
+            ['code' => '628x', 'family' => 'armv5', 'patterns' => '628x'],
             ['code' => 'rtd1296', 'family' => 'armv8', 'patterns' => 'rtd1296'],
             ['code' => 'armada37xx', 'family' => 'armv8', 'patterns' => 'armada37xx'],
             ['code' => 'rtd1619', 'family' => 'armv8', 'patterns' => 'rtd1619'],
