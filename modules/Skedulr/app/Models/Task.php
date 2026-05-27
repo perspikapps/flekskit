@@ -367,6 +367,56 @@ class Task extends Model
     }
 
     /**
+     * Track a mailbox response for one of the task participants.
+     */
+    public function recordParticipantResponse(string $email, string $status, array $attributes = []): void
+    {
+        $normalizedEmail = strtolower(trim($email));
+        $metadata = $this->metadata ?? [];
+        $responses = $metadata['participant_responses'] ?? [];
+
+        $responses[$normalizedEmail] = array_filter([
+            'email' => $normalizedEmail,
+            'status' => $status,
+            'received_at' => $attributes['received_at'] ?? now()->toIso8601String(),
+            'method' => $attributes['method'] ?? null,
+            'summary' => $attributes['summary'] ?? null,
+        ], fn ($value) => $value !== null);
+
+        $metadata['participant_responses'] = $responses;
+        $metadata['latest_participant_response'] = $responses[$normalizedEmail];
+
+        $updates = ['metadata' => $metadata];
+
+        if ($this->shouldSyncStatusFromParticipant($normalizedEmail)) {
+            $updates['status'] = $status;
+        }
+
+        $this->update($updates);
+    }
+
+    /**
+     * Determine whether a participant response should update the task status.
+     */
+    protected function shouldSyncStatusFromParticipant(string $email): bool
+    {
+        if ($this->assignedUser && strtolower($this->assignedUser->email) === $email) {
+            return true;
+        }
+
+        $participants = array_values(array_filter(array_map(
+            static fn (string $participant): string => strtolower(trim($participant)),
+            $this->email_participants ?? [],
+        )));
+
+        if ($participants === []) {
+            return true;
+        }
+
+        return count($participants) === 1 && $participants[0] === $email;
+    }
+
+    /**
      * Get available task types.
      *
      * @return array<string, string>

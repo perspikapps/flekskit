@@ -10,7 +10,6 @@ use Modules\Skedulr\Actions\SendInvitationResponse;
 /**
  * Process Calendar Invitations Command
  *
- * @package Modules\Skedulr\Console\Commands
  * @description Command to monitor email and process calendar invitations
  */
 class ProcessCalendarInvitationsCommand extends Command
@@ -51,6 +50,7 @@ class ProcessCalendarInvitationsCommand extends Command
             }
         } else {
             $this->info('Processing calendar invitations...');
+
             return $this->processInvitations();
         }
     }
@@ -60,30 +60,21 @@ class ProcessCalendarInvitationsCommand extends Command
      */
     protected function processInvitations(): int
     {
-        // This is a placeholder implementation
-        // In production, this would:
-        // 1. Connect to email server (IMAP/POP3)
-        // 2. Fetch unread messages with calendar invitations
-        // 3. Parse and process each invitation
-        // 4. Send responses
-
-        $this->line('[' . now()->toDateTimeString() . '] Checking for new invitations...');
+        $this->line('['.now()->toDateTimeString().'] Checking for new invitations...');
 
         try {
-            // TODO: Implement actual email fetching
-            // For now, this is a placeholder that demonstrates the flow
-            
             $invitations = $this->fetchInvitations();
 
             if (empty($invitations)) {
                 $this->line('  No new invitations found.');
+
                 return Command::SUCCESS;
             }
 
-            $this->info("  Found " . count($invitations) . " invitation(s)");
+            $this->info('  Found '.count($invitations).' invitation(s)');
 
-            $processAction = new ProcessCalendarInvitation();
-            $responseAction = new SendInvitationResponse();
+            $processAction = new ProcessCalendarInvitation;
+            $responseAction = new SendInvitationResponse;
 
             foreach ($invitations as $invitation) {
                 try {
@@ -97,15 +88,20 @@ class ProcessCalendarInvitationsCommand extends Command
 
                     $decision = $result['decision'];
                     $summary = $result['event_details']['summary'];
-                    
+
                     $this->line("  Processed: {$summary} - {$decision}");
 
-                    // Send response
-                    $responseAction->handle([
-                        'invitation_log_id' => $result['invitation_log_id'],
-                    ]);
+                    if ($result['should_send_response'] ?? false) {
+                        $responseAction->handle([
+                            'invitation_log_id' => $result['invitation_log_id'],
+                        ]);
 
-                    $this->line("    Response sent successfully");
+                        $this->line('    Response sent successfully');
+                    } else {
+                        $this->line('    Mailbox reply tracked');
+                    }
+
+                    $this->markInvitationAsSeen($invitation['message_number']);
 
                 } catch (\Exception $e) {
                     $this->error("  Error processing invitation: {$e->getMessage()}");
@@ -121,27 +117,188 @@ class ProcessCalendarInvitationsCommand extends Command
         } catch (\Exception $e) {
             $this->error("Failed to fetch invitations: {$e->getMessage()}");
             Log::error('Invitation processing error', ['error' => $e->getMessage()]);
+
             return Command::FAILURE;
         }
     }
 
     /**
      * Fetch invitations from email.
-     * 
+     *
      * @return array Array of invitations
      */
     protected function fetchInvitations(): array
     {
-        // TODO: Implement actual IMAP/POP3 email fetching
-        // This is a placeholder implementation
-        
-        // Example implementation would:
-        // 1. Connect to email server using configured credentials
-        // 2. Search for unread messages with calendar invitations
-        // 3. Parse message body for VCALENDAR content
-        // 4. Extract sender and recipient information
-        // 5. Return array of invitation data
-        
-        return [];
+        if (! config('skedulr.email_invitations.enabled')) {
+            return [];
+        }
+
+        if (! function_exists('imap_open')) {
+            throw new \RuntimeException('The PHP IMAP extension is required to process mailbox invitations.');
+        }
+
+        $mailbox = $this->openMailbox();
+
+        try {
+            $messageNumbers = imap_search(
+                $mailbox,
+                config('skedulr.email_invitations.search', 'UNSEEN'),
+            ) ?: [];
+
+            $invitations = [];
+
+            foreach ($messageNumbers as $messageNumber) {
+                $overview = imap_fetch_overview($mailbox, (string) $messageNumber, 0)[0] ?? null;
+                $structure = imap_fetchstructure($mailbox, $messageNumber);
+                $rawMessage = imap_fetchheader($mailbox, $messageNumber).imap_body($mailbox, $messageNumber);
+                $ical = $this->extractCalendarPayload(
+                    $rawMessage,
+                    $this->extractCalendarPart($mailbox, $messageNumber, $structure),
+                );
+
+                if (! $ical) {
+                    continue;
+                }
+
+                $invitations[] = [
+                    'message_number' => $messageNumber,
+                    'ical' => $ical,
+                    'from' => $this->extractEmailAddress($overview->from ?? null),
+                    'to' => $this->extractEmailAddress($overview->to ?? null) ?: config('skedulr.email_invitations.email_address'),
+                    'user_id' => null,
+                ];
+            }
+
+            return $invitations;
+        } finally {
+            imap_close($mailbox);
+        }
+    }
+
+    /**
+     * Mark a mailbox message as seen after successful processing.
+     */
+    protected function markInvitationAsSeen(int $messageNumber): void
+    {
+        if (! config('skedulr.email_invitations.enabled') || ! function_exists('imap_open')) {
+            return;
+        }
+
+        $mailbox = $this->openMailbox();
+
+        try {
+            imap_setflag_full($mailbox, (string) $messageNumber, '\\Seen');
+        } finally {
+            imap_close($mailbox);
+        }
+    }
+
+    /**
+     * Open the configured IMAP mailbox.
+     */
+    protected function openMailbox()
+    {
+        $connection = sprintf(
+            '{%s:%d/imap/%s}%s',
+            config('skedulr.email_invitations.imap_host'),
+            (int) config('skedulr.email_invitations.imap_port', 993),
+            config('skedulr.email_invitations.imap_encryption', 'ssl'),
+            config('skedulr.email_invitations.imap_mailbox', 'INBOX'),
+        );
+
+        $mailbox = @imap_open(
+            $connection,
+            (string) config('skedulr.email_invitations.imap_username'),
+            (string) config('skedulr.email_invitations.imap_password'),
+        );
+
+        if (! $mailbox) {
+            throw new \RuntimeException('Unable to connect to invitation mailbox: '.imap_last_error());
+        }
+
+        return $mailbox;
+    }
+
+    /**
+     * Extract a text/calendar MIME part from the message structure.
+     */
+    protected function extractCalendarPart($mailbox, int $messageNumber, ?object $structure, string $partNumber = ''): ?string
+    {
+        if (! $structure) {
+            return null;
+        }
+
+        $isCalendarPart = ($structure->type ?? null) === 0
+            && strtoupper($structure->subtype ?? '') === 'CALENDAR';
+
+        if ($isCalendarPart) {
+            $part = imap_fetchbody($mailbox, $messageNumber, $partNumber === '' ? '1' : $partNumber);
+
+            return $this->decodeMailboxPart($part, $structure->encoding ?? 0);
+        }
+
+        foreach ($structure->parts ?? [] as $index => $part) {
+            $nestedPartNumber = $partNumber === ''
+                ? (string) ($index + 1)
+                : $partNumber.'.'.($index + 1);
+
+            $calendarPart = $this->extractCalendarPart($mailbox, $messageNumber, $part, $nestedPartNumber);
+
+            if ($calendarPart) {
+                return $calendarPart;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Decode a mailbox body part according to its transfer encoding.
+     */
+    protected function decodeMailboxPart(string $body, int $encoding): string
+    {
+        return match ($encoding) {
+            3 => base64_decode($body, true) ?: '',
+            4 => quoted_printable_decode($body),
+            default => $body,
+        };
+    }
+
+    /**
+     * Extract the VCALENDAR payload from a message body.
+     */
+    protected function extractCalendarPayload(?string ...$sources): ?string
+    {
+        foreach ($sources as $source) {
+            if ($source === null || $source === '') {
+                continue;
+            }
+
+            if (preg_match('/BEGIN:VCALENDAR.*?END:VCALENDAR/s', $source, $matches) === 1) {
+                return trim($matches[0]);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Extract the first email address from a mailbox header field.
+     */
+    protected function extractEmailAddress(?string $value): string
+    {
+        if (! $value) {
+            return '';
+        }
+
+        if (preg_match('/<([^>]+)>/', $value, $matches) === 1) {
+            return strtolower($matches[1]);
+        }
+
+        if (preg_match('/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i', $value, $matches) === 1) {
+            return strtolower($matches[0]);
+        }
+
+        return strtolower(trim($value));
     }
 }

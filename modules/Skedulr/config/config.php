@@ -29,14 +29,16 @@ return [
     'email_invitations' => [
         'enabled' => env('SKEDULR_INVITATIONS_ENABLED', false),
         'email_address' => env('SKEDULR_INVITATION_EMAIL', ''),
-        
+
         // IMAP/POP3 settings
         'imap_host' => env('SKEDULR_IMAP_HOST', ''),
         'imap_port' => env('SKEDULR_IMAP_PORT', 993),
         'imap_encryption' => env('SKEDULR_IMAP_ENCRYPTION', 'ssl'),
         'imap_username' => env('SKEDULR_IMAP_USERNAME', ''),
         'imap_password' => env('SKEDULR_IMAP_PASSWORD', ''),
-        
+        'imap_mailbox' => env('SKEDULR_IMAP_MAILBOX', 'INBOX'),
+        'search' => env('SKEDULR_IMAP_SEARCH', 'UNSEEN'),
+
         // Processing settings
         'auto_accept' => env('SKEDULR_AUTO_ACCEPT', true),
         'auto_decline' => env('SKEDULR_AUTO_DECLINE', true),
