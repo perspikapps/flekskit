@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Filament\Auth\Pages\Register;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
-use Laravel\Jetstream\Jetstream;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -17,7 +19,7 @@ class RegistrationTest extends TestCase
             $this->markTestSkipped('Registration support is not enabled.');
         }
 
-        $response = $this->get('/register');
+        $response = $this->get('/app/register');
 
         $response->assertStatus(200);
     }
@@ -28,7 +30,7 @@ class RegistrationTest extends TestCase
             $this->markTestSkipped('Registration support is enabled.');
         }
 
-        $response = $this->get('/register');
+        $response = $this->get('/app/register');
 
         $response->assertStatus(404);
     }
@@ -39,15 +41,15 @@ class RegistrationTest extends TestCase
             $this->markTestSkipped('Registration support is not enabled.');
         }
 
-        $response = $this->post('/register', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-            'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature(),
-        ]);
+        Livewire::test(Register::class)
+            ->set('data.name', 'Test User')
+            ->set('data.email', 'test@example.com')
+            ->set('data.password', 'Password1!')
+            ->set('data.passwordConfirmation', 'Password1!')
+            ->call('register')
+            ->assertHasNoErrors();
 
+        $this->assertTrue(User::where('email', 'test@example.com')->exists());
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
     }
 }

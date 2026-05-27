@@ -2,6 +2,8 @@
 
 namespace Deployer;
 
+use RuntimeException;
+
 desc('Add subdomain if not exists');
 
 // Define a task to add a subdomain if it doesn't already exist
@@ -13,7 +15,7 @@ task('cpanel:subdomain', function () {
 
     // Validate that the alias (hostname) is provided
     if (empty($alias)) {
-        throw new \RuntimeException('No hostname found.');
+        throw new RuntimeException('No hostname found.');
     }
 
     // Retrieve the list of domains from the cPanel API
@@ -21,7 +23,7 @@ task('cpanel:subdomain', function () {
 
     // Ensure that domains data is retrieved successfully
     if (empty($domains)) {
-        throw new \RuntimeException('No domains found.');
+        throw new RuntimeException('No domains found.');
     }
 
     // Check if the alias exists as an main domain
@@ -32,7 +34,7 @@ task('cpanel:subdomain', function () {
         info('Domain <fg=bright-magenta>'.$alias.'</> already exists as main domain');
 
         if ($domains->data->main_domain->documentroot !== $deploy_path) {
-            throw new \RuntimeException('Domain <fg=bright-magenta>'.$alias."</> already exists but the document root is different.\nPlease align the deploy paths.");
+            throw new RuntimeException('Domain <fg=bright-magenta>'.$alias."</> already exists but the document root is different.\nPlease align the deploy paths.");
         }
 
         return;
@@ -46,7 +48,7 @@ task('cpanel:subdomain', function () {
         info('Domain <fg=bright-magenta>'.$alias.'</> already exists as addon domain');
 
         if ($domains->data->addon_domains[$idx]->documentroot !== $deploy_path) {
-            throw new \RuntimeException('Domain <fg=bright-magenta>'.$alias."</> already exists but the document root is different.\nPlease align the deploy paths.");
+            throw new RuntimeException('Domain <fg=bright-magenta>'.$alias."</> already exists but the document root is different.\nPlease align the deploy paths.");
         }
 
         return;
@@ -60,7 +62,7 @@ task('cpanel:subdomain', function () {
         info('Domain <fg=bright-magenta>'.$alias.'</> already exists as subdomain');
 
         if ($domains->data->sub_domains[$idx]->documentroot !== $deploy_path) {
-            throw new \RuntimeException('Subdomain <fg=bright-magenta>'.$alias."</> already exists but the document root is different.\nPlease align the deploy paths.");
+            throw new RuntimeException('Subdomain <fg=bright-magenta>'.$alias."</> already exists but the document root is different.\nPlease align the deploy paths.");
         }
 
         return;
@@ -72,7 +74,7 @@ task('cpanel:subdomain', function () {
 
     // Check if the subdomain is empty
     if (empty($subdomain)) {
-        throw new \RuntimeException('Subdomain <fg=bright-magenta>'.$alias.'</> cannot be empty.');
+        throw new RuntimeException('Subdomain <fg=bright-magenta>'.$alias.'</> cannot be empty.');
     }
 
     // Check if the root domain exists in the main domain or subdomains
@@ -80,7 +82,7 @@ task('cpanel:subdomain', function () {
 
     // If the root domain does not exist, throw an error
     if (! $idx) {
-        throw new \RuntimeException('Subdomain <fg=bright-magenta>'.$alias."</> does not have a root domain defined on this server.\nPlease check the domain configuration.");
+        throw new RuntimeException('Subdomain <fg=bright-magenta>'.$alias."</> does not have a root domain defined on this server.\nPlease check the domain configuration.");
     }
 
     // Log the creation of the subdomain

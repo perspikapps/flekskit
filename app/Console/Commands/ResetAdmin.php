@@ -7,6 +7,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Command to reset the password for the admin user (ID 1).
@@ -64,7 +65,7 @@ class ResetAdmin extends Command
             Log::info('ResetAdmin: Admin password reset for user ID 1.'.($this->option('verify') ? ' Email verified.' : ''));
 
             return 0;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $this->error('An error occurred while resetting the admin password.');
             Log::error('ResetAdmin: Exception occurred', ['exception' => $e]);
 

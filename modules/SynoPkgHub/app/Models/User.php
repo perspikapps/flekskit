@@ -13,13 +13,14 @@
  * @property array|null $github_data Additional GitHub user data
  * @property-read \App\Models\User|null $baseUser
  *
- * @method static \Illuminate\Database\Eloquent\Builder|User query()
+ * @method static Builder|User query()
  */
 
 namespace Modules\SynoPkgHub\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Support\Collection;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 
 class User extends Model
@@ -69,7 +70,7 @@ class User extends Model
     /**
      * Get GitHub app installs for this user from the laravel-github-app package.
      *
-     * @return \Illuminate\Support\Collection
+     * @return Collection
      */
     public function getGithubInstalls()
     {

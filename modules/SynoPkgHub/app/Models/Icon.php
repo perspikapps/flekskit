@@ -3,6 +3,8 @@
 namespace Modules\SynoPkgHub\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Http\UploadedFile;
 
 /**
  * Class Icon
@@ -32,7 +34,7 @@ class Icon extends Model
     /**
      * Get the version associated with the icon.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function version()
     {
@@ -42,7 +44,7 @@ class Icon extends Model
     /**
      * Save the icon file.
      *
-     * @param  \Illuminate\Http\UploadedFile  $file
+     * @param  UploadedFile  $file
      * @return void
      */
     public function saveFile($file)

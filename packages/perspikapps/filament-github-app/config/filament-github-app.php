@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Team;
+use App\Models\User;
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -10,7 +13,7 @@ return [
     | management. This follows the same pattern as Filament Shield.
     |
     */
-    'tenant_model' => App\Models\Team::class,
+    'tenant_model' => Team::class,
 
     /*
     |--------------------------------------------------------------------------
@@ -22,7 +25,7 @@ return [
     |
     */
     'auth_provider_model' => [
-        'fqcn' => App\Models\User::class,
+        'fqcn' => User::class,
     ],
 
     /*

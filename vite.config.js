@@ -13,20 +13,19 @@ async function getConfig() {
             laravel({
                 input: allPaths,
                 refresh: [
-                    ...refreshPaths,
-                    'app/Filament/**',
-                    'app/Forms/Components/**',
-                    'app/Livewire/**',
-                    'app/Infolists/Components/**',
-                    'app/Providers/Filament/**',
-                    'app/Tables/Columns/**',
-                    'modules/**',
+                    ...allPaths,
+                    'app/**/*.php',
+                    'resources/views/**/*.blade.php',
+                    'modules/**/*.php',
+                    'packages/**/*.php',
                 ],
             }),
         ],
         server: {
             hmr: {
-                host: process.env.VITE_HOST ? process.env.VITE_HOST : null,
+                host: process.env.VITE_HOST
+                    ? process.env.VITE_HOST
+                    : 'localhost',
                 clientPort: process.env.VITE_HOST ? 443 : null,
                 protocol: process.env.VITE_HOST ? 'wss' : null,
             },

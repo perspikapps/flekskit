@@ -5,6 +5,7 @@ namespace Tests\Failing\Models;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -157,8 +158,8 @@ class TaskTest extends TestCase
     {
         $task = Task::factory()->create();
 
-        $this->assertInstanceOf(\Carbon\Carbon::class, $task->created_at);
-        $this->assertInstanceOf(\Carbon\Carbon::class, $task->updated_at);
+        $this->assertInstanceOf(Carbon::class, $task->created_at);
+        $this->assertInstanceOf(Carbon::class, $task->updated_at);
     }
 
     /**

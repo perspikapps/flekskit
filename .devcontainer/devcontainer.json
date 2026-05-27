@@ -2,18 +2,17 @@
     "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
     "name": "perpikapps/flekskit",
     "features": {
-        "ghcr.io/devcontainers/features/docker-in-docker:2": {},
-        "ghcr.io/devcontainers/features/node:1": "lts",
-        "ghcr.io/devcontainers/features/php:1": "8.3",
-        "ghcr.io/tomgrv/devcontainer-features/act:1": {},
+        "ghcr.io/tomgrv/devcontainer-features/act:5": {},
         "ghcr.io/tomgrv/devcontainer-features/githooks:5": {},
         "ghcr.io/tomgrv/devcontainer-features/gitutils:5": {},
+        "ghcr.io/tomgrv/devcontainer-features/gitversion:5": {},
         "ghcr.io/tomgrv/devcontainer-features/larasets:5": {}
     },
     "containerEnv": {
         "APP_PORT": "8000",
         "DOPPLER_CONFIG": "devpmt_personal",
-        "DOPPLER_PROJECT": "flekskit"
+        "DOPPLER_PROJECT": "flekskit",
+        "XDEBUG_MODE": "off"
     },
     "remoteEnv": {
         "DOPPLER_TOKEN": "${localEnv:DOPPLER_PERSONAL_TOKEN}",

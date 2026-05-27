@@ -26,6 +26,19 @@ hosts:
     remote_user: qrbz9399
     branch: main
     modules: Taskadabra Workflow
+  taskadabra-alpha.perspikapps.fr:
+    hostname: basalte.o2switch.net
+    labels:
+      platform: o2switch
+      name: Taskadabra
+      type: cpanel
+      env: unstable
+      runner: self-hosted, deploy
+      db: mysql
+      mail: smtp
+    deploy_path: /home/qrbz9399/addon_taskadabra_alpha
+    remote_user: qrbz9399
+    modules: Taskadabra Workflow
   taskadabra-beta.perspikapps.fr:
     hostname: basalte.o2switch.net
     labels:
@@ -50,6 +63,24 @@ hosts:
       db: mysql
       mail: smtp
     deploy_path: /var/home/perspika/addon_synopkg_prod
+    remote_user: perspika
+    modules: SynoPkgHub
+  synopkghub-alpha.perspikapps.eu:
+    hostname: lt1.eu.cpanel.hostens.cloud
+    labels:
+      platform: hostens
+      name: SynoPkgHub
+      type: cpanel
+      api: uapi
+      env: unstable
+      db: mysql
+      mail: smtp
+    secrets:
+      SYNOPKGHUB_APP_CLIENT_ID: '%SYNOPKGHUB_APP_CLIENT_ID%'
+      SYNOPKGHUB_APP_CLIENT_SECRET: '%SYNOPKGHUB_APP_CLIENT_SECRET%'
+      SYNOPKGHUB_APP_WEBHOOK_SECRET: '%SYNOPKGHUB_APP_WEBHOOK_SECRET%'
+      SYNOPKGHUB_APP_PRIVATE_KEY: '%SYNOPKGHUB_APP_PRIVATE_KEY%'
+    deploy_path: /var/home/perspika/addon_synopkg_alpha
     remote_user: perspika
     modules: SynoPkgHub
   synopkghub-beta.perspikapps.eu:

@@ -2,205 +2,63 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin;
 
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
-use Filament\Forms\Form;
-use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Tables\Table;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages;
-use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
+use Illuminate\Database\Eloquent\Collection;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages\CreateGithubAppVisibility;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages\EditGithubAppVisibility;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages\ListGithubAppVisibilities;
+use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppVisibilityResource as CommonGithubAppVisibilityResource;
 
 /**
- * GitHub App Visibility Resource for Admin Panel
+ * GitHub App Visibility Resource for Admin Panel.
  *
- * This resource allows global administrators to manage which GitHub Apps
- * are visible to which tenants for specific modules. The resource is global
- * (not tenant-scoped) but manages per-tenant visibility rules.
+ * @description Allows administrators to configure per-tenant visibility for GitHub Apps.
+ *              Provides full CRUD plus bulk-enable/disable bulk actions (US-7).
  */
-class GithubAppVisibilityResource extends Resource
+class GithubAppVisibilityResource extends CommonGithubAppVisibilityResource
 {
-    protected static ?string $model = GithubAppVisibility::class;
-
-    protected static ?string $navigationIcon = 'heroicon-o-eye';
-
-    protected static ?string $navigationLabel = 'App Visibility';
-
-    protected static ?string $navigationGroup = 'GitHub Integration';
-
-    protected static ?string $slug = 'github-app-visibility';
-
-    protected static bool $isScopedToTenant = false;
-
-    public static function form(Form $form): Form
+    public static function table(Table $table): Table
     {
-        return $form
-            ->schema([
-                Select::make('github_app_id')
-                    ->label('GitHub App')
-                    ->relationship('githubApp', 'name')
-                    ->required()
-                    ->searchable()
-                    ->preload(),
+        return parent::table($table)
+            ->recordActions([
+                EditAction::make(),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('enableSelected')
+                        ->label('Enable selected')
+                        ->icon('heroicon-o-eye')
+                        ->color('success')
+                        ->requiresConfirmation()
+                        ->action(fn (Collection $records) => $records->each->update(['enabled' => true])),
 
-                TextInput::make('module_name')
-                    ->label('Module Name')
-                    ->required()
-                    ->placeholder('e.g., SynoPkgHub, Taskadabra')
-                    ->helperText('The module name this visibility rule applies to'),
+                    BulkAction::make('disableSelected')
+                        ->label('Disable selected')
+                        ->icon('heroicon-o-eye-slash')
+                        ->color('warning')
+                        ->requiresConfirmation()
+                        ->action(fn (Collection $records) => $records->each->update(['enabled' => false])),
 
-                TextInput::make('related_key')
-                    ->label('Related Key')
-                    ->required()
-                    ->placeholder(function () {
-                        $keyField = config('github-app.visibility.related_key_field', 'slug');
-                        $relatedType = config('github-app.visibility.related_type', 'team');
-
-                        return "e.g., team-slug (key field: {$keyField} for {$relatedType})";
-                    })
-                    ->helperText(function () {
-                        $relatedType = config('github-app.visibility.related_type', 'team');
-                        $keyField = config('github-app.visibility.related_key_field', 'slug');
-
-                        return "The {$keyField} of the {$relatedType} this visibility rule applies to";
-                    }),
-
-                Toggle::make('is_enabled')
-                    ->label('Enabled')
-                    ->default(true)
-                    ->helperText('Whether this app is visible to the related entity for this module'),
+                    DeleteBulkAction::make(),
+                ]),
             ]);
     }
 
-    public static function table(Table $table): Table
+    public static function canAccess(): bool
     {
-        return $table
-            ->columns([
-                Tables\Columns\TextColumn::make('githubApp.name')
-                    ->label('GitHub App')
-                    ->searchable()
-                    ->sortable(),
-
-                Tables\Columns\TextColumn::make('module_name')
-                    ->label('Module')
-                    ->searchable()
-                    ->sortable()
-                    ->badge()
-                    ->color('info'),
-
-                Tables\Columns\TextColumn::make('related_type_display')
-                    ->label('Related Type')
-                    ->getStateUsing(function () {
-                        return config('github-app.visibility.related_type', 'team');
-                    })
-                    ->badge()
-                    ->color('warning'),
-
-                Tables\Columns\TextColumn::make('related_key')
-                    ->label('Related Key')
-                    ->searchable()
-                    ->sortable(),
-
-                Tables\Columns\TextColumn::make('related_entity_name')
-                    ->label('Entity Name')
-                    ->getStateUsing(function ($record) {
-                        $relatedModel = config('github-app.visibility.related_model');
-                        $keyField = config('github-app.visibility.related_key_field', 'slug');
-
-                        if (! $relatedModel || ! $record->related_key) {
-                            return 'N/A';
-                        }
-
-                        try {
-                            $entity = $relatedModel::where($keyField, $record->related_key)->first();
-
-                            return $entity?->name ?? $record->related_key;
-                        } catch (\Exception $e) {
-                            return $record->related_key;
-                        }
-                    })
-                    ->searchable(),
-
-                Tables\Columns\IconColumn::make('is_enabled')
-                    ->label('Enabled')
-                    ->boolean()
-                    ->sortable(),
-
-                Tables\Columns\TextColumn::make('created_at')
-                    ->label('Created')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-            ])
-            ->filters([
-                Tables\Filters\SelectFilter::make('github_app_id')
-                    ->label('GitHub App')
-                    ->relationship('githubApp', 'name')
-                    ->searchable()
-                    ->preload(),
-
-                Tables\Filters\Filter::make('module_name')
-                    ->form([
-                        TextInput::make('module_name')->label('Module Name'),
-                    ])
-                    ->query(function ($query, array $data) {
-                        return $query->when(
-                            $data['module_name'],
-                            fn ($query, $value) => $query->where('module_name', 'like', "%{$value}%")
-                        );
-                    }),
-
-                Tables\Filters\Filter::make('related_key')
-                    ->form([
-                        TextInput::make('related_key')->label('Related Key'),
-                    ])
-                    ->query(function ($query, array $data) {
-                        return $query->when(
-                            $data['related_key'],
-                            fn ($query, $value) => $query->where('related_key', 'like', "%{$value}%")
-                        );
-                    }),
-
-                Tables\Filters\TernaryFilter::make('is_enabled')
-                    ->label('Status')
-                    ->placeholder('All')
-                    ->trueLabel('Enabled')
-                    ->falseLabel('Disabled'),
-            ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ])
-            ->defaultSort('created_at', 'desc');
-    }
-
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
+        return true;
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListGithubAppVisibilities::route('/'),
-            'create' => Pages\CreateGithubAppVisibility::route('/create'),
-            'edit' => Pages\EditGithubAppVisibility::route('/{record}/edit'),
+            'index' => ListGithubAppVisibilities::route('/'),
+            'create' => CreateGithubAppVisibility::route('/create'),
+            'edit' => EditGithubAppVisibility::route('/{record}/edit'),
         ];
-    }
-
-    /**
-     * Only global admin can access this resource
-     */
-    public static function canAccess(): bool
-    {
-        return true;
     }
 }

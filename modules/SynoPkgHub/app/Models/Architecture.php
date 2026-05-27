@@ -2,7 +2,9 @@
 
 namespace Modules\SynoPkgHub\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * Class Architecture
@@ -11,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Architecture extends Model
 {
+    use HasFactory;
+
     /**
      * The table associated with the model.
      *
@@ -26,12 +30,13 @@ class Architecture extends Model
     protected $fillable = [
         'code',
         'family',
+        'patterns',
     ];
 
     /**
      * Get the builds associated with the architecture.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * @return BelongsToMany
      */
     public function builds()
     {

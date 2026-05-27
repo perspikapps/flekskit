@@ -1,0 +1,125 @@
+<?php
+
+/**
+ * RefreshTargetInstallations Action
+ *
+ * @description Fetches the current list of GitHub App installations for a given
+ *              GithubTarget (authorised GitHub user/org) from the GitHub API and
+ *              synchronises the local GithubAppInstallation records.
+ *
+ *              Requires the target to have a valid OAuth access token.
+ *              Falls back gracefully (logs a warning) when the token is missing or
+ *              the API call fails.
+ */
+
+namespace Perspikapps\LaravelGithubApp\Actions;
+
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubTarget;
+
+class RefreshTargetInstallations
+{
+    /**
+     * Synchronise local GithubAppInstallation records with the GitHub API.
+     *
+     * @param  GithubTarget  $target  The authorised target whose installations to refresh.
+     */
+    public function handle(GithubTarget $target): void
+    {
+        $accessToken = $target->access_token;
+
+        if (! $accessToken) {
+            Log::warning('RefreshTargetInstallations: no access token for target', [
+                'target_id' => $target->id,
+            ]);
+
+            return;
+        }
+
+        try {
+            $installations = $this->fetchInstallations($accessToken);
+        } catch (\Throwable $e) {
+            Log::warning('RefreshTargetInstallations: GitHub API error', [
+                'target_id' => $target->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return;
+        }
+
+        foreach ($installations as $data) {
+            $installationId = (int) ($data['id'] ?? 0);
+
+            if (! $installationId) {
+                continue;
+            }
+
+            $account = $data['account'] ?? [];
+            $targetLogin = $account['login'] ?? null;
+
+            $existing = GithubAppInstallation::withTrashed()->where('id', $installationId)->first();
+
+            if ($existing) {
+                // Restore soft-deleted record if needed and update non-timestamp fields;
+                // preserve the original installed_at to avoid overwriting historical data.
+                if ($existing->trashed()) {
+                    $existing->restore();
+                }
+
+                $existing->fill([
+                    'target_id' => $target->id,
+                    'target_login' => $targetLogin,
+                    'status' => 'active',
+                    'metadata' => [
+                        'permissions' => $data['permissions'] ?? [],
+                        'events' => $data['events'] ?? [],
+                    ],
+                ])->save();
+            } else {
+                $newInstallation = GithubAppInstallation::create([
+                    'id' => $installationId,
+                    'target_id' => $target->id,
+                    'target_login' => $targetLogin,
+                    'status' => 'active',
+                    'installed_at' => Date::now(),
+                    'metadata' => [
+                        'permissions' => $data['permissions'] ?? [],
+                        'events' => $data['events'] ?? [],
+                    ],
+                ]);
+            }
+        }
+
+        Log::info('RefreshTargetInstallations: synced installations', [
+            'target_id' => $target->id,
+            'count' => count($installations),
+        ]);
+    }
+
+    /**
+     * Retrieve the list of app installations accessible to the authenticated user.
+     *
+     * @param  string  $accessToken  GitHub OAuth access token.
+     * @return array<int, array<string, mixed>>
+     *
+     * @throws \RuntimeException
+     */
+    protected function fetchInstallations(string $accessToken): array
+    {
+        $response = Http::withToken($accessToken)
+            ->withHeaders(['Accept' => 'application/vnd.github+json'])
+            ->timeout(15)
+            ->get('https://api.github.com/user/installations');
+
+        if (! $response->successful()) {
+            throw new \RuntimeException(
+                "GitHub API responded with HTTP {$response->status()}: {$response->body()}"
+            );
+        }
+
+        return $response->json('installations', []);
+    }
+}

@@ -12,11 +12,23 @@
             {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}
         </div>
 
-        <div class="mt-5">
-            <x-danger-button wire:click="confirmUserDeletion" wire:loading.attr="disabled">
-                {{ __('Delete Account') }}
-            </x-danger-button>
-        </div>
+        @if (auth()->user()->hasRole(config('filament-shield.super_admin.name', 'super-admin')))
+            <div id="super-admin-delete-warning" class="mt-5 max-w-xl text-sm text-red-600 dark:text-red-400">
+                {{ __('You must transfer your super admin rights to another user before deleting your account.') }}
+            </div>
+
+            <div class="mt-3">
+                <x-danger-button disabled aria-disabled="true" aria-describedby="super-admin-delete-warning" class="opacity-25 cursor-not-allowed">
+                    {{ __('Delete Account') }}
+                </x-danger-button>
+            </div>
+        @else
+            <div class="mt-5">
+                <x-danger-button wire:click="confirmUserDeletion" wire:loading.attr="disabled">
+                    {{ __('Delete Account') }}
+                </x-danger-button>
+            </div>
+        @endif
 
         <!-- Delete User Confirmation Modal -->
         <x-dialog-modal wire:model.live="confirmingUserDeletion">

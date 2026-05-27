@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class AllTasksOverviewWidget extends BaseWidget
 {
-    protected static ?string $pollingInterval = '30s';
+    protected ?string $pollingInterval = '30s';
 
     protected function getStats(): array
     {
@@ -32,11 +32,13 @@ class AllTasksOverviewWidget extends BaseWidget
 
         // Exclude Skedulr tasks by checking if their ID exists in skedulr_tasks table
         if (Schema::hasTable('skedulr_tasks')) {
-            $visibleTasksQuery->whereNotExists(function ($subQuery) {
-                $subQuery->select(DB::raw(1))
-                    ->from('skedulr_tasks')
-                    ->whereColumn('skedulr_tasks.id', 'tasks.id');
-            });
+            $visibleTasksQuery->whereNotExists(
+                function ($subQuery) {
+                    $subQuery->select(DB::raw(1))
+                        ->from('skedulr_tasks')
+                        ->whereColumn('skedulr_tasks.id', 'tasks.id');
+                }
+            );
         }
 
         $totalTasks = $visibleTasksQuery->count();
@@ -44,25 +46,33 @@ class AllTasksOverviewWidget extends BaseWidget
         // For individual stats, also exclude Skedulr tasks
         $myTasksQuery = Task::where('user_id', $user->id);
         if (Schema::hasTable('skedulr_tasks')) {
-            $myTasksQuery->whereNotExists(function ($subQuery) {
-                $subQuery->select(DB::raw(1))
-                    ->from('skedulr_tasks')
-                    ->whereColumn('skedulr_tasks.id', 'tasks.id');
-            });
+            $myTasksQuery->whereNotExists(
+                function ($subQuery) {
+                    $subQuery->select(DB::raw(1))
+                        ->from('skedulr_tasks')
+                        ->whereColumn('skedulr_tasks.id', 'tasks.id');
+                }
+            );
         }
         $myTasks = $myTasksQuery->count();
 
-        $teamTasksQuery = Task::whereHas('team', function ($query) use ($user) {
-            $query->whereHas('users', function ($query) use ($user) {
-                $query->where('users.id', $user->id);
-            });
-        });
+        $teamTasksQuery = Task::whereHas(
+            'team', function ($query) use ($user) {
+                $query->whereHas(
+                    'users', function ($query) use ($user) {
+                        $query->where('users.id', $user->id);
+                    }
+                );
+            }
+        );
         if (Schema::hasTable('skedulr_tasks')) {
-            $teamTasksQuery->whereNotExists(function ($subQuery) {
-                $subQuery->select(DB::raw(1))
-                    ->from('skedulr_tasks')
-                    ->whereColumn('skedulr_tasks.id', 'tasks.id');
-            });
+            $teamTasksQuery->whereNotExists(
+                function ($subQuery) {
+                    $subQuery->select(DB::raw(1))
+                        ->from('skedulr_tasks')
+                        ->whereColumn('skedulr_tasks.id', 'tasks.id');
+                }
+            );
         }
         $teamTasks = $teamTasksQuery->count();
 

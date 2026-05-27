@@ -20,7 +20,7 @@ set(
     function () {
         $lockid = substr(md5(get('alias')), 0, 8);
 
-        return "cd {{deploy_path}}/shared && /usr/bin/flock -w 30 {{deploy_path}}/shared/.{$lockid}.lock";
+        return "/usr/bin/flock -w 30 {{deploy_path}}/shared/.{$lockid}.lock";
     }
 );
 

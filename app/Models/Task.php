@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\TaskFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Task Model
@@ -23,26 +26,30 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property int|null $user_id The ID of the user assigned to this task
  * @property int|null $taskable_id Polymorphic ID for extended task models
  * @property string|null $taskable_type Polymorphic type for extended task models
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Team|null $team
- * @property-read \App\Models\User|null $user
- * @property-read \Illuminate\Database\Eloquent\Model|null $taskable
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Team|null $team
+ * @property-read User|null $user
+ * @property-read Model|null $taskable
  *
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task whereDescription($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task whereTeamId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task whereUserId($value)
- * @method static \Database\Factories\TaskFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task forTeam(int $teamId)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task forUser(int $userId)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Task unassigned()
+ * @method static Builder<static>|Task newModelQuery()
+ * @method static Builder<static>|Task newQuery()
+ * @method static Builder<static>|Task query()
+ * @method static Builder<static>|Task whereCreatedAt($value)
+ * @method static Builder<static>|Task whereDescription($value)
+ * @method static Builder<static>|Task whereId($value)
+ * @method static Builder<static>|Task whereName($value)
+ * @method static Builder<static>|Task whereTeamId($value)
+ * @method static Builder<static>|Task whereUpdatedAt($value)
+ * @method static Builder<static>|Task whereUserId($value)
+ * @method static TaskFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Task forTeam(int $teamId)
+ * @method static Builder<static>|Task forUser(int $userId)
+ * @method static Builder<static>|Task unassigned()
+ * @method static Builder<static>|Task accessibleToUser(User $user)
+ * @method static Builder<static>|Task forUserTeams(User $user)
+ * @method static Builder<static>|Task whereTaskableId($value)
+ * @method static Builder<static>|Task whereTaskableType($value)
  *
  * @mixin \Eloquent
  */
@@ -95,7 +102,7 @@ class Task extends Model
      * Dependency Inversion Principle by depending on the abstraction (relationship)
      * rather than concrete team implementation details.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Team, \App\Models\Task>
+     * @return BelongsTo<Team, Task>
      */
     public function team(): BelongsTo
     {
@@ -108,7 +115,7 @@ class Task extends Model
      * This relationship allows a task to be assigned to a specific user,
      * maintaining loose coupling between Task and User models.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\User, \App\Models\Task>
+     * @return BelongsTo<User, Task>
      */
     public function user(): BelongsTo
     {
@@ -118,8 +125,8 @@ class Task extends Model
     /**
      * Scope a query to only include tasks for a specific team.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
-     * @return \Illuminate\Database\Eloquent\Builder<static>
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeForTeam($query, Team $team)
     {
@@ -129,8 +136,8 @@ class Task extends Model
     /**
      * Scope a query to only include tasks for a specific user.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
-     * @return \Illuminate\Database\Eloquent\Builder<static>
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeForUser($query, User $user)
     {
@@ -140,8 +147,8 @@ class Task extends Model
     /**
      * Scope a query to only include unassigned tasks.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
-     * @return \Illuminate\Database\Eloquent\Builder<static>
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeUnassigned($query)
     {
@@ -155,17 +162,21 @@ class Task extends Model
      * - Tasks assigned directly to them
      * - Tasks from ANY team they belong to
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
-     * @param  \App\Models\User|null  $user
-     * @return \Illuminate\Database\Eloquent\Builder<static>
+     * @param  Builder<static>  $query
+     * @param  User|null  $user
+     * @return Builder<static>
      */
     public function scopeForUserTeams($query, User $user)
     {
-        return $query->whereHas('team', function ($query) use ($user) {
-            $query->whereHas('users', function ($query) use ($user) {
-                $query->where('users.id', $user->id);
-            });
-        });
+        return $query->whereHas(
+            'team', function ($query) use ($user) {
+                $query->whereHas(
+                    'users', function ($query) use ($user) {
+                        $query->where('users.id', $user->id);
+                    }
+                );
+            }
+        );
     }
 
     /**
@@ -175,21 +186,27 @@ class Task extends Model
      * - Tasks assigned directly to them (user_id = user.id)
      * - Tasks from ANY team they belong to
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
-     * @param  \App\Models\User|null  $user
-     * @return \Illuminate\Database\Eloquent\Builder<static>
+     * @param  Builder<static>  $query
+     * @param  User|null  $user
+     * @return Builder<static>
      */
     public function scopeAccessibleToUser($query, User $user)
     {
-        return $query->where(function ($query) use ($user) {
-            // Tasks assigned directly to the user
-            $query->where('user_id', $user->id)
+        return $query->where(
+            function ($query) use ($user) {
+                // Tasks assigned directly to the user
+                $query->where('user_id', $user->id)
                 // OR tasks from teams the user belongs to
-                ->orWhereHas('team', function ($query) use ($user) {
-                    $query->whereHas('users', function ($query) use ($user) {
-                        $query->where('users.id', $user->id);
-                    });
-                });
-        });
+                    ->orWhereHas(
+                        'team', function ($query) use ($user) {
+                            $query->whereHas(
+                                'users', function ($query) use ($user) {
+                                    $query->where('users.id', $user->id);
+                                }
+                            );
+                        }
+                    );
+            }
+        );
     }
 }

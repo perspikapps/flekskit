@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources\TeamResource\Pages;
 
 use App\Filament\Admin\Resources\TeamResource;
 use Filament\Resources\Pages\CreateRecord;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Create Team Page for Team Resource
@@ -40,18 +41,20 @@ class CreateTeam extends CreateRecord
     /**
      * Handle the record creation.
      */
-    protected function handleRecordCreation(array $data): \Illuminate\Database\Eloquent\Model
+    protected function handleRecordCreation(array $data): Model
     {
         // Ensure personal teams only have the owner as a member
         if ($data['personal_team'] ?? false) {
             $data['users'] = [$data['user_id']];
         }
 
-        $record = static::getModel()::create([
-            'name' => $data['name'],
-            'user_id' => $data['user_id'],
-            'personal_team' => $data['personal_team'] ?? false,
-        ]);
+        $record = static::getModel()::create(
+            [
+                'name' => $data['name'],
+                'user_id' => $data['user_id'],
+                'personal_team' => $data['personal_team'] ?? false,
+            ]
+        );
 
         // Attach users to the team if specified
         if (! empty($data['users'])) {

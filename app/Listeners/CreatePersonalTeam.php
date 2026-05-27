@@ -3,7 +3,7 @@
 namespace App\Listeners;
 
 use App\Models\Team;
-use Filament\Events\Auth\Registered;
+use Filament\Auth\Events\Registered;
 use Laravel\Jetstream\Features;
 
 class CreatePersonalTeam
@@ -24,11 +24,13 @@ class CreatePersonalTeam
         $user = $event->getUser();
 
         if (Features::hasTeamFeatures()) {
-            $team = Team::forceCreate([
-                'user_id' => $user->id,
-                'name' => explode(' ', $user->name, 2)[0]."'s Team",
-                'personal_team' => true,
-            ]);
+            $team = Team::forceCreate(
+                [
+                    'user_id' => $user->id,
+                    'name' => explode(' ', $user->name, 2)[0]."'s Team",
+                    'personal_team' => true,
+                ]
+            );
 
             $user->ownedTeams()->save($team);
 

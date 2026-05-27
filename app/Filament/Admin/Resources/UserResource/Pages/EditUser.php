@@ -4,6 +4,9 @@ namespace App\Filament\Admin\Resources\UserResource\Pages;
 
 use App\Filament\Admin\Resources\UserResource;
 use Filament\Actions;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 use STS\FilamentImpersonate\Pages\Actions\Impersonate;
 
@@ -25,7 +28,7 @@ class EditUser extends EditRecord
     /**
      * Get the header actions for this page.
      *
-     * @return array<\Filament\Actions\Action>
+     * @return array<Action>
      */
     protected function getHeaderActions(): array
     {
@@ -33,10 +36,10 @@ class EditUser extends EditRecord
             Impersonate::make()
                 ->record($this->getRecord())
                 ->redirectTo('/app'),
-            Actions\ViewAction::make()
+            ViewAction::make()
                 ->label('View User')
                 ->icon('heroicon-o-eye'),
-            Actions\DeleteAction::make()
+            DeleteAction::make()
                 ->label('Delete User')
                 ->icon('heroicon-o-trash')
                 ->requiresConfirmation()

@@ -3,6 +3,7 @@
     "description": "A UI package for the Klick application.",
     "license": "MIT",
     "type": "library",
+    "abandoned": true,
     "version": "1.0.0",
     "keywords": [
         "Laravel",
@@ -17,14 +18,10 @@
         }
     ],
     "homepage": "https://github.com/perspikapps/klick-ui",
-    "support": {
-        "issues": "https://github.com/perspikapps/klick-ui/issues",
-        "source": "https://github.com/perspikapps/klick-ui"
-    },
     "require": {
         "blade-ui-kit/blade-heroicons": "^2.0",
-        "illuminate/support": "^8.0|^9.0|^10.0|^11.0",
-        "laravel/framework": "^10.0|^11.0",
+        "illuminate/support": "^8.0|^9.0|^10.0|^11.0|^12.0",
+        "laravel/framework": "^10.0|^11.0|^12.0",
         "livewire/volt": "^1.3",
         "outhebox/blade-flags": "^1.2",
         "php": "^8.0",
@@ -112,24 +109,12 @@
             "@composer require --ignore-platform-reqs --with-all-dependencies",
             "@composer helpers"
         ],
-        "req-all": [
-            "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer req @additional_args",
-            "@composer helpers"
-        ],
         "reqdev": [
             "@composer require --ignore-platform-reqs --with-all-dependencies --dev ",
             "@composer helpers"
         ],
-        "reqdev-all": [
-            "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction --dev @additional_args; composer reqdev @additional_args",
-            "@composer helpers"
-        ],
         "rmv": [
             "@composer remove --ignore-platform-reqs --with-all-dependencies",
-            "@composer helpers"
-        ],
-        "rmv-all": [
-            "npx lerna exec -- composer remove --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer rmv @additional_args",
             "@composer helpers"
         ],
         "test": [
@@ -140,10 +125,6 @@
         ],
         "upg": [
             "@composer update --ignore-platform-reqs --with-all-dependencies",
-            "@composer helpers"
-        ],
-        "upg-all": [
-            "npx lerna exec -- composer upgrade --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer upg @additional_args",
             "@composer helpers"
         ]
     }

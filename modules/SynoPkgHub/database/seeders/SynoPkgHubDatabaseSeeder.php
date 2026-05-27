@@ -3,6 +3,8 @@
 namespace Modules\SynoPkgHub\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Perspikapps\LaravelGithubApp\Database\Seeders\GithubAppConfigSeeder;
+use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 
 class SynoPkgHubDatabaseSeeder extends Seeder
 {
@@ -15,10 +17,13 @@ class SynoPkgHubDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Seed GitHub Apps first
-        $this->call(GithubAppSeeder::class);
+        // Seed static reference data required in all environments
+        $this->call(ArchitectureSeeder::class);
+        $this->call(LanguageSeeder::class);
+        $this->call(FirmwareSeeder::class);
 
-        // Then configure visibility for the SynoPkgHub module
-        $this->call(GithubAppVisibilitySeeder::class);
+        GithubApp::registerConfig('synopkghub');
+
+        $this->call(GithubAppConfigSeeder::class);
     }
 }

@@ -1,24 +1,26 @@
 <?php
 
+use App\Models\Team;
+
 /**
  * Laravel GitHub App configuration
  */
-
 return [
     /*
     |--------------------------------------------------------------------------
     | GitHub App Configuration
     |--------------------------------------------------------------------------
-    || Here you can set the configuration for your GitHub App. Make sure to
+    | Here you can set the configuration for your GitHub App. Make sure to
     | fill in the required fields with your GitHub App details.
     |*/
     'app' => [
         'myapp' => [
-            'name' => 'My GitHub App',
-            'client_id' => env('GITHUB_CLIENT_ID'),
-            'client_secret' => env('GITHUB_CLIENT_SECRET'),
-            'webhook_secret' => env('GITHUB_APP_WEBHOOK_SECRET'),
-            'private_key' => env('GITHUB_APP_PRIVATE_KEY'),
+            'name' => env('APP_NAME', 'My GitHub App'),
+            'app_id' => env('GITHUBAPP_ID'),
+            'client_id' => env('GITHUBAPP_CLIENT_ID'),
+            'client_secret' => env('GITHUBAPP_CLIENT_SECRET'),
+            'webhook_secret' => env('GITHUBAPP_WEBHOOK_SECRET'),
+            'private_key' => env('GITHUBAPP_PRIVATE_KEY'),
             'permissions' => [
                 'contents' => 'write',
                 'issues' => 'write',
@@ -29,6 +31,7 @@ return [
                 'pull_request',
                 'issues',
             ],
+            'visibility' => 'public', // public=all tenants see the app, private=only tenants with explicit visibility see the app,
         ],
     ],
 
@@ -43,8 +46,25 @@ return [
     */
     'table_names' => [
         'apps' => 'github_apps',
-        'installs' => 'github_app_installs',
+        'targets' => 'github_targets',
+        'installations' => 'github_installations',
+        'repositories' => 'github_repositories',
+        'releases' => 'github_releases',
+        'webhook_logs' => 'github_webhook_logs',
+        'visibility_records' => 'github_app_visibilities',
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Tenant Relation
+    |--------------------------------------------------------------------------
+    |
+    | The name of the relation on the authenticated user model that returns
+    | the collection of tenants (e.g. teams) the user belongs to.
+    | Used when resolving User-type GithubTarget visibility per tenant.
+    |
+    */
+    'tenant_relation' => 'teams',
 
     /*
     |--------------------------------------------------------------------------
@@ -57,7 +77,7 @@ return [
     */
     'routes' => [
         'enabled' => true,
-        'prefix' => 'github',
+        'prefix' => 'github-app',
         'middleware' => ['web', 'auth'],
         'name' => 'github-app.',
     ],
@@ -99,5 +119,5 @@ return [
     | You can override this to use a different model if needed.
     | Use null to disable multi-tenancy.
     */
-    'tenant_model' => App\Models\Team::class,
+    'tenant_model' => Team::class,
 ];

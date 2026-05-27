@@ -1,36 +1,22 @@
 <?php
 
+use App\Models\Team;
+use Nwidart\Modules\Module;
+
 /**
  * Laravel GitHub App configuration
  */
 
 return [
+
     /*
     |--------------------------------------------------------------------------
-    | GitHub App Configuration
+    | GitHub App Credentials
     |--------------------------------------------------------------------------
-    || Here you can set the configuration for your GitHub App. Make sure to
-    | fill in the required fields with your GitHub App details.
-    |*/
-    'app' => [
-        'synopkghub' => [
-            'name' => 'SynoPkgHub GitHub App',
-            'client_id' => env('GITHUB_CLIENT_ID'),
-            'client_secret' => env('GITHUB_CLIENT_SECRET'),
-            'webhook_secret' => env('GITHUB_APP_WEBHOOK_SECRET'),
-            'private_key' => env('GITHUB_APP_PRIVATE_KEY'),
-            'permissions' => [
-                'contents' => 'write',
-                'issues' => 'write',
-                'pull_requests' => 'write',
-            ],
-            'events' => [
-                'push',
-                'pull_request',
-                'issues',
-            ],
-        ],
-    ],
+    | Empty by default.
+    |
+    */
+    'app' => [],
 
     /*
     |--------------------------------------------------------------------------
@@ -45,6 +31,9 @@ return [
         'apps' => 'github_apps',
         'installs' => 'github_app_installs',
         'visibilities' => 'github_app_visibilities',
+        'repositories' => 'github_repositories',
+        'releases' => 'github_releases',
+        'webhook_logs' => 'github_webhook_logs',
     ],
 
     /*
@@ -58,7 +47,7 @@ return [
     */
     'routes' => [
         'enabled' => true,
-        'prefix' => 'github',
+        'prefix' => 'github-app',
         'middleware' => ['web', 'auth'],
         'name' => 'github-app.',
     ],
@@ -100,7 +89,7 @@ return [
     | You can override this to use a different model if needed.
     | Use null to disable multi-tenancy.
     */
-    'tenant_model' => App\Models\Team::class,
+    'tenant_model' => Team::class,
 
     /*
     |--------------------------------------------------------------------------
@@ -113,7 +102,7 @@ return [
     */
     'visibility' => [
         'related_type' => 'module',
-        'related_model' => \Nwidart\Modules\Module::class,
+        'related_model' => Module::class,
         'related_key_field' => 'name', // Use module name as the key
         'table_name' => 'github_app_visibilities',
     ],

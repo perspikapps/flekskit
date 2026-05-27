@@ -2,6 +2,8 @@
 
 namespace Deployer;
 
+use RuntimeException;
+
 /**
  * Task to create a database and user on cPanel if they do not already exist.
  *
@@ -14,23 +16,29 @@ task('cpanel:database', function () {
     // Retrieve the remote user
     $user = currentHost()->get('remote_user');
     if (empty($user)) {
-        throw new \RuntimeException('No remote user found.');
+        throw new RuntimeException('No remote user found.');
     }
 
     // Retrieve the application name
     $name = currentHost()->getLabels()['name'] ?? '';
     if (empty($name)) {
-        throw new \RuntimeException('No application name found.');
+        throw new RuntimeException('No application name found.');
     }
 
     // Retrieve the environment or use a default value
     $env = currentHost()->getLabels()['env'] ?? 'default';
     if (empty($env)) {
-        throw new \RuntimeException('No environment found.');
+        throw new RuntimeException('No environment found.');
     }
 
     // Build the database name
     $db_name = $user.'_'.strtolower($name).'_'.strtolower($env);
+
+    // Set environment variables for the database
+    setenv('DB_CONNECTION', 'mysql');
+    setenv('DB_HOST', 'localhost');
+    setenv('DB_PORT', '3306');
+    setenv('DB_DATABASE', $db_name);
 
     // Check if the database exists
     $bases = uapi('Mysql', 'list_databases', null);
@@ -38,12 +46,6 @@ task('cpanel:database', function () {
         // Create the database if it does not exist
         info('Create database <fg=bright-magenta>'.$db_name.'</>');
         uapi('Mysql', 'create_database', ['name' => $db_name]);
-
-        // Set environment variables for the database
-        setenv('DB_CONNECTION', 'mysql');
-        setenv('DB_HOST', 'localhost');
-        setenv('DB_PORT', '3306');
-        setenv('DB_DATABASE', $db_name);
     } else {
         info('Database <fg=bright-magenta>'.$db_name.'</> already exists');
     }

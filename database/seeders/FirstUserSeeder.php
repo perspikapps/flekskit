@@ -20,13 +20,14 @@ class FirstUserSeeder extends Seeder
         // Get tld from APP_URL and set as localhost if not set
         $tld = parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST);
 
-        if (! $user) {
+        $defaultEmail = env('DEFAULT_USER_MAIL', 'admin@'.$tld);
 
+        if (! $user) {
             // Create default user
             $user = new User([
                 'name' => env('DEFAULT_USER_NAME', 'First User'),
-                'email' => env('DEFAULT_USER_MAIL', 'admin@'.$tld),
-                'password' => Hash::make(env('DEFAULT_USER_PASSWORD', 'admin@'.$tld)),
+                'email' => $defaultEmail,
+                'password' => Hash::make(env('DEFAULT_USER_PASSWORD', $defaultEmail)),
                 'is_admin' => true, // Set is_admin to true for the first user
                 'email_verified_at' => now(),
             ]);
@@ -43,11 +44,9 @@ class FirstUserSeeder extends Seeder
             $team->save();
             $this->command->info('Default team created with name <'.$team->name.'>');
         } else {
-
             $this->command->warn('Default user already exists');
-
             // Make sure the user has the default email
-            $user->email = env('DEFAULT_USER_MAIL', 'admin@'.$tld);
+            $user->email = $defaultEmail;
             $user->save();
         }
     }

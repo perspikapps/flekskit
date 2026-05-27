@@ -2,20 +2,22 @@
 
 namespace Modules\SynoPkgHub\Providers;
 
+use App\Models\Team;
+use Config;
 use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentColor;
 use Illuminate\Support\Facades\Blade;
+use Modules\SynoPkgHub\Console\ImportPackageCommand;
+use Modules\SynoPkgHub\Console\InstallCommand;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Nwidart\Modules\Facades\Module;
 use Nwidart\Modules\Traits\PathNamespace;
-use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
 class SynoPkgHubServiceProvider extends PackageServiceProvider
 {
     use PathNamespace;
-
-    protected $defer = true;
 
     protected string $moduleName = 'SynoPkgHub';
 
@@ -32,7 +34,11 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
             ->name($this->moduleNameLower)
             ->hasConfigFile()
             ->hasViews($this->moduleNameLower)
-            ->setBasePath(Module::getModulePath($this->moduleNameLower).'app');
+            ->setBasePath(Module::getModulePath($this->moduleNameLower).'app')
+            ->HasCommands([
+                ImportPackageCommand::class,
+                InstallCommand::class,
+            ]);
     }
 
     /**
@@ -43,7 +49,7 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
     public function bootingPackage()
     {
         // Define Blade Component Namespace
-        $ns = \Config::get('modules.namespace');
+        $ns = Config::get('modules.namespace');
         Blade::componentNamespace($ns.'\\'.$this->moduleName.'\\View\\Components', $this->moduleNameLower);
     }
 
@@ -54,9 +60,11 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
      */
     public function packageBooted()
     {
-        // Register GitHub App interests for this module
-        // First parameter is the config key, second is the module name
-
+        // Register the githubRepositories relationship on Team without coupling
+        // the core Team model to this module directly.
+        Team::resolveRelationUsing('githubRepositories', function (Team $team) {
+            return $team->hasMany(PackageGitRepository::class);
+        });
     }
 
     /**
@@ -78,12 +86,10 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
                 'danger' => Color::Red,
                 'gray' => Color::Zinc,
                 'info' => Color::Blue,
-                'primary' => Color::Slate,
+                'primary' => Color::Blue,
                 'success' => Color::Green,
                 'warning' => Color::Amber,
             ]);
-
-            GithubApp::register('synopkghub', 'SynoPkgHub');
         }
     }
 }

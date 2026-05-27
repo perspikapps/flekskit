@@ -10,11 +10,13 @@
 /vendor
 modules/**/vendor
 packages/**/vendor
+packages/**/composer.lock
 _ide_helper.php
 .phpstorm.meta.php
 
 ## DotEnv
 .env*
+!.env.example
 !.env.project
 !.env.vault
 
@@ -40,6 +42,16 @@ obj
 /public/hot
 /public/css
 /public/js
+/public/fonts/
 ./.gitattributes
 .artifacts
 .github/workflows/.secrets
+
+## Features
+.github/skills/feature-common-utils
+.github/skills/feature-githooks
+.github/skills/feature-gitutils
+.github/skills/feature-gitversion
+.github/skills/feature-larasets
+.github/skills/feature-act
+.phpmd.result-cache.php

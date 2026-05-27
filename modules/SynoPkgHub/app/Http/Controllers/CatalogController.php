@@ -3,8 +3,10 @@
 namespace Modules\SynoPkgHub\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -22,7 +24,7 @@ class CatalogController extends Controller
      * Serve a specific SynoPkgHub package file.
      *
      * @param  string  $filename
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function getPackage($filename)
     {
@@ -77,7 +79,7 @@ class CatalogController extends Controller
         // Handle integer parsing for the build parameter
         try {
             $build = (int) $request->input('build');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             abort(422);
         }
 
@@ -147,7 +149,7 @@ class CatalogController extends Controller
      * @param  int  $architecture_id
      * @param  int  $firmware_build
      * @param  int  $build_id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function download($architecture_id, $firmware_build, $build_id)
     {
@@ -182,7 +184,7 @@ class CatalogController extends Controller
      * Serve static files from the data directory.
      *
      * @param  string  $path
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function data($path)
     {
@@ -219,12 +221,22 @@ class CatalogController extends Controller
             );
 
             // Create or update the version
+            $spkAsset = collect($release['assets'] ?? [])
+                ->first(function (array $asset): bool {
+                    return isset($asset['browser_download_url'])
+                        && str_ends_with(strtolower($asset['name'] ?? ''), '.spk')
+                        && ! str_contains(strtolower($asset['name'] ?? ''), 'debug');
+                });
+
+            $spkDownloadUrl = $spkAsset['browser_download_url'] ?? null;
+
             $version = Version::updateOrCreate(
                 ['package_id' => $package->id, 'version' => $release['id']],
                 [
                     'upstream_version' => $release['tag_name'],
                     'changelog' => $release['body'],
                     'insert_date' => now(),
+                    'spk_download_url' => $spkDownloadUrl,
                 ]
             );
 

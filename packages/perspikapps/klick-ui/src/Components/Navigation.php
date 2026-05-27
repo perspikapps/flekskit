@@ -10,6 +10,7 @@
 
 namespace KlickUi\Components;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
 class Navigation extends BaseComponent
@@ -17,7 +18,7 @@ class Navigation extends BaseComponent
     /**
      * Render the navigation component view.
      *
-     * @return \Illuminate\Contracts\View\View|string
+     * @return View|string
      */
     public function render()
     {

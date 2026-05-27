@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Laravel\Jetstream\Jetstream;
 use Laravel\Jetstream\TeamInvitation as JetstreamTeamInvitation;
 
@@ -11,19 +13,19 @@ use Laravel\Jetstream\TeamInvitation as JetstreamTeamInvitation;
  * @property int $team_id
  * @property string $email
  * @property string|null $role
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Team $team
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Team $team
  *
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamInvitation newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamInvitation newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamInvitation query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamInvitation whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamInvitation whereEmail($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamInvitation whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamInvitation whereRole($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamInvitation whereTeamId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamInvitation whereUpdatedAt($value)
+ * @method static Builder<static>|TeamInvitation newModelQuery()
+ * @method static Builder<static>|TeamInvitation newQuery()
+ * @method static Builder<static>|TeamInvitation query()
+ * @method static Builder<static>|TeamInvitation whereCreatedAt($value)
+ * @method static Builder<static>|TeamInvitation whereEmail($value)
+ * @method static Builder<static>|TeamInvitation whereId($value)
+ * @method static Builder<static>|TeamInvitation whereRole($value)
+ * @method static Builder<static>|TeamInvitation whereTeamId($value)
+ * @method static Builder<static>|TeamInvitation whereUpdatedAt($value)
  *
  * @mixin \Eloquent
  */

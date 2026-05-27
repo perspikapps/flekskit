@@ -14,7 +14,7 @@ The package implements a three-tier architecture:
 
 1. **GithubApp** - Tenant-agnostic GitHub App configurations
 2. **GithubAppVisibility** - Pivot model controlling app visibility per tenant/module
-3. **GithubAppInstall** - Tenant-scoped installations
+3. **GithubAppInstallation** - Tenant-scoped installations
 
 ### Permission Model
 
@@ -38,11 +38,12 @@ The package implements a three-tier architecture:
 ### Admin Panel
 
 - `GithubAppResource`: Full CRUD operations for GitHub Apps (global scope)
-- `GithubAppInstallResource`: View and manage GitHub App installations across all tenants (global scope)
+- `GithubAppInstallationResource`: View and manage GitHub App installations across all tenants (global scope)
 
-### Tenant/App Panel
+### User Panel
 
-- `GithubAppInstallResource`: Manage GitHub App installations within tenant scope, with visibility filtering
+- `GithubAppResource`: Read-only list of available GitHub Apps
+- `GithubAppInstallationResource`: Manage GitHub App installations within tenant scope, with visibility filtering
 
 ## Installation
 
@@ -52,7 +53,7 @@ This package is designed to be used within the FleksKit ecosystem and is automat
 
 ### Basic Usage
 
-Resources are automatically registered when the package is installed. The visibility system works automatically based on `GithubAppVisibility` records.
+Resources are automatically registered when the package is installed. App availability is filtered by each app's configured `enabled_domain`.
 
 ### Extending Resources
 
@@ -123,6 +124,21 @@ php artisan github-app:setup --module=YourModule
 ```
 
 For complete setup instructions, see the [Laravel GitHub App Setup Guide](../laravel-github-app/docs/SETUP.md).
+
+### Create App from CLI or File
+
+```bash
+php artisan filament-github-app:create-app \
+    --name="My GitHub App" \
+    --client-id="your-client-id" \
+    --client-secret="your-client-secret"
+```
+
+Or provide a JSON payload file:
+
+```bash
+php artisan filament-github-app:create-app --file=tests/Fixtures/github-app-create.json
+```
 
 ## Documentation
 

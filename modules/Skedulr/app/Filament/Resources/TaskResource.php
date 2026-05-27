@@ -2,19 +2,24 @@
 
 namespace Modules\Skedulr\Filament\Resources;
 
+use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\KeyValue;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
-use Filament\Tables;
-use Filament\Tables\Actions;
 use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -22,7 +27,10 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Skedulr\Filament\Clusters\Skedulr;
-use Modules\Skedulr\Filament\Resources\TaskResource\Pages;
+use Modules\Skedulr\Filament\Resources\TaskResource\Pages\CreateTask;
+use Modules\Skedulr\Filament\Resources\TaskResource\Pages\EditTask;
+use Modules\Skedulr\Filament\Resources\TaskResource\Pages\ListTasks;
+use Modules\Skedulr\Filament\Resources\TaskResource\Pages\ViewTask;
 use Modules\Skedulr\Models\Task;
 
 /**
@@ -36,9 +44,9 @@ class TaskResource extends Resource
 
     protected static ?string $cluster = Skedulr::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static ?string $navigationGroup = null;
+    protected static string|\UnitEnum|null $navigationGroup = null;
 
     protected static ?string $navigationLabel = 'Tasks';
 
@@ -48,10 +56,10 @@ class TaskResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Section::make('Task Information')
                     ->description('Basic task details and description')
                     ->schema([
@@ -410,7 +418,7 @@ class TaskResource extends Resource
 
                 Filter::make('overdue_status')
                     ->label('Overdue Status')
-                    ->form([
+                    ->schema([
                         Select::make('value')
                             ->options([
                                 'completed' => 'Completed',
@@ -443,12 +451,12 @@ class TaskResource extends Resource
                     ->label('Is Blocking Others')
                     ->query(fn (Builder $query): Builder => $query->whereHas('dependentTasks')),
             ])
-            ->actions([
-                Actions\ViewAction::make(),
-                Actions\EditAction::make(),
-                Actions\DeleteAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
+                DeleteAction::make(),
 
-                Actions\Action::make('mark_completed')
+                Action::make('mark_completed')
                     ->label('Mark Completed')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
@@ -458,11 +466,11 @@ class TaskResource extends Resource
                     })
                     ->requiresConfirmation(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
 
-                    Tables\Actions\BulkAction::make('mark_completed')
+                    BulkAction::make('mark_completed')
                         ->label('Mark Completed')
                         ->icon('heroicon-o-check-circle')
                         ->color('success')
@@ -473,10 +481,10 @@ class TaskResource extends Resource
                         })
                         ->requiresConfirmation(),
 
-                    Tables\Actions\BulkAction::make('update_priority')
+                    BulkAction::make('update_priority')
                         ->label('Update Priority')
                         ->icon('heroicon-o-flag')
-                        ->form([
+                        ->schema([
                             Select::make('priority')
                                 ->label('New Priority')
                                 ->options(Task::getPriorities())
@@ -502,10 +510,10 @@ class TaskResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListTasks::route('/'),
-            'create' => Pages\CreateTask::route('/create'),
-            'view' => Pages\ViewTask::route('/{record}'),
-            'edit' => Pages\EditTask::route('/{record}/edit'),
+            'index' => ListTasks::route('/'),
+            'create' => CreateTask::route('/create'),
+            'view' => ViewTask::route('/{record}'),
+            'edit' => EditTask::route('/{record}/edit'),
         ];
     }
 

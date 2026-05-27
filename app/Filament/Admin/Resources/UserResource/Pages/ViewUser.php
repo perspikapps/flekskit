@@ -4,6 +4,8 @@ namespace App\Filament\Admin\Resources\UserResource\Pages;
 
 use App\Filament\Admin\Resources\UserResource;
 use Filament\Actions;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 use STS\FilamentImpersonate\Pages\Actions\Impersonate;
 
@@ -25,7 +27,7 @@ class ViewUser extends ViewRecord
     /**
      * Get the header actions for this page.
      *
-     * @return array<\Filament\Actions\Action>
+     * @return array<Action>
      */
     protected function getHeaderActions(): array
     {
@@ -33,7 +35,7 @@ class ViewUser extends ViewRecord
             Impersonate::make()
                 ->record($this->getRecord())
                 ->redirectTo('/app'),
-            Actions\EditAction::make()
+            EditAction::make()
                 ->label('Edit User')
                 ->icon('heroicon-o-pencil')
                 ->modalHeading('Edit User')

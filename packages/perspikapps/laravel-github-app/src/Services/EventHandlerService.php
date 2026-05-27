@@ -10,13 +10,17 @@ namespace Perspikapps\LaravelGithubApp\Services;
 
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
-use Perspikapps\LaravelGithubApp\Events\GithubAppInstallEvent;
-use Perspikapps\LaravelGithubApp\Events\GitHubWebhookEvent;
-use Perspikapps\LaravelGithubApp\Events\IssueEvent;
-use Perspikapps\LaravelGithubApp\Events\PullRequestEvent;
-use Perspikapps\LaravelGithubApp\Events\PushEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubAppInstallationEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubIssueEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubPullRequestEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubPushEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubReleaseEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubRepositoriesEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubWebhookReceivedEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
-use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
 class EventHandlerService
 {
@@ -26,10 +30,12 @@ class EventHandlerService
      * @var array<string, string>
      */
     protected array $eventMap = [
-        'push' => PushEvent::class,
-        'pull_request' => PullRequestEvent::class,
-        'issues' => IssueEvent::class,
-        'installation' => GithubAppInstallEvent::class,
+        'push' => GithubPushEvent::class,
+        'pull_request' => GithubPullRequestEvent::class,
+        'issues' => GithubIssueEvent::class,
+        'installation' => GithubAppInstallationEvent::class,
+        'installation_repositories' => GithubRepositoriesEvent::class,
+        'release' => GithubReleaseEvent::class,
     ];
 
     /**
@@ -37,33 +43,76 @@ class EventHandlerService
      */
     public function getEventClassForName(string $eventName): string
     {
-        return $this->eventMap[$eventName] ?? GitHubWebhookEvent::class;
+        return $this->eventMap[$eventName] ?? GithubAppEvent::class;
     }
 
     /**
-     * Dispatch the appropriate event for a GitHub webhook event.
+     * Dispatch the appropriate event for a GitHub webhook.
+     *
+     * Every webhook unconditionally:
+     *   1. Fires WebhookReceivedEvent → WebhookLogListener (writes GithubWebhookLog).
+     *   2. Fires the specific typed event (InstallEvent, PushEvent, ReleaseEvent …).
+     *
+     * The blocking feature has been removed. All received webhooks are dispatched.
+     *
+     * @param  int|null  $targetId  Value of X-Github-Hook-Installation-Target-Id header
      */
     public function dispatchEvent(
         GithubApp $app,
-        ?GithubAppInstall $installation,
+        ?GithubAppInstallation $installation,
         string $eventName,
         array $payload,
-        string $deliveryId
+        string $deliveryId,
+        ?int $targetId = null
     ): void {
         $eventClass = $this->getEventClassForName($eventName);
 
-        Log::info("Dispatching {$eventClass} for {$eventName}", [
-            'app_id' => $app->id,
-            'installation_id' => $installation?->id,
-            'delivery_id' => $deliveryId,
-        ]);
+        // Extract the action sub-type from the payload (e.g. "created", "published")
+        $action = $payload['action'] ?? '';
 
+        // Derive target_id from the header value; fall back to the installation account id
+        $resolvedTargetId = $targetId
+            ?? (isset($payload['installation']['account']['id'])
+                ? (int) $payload['installation']['account']['id']
+                : null);
+
+        // Find repository if available in payload
+        $repository = null;
+        $fullName = $payload['repository']['full_name'] ?? null;
+        if ($fullName) {
+            $repository = GithubRepository::where('full_name', $fullName)->first();
+        }
+
+        // Always fire WebhookReceivedEvent so WebhookLogListener can record it
+        Event::dispatch(new GithubWebhookReceivedEvent(
+            $app,
+            $installation,
+            $eventName,
+            $action,
+            $resolvedTargetId,
+            $payload,
+            $deliveryId,
+            $repository?->id,
+        ));
+
+        // Always dispatch the typed event — no blocking
         Event::dispatch(new $eventClass(
             $app,
             $installation,
             $eventName,
             $payload,
-            $deliveryId
+            $deliveryId,
+            $repository?->id,
+            $action,
+            $resolvedTargetId,
         ));
+
+        Log::info("Dispatched {$eventClass} for {$eventName}", [
+            'app_id' => $app->id,
+            'installation_id' => $installation?->id,
+            'action' => $action,
+            'target_id' => $resolvedTargetId,
+            'delivery_id' => $deliveryId,
+        ]);
     }
 }

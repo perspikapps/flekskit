@@ -5,6 +5,10 @@ name: Unlock Hosts
 on:
   workflow_dispatch:
     inputs:
+      environment:
+        description: 'Environment to unlock'
+        required: false
+        default: 'staging'
       selector:
         description: 'Selector to filter hosts (default: all)'
         required: false
@@ -17,15 +21,17 @@ jobs:
       hosts: ${{ steps.parse.outputs.hosts }}
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
       - name: Parse Deploy Config
         id: parse
         uses: ./packages/perspikapps/klick-deploy/actions/list-hosts
         with:
           selector: ${{ vars.SELECTOR || inputs.selector }}
-          environment: ${{ vars.ENVIRONMENT }}
+          environment: ${{ vars.ENVIRONMENT || inputs.environment }}
           labels: runner
   unlock-hosts:
+    cancel-timeout-minutes: 30
+    concurrency: deploy-${{ matrix.hosts.host }}
     runs-on: ${{ matrix.hosts.runner || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
@@ -34,7 +40,7 @@ jobs:
     needs: list-hosts
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
       - name: Unlock with perspikapps/klick-deploy
         uses: ./packages/perspikapps/klick-deploy/actions/unlock
         with:
@@ -44,5 +50,5 @@ jobs:
               StrictHostKeyChecking no
               UserKnownHostsFile /dev/null
           known-hosts: ${{ secrets.KNOWN_HOSTS }}
-          environment: ${{ vars.ENVIRONMENT }}
-          selector: alias=${{ matrix.hosts.host }}\&${{ vars.SELECTOR || 'all'}}
+          environment: ${{ vars.ENVIRONMENT || inputs.environment }}
+          selector: alias=${{ matrix.hosts.host }}\&${{ vars.SELECTOR || inputs.selector || 'all'}}

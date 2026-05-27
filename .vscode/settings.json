@@ -1,20 +1,32 @@
 {
-    "doppler": {
-        "autocomplete": {
-            "enable": null
-        },
-        "hover": {
-            "enable": null
+    "$schema": "https://raw.githubusercontent.com/wraith13/vscode-schemas/refs/heads/master/en/latest/schemas/settings/user.json",
+    "chat.mcp.serverSampling": {
+        "flekskit/.vscode/mcp.json: laravel-boost": {
+            "allowedModels": ["copilot/auto"]
         }
     },
+    "conventionalCommits.gitmoji": false,
+    "doppler": {
+        "autocomplete": {
+            "enable": true
+        },
+        "hover": {
+            "enable": true
+        }
+    },
+    "github.copilot.chat.commitMessageGeneration.instructions": [
+        {
+            "file": ".github/instructions/commit.instructions.md"
+        }
+    ],
     "workbench.colorCustomizations": {
-        "titleBar.activeBackground": "#f55fb1",
-        "titleBar.border": "#f55fb1",
-        "titleBar.activeForeground": "#000000",
-        "titleBar.inactiveBackground": "#f777bd",
-        "titleBar.inactiveForeground": "#262626",
         "activityBar.background": "#f55fb1",
         "activityBar.foreground": "#000000",
-        "activityBar.inactiveForeground": "#000000"
+        "activityBar.inactiveForeground": "#000000",
+        "titleBar.activeBackground": "#f55fb1",
+        "titleBar.activeForeground": "#000000",
+        "titleBar.border": "#f55fb1",
+        "titleBar.inactiveBackground": "#f777bd",
+        "titleBar.inactiveForeground": "#262626"
     }
 }

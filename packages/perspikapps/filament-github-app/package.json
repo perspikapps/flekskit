@@ -2,6 +2,11 @@
     "name": "@perspikapps/filament-github-app",
     "version": "1.0.0",
     "description": "Synology Package Hub for managing and installing Synology packages.",
+    "homepage": "https://github.com/perspikapps/filament-github-app",
     "license": "MIT",
-    "type": "module"
+    "type": "module",
+    "support": {
+        "issues": "https://github.com/perspikapps/filament-github-app/issues",
+        "source": "https://github.com/perspikapps/filament-github-app"
+    }
 }

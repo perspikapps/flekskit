@@ -9,25 +9,30 @@
 namespace Perspikapps\LaravelGithubApp;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
+use InvalidArgumentException;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
+use Perspikapps\LaravelGithubApp\Actions\SetWebhookSecret;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
-use Perspikapps\LaravelGithubApp\Models\GithubAppInstall;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
 class GithubApp
 {
     /**
      * The Laravel application instance.
      *
-     * @var \Illuminate\Foundation\Application
+     * @var Application
      */
     protected $app;
 
     /**
      * Create a new GithubApp instance.
      *
-     * @param  \Illuminate\Foundation\Application  $app
+     * @param  Application  $app
      * @return void
      */
     public function __construct($app)
@@ -67,14 +72,16 @@ class GithubApp
     }
 
     /**
-     * Get installations for a specific user.
+     * Get all installations, optionally scoped to a specific app.
+     *
+     * @param  int|null  $appId  Optional GitHub App ID to filter via targets.
      */
-    public function getUserInstallations(int $userId, ?int $appId = null): Collection
+    public function getInstallations(?int $appId = null): Collection
     {
-        $query = GithubAppInstall::where('user_id', $userId);
+        $query = GithubAppInstallation::query();
 
         if ($appId !== null) {
-            $query->where('github_app_id', $appId);
+            $query->whereHas('target', fn ($q) => $q->where('app_id', $appId));
         }
 
         return $query->get();
@@ -85,7 +92,7 @@ class GithubApp
      */
     public function getInstallationsByMetadata(array $filters): Collection
     {
-        $query = GithubAppInstall::query();
+        $query = GithubAppInstallation::query();
 
         foreach ($filters as $key => $value) {
             $query->where(function (Builder $query) use ($key, $value) {
@@ -97,12 +104,11 @@ class GithubApp
     }
 
     /**
-     * Check if an app is installed for a specific user.
+     * Check if a given GitHub App has at least one active installation.
      */
-    public function isInstalled(int $appId, int $userId): bool
+    public function isInstalled(int $appId): bool
     {
-        return GithubAppInstall::where('github_app_id', $appId)
-            ->where('user_id', $userId)
+        return GithubAppInstallation::whereHas('target', fn ($q) => $q->where('app_id', $appId))
             ->where('status', 'active')
             ->whereNotNull('installed_at')
             ->whereNull('uninstalled_at')
@@ -118,20 +124,6 @@ class GithubApp
     }
 
     /**
-     * Register module visibility for GitHub Apps.
-     *
-     * @param  string  $configKey  The configuration key
-     * @param  string  $moduleName  The module name
-     */
-    public function register(string $configKey, string $moduleName): void
-    {
-        // This method registers the module's interest in GitHub Apps
-        // For now, this is a placeholder - the actual visibility logic
-        // was removed during conflict resolution
-        \Log::info("Registering GitHub App visibility for module: {$moduleName} with key: {$configKey}");
-    }
-
-    /**
      * Generate the authorization URL for a given GitHub App ID.
      */
     public function getAuthorizationUrl(int $appId, ?string $state = null, ?array $scopes = null, ?string $redirectUrl = null): string
@@ -142,18 +134,16 @@ class GithubApp
     /**
      * Handle OAuth callback and create installation.
      */
-    public function handleCallback(string $code, int $appId, ?int $userId = null, array $metadata = []): GithubAppInstall
+    public function handleCallback(string $code, int $appId, ?int $userId = null, array $metadata = []): GithubAppInstallation
     {
         $app = $this->getApp($appId);
         if (! $app) {
-            throw new \InvalidArgumentException("GitHub App with ID {$appId} not found");
+            throw new InvalidArgumentException("GitHub App with ID {$appId} not found");
         }
 
         // TODO: Implement OAuth token exchange with GitHub
         // For now, create a basic installation record
-        return GithubAppInstall::create([
-            'app_id' => $appId,
-            'user_id' => $userId,
+        return GithubAppInstallation::create([
             'metadata' => $metadata,
             'status' => 'pending',
         ]);
@@ -168,12 +158,12 @@ class GithubApp
      */
     public function setWebhookSecret(int $installationId, ?string $webhookSecret = null): ?string
     {
-        $installation = GithubAppInstall::find($installationId);
+        $installation = GithubAppInstallation::find($installationId);
         if (! $installation) {
             return null;
         }
 
-        $action = app(\Perspikapps\LaravelGithubApp\Actions\SetWebhookSecret::class);
+        $action = app(SetWebhookSecret::class);
 
         return $action->handle($installation, $webhookSecret);
     }
@@ -186,11 +176,37 @@ class GithubApp
      */
     public function getWebhookSecret(int $installationId): ?string
     {
-        $installation = GithubAppInstall::find($installationId);
+        $installation = GithubAppInstallation::find($installationId);
         if (! $installation || ! $installation->webhook_secret) {
             return null;
         }
 
         return $installation->getWebhookSecretDecrypted();
+    }
+
+    /**
+     * Register a GitHub App configuration from an external module or package.
+     *
+     * This method allows modules or packages to inject their GitHub App credentials into the main
+     * github-app config without modifying the package's default configuration file.
+     *
+     * The module's GitHub App config should be defined under the module's config file
+     * (e.g. config/<appIndex>.php) with the key 'github-app'. This method will merge
+     * those credentials into the main github-app config under a namespaced key to avoid
+     * conflicts between multiple modules using laravel-github-app.
+     */
+    public function registerConfig(string $appIndex): void
+    {
+        Log::info("Registering GitHub App config for app index: {$appIndex}");
+
+        $githubAppConfig = Config::get("{$appIndex}.github-app", []);
+
+        Config::set(
+            "github-app.app.{$appIndex}",
+            array_replace(
+                Config::get("github-app.app.{$appIndex}", []),
+                $githubAppConfig
+            )
+        );
     }
 }

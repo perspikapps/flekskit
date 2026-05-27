@@ -2,6 +2,8 @@
 
 namespace Deployer;
 
+use RuntimeException;
+
 /**
  * Calls the cPanel UAPI for a given module and function.
  *
@@ -11,7 +13,7 @@ namespace Deployer;
  * @param  string  $token  The cPanel API token.
  * @return object The decoded JSON result from the API.
  *
- * @throws \RuntimeException If the token is missing or the API returns errors.
+ * @throws RuntimeException If the token is missing or the API returns errors.
  *
  * @desc This function wraps a cURL call to the cPanel UAPI, handling errors and decoding the response.
  */
@@ -32,7 +34,7 @@ function uapi($module, $function, $args, $token = null)
 
     if (isset($result->errors) && ! empty($result->errors)) {
         // Log and throw if API returns errors
-        throw new \RuntimeException('Error: '.implode(', ', $result->errors));
+        throw new RuntimeException('Error: '.implode(', ', $result->errors));
     }
 
     return $result;

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Admin\Resources\TaskResource;
 use Tests\TestCase;
 
 /**
@@ -16,7 +17,7 @@ class TaskNavigationTest extends TestCase
      */
     public function test_admin_task_resource_has_task_management_navigation_group(): void
     {
-        $navigationGroup = \App\Filament\Admin\Resources\TaskResource::getNavigationGroup();
+        $navigationGroup = TaskResource::getNavigationGroup();
 
         $this->assertEquals('Task Management', $navigationGroup);
     }

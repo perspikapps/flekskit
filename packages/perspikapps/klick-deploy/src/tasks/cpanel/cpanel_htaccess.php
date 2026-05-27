@@ -20,6 +20,10 @@ task('cpanel:htaccess', function () {
 
     RewriteEngine On
 
+    # Handle Http to Https redirection
+    RewriteCond %{HTTPS} off
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
     # Enable symbolic links
     Options +FollowSymLinks
 
@@ -40,6 +44,7 @@ task('cpanel:htaccess', function () {
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+    
 </IfModule>
 EOT;
 

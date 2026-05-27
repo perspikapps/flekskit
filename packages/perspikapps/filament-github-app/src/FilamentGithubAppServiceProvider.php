@@ -8,23 +8,20 @@ use Spatie\LaravelPackageTools\PackageServiceProvider;
 /**
  * Filament GitHub App Service Provider
  *
- * @description Service provider for Filament GitHub App package
+ * @description Service provider for Filament GitHub App package.
+ *              Resources are registered dynamically per panel via FilamentGithubAppPlugin.
+ *              Admin panels get all five resources; all other panels get GithubConnectionsPage.
  */
 class FilamentGithubAppServiceProvider extends PackageServiceProvider
 {
     public static string $name = 'filament-github-app';
 
-    protected array $resources = [
-        Resources\Admin\GithubAppResource::class,
-        Resources\Admin\GithubAppInstallResource::class,
-        Resources\App\GithubAppInstallResource::class,
-    ];
-
     public function configurePackage(Package $package): void
     {
         $package
             ->name(static::$name)
-            ->hasConfigFile();
+            ->hasConfigFile()
+            ->hasViews();
     }
 
     public function packageRegistered(): void

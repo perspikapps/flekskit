@@ -57,9 +57,8 @@ class TaskPolicy
     public function update(User $user, Task $task): bool
     {
         // Allow update if task is assigned to user or they're in the task's team
-        if (
-            $task->user_id === $user->id ||
-            $task->team?->users()->where('users.id', $user->id)->exists()
+        if ($task->user_id === $user->id
+            || $task->team?->users()->where('users.id', $user->id)->exists()
         ) {
             return true;
         }
@@ -79,9 +78,8 @@ class TaskPolicy
     public function delete(User $user, Task $task): bool
     {
         // Allow delete if task is assigned to user or they're in the task's team
-        if (
-            $task->user_id === $user->id ||
-            $task->team?->users()->where('users.id', $user->id)->exists()
+        if ($task->user_id === $user->id
+            || $task->team?->users()->where('users.id', $user->id)->exists()
         ) {
             return true;
         }

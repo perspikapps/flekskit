@@ -5,6 +5,7 @@ namespace App\Actions\Jetstream;
 use App\Models\Team;
 use App\Models\User;
 use Closure;
+use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Jetstream\Contracts\AddsTeamMembers;
@@ -40,12 +41,14 @@ class AddTeamMember implements AddsTeamMembers
      */
     protected function validate(Team $team, string $email, ?string $role): void
     {
-        Validator::make([
-            'email' => $email,
-            'role' => $role,
-        ], $this->rules(), [
-            'email.exists' => __('We were unable to find a registered user with this email address.'),
-        ])->after(
+        Validator::make(
+            [
+                'email' => $email,
+                'role' => $role,
+            ], $this->rules(), [
+                'email.exists' => __('We were unable to find a registered user with this email address.'),
+            ]
+        )->after(
             $this->ensureUserIsNotAlreadyOnTeam($team, $email)
         )->validateWithBag('addTeamMember');
     }
@@ -53,16 +56,18 @@ class AddTeamMember implements AddsTeamMembers
     /**
      * Get the validation rules for adding a team member.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\Rule|array|string>
+     * @return array<string, Rule|array|string>
      */
     protected function rules(): array
     {
-        return array_filter([
-            'email' => ['required', 'email', 'exists:users'],
-            'role' => Jetstream::hasRoles()
-                            ? ['required', 'string', new Role]
-                            : null,
-        ]);
+        return array_filter(
+            [
+                'email' => ['required', 'email', 'exists:users'],
+                'role' => Jetstream::hasRoles()
+                                ? ['required', 'string', new Role]
+                                : null,
+            ]
+        );
     }
 
     /**

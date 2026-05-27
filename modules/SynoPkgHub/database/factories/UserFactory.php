@@ -3,6 +3,7 @@
 namespace Modules\SynoPkgHub\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Model;
 use Modules\SynoPkgHub\Models\User;
 
 /**
@@ -12,14 +13,14 @@ use Modules\SynoPkgHub\Models\User;
  *
  * @description Factory for creating SynoPkgHubUser model instances with realistic test data
  *
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\Modules\SynoPkgHub\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
     /**
      * The name of the factory's corresponding model.
      *
-     * @var class-string<\Illuminate\Database\Eloquent\Model>
+     * @var class-string<Model>
      */
     protected $model = User::class;
 

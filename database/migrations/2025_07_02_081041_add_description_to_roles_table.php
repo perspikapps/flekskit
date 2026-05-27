@@ -23,8 +23,9 @@ return new class extends Migration
         ]);
 
         Schema::table('roles', function (Blueprint $table) {
-            // Make description column non-nullable after filling
-            $table->text('description')->nullable(false)->default('')->change();
+            // Make description NOT NULL after data has been filled above.
+            // Note: MySQL does not allow default values on TEXT columns, so no ->default() is set.
+            $table->text('description')->nullable(false)->change();
         });
     }
 

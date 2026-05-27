@@ -3,7 +3,9 @@
 namespace Tests\Failing\Modules\SynoPkgHub\Models;
 
 use App\Models\User as BaseUser;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Modules\SynoPkgHub\Models\User as SynoPkgHubUser;
 use Tests\TestCase;
 
@@ -111,7 +113,7 @@ class UserTest extends TestCase
         $email = 'test@synopkg.com';
         SynoPkgHubUser::factory()->create(['email' => $email]);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         SynoPkgHubUser::factory()->create(['email' => $email]);
     }
 
@@ -138,7 +140,7 @@ class UserTest extends TestCase
 
         // Method should return a collection (even if empty)
         $installs = $synoPkgUser->getGithubInstalls();
-        $this->assertInstanceOf(\Illuminate\Support\Collection::class, $installs);
+        $this->assertInstanceOf(Collection::class, $installs);
     }
 
     /**

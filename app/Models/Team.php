@@ -2,7 +2,12 @@
 
 namespace App\Models;
 
+use Database\Factories\TeamFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Laravel\Jetstream\Events\TeamCreated;
 use Laravel\Jetstream\Events\TeamDeleted;
 use Laravel\Jetstream\Events\TeamUpdated;
@@ -14,38 +19,38 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int $user_id
  * @property string $name
  * @property bool $personal_team
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\TFactory|null $use_factory
- * @property-read \App\Models\User|null $owner
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TeamInvitation> $teamInvitations
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read TFactory|null $use_factory
+ * @property-read User|null $owner
+ * @property-read Collection<int, TeamInvitation> $teamInvitations
  * @property-read int|null $team_invitations_count
- * @property-read \App\Models\Membership|null $membership
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $users
+ * @property-read Membership|null $membership
+ * @property-read Collection<int, User> $users
  * @property-read int|null $users_count
  *
- * @method static \Database\Factories\TeamFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team wherePersonalTeam($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team whereUserId($value)
+ * @method static TeamFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Team newModelQuery()
+ * @method static Builder<static>|Team newQuery()
+ * @method static Builder<static>|Team query()
+ * @method static Builder<static>|Team whereCreatedAt($value)
+ * @method static Builder<static>|Team whereId($value)
+ * @method static Builder<static>|Team whereName($value)
+ * @method static Builder<static>|Team wherePersonalTeam($value)
+ * @method static Builder<static>|Team whereUpdatedAt($value)
+ * @method static Builder<static>|Team whereUserId($value)
  *
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Task> $tasks
+ * @property-read Collection<int, Task> $tasks
  * @property-read int|null $tasks_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Role> $roles
+ * @property-read Collection<int, Role> $roles
  * @property-read int|null $roles_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Permission> $permissions
+ * @property-read Collection<int, Permission> $permissions
  * @property-read int|null $permissions_count
  *
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team permission($permissions, $without = false)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team role($roles, $guard = null, $without = false)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team withoutPermission($permissions)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Team withoutRole($roles, $guard = null)
+ * @method static Builder<static>|Team permission($permissions, $without = false)
+ * @method static Builder<static>|Team role($roles, $guard = null, $without = false)
+ * @method static Builder<static>|Team withoutPermission($permissions)
+ * @method static Builder<static>|Team withoutRole($roles, $guard = null)
  *
  * @mixin \Eloquent
  */
@@ -94,11 +99,11 @@ class Team extends JetstreamTeam
      * following the Open/Closed Principle by extending functionality without
      * modifying existing code.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Task>
+     * @return HasMany<Task>
      */
-    public function tasks(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function tasks(): HasMany
     {
-        return $this->hasMany(\App\Models\Task::class);
+        return $this->hasMany(Task::class);
     }
 
     /**
@@ -106,7 +111,7 @@ class Team extends JetstreamTeam
      *
      * This relationship defines the owner of the team, which is a user.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\User>
+     * @return HasMany<User>
      */
     public function owner()
     {

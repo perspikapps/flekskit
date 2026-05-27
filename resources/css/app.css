@@ -1,5 +1,6 @@
 /** @format */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/** Used by Filament panels **/
+
+@import 'tailwindcss';
+@import '/vendor/filament/filament/resources/css/theme.css';

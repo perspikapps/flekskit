@@ -6,7 +6,7 @@
 
 ```
 ┌─────────────────┐    ┌──────────────────────┐    ┌─────────────────────┐
-│   GithubApp     │    │ GithubAppVisibility  │    │ GithubAppInstall    │
+│   GithubApp     │    │ GithubAppVisibility  │    │ GithubAppInstallation    │
 │ (Global)        │    │ (Pivot)              │    │ (Tenant-Scoped)     │
 ├─────────────────┤    ├──────────────────────┤    ├─────────────────────┤
 │ id              │◄───┤ github_app_id        │    │ id                  │
@@ -56,7 +56,7 @@ $apps = GithubAppVisibility::getVisibleAppsForTenant($module, $tenantId);
 ### 4. Tenant-Scoped Installations
 
 ```php
-$installations = GithubAppInstall::where('tenant_id', $tenantId)->get();
+$installations = GithubAppInstallation::where('tenant_id', $tenantId)->get();
 ```
 
 ### 5. Create Installation with Tenant
@@ -86,7 +86,7 @@ class GithubAppResource extends Resource
 ### Tenant Panel (Scoped)
 
 ```php
-class GithubAppInstallResource extends Resource
+class GithubAppInstallationResource extends Resource
 {
     protected static bool $isScopedToTenant = true; // Tenant scoped
 

@@ -2,6 +2,7 @@
 
 namespace Modules\SynoPkgHub\Http\Controllers;
 
+use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +24,7 @@ class GithubAppController
     public function authorize(Request $request): RedirectResponse
     {
         // Get the GitHub App for SynoPkgHub
-        $app = GithubAppModel::where('client_id', config('synopkghub.github.client_id'))->first();
+        $app = GithubAppModel::where('client_id', config('synopkghub.github-app.client_id'))->first();
 
         if (! $app) {
             return Redirect::route('filament.app.sph.pages.register-app', ['tenant' => 1])
@@ -54,7 +55,7 @@ class GithubAppController
         $code = $request->input('code');
 
         // Get the GitHub App for SynoPkgHub
-        $app = GithubAppModel::where('client_id', config('synopkghub.github.client_id'))->first();
+        $app = GithubAppModel::where('client_id', config('synopkghub.github-app.client_id'))->first();
 
         if (! $app || ! $code) {
             return Redirect::route('filament.app.sph.pages.register-app', ['tenant' => 1])
@@ -81,9 +82,9 @@ class GithubAppController
                 return Redirect::route('filament.app.sph.pages.register-app', ['tenant' => $tenantId])
                     ->with('success', 'GitHub App authorized successfully!');
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             // Log the error
-            \Illuminate\Support\Facades\Log::error('GitHub authorization failed', [
+            Log::error('GitHub authorization failed', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);

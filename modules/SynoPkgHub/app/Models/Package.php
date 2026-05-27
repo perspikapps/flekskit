@@ -3,6 +3,9 @@
 namespace Modules\SynoPkgHub\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 /**
  * Class Package
@@ -24,6 +27,7 @@ class Package extends Model
      * @var array
      */
     protected $fillable = [
+        'github_repository_id',
         'name',
         'package',
         'url',
@@ -31,9 +35,19 @@ class Package extends Model
     ];
 
     /**
+     * Get the GitHub repository this package was imported from.
+     *
+     * @return BelongsTo<PackageGitRepository, Package>
+     */
+    public function githubRepository(): BelongsTo
+    {
+        return $this->belongsTo(PackageGitRepository::class);
+    }
+
+    /**
      * Get the versions associated with the package.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function versions()
     {
@@ -43,7 +57,7 @@ class Package extends Model
     /**
      * Get the screenshots associated with the package.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function screenshots()
     {
@@ -53,7 +67,7 @@ class Package extends Model
     /**
      * Get the descriptions associated with the package.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough
+     * @return HasManyThrough
      */
     public function descriptions()
     {
@@ -63,7 +77,7 @@ class Package extends Model
     /**
      * Get the display names associated with the package.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough
+     * @return HasManyThrough
      */
     public function displayNames()
     {

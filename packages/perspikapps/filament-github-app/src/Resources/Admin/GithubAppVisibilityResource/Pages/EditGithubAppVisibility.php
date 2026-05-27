@@ -2,10 +2,13 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages;
 
-use Filament\Actions;
+use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource;
 
+/**
+ * Edit page for GitHub App Visibility records.
+ */
 class EditGithubAppVisibility extends EditRecord
 {
     protected static string $resource = GithubAppVisibilityResource::class;
@@ -13,7 +16,7 @@ class EditGithubAppVisibility extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

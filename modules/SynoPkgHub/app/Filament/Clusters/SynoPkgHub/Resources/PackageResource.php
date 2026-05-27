@@ -2,64 +2,234 @@
 
 namespace Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources;
 
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ViewAction;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource\Pages;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource\Pages\ListPackages;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource\Pages\ViewPackage;
+use Modules\SynoPkgHub\Jobs\ImportPackageJob;
 use Modules\SynoPkgHub\Models\Package;
 
+/**
+ * Filament resource for browsing packages imported from GitHub repositories.
+ *
+ * Packages are scoped to the current team tenant via their github_repository
+ * relation so the built-in Filament tenant scoping is not used.
+ */
 class PackageResource extends Resource
 {
+    /**
+     * The model associated with this resource.
+     */
     protected static ?string $model = Package::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    /**
+     * The navigation icon for this resource.
+     */
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-rectangle-stack';
 
+    /**
+     * The navigation label for this resource.
+     */
+    protected static ?string $navigationLabel = 'Packages';
+
+    /**
+     * The navigation sort order.
+     */
+    protected static ?int $navigationSort = 1;
+
+    /**
+     * The model label for this resource.
+     */
+    protected static ?string $modelLabel = 'Package';
+
+    /**
+     * The cluster this resource belongs to.
+     */
     protected static ?string $cluster = SynoPkgHub::class;
 
+    /**
+     * Disable automatic tenant scoping (Package has no direct team_id).
+     * Scoping is handled via getEloquentQuery().
+     */
     protected static bool $isScopedToTenant = false;
 
-    public static function form(Form $form): Form
+    /**
+     * Restrict the base query to packages belonging to the current team's repositories.
+     */
+    public static function getEloquentQuery(): Builder
     {
-        return $form
-            ->schema([
-                //
+        $tenant = Filament::getTenant();
+
+        $query = parent::getEloquentQuery();
+
+        if (! $tenant) {
+            return $query->whereNull('id');
+        }
+
+        return $query->whereHas('githubRepository', function (Builder $q) use ($tenant) {
+            $q->where('team_id', $tenant->id);
+        });
+    }
+
+    /**
+     * Define the form schema for viewing/editing a package.
+     */
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Section::make('Package Details')
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Package Name')
+                            ->maxLength(255),
+
+                        TextInput::make('package')
+                            ->label('GitHub Path')
+                            ->maxLength(255)
+                            ->disabled(),
+
+                        TextInput::make('url')
+                            ->label('Repository URL')
+                            ->url()
+                            ->disabled(),
+
+                        TextInput::make('description')
+                            ->label('Description')
+                            ->maxLength(1000),
+                    ]),
             ]);
     }
 
+    /**
+     * Define the table schema for listing packages.
+     */
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                //
+                TextColumn::make('name')
+                    ->label('Package')
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('versions_max_upstream_version')
+                    ->label('Latest Version')
+                    ->getStateUsing(fn (Package $record) => $record->versions()->max('upstream_version') ?? '—')
+                    ->sortable(false),
+
+                TextColumn::make('versions_count')
+                    ->label('Versions')
+                    ->counts('versions')
+                    ->sortable(),
+
+                TextColumn::make('builds_count')
+                    ->label('Builds')
+                    ->counts('versions')
+                    ->getStateUsing(fn (Package $record) => $record
+                        ->versions()
+                        ->join('synopkg_builds', 'synopkg_builds.version_id', '=', 'synopkg_versions.id')
+                        ->count())
+                    ->sortable(false),
+
+                TextColumn::make('githubRepository.url')
+                    ->label('Source Repository')
+                    ->url(fn (Package $record) => $record->githubRepository?->url)
+                    ->openUrlInNewTab()
+                    ->placeholder('—'),
+
+                IconColumn::make('missing_versions')
+                    ->label('Missing Builds')
+                    ->getStateUsing(fn (Package $record) => $record->versions()->where('missing', true)->exists())
+                    ->boolean()
+                    ->trueIcon('heroicon-o-exclamation-triangle')
+                    ->falseIcon('heroicon-o-check-circle')
+                    ->trueColor('warning')
+                    ->falseColor('success'),
+
+                TextColumn::make('created_at')
+                    ->label('First Imported')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->filters([
-                //
+            ->defaultSort('name')
+            ->filters([])
+            ->recordActions([
+                ViewAction::make(),
+                Action::make('triggerImport')
+                    ->label('Trigger Import')
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->requiresConfirmation()
+                    ->visible(fn () => Filament::getTenant()?->user_id === Auth::id())
+                    ->action(function (Package $record) {
+                        $repository = $record->githubRepository;
+
+                        if (! $repository) {
+                            Notification::make()
+                                ->title('No repository linked to this package')
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
+                        // Use upstream_version ordering for semantic release order
+                        $latestTag = $record->versions()->orderByDesc('upstream_version')->value('version');
+
+                        if (! $latestTag) {
+                            Notification::make()
+                                ->title('No version tag found for this package')
+                                ->warning()
+                                ->send();
+
+                            return;
+                        }
+
+                        ImportPackageJob::dispatch(
+                            $repository->team_id,
+                            $latestTag,
+                            $repository->url,
+                            'manual'
+                        );
+
+                        Notification::make()
+                            ->title("Import queued for {$record->name} @ {$latestTag}")
+                            ->success()
+                            ->send();
+                    }),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
 
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
-    }
-
+    /**
+     * Get the pages available for this resource.
+     *
+     * @return array<string, mixed>
+     */
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListPackages::route('/'),
-            'create' => Pages\CreatePackage::route('/create'),
-            'edit' => Pages\EditPackage::route('/{record}/edit'),
+            'index' => ListPackages::route('/'),
+            'view' => ViewPackage::route('/{record}'),
         ];
     }
 }

@@ -10,7 +10,6 @@ This module handles the import and management of Synology packages from GitHub r
 - **Multi-Tenant Architecture**: Proper tenant isolation and visibility controls
 - **Package Management**: Import and manage Synology packages from GitHub
 - **Repository Scanning**: Automatic discovery of package definitions
-- **Tenant-Scoped Access**: GitHub App installations are properly scoped to tenants
 
 ## GitHub Integration
 

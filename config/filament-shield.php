@@ -1,24 +1,23 @@
 <?php
 
+use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
+
 return [
     'shield_resource' => [
-        'should_register_navigation' => false,
         'slug' => 'roles',
-        'navigation_sort' => -1,
-        'navigation_badge' => true,
-        'navigation_group' => 'Admin',
-        'sub_navigation_position' => null,
-        'is_globally_searchable' => false,
         'show_model_path' => true,
-        'is_scoped_to_tenant' => false,
         'cluster' => null,
+        'tabs' => [
+            'pages' => true,
+            'widgets' => true,
+            'resources' => true,
+            'custom_permissions' => false,
+        ],
     ],
 
     'tenant_model' => 'App\\Models\\Team',
 
-    'auth_provider_model' => [
-        'fqcn' => 'App\\Models\\User',
-    ],
+    'auth_provider_model' => 'App\\Models\\User',
 
     'super_admin' => [
         'enabled' => false,
@@ -32,53 +31,76 @@ return [
         'name' => 'app',
     ],
 
-    'permission_prefixes' => [
-        'resource' => [
+    'permissions' => [
+        'separator' => ':',
+        'case' => 'pascal',
+        'generate' => true,
+    ],
+
+    'policies' => [
+        'path' => app_path('Policies'),
+        'merge' => true,
+        'generate' => true,
+        'methods' => [
+            'viewAny',
             'view',
-            'view_any',
             'create',
             'update',
+            'delete',
             'restore',
-            'restore_any',
+            'forceDelete',
+            'forceDeleteAny',
+            'restoreAny',
             'replicate',
             'reorder',
-            'delete',
-            'delete_any',
-            'force_delete',
-            'force_delete_any',
         ],
-
-        'page' => 'page',
-        'widget' => 'widget',
+        'single_parameter_methods' => [
+            'viewAny',
+            'create',
+            'deleteAny',
+            'forceDeleteAny',
+            'restoreAny',
+            'reorder',
+        ],
     ],
 
-    'entities' => [
-        'pages' => true,
-        'widgets' => true,
-        'resources' => true,
-        'custom_permissions' => false,
+    'localization' => [
+        'enabled' => false,
+        'key' => 'filament-shield::filament-shield.resource_permission_prefixes_labels',
     ],
 
-    'generator' => [
-        'option' => 'policies_and_permissions',
-        'policy_directory' => 'Policies',
-        'policy_namespace' => 'Policies',
+    'resources' => [
+        'subject' => 'model',
+        'manage' => [
+            RoleResource::class => [
+                'viewAny',
+                'view',
+                'create',
+                'update',
+                'delete',
+            ],
+        ],
+        'exclude' => [],
     ],
 
-    'exclude' => [
-        'enabled' => true,
-
-        'pages' => [
+    'pages' => [
+        'subject' => 'class',
+        'prefix' => 'view',
+        'exclude' => [
             'Dashboard',
         ],
+    ],
 
-        'widgets' => [
+    'widgets' => [
+        'subject' => 'class',
+        'prefix' => 'view',
+        'exclude' => [
             'AccountWidget',
             'FilamentInfoWidget',
         ],
-
-        'resources' => [],
     ],
+
+    'custom_permissions' => [],
 
     'discovery' => [
         'discover_all_resources' => true,
@@ -86,8 +108,6 @@ return [
         'discover_all_pages' => true,
     ],
 
-    'register_role_policy' => [
-        'enabled' => true,
-    ],
+    'register_role_policy' => true,
 
 ];

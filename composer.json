@@ -14,10 +14,11 @@
         }
     ],
     "require": {
-        "bezhansalleh/filament-shield": "^3.3.8",
-        "coolsam/modules": "^4.2",
-        "filament/filament": "^3.3.30",
-        "laravel/framework": "^11.45.1",
+        "bezhansalleh/filament-shield": "^4.0",
+        "coolsam/modules": "^5.0",
+        "filament/filament": "^4.0",
+        "filament/upgrade": "^4.0",
+        "laravel/framework": "^12.0",
         "laravel/jetstream": "^4.2 || ^5.3.7",
         "laravel/sanctum": "^4.1.2",
         "laravel/tinker": "^2.10.1",
@@ -29,7 +30,6 @@
         "owenvoke/blade-fontawesome": "^2.9.1",
         "perspikapps/filament-github-app": ">=1",
         "perspikapps/klick-deploy": "^1.0",
-        "perspikapps/klick-pages": ">=1",
         "perspikapps/klick-ui": ">=1",
         "perspikapps/laravel-envribbon": ">=1",
         "perspikapps/laravel-github-app": ">=0.1.1",
@@ -37,23 +37,26 @@
         "sabre/vobject": "^4.5",
         "ryangjchandler/orbit": "^1.4",
         "spatie/laravel-package-tools": "^1.92.4",
-        "stechstudio/filament-impersonate": "^3.16",
-        "stephenjude/filament-jetstream": "^0.0.13",
+        "stechstudio/filament-impersonate": "^4.0",
+        "stephenjude/filament-jetstream": "^1.0",
         "symfony/polyfill-intl-icu": "^1.32",
-        "tightenco/parental": "*"
+        "tightenco/parental": "*",
+        "timokoerber/laravel-one-time-operations": "^1.4"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.15.4",
         "barryvdh/laravel-ide-helper": "^3.5.5",
         "fakerphp/faker": "^1.24.1",
-        "laravel/pint": "^1.25",
-        "laravel/sail": "^1.43.1",
+        "laravel/boost": "^2.4",
+        "laravel/pint": "^1.29",
+        "laravel/sail": "^1.58",
         "mockery/mockery": "^1.6.12",
-        "nunomaduro/collision": "^8.8",
-        "nunomaduro/phpinsights": "^2.13",
-        "pestphp/pest": "^4.1",
+        "nunomaduro/collision": "^8.9",
+        "nunomaduro/phpinsights": "^2.14",
+        "pestphp/pest": "^4.7",
         "pestphp/pest-plugin-arch": "^4.0",
-        "pestphp/pest-plugin-laravel": "^4.0"
+        "pestphp/pest-plugin-laravel": "^4.1",
+        "phpmd/phpmd": "^2.15"
     },
     "repositories": {
         "packages-perspikapps-local": {
@@ -130,11 +133,19 @@
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi"
         ],
+        "post-install-cmd": [
+            "@php -r \"if ((string) getenv('COMPOSER_DEV_MODE') === '1') { passthru('composer post-install-cmd-dev', $exitCode); exit($exitCode); }\""
+        ],
+        "post-install-cmd-dev": [],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
         "post-update-cmd": [
-            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+            "@php -r \"if ((string) getenv('COMPOSER_DEV_MODE') === '1') { passthru('composer post-update-cmd-dev --no-interaction', $exitCode); exit($exitCode); }\""
+        ],
+        "post-update-cmd-dev": [
+            "@php artisan boost:update --ansi"
         ],
         "req": [
             "@base require",

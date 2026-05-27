@@ -4,6 +4,7 @@ namespace Modules\Skedulr\Database\Factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Model;
 use Modules\Skedulr\Models\Task;
 
 /**
@@ -13,14 +14,14 @@ use Modules\Skedulr\Models\Task;
  *
  * @description Factory for creating Skedulr Task model instances with realistic test data
  *
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\Modules\Skedulr\Models\Task>
+ * @extends Factory<Task>
  */
 class TaskFactory extends Factory
 {
     /**
      * The name of the factory's corresponding model.
      *
-     * @var class-string<\Illuminate\Database\Eloquent\Model>
+     * @var class-string<Model>
      */
     protected $model = Task::class;
 
