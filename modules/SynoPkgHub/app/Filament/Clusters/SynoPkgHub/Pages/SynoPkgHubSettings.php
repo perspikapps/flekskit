@@ -33,7 +33,7 @@ class SynoPkgHubSettings extends Page
     /**
      * The navigation sort order.
      */
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 6;
 
     /**
      * The page title.

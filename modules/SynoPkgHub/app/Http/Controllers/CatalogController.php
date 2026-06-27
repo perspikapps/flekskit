@@ -10,8 +10,8 @@ use Modules\SynoPkgHub\Actions\GetTeamCatalog;
 use Modules\SynoPkgHub\Http\Requests\CatalogRequest;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
+use Modules\SynoPkgHub\Models\CatalogToken;
 use Modules\SynoPkgHub\Models\Download;
-use Modules\SynoPkgHub\Models\SynoPkgTeamSettings;
 
 /**
  * Serves the team-scoped DSM Package Center catalog feed and tracks
@@ -26,12 +26,13 @@ class CatalogController extends Controller
      */
     public function index(CatalogRequest $request, string $token): JsonResponse
     {
-        $settings = $this->resolveTeamSettings($token);
+        $catalogToken = $this->resolveCatalogToken($token);
 
         $beta = $request->input('package_update_channel') === 'beta';
 
         $catalog = (new GetTeamCatalog)->handle(
-            $settings,
+            $catalogToken->team_id,
+            $token,
             $request->validated('arch'),
             (int) $request->validated('build'),
             $request->validated('language'),
@@ -46,13 +47,13 @@ class CatalogController extends Controller
      */
     public function download(Request $request, string $token, int $build): RedirectResponse
     {
-        $settings = $this->resolveTeamSettings($token);
+        $catalogToken = $this->resolveCatalogToken($token);
 
         $buildRecord = Build::with('version.package.githubRepository')->findOrFail($build);
 
         $teamId = $buildRecord->version?->package?->githubRepository?->team_id;
 
-        if ($teamId !== $settings->team_id || ! $buildRecord->active) {
+        if ($teamId !== $catalogToken->team_id || ! $buildRecord->active) {
             abort(404);
         }
 
@@ -71,16 +72,19 @@ class CatalogController extends Controller
     }
 
     /**
-     * Resolve the team settings for a catalog token, or abort with 404.
+     * Resolve a catalog token by its plaintext value, or abort with 404.
+     * Also records the token's last-used timestamp on a successful lookup.
      */
-    private function resolveTeamSettings(string $token): SynoPkgTeamSettings
+    private function resolveCatalogToken(string $token): CatalogToken
     {
-        $settings = SynoPkgTeamSettings::where('catalog_token', $token)->first();
+        $catalogToken = CatalogToken::findByToken($token);
 
-        if (! $settings) {
+        if (! $catalogToken) {
             abort(404);
         }
 
-        return $settings;
+        $catalogToken->update(['last_used_at' => now()]);
+
+        return $catalogToken;
     }
 }

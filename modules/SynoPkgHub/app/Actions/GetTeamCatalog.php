@@ -5,15 +5,14 @@ namespace Modules\SynoPkgHub\Actions;
 use Modules\SynoPkgHub\Models\Firmware;
 use Modules\SynoPkgHub\Models\Language;
 use Modules\SynoPkgHub\Models\Package;
-use Modules\SynoPkgHub\Models\SynoPkgTeamSettings;
 use Modules\SynoPkgHub\Models\Version;
 
 /**
  * GetTeamCatalog Action
  *
  * Builds the Synology DSM Package Center catalog feed payload for a single
- * team, scoped via that team's catalog access token. Only active builds
- * matching the requesting NAS's architecture and firmware are included.
+ * team. Only active builds matching the requesting NAS's architecture and
+ * firmware are included.
  */
 class GetTeamCatalog
 {
@@ -21,7 +20,8 @@ class GetTeamCatalog
      * @return array{packages: array<int, array<string, mixed>>, keyrings: array<int, mixed>}
      */
     public function handle(
-        SynoPkgTeamSettings $settings,
+        int $teamId,
+        string $rawToken,
         string $arch,
         int $build,
         string $languageCode,
@@ -31,7 +31,7 @@ class GetTeamCatalog
         $language = Language::where('code', $languageCode)->first();
 
         $packages = Package::query()
-            ->whereHas('githubRepository', fn ($q) => $q->where('team_id', $settings->team_id))
+            ->whereHas('githubRepository', fn ($q) => $q->where('team_id', $teamId))
             ->with(['versions.builds.architectures', 'versions.builds.firmware', 'versions.descriptions', 'versions.displayNames'])
             ->get();
 
@@ -59,7 +59,7 @@ class GetTeamCatalog
                 'license' => $version->license,
                 'checksum' => $matchedBuild->checksum,
                 'link' => route('synopkghub.synopkg.download', [
-                    'token' => $settings->catalog_token,
+                    'token' => $rawToken,
                     'build' => $matchedBuild->id,
                 ]),
             ];

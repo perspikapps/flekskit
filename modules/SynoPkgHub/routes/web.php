@@ -19,8 +19,8 @@ Route::group([], function () {
     Route::get('/', Welcome::class)->name('welcome');
 
     // Team-scoped DSM Package Center catalog feed and download tracking.
-    // The {token} segment is the team's catalog access token (see
-    // SynoPkgTeamSettings::rotateCatalogToken()) - invalid tokens 404.
+    // The {token} segment is a CatalogToken's plaintext value - invalid or
+    // revoked tokens 404.
     Route::get('/catalog/{token}', [CatalogController::class, 'index'])->name('synopkg.catalog');
     Route::get('/catalog/{token}/download/{build}', [CatalogController::class, 'download'])->name('synopkg.download');
 });
