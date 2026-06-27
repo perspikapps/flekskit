@@ -53,25 +53,20 @@ class Icon extends Model
     }
 
     /**
-     * Actions to perform after inserting an icon.
-     *
-     * @return void
+     * Delete the icon's PNG file from disk when the record is deleted.
      */
-    protected function _afterInsert()
+    protected static function booted(): void
     {
-        assert(file_exists(storage_path('app/icons/'.$this->path)));
-    }
+        static::deleted(function (Icon $icon) {
+            if (! $icon->path) {
+                return;
+            }
 
-    /**
-     * Actions to perform after deleting an icon.
-     *
-     * @return void
-     */
-    protected function _afterDelete()
-    {
-        $path = storage_path('app/icons/'.$this->path);
-        if (file_exists($path)) {
-            unlink($path);
-        }
+            $path = storage_path('app/icons/'.$icon->path);
+
+            if (file_exists($path)) {
+                unlink($path);
+            }
+        });
     }
 }

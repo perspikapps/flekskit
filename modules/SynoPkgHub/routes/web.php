@@ -17,6 +17,10 @@ use Modules\SynoPkgHub\Http\Controllers\CatalogController;
 
 Route::group([], function () {
     Route::get('/', Welcome::class)->name('welcome');
-    Route::get('/catalog', [CatalogController::class, 'getPackages'])->name('synopkg.list');
-    Route::get('/catalog/{filename}', [CatalogController::class, 'getPackage'])->name('synopkg.download');
+
+    // Team-scoped DSM Package Center catalog feed and download tracking.
+    // The {token} segment is the team's catalog access token (see
+    // SynoPkgTeamSettings::rotateCatalogToken()) - invalid tokens 404.
+    Route::get('/catalog/{token}', [CatalogController::class, 'index'])->name('synopkg.catalog');
+    Route::get('/catalog/{token}/download/{build}', [CatalogController::class, 'download'])->name('synopkg.download');
 });

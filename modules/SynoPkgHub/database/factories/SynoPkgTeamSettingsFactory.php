@@ -4,6 +4,7 @@ namespace Modules\SynoPkgHub\Database\Factories;
 
 use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 use Modules\SynoPkgHub\Models\SynoPkgTeamSettings;
 
 /**
@@ -41,5 +42,16 @@ class SynoPkgTeamSettingsFactory extends Factory
     public function allowingPrereleases(): static
     {
         return $this->state(['allow_prerelease' => true]);
+    }
+
+    /**
+     * State for teams with an active catalog access token.
+     */
+    public function withCatalogToken(?string $token = null): static
+    {
+        return $this->state([
+            'catalog_token' => $token ?? Str::random(40),
+            'catalog_token_rotated_at' => now(),
+        ]);
     }
 }

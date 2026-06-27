@@ -3,83 +3,215 @@
 namespace Modules\SynoPkgHub\Utils;
 
 use Modules\SynoPkgHub\Exceptions\SPKParseError;
-use ZipArchive;
+use Phar;
+use PharData;
+use Throwable;
 
+/**
+ * Parses a Synology .spk package, which is a plain tar archive (sometimes
+ * gzip-compressed) containing an INFO manifest, optional LICENSE/signature
+ * files, package icons and install/upgrade wizard configuration.
+ */
 class SPK
 {
-    public $info = [];
-
-    public $icons = [];
-
-    public $wizards = [];
-
-    public $license = null;
-
-    public $signature = null;
-
-    public $conf_dependencies = null;
-
-    public $conf_conflicts = null;
-
-    public $conf_privilege = null;
-
-    public $conf_resource = null;
+    /**
+     * Parsed INFO key=value pairs.
+     *
+     * @var array<string, string>
+     */
+    public array $info = [];
 
     /**
-     * SPK constructor.
+     * Extracted icon PNG content keyed by size suffix (e.g. "72", "120", "256").
      *
-     * @param  string  $filename  SPK file path
-     *
+     * @var array<string, string>
+     */
+    public array $icons = [];
+
+    public ?string $license = null;
+
+    public ?string $signature = null;
+
+    private PharData $archive;
+
+    /**
      * @throws SPKParseError
      */
-    public function __construct($filename)
+    public function __construct(string $filename)
     {
-        $this->filename = $filename;
+        $this->archive = $this->openArchive($filename);
         $this->parseSPK();
     }
 
     /**
-     * Parse the SPK file and extract information.
+     * Read an arbitrary archive member's raw content, or null if absent.
+     */
+    public function member(string $name): ?string
+    {
+        if (! $this->archive->offsetExists($name)) {
+            return null;
+        }
+
+        return $this->archive[$name]->getContent();
+    }
+
+    /**
+     * Whether the given archive member exists.
+     */
+    public function hasMember(string $name): bool
+    {
+        return $this->archive->offsetExists($name);
+    }
+
+    /**
+     * INFO description_<locale> values keyed by locale code, falling back to
+     * the unsuffixed "description" key under the "enu" locale when no
+     * locale-suffixed keys are present.
+     *
+     * @return array<string, string>
+     */
+    public function descriptions(): array
+    {
+        return $this->localisedInfoValues('description');
+    }
+
+    /**
+     * INFO displayname_<locale> values keyed by locale code, with the same
+     * unsuffixed fallback behaviour as descriptions().
+     *
+     * @return array<string, string>
+     */
+    public function displayNames(): array
+    {
+        return $this->localisedInfoValues('displayname');
+    }
+
+    /**
+     * @throws SPKParseError
+     */
+    private function parseSPK(): void
+    {
+        $infoContent = $this->member('INFO');
+
+        if ($infoContent === null) {
+            throw new SPKParseError('Missing INFO file');
+        }
+
+        $this->info = $this->parseInfo($infoContent);
+
+        foreach (['package', 'version'] as $key) {
+            if (! isset($this->info[$key])) {
+                throw new SPKParseError("Missing required INFO key: $key");
+            }
+        }
+
+        $this->license = $this->member('LICENSE');
+        $this->signature = $this->member('syno_signature.asc');
+        $this->icons = $this->extractIcons();
+    }
+
+    /**
+     * Open the .spk as a tar archive. Synology .spk files are plain tar
+     * archives, but some are gzip-compressed (.tar.gz); PharData needs the
+     * Phar::TAR format hint since the .spk extension isn't auto-detected.
+     * PharData transparently decompresses gzip-compressed tar content, so
+     * no manual decompression step is needed for either variant.
      *
      * @throws SPKParseError
      */
-    private function parseSPK()
+    private function openArchive(string $filename): PharData
     {
-        $zip = new ZipArchive;
-        if ($zip->open($this->filename) === true) {
-            $infoContent = $zip->getFromName('INFO');
-            if ($infoContent === false) {
-                throw new SPKParseError('Missing INFO file');
-            }
-
-            $this->info = json_decode($infoContent, true);
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                throw new SPKParseError('Invalid INFO file format');
-            }
-
-            // Validate required keys
-            $requiredKeys = ['package', 'version', 'checksum'];
-            foreach ($requiredKeys as $key) {
-                if (! isset($this->info[$key])) {
-                    throw new SPKParseError("Missing required INFO key: $key");
-                }
-            }
-
-            // Read LICENSE file
-            $licenseContent = $zip->getFromName('LICENSE');
-            if ($licenseContent !== false) {
-                $this->license = $licenseContent;
-            }
-
-            // Read syno_signature.asc file
-            $signatureContent = $zip->getFromName('syno_signature.asc');
-            if ($signatureContent !== false) {
-                $this->signature = $signatureContent;
-            }
-
-            $zip->close();
-        } else {
-            throw new SPKParseError('Failed to open SPK file');
+        try {
+            return new PharData($filename, 0, null, Phar::TAR);
+        } catch (Throwable $e) {
+            throw new SPKParseError('Failed to open SPK file: '.$e->getMessage());
         }
+    }
+
+    /**
+     * Parse the INFO file's shell-style `key="value"` (or unquoted `key=value`)
+     * lines into an associative array.
+     *
+     * @return array<string, string>
+     */
+    private function parseInfo(string $content): array
+    {
+        $info = [];
+
+        foreach (preg_split('/\r\n|\r|\n/', $content) as $line) {
+            $line = trim($line);
+
+            if ($line === '' || str_starts_with($line, '#')) {
+                continue;
+            }
+
+            if (! preg_match('/^([A-Za-z0-9_]+)\s*=\s*(.*)$/', $line, $matches)) {
+                continue;
+            }
+
+            $value = trim($matches[2]);
+
+            if (strlen($value) >= 2 && $value[0] === '"' && substr($value, -1) === '"') {
+                $value = substr($value, 1, -1);
+            }
+
+            $info[$matches[1]] = $value;
+        }
+
+        return $info;
+    }
+
+    /**
+     * Extract icon members by their known Synology naming convention
+     * (unsuffixed PACKAGE_ICON.PNG is the 72px icon; larger sizes are
+     * suffixed, e.g. PACKAGE_ICON_120.PNG, PACKAGE_ICON_256.PNG).
+     *
+     * Member names are checked directly rather than recursively iterating
+     * the archive: some real-world .spk files carry macOS AppleDouble
+     * resource-fork entries (e.g. "./._PACKAGE_ICON.PNG") that trigger a
+     * PharData/RecursiveIteratorIterator bug ("Cannot access phar file
+     * entry '/'") when walked.
+     *
+     * @return array<string, string>
+     */
+    private function extractIcons(): array
+    {
+        $icons = [];
+
+        $candidates = ['' => '72', '_72' => '72', '_120' => '120', '_256' => '256'];
+
+        foreach ($candidates as $suffix => $size) {
+            $name = "PACKAGE_ICON{$suffix}.PNG";
+
+            if ($this->archive->offsetExists($name)) {
+                $icons[$size] = $this->archive[$name]->getContent();
+            }
+        }
+
+        return $icons;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function localisedInfoValues(string $prefix): array
+    {
+        $values = [];
+
+        foreach ($this->info as $key => $value) {
+            if ($key === $prefix) {
+                continue;
+            }
+
+            if (preg_match('/^'.$prefix.'_([a-z]+)$/i', $key, $matches)) {
+                $values[strtolower($matches[1])] = $value;
+            }
+        }
+
+        if (empty($values) && isset($this->info[$prefix])) {
+            $values['enu'] = $this->info[$prefix];
+        }
+
+        return $values;
     }
 }

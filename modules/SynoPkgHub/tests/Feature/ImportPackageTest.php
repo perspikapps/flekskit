@@ -31,6 +31,7 @@ it('writes a failure import log and rethrows when github api returns error', fun
     ]);
 
     Http::fake([
+        'github.com/owner/repo/releases/download/*' => Http::response('', 200),
         'api.github.com/repos/*/releases/tags/*' => Http::response([], 404),
     ]);
 
@@ -52,6 +53,7 @@ it('creates package version and build on successful import', function () {
     ]);
 
     Http::fake([
+        'github.com/owner/repo/releases/download/*' => Http::response('', 200),
         'api.github.com/repos/*/releases/tags/*' => Http::response([
             'name' => 'v1.0.0',
             'body' => 'Release notes',
@@ -93,6 +95,7 @@ it('skips debug spk files', function () {
     ]);
 
     Http::fake([
+        'github.com/owner/repo/releases/download/*' => Http::response('', 200),
         'api.github.com/repos/*/releases/tags/*' => Http::response([
             'name' => 'v1.0.0',
             'body' => 'Release notes',
@@ -121,6 +124,7 @@ it('marks version as missing when no valid spk assets', function () {
     ]);
 
     Http::fake([
+        'github.com/owner/repo/releases/download/*' => Http::response('', 200),
         'api.github.com/repos/*/releases/tags/*' => Http::response([
             'name' => 'v1.0.0',
             'body' => 'Release notes',
@@ -149,6 +153,7 @@ it('does not create duplicate builds when same release imported twice', function
     ]);
 
     Http::fake([
+        'github.com/owner/repo/releases/download/*' => Http::response('', 200),
         'api.github.com/repos/*/releases/tags/*' => Http::response([
             'name' => 'v1.0.0',
             'body' => 'Release notes',
@@ -174,6 +179,7 @@ it('normalises full github url to owner slash repo path', function () {
     ]);
 
     Http::fake([
+        'github.com/owner/repo/releases/download/*' => Http::response('', 200),
         'api.github.com/repos/*/releases/tags/*' => Http::response([
             'name' => 'v1.0.0',
             'body' => 'Release notes',

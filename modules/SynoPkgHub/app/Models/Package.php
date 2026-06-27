@@ -55,16 +55,6 @@ class Package extends Model
     }
 
     /**
-     * Get the screenshots associated with the package.
-     *
-     * @return HasMany
-     */
-    public function screenshots()
-    {
-        return $this->hasMany(Screenshot::class);
-    }
-
-    /**
      * Get the descriptions associated with the package.
      *
      * @return HasManyThrough

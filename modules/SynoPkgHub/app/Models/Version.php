@@ -4,7 +4,6 @@ namespace Modules\SynoPkgHub\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -84,14 +83,6 @@ class Version extends Model
     }
 
     /**
-     * Get the service dependencies associated with the version.
-     */
-    public function serviceDependencies(): BelongsToMany
-    {
-        return $this->belongsToMany(Service::class, 'version_service_dependency');
-    }
-
-    /**
      * Get the icons associated with the version.
      */
     public function icons(): HasMany
@@ -139,26 +130,4 @@ class Version extends Model
         return "{$this->package->name}/{$this->version}";
     }
 
-    /**
-     * Actions to perform after inserting a version.
-     *
-     * @return void
-     */
-    protected function _afterInsert()
-    {
-        assert(file_exists(storage_path("app/data/{$this->path}")));
-    }
-
-    /**
-     * Actions to perform after deleting a version.
-     *
-     * @return void
-     */
-    protected function _afterDelete()
-    {
-        $path = storage_path("app/data/{$this->path}");
-        if (file_exists($path)) {
-            rmdir($path);
-        }
-    }
 }

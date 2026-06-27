@@ -6,6 +6,7 @@ use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 use Modules\SynoPkgHub\Database\Factories\SynoPkgTeamSettingsFactory;
 
 /**
@@ -15,6 +16,8 @@ use Modules\SynoPkgHub\Database\Factories\SynoPkgTeamSettingsFactory;
  *
  * @property int $id
  * @property int $team_id
+ * @property string|null $catalog_token
+ * @property \Illuminate\Support\Carbon|null $catalog_token_rotated_at
  * @property bool $allow_prerelease
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -39,6 +42,8 @@ class SynoPkgTeamSettings extends Model
     protected $fillable = [
         'team_id',
         'allow_prerelease',
+        'catalog_token',
+        'catalog_token_rotated_at',
     ];
 
     /**
@@ -58,6 +63,7 @@ class SynoPkgTeamSettings extends Model
     {
         return [
             'allow_prerelease' => 'boolean',
+            'catalog_token_rotated_at' => 'datetime',
         ];
     }
 
@@ -69,5 +75,21 @@ class SynoPkgTeamSettings extends Model
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
+    }
+
+    /**
+     * Generate and persist a fresh catalog access token for the given team,
+     * creating the settings row if it doesn't exist yet. Any previously
+     * issued token is invalidated immediately.
+     */
+    public static function rotateCatalogToken(int $teamId): self
+    {
+        return self::updateOrCreate(
+            ['team_id' => $teamId],
+            [
+                'catalog_token' => Str::random(40),
+                'catalog_token_rotated_at' => now(),
+            ]
+        );
     }
 }

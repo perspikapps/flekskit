@@ -8,11 +8,17 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
+use Modules\SynoPkgHub\Models\Description;
+use Modules\SynoPkgHub\Models\DisplayName;
 use Modules\SynoPkgHub\Models\Firmware;
+use Modules\SynoPkgHub\Models\Icon;
 use Modules\SynoPkgHub\Models\ImportLog;
+use Modules\SynoPkgHub\Models\Language;
 use Modules\SynoPkgHub\Models\Package;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Modules\SynoPkgHub\Models\Version;
+use Modules\SynoPkgHub\Utils\SPK;
+use Throwable;
 
 /**
  * ImportPackage Action
@@ -192,6 +198,10 @@ class ImportPackage
 
             // Associate the architecture via the pivot table
             $build->architectures()->syncWithoutDetaching([$architecture->id]);
+
+            // Best-effort: download the .spk and extract its real metadata.
+            // A corrupt or unreachable asset must not fail the whole import.
+            $this->extractSpkMetadata($build, $version, $downloadUrl);
         }
 
         // Mark version as missing when no .spk assets were found
@@ -333,5 +343,136 @@ class ImportPackage
     private function inferFirmware(string $name): ?Firmware
     {
         return $this->inferFirmwareFromCollection($name, Firmware::all());
+    }
+
+    /**
+     * Download a build's .spk asset and extract real metadata from its
+     * INFO manifest, populating the Build/Version columns and the
+     * Description/DisplayName/Icon records derived from it.
+     *
+     * Failures are logged and swallowed: a single unreachable or corrupt
+     * .spk asset must not abort the rest of the release import.
+     */
+    private function extractSpkMetadata(Build $build, Version $version, string $downloadUrl): void
+    {
+        // PharData requires a recognised file extension even with an
+        // explicit format hint, so tempnam()'s extension-less name won't do.
+        $tmpFile = sys_get_temp_dir().'/synopkg_spk_'.bin2hex(random_bytes(8)).'.spk';
+
+        try {
+            $response = Http::sink($tmpFile)->get($downloadUrl);
+
+            if ($response->failed() || filesize($tmpFile) === 0) {
+                return;
+            }
+
+            $spk = new SPK($tmpFile);
+
+            $filename = "{$build->id}.spk";
+            $spkDir = storage_path('app/spk');
+
+            if (! is_dir($spkDir)) {
+                mkdir($spkDir, 0755, true);
+            }
+
+            copy($tmpFile, $spkDir.'/'.$filename);
+
+            $build->update([
+                'path' => $filename,
+                'checksum' => md5_file($tmpFile),
+                'extract_size' => isset($spk->info['extractsize']) ? (int) $spk->info['extractsize'] : null,
+            ]);
+
+            $version->update([
+                'distributor' => $spk->info['distributor'] ?? null,
+                'distributor_url' => $spk->info['distributor_url'] ?? null,
+                'maintainer' => $spk->info['maintainer'] ?? null,
+                'maintainer_url' => $spk->info['maintainer_url'] ?? null,
+                'dependencies' => $spk->info['install_dep_packages'] ?? null,
+                'conf_dependencies' => $spk->member('conf/PKG_DEPS'),
+                'conflicts' => $spk->info['install_conflict_packages'] ?? null,
+                'conf_conflicts' => null,
+                'conf_privilege' => $spk->member('conf/privilege'),
+                'conf_resource' => $spk->member('conf/resource'),
+                'install_wizard' => $spk->hasMember('WIZARD_UIFILES/install_uifile'),
+                'upgrade_wizard' => $spk->hasMember('WIZARD_UIFILES/upgrade_uifile'),
+                'startable' => ($spk->info['startable'] ?? 'no') === 'yes',
+                'license' => $spk->license,
+            ]);
+
+            $this->syncDescriptions($version, $spk);
+            $this->syncIcons($version, $spk);
+        } catch (Throwable $e) {
+            Log::warning('SynoPkgHub: failed to extract .spk metadata', [
+                'build_id' => $build->id,
+                'download_url' => $downloadUrl,
+                'error' => $e->getMessage(),
+            ]);
+        } finally {
+            if (file_exists($tmpFile)) {
+                unlink($tmpFile);
+            }
+        }
+    }
+
+    /**
+     * Create/update the version's localised Description and DisplayName
+     * records from the parsed INFO manifest.
+     */
+    private function syncDescriptions(Version $version, SPK $spk): void
+    {
+        foreach ($spk->descriptions() as $localeCode => $description) {
+            $language = Language::where('code', $localeCode)->first();
+
+            if (! $language) {
+                continue;
+            }
+
+            Description::updateOrCreate(
+                ['version_id' => $version->id, 'language_id' => $language->id],
+                ['description' => $description]
+            );
+        }
+
+        foreach ($spk->displayNames() as $localeCode => $displayName) {
+            $language = Language::where('code', $localeCode)->first();
+
+            if (! $language) {
+                continue;
+            }
+
+            DisplayName::updateOrCreate(
+                ['version_id' => $version->id, 'language_id' => $language->id],
+                ['display_name' => $displayName]
+            );
+        }
+    }
+
+    /**
+     * Save the icons extracted from the .spk and create/update their
+     * Icon records.
+     */
+    private function syncIcons(Version $version, SPK $spk): void
+    {
+        if (empty($spk->icons)) {
+            return;
+        }
+
+        $iconsDir = storage_path('app/icons');
+
+        if (! is_dir($iconsDir)) {
+            mkdir($iconsDir, 0755, true);
+        }
+
+        foreach ($spk->icons as $size => $content) {
+            $filename = "{$version->id}_{$size}.png";
+
+            file_put_contents($iconsDir.'/'.$filename, $content);
+
+            Icon::updateOrCreate(
+                ['version_id' => $version->id, 'size' => $size],
+                ['path' => $filename]
+            );
+        }
     }
 }

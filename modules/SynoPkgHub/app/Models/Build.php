@@ -137,25 +137,20 @@ class Build extends Model
     }
 
     /**
-     * Actions to perform after inserting a build.
-     *
-     * @return void
+     * Delete the build's .spk file from disk when the record is deleted.
      */
-    protected function _afterInsert()
+    protected static function booted(): void
     {
-        assert(file_exists(storage_path('app/spk/'.$this->path)));
-    }
+        static::deleted(function (Build $build) {
+            if (! $build->path) {
+                return;
+            }
 
-    /**
-     * Actions to perform after deleting a build.
-     *
-     * @return void
-     */
-    protected function _afterDelete()
-    {
-        $path = storage_path('app/spk/'.$this->path);
-        if (file_exists($path)) {
-            unlink($path);
-        }
+            $path = storage_path('app/spk/'.$build->path);
+
+            if (file_exists($path)) {
+                unlink($path);
+            }
+        });
     }
 }

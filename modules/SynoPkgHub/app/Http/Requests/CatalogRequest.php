@@ -4,6 +4,10 @@ namespace Modules\SynoPkgHub\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Validates the query parameters a Synology DSM Package Center sends
+ * when requesting a catalog feed (build, arch, language, update channel).
+ */
 class CatalogRequest extends FormRequest
 {
     /**
@@ -12,7 +16,10 @@ class CatalogRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'build' => ['required', 'integer'],
+            'arch' => ['required', 'string'],
+            'language' => ['required', 'string'],
+            'package_update_channel' => ['nullable', 'string'],
         ];
     }
 
