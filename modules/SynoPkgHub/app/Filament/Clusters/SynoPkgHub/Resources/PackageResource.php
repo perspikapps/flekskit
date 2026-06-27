@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Auth;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource\Pages\ListPackages;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource\Pages\ViewPackage;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource\RelationManagers\BuildsRelationManager;
 use Modules\SynoPkgHub\Jobs\ImportPackageJob;
 use Modules\SynoPkgHub\Models\Package;
 
@@ -218,6 +219,18 @@ class PackageResource extends Resource
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Get the relation managers for the Package view page.
+     *
+     * @return array<class-string>
+     */
+    public static function getRelations(): array
+    {
+        return [
+            BuildsRelationManager::class,
+        ];
     }
 
     /**

@@ -75,6 +75,16 @@ class Package extends Model
     }
 
     /**
+     * Get the builds associated with the package, through its versions.
+     *
+     * @return HasManyThrough
+     */
+    public function builds()
+    {
+        return $this->hasManyThrough(Build::class, Version::class);
+    }
+
+    /**
      * Find a package by name.
      */
     public static function findByName(string $name): ?self
