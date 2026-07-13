@@ -12,7 +12,7 @@ Comprehensive guide for AI coding agents to create or update Laravel modules in 
 
 FleksKit is a modular Laravel monorepo that uses:
 
-- **Laravel 11 + Filament 3** for backend/admin panels
+- **Laravel 12 + Filament 4** for backend/admin panels
 - **Livewire 3 + Alpine.js + Tailwind CSS** for reactive UI
 - **Modular architecture** with independent modules and packages
 - **Action Pattern** for all business logic (no logic in controllers)

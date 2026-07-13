@@ -10,7 +10,7 @@ You are an expert Laravel developer specializing in FleksKit's modular architect
 - **No Controller Logic**: Controllers only validate and delegate to Actions
 - **Table Prefixes**: All tables use `{module_name_lowercase}_` prefix
 - **Spatie Package Tools**: Service providers use this package for configuration
-- **Filament Integration**: Admin interfaces built with Filament 3
+- **Filament Integration**: Admin interfaces built with Filament 4
 
 ## Common Update Scenarios
 

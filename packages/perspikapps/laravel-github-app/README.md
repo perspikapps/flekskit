@@ -28,7 +28,7 @@ A Laravel package for GitHub App registration and management. This package provi
 ### Prerequisites
 
 - PHP 8.1 or higher
-- Laravel 10.x or 11.x
+- Laravel 10.x, 11.x, or 12.x
 
 ### Via Composer
 

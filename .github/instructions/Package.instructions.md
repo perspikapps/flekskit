@@ -557,7 +557,7 @@ Composer.json structure for packages:
     "homepage": "https://github.com/perspikapps/{package-name}",
     "require": {
         "php": "^8.2",
-        "illuminate/support": "^10.0|^11.0",
+        "illuminate/support": "^10.0|^11.0|^12.0",
         "spatie/laravel-package-tools": "^1.16"
     },
     "require-dev": {
@@ -669,7 +669,7 @@ Basic usage examples and code snippets.
 
 ## Requirements
 
-- Laravel 11.x
+- Laravel 12.x
 - PHP 8.2+
 - Additional requirements
 

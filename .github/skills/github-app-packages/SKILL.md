@@ -43,7 +43,7 @@ Follow the [Laravel Coding Guidelines](https://xqsit94.github.io/laravel-coding-
 These are the canonical names to use throughout the packages:
 
 - **`GithubApp`** — a registered GitHub Application (not `GithubApplication`)
-- **`GithubAppInstallation`** — an App Installation on a user/organisation account (not `GithubAppInstallation`, not `GithubAppInstallation`)
+- **`GithubAppInstallation`** — an App Installation on a user/organisation account
 - **`GithubTarget`** — an OAuth-authorised GitHub user or organisation
 - **`GithubRepository`** — a repository accessible through an installation
 - **`GithubWebhookLog`** — a logged incoming webhook event
@@ -58,8 +58,6 @@ These are the canonical names to use throughout the packages:
 | `Common\GithubTargetResource`          | `Admin\GithubTargetResource`          | Targets          |
 | `Common\GithubRepositoryResource`      | `Admin\GithubRepositoryResource`      | Repositories     |
 | `Common\GithubWebhookLogResource`      | `Admin\GithubWebhookLogResource`      | Webhook Events   |
-
-> **Important**: The class name `GithubAppInstallationResource` was renamed to `GithubAppInstallationResource`. Always use the final canonical names above.
 
 ---
 

@@ -155,8 +155,8 @@ The package includes the following key tables:
 
 ## Requirements
 
-- Laravel 11.x
-- Filament 3.x
+- Laravel 12.x
+- Filament 4.x
 - perspikapps/laravel-github-app package
 - Multi-tenant setup with team/tenant model
 
