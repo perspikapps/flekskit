@@ -3,9 +3,13 @@
     "name": "perpikapps/flekskit",
     "features": {
         "ghcr.io/tomgrv/devcontainer-features/act:5": {},
+        "ghcr.io/tomgrv/devcontainer-features/ai-coding:7": {},
         "ghcr.io/tomgrv/devcontainer-features/githooks:5": {},
+        "ghcr.io/tomgrv/devcontainer-features/githooks:7": {},
         "ghcr.io/tomgrv/devcontainer-features/gitutils:5": {},
+        "ghcr.io/tomgrv/devcontainer-features/gitutils:7": {},
         "ghcr.io/tomgrv/devcontainer-features/gitversion:5": {},
+        "ghcr.io/tomgrv/devcontainer-features/gitversion:7": {},
         "ghcr.io/tomgrv/devcontainer-features/larasets:5": {}
     },
     "containerEnv": {

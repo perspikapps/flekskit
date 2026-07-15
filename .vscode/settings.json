@@ -5,6 +5,11 @@
             "allowedModels": ["copilot/auto"]
         }
     },
+    "chat.plugins.marketplaces": [
+        "github/copilot-plugins",
+        "github/awesome-copilot",
+        "JuliusBrussee/caveman"
+    ],
     "conventionalCommits.gitmoji": false,
     "doppler": {
         "autocomplete": {
@@ -19,6 +24,9 @@
             "file": ".github/instructions/commit.instructions.md"
         }
     ],
+    "triggerTaskOnSave": {
+        "tasks": null
+    },
     "workbench.colorCustomizations": {
         "activityBar.background": "#f55fb1",
         "activityBar.foreground": "#000000",

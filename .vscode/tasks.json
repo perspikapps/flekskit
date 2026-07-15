@@ -164,6 +164,32 @@
             }
         },
         {
+            "label": "smee",
+            "type": "shell",
+            "command": "npm run smee",
+            "hide": true,
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "reveal": "silent",
+                "close": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "logs",
+            "type": "shell",
+            "command": "tail -f storage/logs/laravel.log",
+            "hide": true,
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "reveal": "silent",
+                "close": true
+            },
+            "problemMatcher": []
+        },
+        {
             "label": "composer-inst",
             "type": "shell",
             "command": "composer inst",
@@ -240,6 +266,17 @@
             }
         },
         {
+            "label": "🔄️ Refresh",
+            "type": "shell",
+            "command": "art migrate:fresh --seed",
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "reveal": "always",
+                "close": true
+            }
+        },
+        {
             "label": "❇️ Optimize",
             "type": "shell",
             "command": "art optimize",
@@ -253,7 +290,7 @@
         {
             "label": "⏬ Upd. DevEnv",
             "type": "shell",
-            "command": "npm exec --yes -- tomgrv/devcontainer-features -u",
+            "command": "npx --yes -- github:tomgrv/devcontainer-features update -a",
             "presentation": {
                 "panel": "shared",
                 "close": true,
@@ -329,32 +366,6 @@
                 "smee"
             ],
             "dependsOrder": "parallel"
-        },
-        {
-            "label": "logs",
-            "type": "shell",
-            "command": "tail -f storage/logs/laravel.log",
-            "hide": true,
-            "presentation": {
-                "panel": "dedicated",
-                "clear": true,
-                "reveal": "silent",
-                "close": true
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "smee",
-            "type": "shell",
-            "command": "npm run smee",
-            "hide": true,
-            "presentation": {
-                "panel": "dedicated",
-                "clear": true,
-                "reveal": "silent",
-                "close": true
-            },
-            "problemMatcher": []
         }
     ]
 }

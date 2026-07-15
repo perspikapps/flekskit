@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b64119fb433b84eae7337f620aaf9762",
+    "content-hash": "47e5c4faa9c1de28b71ef5aa149b7719",
     "packages": [
         {
             "name": "avto-dev/app-version-laravel",
@@ -740,12 +740,12 @@
             "version": "v5.1.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/savannabits/filament-modules.git",
+                "url": "https://github.com/coolsam726/filament-modules.git",
                 "reference": "4bc32eac6524f5e712311dd2f7f1cce3baded980"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/savannabits/filament-modules/zipball/4bc32eac6524f5e712311dd2f7f1cce3baded980",
+                "url": "https://api.github.com/repos/coolsam726/filament-modules/zipball/4bc32eac6524f5e712311dd2f7f1cce3baded980",
                 "reference": "4bc32eac6524f5e712311dd2f7f1cce3baded980",
                 "shasum": ""
             },
@@ -5841,7 +5841,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/laravel-github-app",
-                "reference": "eb054e768055691901c6f88326489014b93c56e4"
+                "reference": "4b6b9808f07c9748f1ea8ea29e84d19635681d7a"
             },
             "require": {
                 "illuminate/broadcasting": "^10.0|^11.0|^12.0",

@@ -29,7 +29,8 @@
     },
     "devDependencies": {
         "dotenv-cli": "^11.0.0",
-        "smee": "^0.2.0"
+        "smee": "^0.2.0",
+        "smee-client": "^5.0.0"
     },
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.60.2",
