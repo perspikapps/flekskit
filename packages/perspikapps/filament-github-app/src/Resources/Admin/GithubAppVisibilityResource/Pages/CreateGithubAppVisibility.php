@@ -24,6 +24,14 @@ class CreateGithubAppVisibility extends CreateRecord
     protected static string $resource = GithubAppVisibilityResource::class;
 
     /**
+     * After saving, return to the list page rather than the edit page.
+     */
+    protected function getRedirectUrl(): string
+    {
+        return GithubAppVisibilityResource::getUrl('index');
+    }
+
+    /**
      * Pre-fill the github_app_id from the `?github_app_id=` query param
      * (set when navigating here from the "Save & Create Visibility" button
      * on the app edit page).

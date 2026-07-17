@@ -6,15 +6,19 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
@@ -59,9 +63,77 @@ abstract class GithubAppResource extends Resource
                     ->required(),
                 TextInput::make('slug')
                     ->label('App Slug')
-                    ->helperText('The URL slug from your GitHub App settings (e.g. my-app → https://github.com/apps/my-app).')
+                    ->helperText('Enter only the slug portion (e.g. my-app). The full URL is shown below and must resolve on GitHub before saving.')
+                    ->prefix('https://github.com/apps/')
+                    ->live(onBlur: true)
                     ->unique(ignoreRecord: true)
-                    ->maxLength(255),
+                    ->maxLength(255)
+                    ->rules([
+                        function (string $attribute, mixed $value, \Closure $fail): void {
+                            if (blank($value)) {
+                                return;
+                            }
+                            try {
+                                $response = Http::timeout(5)->get("https://github.com/apps/{$value}");
+                                if (! $response->successful()) {
+                                    $fail("Could not find a GitHub App at https://github.com/apps/{$value} (HTTP {$response->status()}). Please verify the slug.");
+                                }
+                            } catch (\Throwable) {
+                                $fail('Unable to reach GitHub to verify the app slug. Please check your connection and try again.');
+                            }
+                        },
+                    ])
+                    ->suffixActions([
+                        Action::make('verifySlug')
+                            ->label('Verify')
+                            ->icon('heroicon-o-arrow-top-right-on-square')
+                            ->tooltip('Check that this GitHub App URL exists')
+                            ->action(function (Get $get): void {
+                                $slug = $get('slug');
+
+                                if (blank($slug)) {
+                                    Notification::make()
+                                        ->title('Enter a slug first')
+                                        ->warning()
+                                        ->send();
+
+                                    return;
+                                }
+
+                                $url = "https://github.com/apps/{$slug}";
+
+                                try {
+                                    $response = Http::timeout(5)->get($url);
+
+                                    if ($response->successful()) {
+                                        Notification::make()
+                                            ->title('App found')
+                                            ->body("✓ {$url}")
+                                            ->success()
+                                            ->send();
+                                    } else {
+                                        Notification::make()
+                                            ->title('App not found')
+                                            ->body("{$url} returned HTTP {$response->status()}.")
+                                            ->danger()
+                                            ->send();
+                                    }
+                                } catch (\Throwable $e) {
+                                    Notification::make()
+                                        ->title('Verification failed')
+                                        ->body('Could not reach GitHub: '.$e->getMessage())
+                                        ->danger()
+                                        ->send();
+                                }
+                            }),
+                    ]),
+
+                Placeholder::make('slug_preview')
+                    ->label('Full App URL')
+                    ->content(fn (Get $get): string => filled($get('slug'))
+                        ? 'https://github.com/apps/'.rawurlencode($get('slug'))
+                        : '—')
+                    ->visible(fn (Get $get): bool => filled($get('slug'))),
                 TextInput::make('client_id')
                     ->label('OAuth Client ID')
                     ->helperText('The OAuth Client ID (e.g. Iv1.xxxxxxxxxxxx) from your GitHub App settings. Used for OAuth user authorization.')

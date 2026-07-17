@@ -35,6 +35,7 @@ class ListGithubApps extends ListRecords
                     $app = GithubAppModel::create([
                         'id' => (int) $data['app_id'],
                         'sync_status' => SyncStatus::InactivePending,
+                        'visibility' => 'private',
                     ]);
 
                     $this->redirect(GithubAppResource::getUrl('edit', ['record' => $app]));
