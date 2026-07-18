@@ -44,7 +44,7 @@
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.15.4",
-        "barryvdh/laravel-ide-helper": "^3.5.5",
+        "barryvdh/laravel-ide-helper": "^3.7",
         "fakerphp/faker": "^1.24.1",
         "laravel/boost": "^2.4",
         "laravel/pint": "^1.29",
@@ -82,7 +82,8 @@
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "pestphp/pest-plugin": true,
-            "wikimedia/composer-merge-plugin": true
+            "wikimedia/composer-merge-plugin": true,
+            "phpstan/extension-installer": true
         },
         "optimize-autoloader": true,
         "preferred-install": "dist",
@@ -117,19 +118,20 @@
             "vendor/bin/pint --ansi --dirty"
         ],
         "lock": [
+            "@base update --lock --no-scripts --no-interaction --no-progress --no-install",
             "composer validate --no-check-all --strict 2>&1 | grep -Eoi 'Required \\(in require-dev\\) package \\\"[^\\\"]+' | cut -d\"\\\"\" -f2 | xargs -r -I{} composer reqdev {}",
-            "composer validate --no-check-all --strict 2>&1 | grep -Eoi 'Required package \\\"[^\\\"]+' | cut -d\"\\\"\" -f2 | xargs -r -I{} composer req {}",
-            "@base update --lock --no-scripts --no-interaction --no-progress --no-install"
+            "composer validate --no-check-all --strict 2>&1 | grep -Eoi 'Required package \\\"[^\\\"]+' | cut -d\"\\\"\" -f2 | xargs -r -I{} composer req {}"
         ],
         "post-autoload-dump": [
-            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi",
             "@php artisan filament:upgrade --ansi",
-            "@php artisan optimize --ansi"
+            "@php artisan filament:upgrade --ansi || true",
+            "@php artisan optimize --ansi",
+            "@php artisan package:discover --ansi",
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump"
         ],
         "post-create-project-cmd": [
-            "@php artisan key:generate --ansi",
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+            "@php artisan key:generate --ansi",
             "@php artisan migrate --graceful --ansi"
         ],
         "post-install-cmd": [
@@ -140,8 +142,9 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
         "post-update-cmd": [
-            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
-            "@php -r \"if ((string) getenv('COMPOSER_DEV_MODE') === '1') { passthru('composer post-update-cmd-dev --no-interaction', $exitCode); exit($exitCode); }\""
+            "@php -r \"if ((string) getenv('COMPOSER_DEV_MODE') === '1') { passthru('composer post-update-cmd-dev --no-interaction', $exitCode); exit($exitCode); }\"",
+            "@php artisan boost:update --ansi",
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
         ],
         "post-update-cmd-dev": [
             "@php artisan boost:update --ansi"
@@ -156,7 +159,8 @@
         ],
         "rmv": [
             "@base remove",
-            "@helpers @no_additional_args"
+            "@helpers @no_additional_args",
+            "composer remove @additional_args --ignore-platform-reqs --update-with-all-dependencies --minimal-changes --ansi"
         ],
         "test": [
             "vendor/bin/pest"

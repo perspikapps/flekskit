@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "47e5c4faa9c1de28b71ef5aa149b7719",
+    "content-hash": "494069e4826acbfd39fe477bf995c72e",
     "packages": [
         {
             "name": "avto-dev/app-version-laravel",

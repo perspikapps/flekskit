@@ -68,39 +68,6 @@
             }
         },
         {
-            "label": "sail-up",
-            "type": "shell",
-            "command": "sail up",
-            "presentation": {
-                "panel": "dedicated",
-                "clear": true,
-                "close": true
-            },
-            "hide": true,
-            "isBackground": true,
-            "problemMatcher": {
-                "owner": "artisan",
-                "fileLocation": ["relative", "${workspaceFolder}"],
-                "source": "artisan",
-                "pattern": [
-                    {
-                        "regexp": "Exception",
-                        "message": 1
-                    },
-                    {
-                        "regexp": "^\\s*(Running 2/2)",
-                        "file": 1,
-                        "line": 2
-                    }
-                ],
-                "background": {
-                    "activeOnStart": true,
-                    "beginsPattern": "^\\s*(INFO)",
-                    "endsPattern": "."
-                }
-            }
-        },
-        {
             "label": "vite",
             "type": "shell",
             "command": "srv dev",
@@ -131,15 +98,63 @@
             }
         },
         {
-            "label": "art-serve",
+            "label": "art-cache-config",
             "type": "shell",
-            "command": "art serve",
+            "command": "art config:cache",
+            "hide": true,
+            "presentation": {
+                "panel": "shared",
+                "reveal": "silent",
+                "close": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "art-cache-routes",
+            "type": "shell",
+            "command": "art route:cache",
+            "hide": true,
+            "presentation": {
+                "panel": "shared",
+                "reveal": "silent",
+                "close": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "art-cache-views",
+            "type": "shell",
+            "command": "art view:cache",
+            "hide": true,
+            "presentation": {
+                "panel": "shared",
+                "reveal": "silent",
+                "close": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "smee",
+            "type": "shell",
+            "command": "npm run smee",
             "hide": true,
             "presentation": {
                 "panel": "dedicated",
                 "clear": true,
                 "reveal": "silent",
                 "close": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "serve",
+            "type": "shell",
+            "command": "serve",
+            "hide": true,
+            "presentation": {
+                "panel": "dedicated",
+                "clear": true,
+                "reveal": "always"
             },
             "problemMatcher": {
                 "owner": "artisan",
@@ -164,19 +179,6 @@
             }
         },
         {
-            "label": "smee",
-            "type": "shell",
-            "command": "npm run smee",
-            "hide": true,
-            "presentation": {
-                "panel": "dedicated",
-                "clear": true,
-                "reveal": "silent",
-                "close": true
-            },
-            "problemMatcher": []
-        },
-        {
             "label": "logs",
             "type": "shell",
             "command": "tail -f storage/logs/laravel.log",
@@ -188,28 +190,6 @@
                 "close": true
             },
             "problemMatcher": []
-        },
-        {
-            "label": "composer-inst",
-            "type": "shell",
-            "command": "composer inst",
-            "presentation": {
-                "panel": "dedicated",
-                "clear": true,
-                "close": true
-            },
-            "hide": true
-        },
-        {
-            "label": "npm-install",
-            "type": "shell",
-            "command": "npm install",
-            "presentation": {
-                "panel": "dedicated",
-                "clear": true,
-                "close": true
-            },
-            "hide": true
         },
         {
             "label": "sail-down",
@@ -234,17 +214,6 @@
             "hide": true
         },
         {
-            "label": "sail-up",
-            "type": "shell",
-            "command": "sail up",
-            "presentation": {
-                "panel": "dedicated",
-                "clear": true,
-                "close": true
-            },
-            "hide": true
-        },
-        {
             "label": "📝 Ide Helper",
             "type": "shell",
             "command": "art ide-helper:generate --ansi && art ide-helper:meta --ansi && art ide-helper:models --write --ansi",
@@ -252,17 +221,6 @@
                 "panel": "shared",
                 "close": true,
                 "reveal": "silent"
-            }
-        },
-        {
-            "label": "🔄️ Refresh",
-            "type": "shell",
-            "command": "art migrate:fresh --seed",
-            "presentation": {
-                "panel": "dedicated",
-                "clear": true,
-                "reveal": "always",
-                "close": false
             }
         },
         {
@@ -290,7 +248,7 @@
         {
             "label": "⏬ Upd. DevEnv",
             "type": "shell",
-            "command": "npx --yes -- github:tomgrv/devcontainer-features update -a",
+            "command": "npm exec --yes -- tomgrv/devcontainer-features -u",
             "presentation": {
                 "panel": "shared",
                 "close": true,
@@ -334,37 +292,27 @@
             "problemMatcher": []
         },
         {
-            "label": "⤵️ Install",
-            "dependsOn": ["composer inst", "npm install"],
-            "dependsOrder": "parallel"
-        },
-        {
-            "label": "⤵️ Install",
-            "dependsOn": ["composer-inst", "npm-install"],
-            "dependsOrder": "parallel"
-        },
-        {
-            "label": "▶️ Sail",
-            "dependsOn": [
-                "sail-up",
-                "❇️ Optimize",
-                "vite",
-                "art-queue",
-                "art-schedule"
-            ],
-            "dependsOrder": "sequence"
-        },
-        {
-            "label": "▶️ Serve",
+            "label": "🚀 Start",
+            "detail": "Start the full dev environment (auto-detects Sail vs local, Codespaces/dev container/web/local)",
             "dependsOn": [
                 "❇️ Optimize",
-                "art-serve",
+                "serve",
                 "vite",
                 "art-queue",
                 "art-schedule",
                 "logs",
                 "smee"
             ],
+            "dependsOrder": "parallel",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "⤵️ Install",
+            "dependsOn": ["composer inst", "npm install"],
             "dependsOrder": "parallel"
         }
     ]

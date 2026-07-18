@@ -2,6 +2,7 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
+        "check": "npx --yes npm-check-updates -i -u",
         "dev": "vite --force",
         "lint": "npx --yes lint-staged -p false",
         "smee": "npx --yes dotenv -e .env -- sh -c 'npx --yes smee --url https://smee.io/${SMEE_CHANNEL} --target ${APP_URL}/${SMEE_TARGET}'",
@@ -22,6 +23,7 @@
         "axios": "^1.15.2",
         "concurrently": "^9.2.1",
         "laravel-vite-plugin": "^3.1",
+        "pm2": "^7.0.3",
         "postcss": "^8.5.13",
         "postcss-nesting": "^14.0.0",
         "tailwindcss": "^4.2.4",
@@ -29,6 +31,7 @@
     },
     "devDependencies": {
         "dotenv-cli": "^11.0.0",
+        "npm-check-updates": "*",
         "smee": "^0.2.0",
         "smee-client": "^5.0.0"
     },
@@ -38,6 +41,17 @@
         "@tomgrv/actions": "file:./packages/tomgrv/actions",
         "lightningcss-linux-x64-gnu": "^1.32.0"
     },
+    "peerDependencies": {
+        "@commitlint/cli": "*",
+        "@commitlint/config-conventional": "*",
+        "@commitlint/core": "*",
+        "@commitlint/cz-commitlint": "*",
+        "commitizen": "*",
+        "conventional-changelog-cli": "*",
+        "git-precommit-checks": "*",
+        "prettier": "*",
+        "prettier-plugin-sh": "^0.19.0"
+    },
     "private": true,
     "workspaces": [
         "modules/*",
@@ -46,6 +60,20 @@
     "prettier": {
         "insertPragma": true,
         "overrides": [
+            {
+                "files": "*.json",
+                "options": {
+                    "useTabs": false,
+                    "tabWidth": 4
+                }
+            },
+            {
+                "files": "*.yml",
+                "options": {
+                    "useTabs": false,
+                    "tabWidth": 2
+                }
+            },
             {
                 "files": "*.yml",
                 "options": {
@@ -61,6 +89,47 @@
         "singleQuote": true,
         "tabWidth": 4,
         "trailingComma": "es5"
+    },
+    "bump-changelog": {
+        "types": [
+            {
+                "type": "fix",
+                "section": "Bug Fixes"
+            },
+            {
+                "type": "feat",
+                "section": "Features"
+            }
+        ]
+    },
+    "bump-version": {
+        "files": [
+            {
+                "filename": "VERSION",
+                "type": "plain-text"
+            },
+            {
+                "filename": "composer.json",
+                "type": "json"
+            },
+            {
+                "filename": "devcontainer-feature.json",
+                "type": "json@ws"
+            },
+            {
+                "filename": "package.json",
+                "type": "json"
+            },
+            {
+                "filename": "package.json",
+                "type": "json@ws"
+            }
+        ]
+    },
+    "commit-and-tag-version": {
+        "scripts": {
+            "prebump": "gitversion -config .gitversion -showvariable SemVer"
+        }
     },
     "commitlint": {
         "extends": [
@@ -82,18 +151,24 @@
     "git-precommit-checks": {
         "rules": [
             {
-                "message": "You've got leftover conflict markers",
-                "regex": "/^[<>|=]{4,}/m"
-            },
-            {
                 "filter": "(^package\\.json|\\.git-precommit-checks.json)$",
                 "message": "You have unfinished devs",
                 "nonBlocking": "true",
                 "regex": "(?:FIXME|TODO)"
+            },
+            {
+                "message": "You've got leftover conflict markers",
+                "regex": "/^[<>|=]{4,}/m"
             }
         ]
     },
     "lint-staged": {
+        "!(*schema).json": [
+            "normalize-json -c -w -a -i -t 4 -f local -l true"
+        ],
+        "!(templates/**/*).{js,jsx,ts,tsx,md,html,css,vue,yaml,yml,json}": [
+            "npx --yes prettier --write"
+        ],
         "*.json": [
             "normalize-json -c -w -a -i -f local -l true",
             "npx --yes prettier --write"
