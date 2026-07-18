@@ -5,7 +5,7 @@
         "check": "npx --yes npm-check-updates -i -u",
         "dev": "vite --force",
         "lint": "npx --yes lint-staged -p false",
-        "smee": "npx --yes dotenv -e .env -- sh -c 'npx --yes smee --url https://smee.io/${SMEE_CHANNEL} --target ${APP_URL}/${SMEE_TARGET}'",
+        "smee": "npx --yes dotenv -e .env -- sh -c 'npx --yes smee --url https://smee.io/${SMEE_CHANNEL} --target ${APP_URL:-localhost}:${APP_PORT:-8000}/${SMEE_TARGET}'",
         "test": "echo \"Warning: no test specified\"",
         "update": "npx --yes npm-check-updates -i -u",
         "update-all": "npm run update -ws --root",
