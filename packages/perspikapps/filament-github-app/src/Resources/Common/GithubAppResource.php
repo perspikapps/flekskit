@@ -69,7 +69,7 @@ abstract class GithubAppResource extends Resource
                     ->unique(ignoreRecord: true)
                     ->maxLength(255)
                     ->rules([
-                        function (string $attribute, mixed $value, \Closure $fail): void {
+                        fn (): \Closure => function (string $attribute, mixed $value, \Closure $fail): void {
                             if (blank($value)) {
                                 return;
                             }
