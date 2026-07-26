@@ -34,6 +34,10 @@ inputs:
     description: 'Force deployment to a specific environment'
     required: false
     default: ''
+  branch-scope:
+    description: 'Branch name identifying an isolated per-branch preview deployment. Leave empty for a normal (non-preview) deployment.'
+    required: false
+    default: ''
   gitversion-configFilePath:
     description: 'Path to the GitVersion configuration file'
     required: false
@@ -60,6 +64,7 @@ runs:
     - name: Deploy Application
       uses: ./packages/perspikapps/klick-deploy/actions/run-deployer
       with:
+        php-version: ${{ inputs.php-version }}
         dep: deploy
         options:
           --app-version=${{ inputs.app-version || steps.gitversion.outputs.SemVer }}
@@ -67,6 +72,7 @@ runs:
           --default-user-name=${{ inputs.default-user-name }}
         selector: ${{ inputs.selector || 'all' }}
         environment: ${{ inputs.environment }}
+        branch-scope: ${{ inputs.branch-scope }}
         ssh-private-key: ${{ inputs.ssh-private-key }}
         known-hosts: ${{ inputs.known-hosts }}
         ssh-config: ${{ inputs.ssh-config }} # ssh_config; optional

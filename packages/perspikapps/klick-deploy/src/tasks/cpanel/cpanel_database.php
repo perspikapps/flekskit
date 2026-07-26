@@ -5,14 +5,17 @@ namespace Deployer;
 use RuntimeException;
 
 /**
- * Task to create a database and user on cPanel if they do not already exist.
+ * Resolves the cPanel database/user name for the current host.
  *
- * This task ensures that the database and user are created with appropriate privileges.
- * It also sets environment variables for database connection.
+ * When a per-branch preview scope is active (see cpanel_branch_scope.php),
+ * the name is suffixed with the scope slug so concurrent preview deployments
+ * against the same host template never share a database.
+ *
+ * @throws RuntimeException If required host configuration is missing, or the
+ *                           resulting name exceeds cPanel's 64 character limit.
  */
-desc('Add database if not exists');
-task('cpanel:database', function () {
-
+function resolveCpanelDatabaseName(): string
+{
     // Retrieve the remote user
     $user = currentHost()->get('remote_user');
     if (empty($user)) {
@@ -33,6 +36,32 @@ task('cpanel:database', function () {
 
     // Build the database name
     $db_name = $user.'_'.strtolower($name).'_'.strtolower($env);
+
+    // Suffix with the per-branch preview scope, if any
+    $scope = get('branch_scope', null);
+    if (! empty($scope)) {
+        $db_name .= '_'.$scope;
+    }
+
+    // cPanel/MySQL hard-limits database and user names to 64 characters; fail
+    // clearly here instead of letting the UAPI call fail with a cryptic error.
+    if (strlen($db_name) > 64) {
+        throw new RuntimeException("Generated database name [{$db_name}] exceeds cPanel's 64 character limit. Shorten the application name, environment label, or branch name.");
+    }
+
+    return $db_name;
+}
+
+/**
+ * Task to create a database and user on cPanel if they do not already exist.
+ *
+ * This task ensures that the database and user are created with appropriate privileges.
+ * It also sets environment variables for database connection.
+ */
+desc('Add database if not exists');
+task('cpanel:database', function () {
+
+    $db_name = resolveCpanelDatabaseName();
 
     // Set environment variables for the database
     setenv('DB_CONNECTION', 'mysql');

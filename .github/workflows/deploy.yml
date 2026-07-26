@@ -13,6 +13,20 @@ on:
   pull_request:
     types:
       - review_requested
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to (e.g. production, staging, unstable). Leave empty to auto-detect from the branch/tag this workflow runs on.'
+        required: false
+        default: ''
+      branch-scope:
+        description: 'Optional branch name to create/update an isolated per-branch preview (only meaningful together with environment=unstable)'
+        required: false
+        default: ''
+      selector:
+        description: 'Additional host selector criteria (label1=value1&label2=value2)'
+        required: false
+        default: 'all'
 run-name: "${{ github.event_name == 'pull_request' && format('Publish alpha for PR #{0}', github.event.pull_request.number) || format('Publish on {0}', github.ref_name) }}"
 jobs:
   list-hosts:
@@ -26,12 +40,12 @@ jobs:
         id: parse
         uses: ./packages/perspikapps/klick-deploy/actions/list-hosts
         with:
-          selector: ${{ vars.SELECTOR || 'all'}}
-          environment: ${{ vars.ENVIRONMENT }}
+          selector: ${{ vars.SELECTOR || inputs.selector || 'all'}}
+          environment: ${{ vars.ENVIRONMENT || inputs.environment }}
           labels: runner
   deploy-hosts:
     cancel-timeout-minutes: 30
-    concurrency: deploy-${{ matrix.hosts.host }}
+    concurrency: deploy-${{ matrix.hosts.host }}${{ github.event.pull_request.number && format('-pr{0}', github.event.pull_request.number) || '' }}
     runs-on: ${{  matrix.hosts.runner || 'ubuntu-latest'  }}
     strategy:
       fail-fast: false
@@ -72,12 +86,13 @@ jobs:
               StrictHostKeyChecking no
               UserKnownHostsFile /dev/null
           known-hosts: ${{ secrets.KNOWN_HOSTS }}
-          environment: ${{ vars.ENVIRONMENT }}
+          environment: ${{ vars.ENVIRONMENT || inputs.environment }}
           selector: alias=${{ matrix.hosts.host }}\&${{ vars.SELECTOR || 'all'}}
+          branch-scope: ${{ github.head_ref || inputs.branch-scope || '' }}
           default-user-mail: ${{ steps.committer.outputs.email || secrets.DEFAULT_USER_MAIL }}
           default-user-name: ${{ secrets.DEFAULT_USER_NAME }}
       - name: Tag Deployed Version
         uses: ./packages/perspikapps/klick-deploy/actions/create-or-replace-ref
         with:
-          ref: refs/tags/deploy/${{ matrix.hosts.host }}
+          ref: refs/tags/deploy/${{ matrix.hosts.host }}${{ github.event.pull_request.number && format('-pr{0}', github.event.pull_request.number) || '' }}
           sha: ${{ github.sha }}

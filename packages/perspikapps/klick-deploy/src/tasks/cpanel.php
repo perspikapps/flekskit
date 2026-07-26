@@ -71,8 +71,10 @@ function searchDomain($domains, $fdqn)
 // Load additional cPanel-related deployment tasks
 require_once __DIR__.'/crypto.php';
 require_once __DIR__.'/set_env.php';
+require_once __DIR__.'/cpanel/cpanel_branch_scope.php'; // Isolated per-branch preview deployments
 require_once __DIR__.'/cpanel/cpanel_writable.php';
 require_once __DIR__.'/cpanel/cpanel_database.php';
 require_once __DIR__.'/cpanel/cpanel_domain.php';
 require_once __DIR__.'/cpanel/cpanel_mail.php';
 require_once __DIR__.'/cpanel/cpanel_htaccess.php';
+require_once __DIR__.'/cpanel/cpanel_teardown.php'; // Removes a per-branch preview deployment

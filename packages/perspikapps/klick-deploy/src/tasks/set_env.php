@@ -109,6 +109,10 @@ function resolveHostSecrets(array $definitions, ?callable $resolver = null): arr
             }
 
             if (str_starts_with($trimmedValue, '%')) {
+                if (preg_match('/^%env\(.*\)%$/', $trimmedValue) === 1) {
+                    throw new RuntimeException("Invalid %env() reference for host secret [{$secretKey}]. This package only supports the plain %VAR% syntax, not Symfony-style %env(...)% references.");
+                }
+
                 throw new RuntimeException("Invalid %VAR% reference for host secret [{$secretKey}].");
             }
 
