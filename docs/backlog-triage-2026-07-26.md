@@ -31,7 +31,7 @@ are from memory.
 - **45 open issues, 16 open PRs.**
 - **7 items closed**: issues #143, #145, #152, #73; PRs #90, #57, #158.
 - **2 PRs carried unlanded, still-valid fixes** and have been rebased: #47, #46.
-  #131 also merges cleanly but is held pending the klick-deploy decision.
+  #131 has since been closed in favour of #161, with its crypto work preserved in #153.
 - **2 issue bodies actively mis-describe the code** and will mislead whoever picks
   them up: #142 (names a function that does not exist) and #140 (specifies a
   contract the code deliberately does not implement).
@@ -57,9 +57,9 @@ without the tracking issues being updated. Roughly half this epic is finished.
 | #142 replace `version_compare` with semver   | `OPEN` ⚠     | The **need** is real, the **body is wrong**. There is no `version_compare` call and no `resolveHighestSemverVersion()` anywhere in the module. The actual sort is `$package->versions->sortByDesc('upstream_version')` in `GetTeamCatalog::findMatchingVersionAndBuild()` — a plain lexicographic string sort, which mis-orders `1.10.0` against `1.9.0` before pre-releases even enter the picture. The "existing 16 feature tests" reference is also stale. |
 | #140 team-scoped catalog endpoint            | `DIVERGED` ⚠ | **Met**: team-scoped `packages`+`keyrings` JSON (`GetTeamCatalog.php:68-71`); `last_used_at` updated on every successful request (`CatalogController.php:85`); packages with no active build excluded (`GetTeamCatalog.php:88-101`); covered by `CatalogControllerTest.php:53,81,92`. **Diverged**: the AC specifies a `?token=` query param returning **401**; the code uses a path segment `/catalog/{token}` (`routes/web.php:25`) and returns **404** on unknown/revoked tokens — a deliberate choice documented at `CatalogController.php:17-21` ("rather than leaking whether a token exists"). |
 
-**#140 needs your decision.** The 404 behaviour is better security than the 401 the
-AC asks for. Either amend the AC to match the code, or say the 401 contract matters
-(e.g. because DSM distinguishes them) and the code changes. I have not picked a side.
+**#140 was decided: 404 + path segment.** The acceptance criteria were rewritten to
+match the implementation and the issue closed as completed — see
+[Decisions taken](#decisions-taken--2026-07-26).
 
 ---
 
@@ -133,10 +133,10 @@ conflict** — path-repository `reference` hashes, pure churn — except #34.
 | #29  | 7     | 71    | `composer.lock` only                                                                  | Monkey token-banking module (issue #28). No `modules/Monkey/` on `develop`. Same question as #44/#38: is the module still wanted?      |
 | #27  | 7     | 67    | `composer.lock` only                                                                  | Adikt advertisement module. No `modules/Adikt/` on `develop`, and no open issue tracks it. Most likely close.                          |
 | #25  | 7     | 10    | `composer.lock` only                                                                  | SynoPkgHub footer pages (issue #23). **Partly still valid**: `footer.blade.php` exists on `develop` and `master.blade.php:13` renders it, but the pages it links to (`privacy.md`, `terms.md`, `security.md`, `status.md`, `cookies-settings.md`) and `SynoPkgHubPages.php` do not. |
-| #34  | 6     | 7     | **3 conflicts**: `.github/workflows/deploy.yml`, `actions/list-hosts/action.yml`, `actions/run-deployer/action.yml` | PR deployments to unstable. Same files #161 and #131 rewrite — a **third** competing klick-deploy PR. Fold into the #161-vs-#131 decision. |
+| #34  | 6     | 7     | 3 conflicts, but only 2 `if:` condition lines plus `deploy.yml` | **Not** a third rewrite — correcting my first read. Its real content is an 87-line `platform_reset_db` task and a host entry; the conflicting lines only add `pull_request` to two `if:` guards that #161 deletes outright. Keep, rebase down after #161. |
 
-The klick-deploy overlap is therefore three-way, not two-way: #161, #131 and #34 all
-rewrite `run-deployer`.
+The klick-deploy overlap is **two**-way (#161 vs #131), not three-way. #34 touches the
+same two files but only to widen an `if:` guard that #161 removes entirely.
 
 ---
 
@@ -198,21 +198,50 @@ not run on either rebase — CI on those PRs covers it.
 Not done: #131 was deliberately **not** rebased, since the #161-vs-#131-vs-#34
 decision may close it.
 
-## Still outstanding
+## Decisions taken — 2026-07-26
 
-Three decisions are still with the repo owner; nothing further will be actioned on
-them without a call:
+### 1. #140 — the catalog auth contract → **404 + path segment**
 
-1. **#140** — 404 + path segment (what is built and tested) vs the AC's `?token=` + 401.
-2. **klick-deploy: #161 vs #131 vs #34** — three PRs rewriting `run-deployer`. Only
-   one can land. #153 (`crypto.php` never required in `main.php`) and #151 (the
-   `platform` label never read by any task) are real gaps whichever PR wins.
-3. **The October 2025 module batch** — #38 (Reflekt), #44 (Katalog), #29 (Monkey),
-   #27 (Adikt), #32 (Skedulr agenda), #25 (footer pages). #38 and #44 are a pair and
-   should be decided together. #25 is the smallest and the most clearly still-wanted,
-   since `develop` renders a footer whose target pages do not exist.
+The acceptance criteria were rewritten to match the implementation and the issue
+closed as completed. Rationale recorded on the issue: a 401 confirms "this endpoint
+exists and your token was wrong", which is an enumeration oracle — and it matters
+more while #141 (rate limiting) is unimplemented. DSM is indifferent; Package Center
+treats any non-200 as "failed to connect to package source". Path-vs-query is neutral
+for exposure since the token is in the URL either way.
 
-The still-open engineering gaps keep accurate bodies but no code: #141 (rate
-limiting), #142 (semver ordering), #159 (soft deletes), #151, #153, #154, #51
-(unguarded `Auth` in the superadmin transfer), #61 (`password123` seeded on
-unstable), #79, #87.
+### 2. klick-deploy → **#161 lands; crypto kept; #34 shrinks**
+
+- **#161** is the deploy-pipeline PR. It carries the fix for the bug where pushes to
+  `main` and `workflow_dispatch` runs matched none of the four `if:` branches and so
+  silently never deployed. Flagged on the PR that its CI has never run — the only
+  check is `dependabot` (skipped).
+- **#131 closed, crypto explicitly preserved.** #153 now carries the implementation
+  verbatim, with a pointer to `copilot/improve-klick-deploy` @ `837243f` for a
+  cherry-pick. Reviewing it for that writeup showed it does more than "wire up
+  `crypto.php`": host-configurable key paths, an `isAlreadyEncrypted()` idempotency
+  guard, and **`escapeshellarg()` around every key path** — the original interpolated
+  a host-controlled path straight into `run()` / `test()` shell commands. That last
+  one is a security fix. The branch is not deleted.
+- **#34 corrected and kept.** Calling it a third rewrite was wrong. Its whole conflict
+  is two `if:` conditions adding `pull_request` events — and #161 deletes that
+  conditional structure entirely, so they become moot. Its `platform_reset_db` task
+  (87 lines) and host entry are independent and stay. Caveat raised on the PR: #161's
+  per-branch preview isolation may make a destructive DB reset unnecessary, since each
+  branch gets a fresh database.
+- #151 (`platform` label read by no task) remains open and real.
+
+### 3. The October 2025 module batch → **deferred**
+
+#38, #44, #29, #27, #32 and #25 stay open, untouched, pending a product call. The
+analysis stands for whenever it is picked up: only `Skedulr` and `SynoPkgHub` are
+enabled in `modules_statuses.json`; #25 (10 files) is the one fixing something live,
+since `master.blade.php:13` renders a footer whose target pages do not exist; #32 is
++4211/−106 against an enabled module with nine months of drift, so a rebase is really
+a rewrite; and #38/#44/#29/#27 are ~12 500 lines for four modules that were never
+enabled.
+
+## Still open, with accurate bodies and no code
+
+#141 (rate limiting), #142 (semver ordering), #159 (soft deletes), #151, #153, #154,
+#150, #149, #138, #79, #87, #51 (unguarded `Auth` in the superadmin transfer), #61
+(`password123` seeded on unstable), plus the three filed today: #164, #165, #166.
