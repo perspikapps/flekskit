@@ -4,6 +4,13 @@
 
 Audit of every open issue and pull request against `develop` at `836625d`.
 
+> **Correction (same day).** The first version of this report said "9 open PRs".
+> That was wrong — the PR listing was paginated at 10 and never advanced, so six
+> older PRs (#38, #34, #32, #29, #27, #25) were never audited. The real count was
+> **16 open PRs**. They are covered in [Pull requests — second pass](#pull-requests--second-pass),
+> and one of them (#38, the Reflekt module) materially changed the recommendation
+> on #44. Issue counts were paginated correctly and are unaffected.
+
 Each item is placed in exactly one bucket, with the evidence that put it there.
 Claims of "already done" cite a `file:line` on `develop` or a passing test — none
 are from memory.
@@ -21,10 +28,10 @@ are from memory.
 
 ## Summary
 
-- **45 open issues, 9 open PRs.**
-- **7 items can be closed now**: issues #143, #145, #152, #73; PRs #90, #57, #158.
-- **3 PRs carry unlanded, still-valid fixes** and merge cleanly or near-cleanly:
-  #47, #46, #131.
+- **45 open issues, 16 open PRs.**
+- **7 items closed**: issues #143, #145, #152, #73; PRs #90, #57, #158.
+- **2 PRs carried unlanded, still-valid fixes** and have been rebased: #47, #46.
+  #131 also merges cleanly but is held pending the klick-deploy decision.
 - **2 issue bodies actively mis-describe the code** and will mislead whoever picks
   them up: #142 (names a function that does not exist) and #140 (specifies a
   contract the code deliberately does not implement).
@@ -113,6 +120,26 @@ older issues in this cluster describe a schema that no longer exists.
 
 ---
 
+## Pull requests — second pass
+
+The six PRs missed by the first pass. All date from the October 2025 Copilot batch.
+Every one of them merges into current `develop` with **only a `composer.lock`
+conflict** — path-repository `reference` hashes, pure churn — except #34.
+
+| PR   | Ahead | Files | Merges into `develop`                                                                 | Call                                                                                                                                |
+| ---- | ----- | ----- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| #38  | 5     | 54    | `composer.lock` only                                                                  | **Implements the `Reflekt` module** that #44 depends on — `modules/Reflekt/` with `Task`, `SynonymResource`, and the `CommitHierarchy` / `CreateCandidateTask` / `MatchTasksAgainstRepository` actions. Decide this **before** #44; the two are a matched pair. |
+| #32  | 10    | 35    | `composer.lock` only                                                                  | Skedulr agenda/calendar work. `modules/Skedulr/` exists and has moved on since; needs a diff-level review against current `develop` before it can be scored. |
+| #29  | 7     | 71    | `composer.lock` only                                                                  | Monkey token-banking module (issue #28). No `modules/Monkey/` on `develop`. Same question as #44/#38: is the module still wanted?      |
+| #27  | 7     | 67    | `composer.lock` only                                                                  | Adikt advertisement module. No `modules/Adikt/` on `develop`, and no open issue tracks it. Most likely close.                          |
+| #25  | 7     | 10    | `composer.lock` only                                                                  | SynoPkgHub footer pages (issue #23). **Partly still valid**: `footer.blade.php` exists on `develop` and `master.blade.php:13` renders it, but the pages it links to (`privacy.md`, `terms.md`, `security.md`, `status.md`, `cookies-settings.md`) and `SynoPkgHubPages.php` do not. |
+| #34  | 6     | 7     | **3 conflicts**: `.github/workflows/deploy.yml`, `actions/list-hosts/action.yml`, `actions/run-deployer/action.yml` | PR deployments to unstable. Same files #161 and #131 rewrite — a **third** competing klick-deploy PR. Fold into the #161-vs-#131 decision. |
+
+The klick-deploy overlap is therefore three-way, not two-way: #161, #131 and #34 all
+rewrite `run-deployer`.
+
+---
+
 ## New findings, not tracked by any open issue
 
 **1. The SynoPkgHub GitHub App is over-privileged.**
@@ -136,48 +163,56 @@ verifying PR #46, out of scope for this triage.
 
 ---
 
-## Proposed GitHub actions
+## GitHub actions — executed 2026-07-26
 
-Nothing below has been executed. Awaiting approval.
+Approved and carried out. What actually happened:
 
-### Close (7)
+**Closed (7)** — #145 (`completed`), #143 (`not_planned`, superseded), #152
+(`completed`), #73 (`duplicate` of #83), PR #158, PR #90, PR #57. Each carries a
+comment with its `file:line` evidence.
 
-| Item | Comment to post                                                                          |
-| ---- | ---------------------------------------------------------------------------------------- |
-| #145 | Done on `develop`; cite `CatalogTokenResource.php:65,70,76-85` + the two passing tests.    |
-| #143 | Superseded by the tracked-download redirect design; cite `GetTeamCatalog.php:63-66`.       |
-| #152 | Done on `develop`; cite the four `set_env.php` guard sites.                                |
-| #73  | Duplicate of #83.                                                                          |
-| #158 | Content landed via `970cb5a`/`2342f3f`/`d76a768`; only `6ad7bd5` outstanding — land it separately. |
-| #90  | Superseded by the `laravel-github-app` rewrite; the config permission fix re-filed as a new issue. |
-| #57  | Superseded by the `SyncStatus` rewrite on `develop`; `clientId` scoping re-filed.           |
+**Bodies rewritten (4)** — #142 (false `version_compare` premise replaced with the
+real `sortByDesc('upstream_version')` defect, and the user-visible `1.9.0 > 1.10.0`
+consequence spelled out), #149 (narrowed to the two missing tests), #138 (narrowed to
+the inline-reveal UX), #150 (narrowed to the stale-lock pre-check, with the gap that
+a killed run never reaches `deploy:failed`).
 
-### Rewrite the body (4)
+**Opened (3)** — **#164** narrow GitHub App permissions to `contents:read` + `release`
+(rescues #90), **#165** scope `SyncGithubAppConfig` to a single `clientId` (rescues
+#57), **#166** land the SSRF guard from #158's `6ad7bd5`.
 
-- **#142** — replace the `version_compare` premise with the real `sortByDesc('upstream_version')` defect; drop the stale test count.
-- **#149** — narrow to the two missing tests; note the constraint already exists.
-- **#138** — narrow to the inline-reveal + copy-button UX; note generation and one-time display are done.
-- **#150** — narrow to the stale-lock pre-check.
+**Flagged for decision (3)** — #140 (404-vs-401), #161/#131 (now three-way with #34),
+#44 (Reflekt dependency, plus a correction once #38 was found).
 
-### Open new (3)
+**Rebased (2)**
 
-- Narrow the SynoPkgHub GitHub App permissions to `contents: read` + `release` (carries PR #90's surviving value).
-- Scope `SyncGithubAppConfig` reset to a single `clientId` (carries PR #57's surviving value).
-- Land the SSRF guard from #158 `6ad7bd5`.
+| Branch                               | PR  | Result                                                                                       |
+| ------------------------------------ | --- | -------------------------------------------------------------------------------------------- |
+| `copilot/fix-profile-menu-404-error` | #47 | Clean rebase onto `836625d`. Diff unchanged: one file, the `canView()` override.               |
+| `copilot/refactor-klick-page-model`  | #46 | Rebased; `composer.lock` conflict resolved by taking `develop`'s version, since the branch's change was only path-repository `reference` churn. Final diff is exactly the two intended files. |
 
-### Flag for decision (3)
+Both pushed with `--force-with-lease`. `php -l` passes on every touched file.
+**Not verified:** `vendor/` is not installed in this container, so Pint and Pest could
+not run on either rebase — CI on those PRs covers it.
 
-- **#140** — 404-vs-401 contract.
-- **#161 vs #131** — duplicate klick-deploy work; one should close.
-- **#44** — Katalog module with no `Reflekt` module to feed it.
+Not done: #131 was deliberately **not** rebased, since the #161-vs-#131-vs-#34
+decision may close it.
 
-### Rebase (3)
+## Still outstanding
 
-| Branch                             | Work                                          |
-| ---------------------------------- | --------------------------------------------- |
-| `copilot/fix-profile-menu-404-error` (#47) | Clean rebase, no conflicts.           |
-| `copilot/refactor-klick-page-model` (#46)  | Rebase; regenerate `composer.lock`.   |
-| `copilot/improve-klick-deploy` (#131)      | Only if chosen over #161.             |
+Three decisions are still with the repo owner; nothing further will be actioned on
+them without a call:
 
-Each rebase force-pushes with `--force-with-lease` to a branch this session does not
-own, so none will run without explicit sign-off.
+1. **#140** — 404 + path segment (what is built and tested) vs the AC's `?token=` + 401.
+2. **klick-deploy: #161 vs #131 vs #34** — three PRs rewriting `run-deployer`. Only
+   one can land. #153 (`crypto.php` never required in `main.php`) and #151 (the
+   `platform` label never read by any task) are real gaps whichever PR wins.
+3. **The October 2025 module batch** — #38 (Reflekt), #44 (Katalog), #29 (Monkey),
+   #27 (Adikt), #32 (Skedulr agenda), #25 (footer pages). #38 and #44 are a pair and
+   should be decided together. #25 is the smallest and the most clearly still-wanted,
+   since `develop` renders a footer whose target pages do not exist.
+
+The still-open engineering gaps keep accurate bodies but no code: #141 (rate
+limiting), #142 (semver ordering), #159 (soft deletes), #151, #153, #154, #51
+(unguarded `Auth` in the superadmin transfer), #61 (`password123` seeded on
+unstable), #79, #87.
