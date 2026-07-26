@@ -73,10 +73,16 @@ abstract class GithubAppResource extends Resource
                             if (blank($value)) {
                                 return;
                             }
+                            if (! preg_match('/^[a-zA-Z0-9][a-zA-Z0-9\-]{0,98}$/', $value)) {
+                                $fail('The app slug may only contain letters, numbers and hyphens.');
+
+                                return;
+                            }
+                            $url = 'https://github.com/apps/'.rawurlencode($value);
                             try {
-                                $response = Http::timeout(5)->get("https://github.com/apps/{$value}");
+                                $response = Http::timeout(5)->get($url);
                                 if (! $response->successful()) {
-                                    $fail("Could not find a GitHub App at https://github.com/apps/{$value} (HTTP {$response->status()}). Please verify the slug.");
+                                    $fail("Could not find a GitHub App at {$url} (HTTP {$response->status()}). Please verify the slug.");
                                 }
                             } catch (\Throwable) {
                                 $fail('Unable to reach GitHub to verify the app slug. Please check your connection and try again.');
@@ -100,7 +106,17 @@ abstract class GithubAppResource extends Resource
                                     return;
                                 }
 
-                                $url = "https://github.com/apps/{$slug}";
+                                if (! preg_match('/^[a-zA-Z0-9][a-zA-Z0-9\-]{0,98}$/', $slug)) {
+                                    Notification::make()
+                                        ->title('Invalid slug format')
+                                        ->body('The slug may only contain letters, numbers and hyphens.')
+                                        ->warning()
+                                        ->send();
+
+                                    return;
+                                }
+
+                                $url = 'https://github.com/apps/'.rawurlencode($slug);
 
                                 try {
                                     $response = Http::timeout(5)->get($url);
