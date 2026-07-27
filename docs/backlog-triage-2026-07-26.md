@@ -35,9 +35,9 @@ are from memory.
 - **2 issue bodies actively mis-describe the code** and will mislead whoever picks
   them up: #142 (names a function that does not exist) and #140 (specifies a
   contract the code deliberately does not implement).
-- **1 security finding surfaced during the audit** that no open issue tracks:
-  the SynoPkgHub GitHub App is over-privileged in config (see
-  [New findings](#new-findings-not-tracked-by-any-open-issue)).
+- **2 security findings surfaced during the audit** that no open issue tracked: the
+  SynoPkgHub GitHub App is over-privileged in config (now #164), and the repository
+  picker lists every team's repositories unscoped (now #167).
 
 ---
 
@@ -76,7 +76,7 @@ older issues in this cluster describe a schema that no longer exists.
 | #73 connect team's GitHub App           | `SUPERSEDED` | Already carries the `80 duplicate` label; duplicated by #83.                                                                                                                     |
 | #87 connected-state gating              | `OPEN`    | No gate found. `PackageGitRepositoryResource.php:90` simply lists `GithubAppRepository` rows, which is empty when disconnected — implicit emptiness, not the "action is blocked" the AC requires. |
 | #79 missing-release status + 4h recheck | `PARTIAL` | `missing` boolean exists (`2026_05_14_000003_add_missing_to_synopkg_versions_table.php`). **Missing**: `flagged_at`, the ok/missing/dismissed tri-state, and the scheduled recheck — `modules/SynoPkgHub/app/Console/` holds only `ImportPackageCommand`/`InstallCommand` and nothing schedules a recheck. |
-| #82, #83, #84, #85, #86, #88, #89       | `STALE`   | Written against the pre-rewrite package. Each needs re-reading against the current `GithubAppInstallation`/`GithubTarget` model before it can be scored — recommend re-basing these bodies on the new architecture rather than closing them blind. |
+| #82, #83, #84, #85, #86, #88, #89       | **rebased 2026-07-26** | All eight cluster issues (these plus #87) were rewritten against the current model. Outcome in [GitHub App cluster — rebased](#github-app-cluster--rebased-2026-07-26). |
 
 ---
 
@@ -137,6 +137,43 @@ conflict** — path-repository `reference` hashes, pure churn — except #34.
 
 The klick-deploy overlap is **two**-way (#161 vs #131), not three-way. #34 touches the
 same two files but only to widen an `if:` guard that #161 removes entirely.
+
+---
+
+## GitHub App cluster — rebased 2026-07-26
+
+Six of these eight issues described `github_app_installs` / `install_id` / a `tenant_id`
+on the installation. None of those exist. All eight bodies were rewritten against the
+model actually on `develop`.
+
+**The ownership model**, which appears in no documentation and is the root cause of the
+rest of the cluster:
+
+```
+github_targets.owner_id             -> local user who performed the OAuth authorization
+github_installations.target_id      -> github_targets.id   (PK = GitHub's installation ID)
+github_repositories.installation_id -> github_installations.id
+github_releases.repository_id       -> github_repositories.id
+```
+
+Tenant scoping is a **separate opt-in layer**, `github_app_visibilities`: polymorphic
+`tenant_type`/`tenant_id`, unique per app+tenant, no record = hidden, `enabled = false`
+= audited revocation. There is deliberately no tenant column on the installation.
+
+| Issue | After rebase | Recommendation |
+| ----- | ------------ | -------------- |
+| #83 | Restated: build one canonical tenant-to-installations resolver. The rule currently lives in no shared code. | **Do first** — blocks #167 and #87 |
+| #167 | *New.* `PackageGitRepositoryResource.php:90` lists every `github_repositories` row unscoped, and `GithubRepository` has no global scope. Cross-tenant disclosure of repository names, including private ones. | **Must** — one line of scoping once #83 exists |
+| #84 | Still real, now blocked on #164 — validating against today's declared scopes would enforce the wrong contract. The granted scopes are already stored in `installations.metadata` and never read. | After #164 |
+| #87 | Verified unimplemented. Onboarding isn't blocked, it just goes quiet — an empty picker with no explanation. Must treat `suspended`/`uninstalled` as not-connected, so it cannot be a null check. | After #83 |
+| #86 | Mostly shipped — `GithubConnectionsPage` and the Admin/Common resources all exist. Narrowed to making the four installation states legible and actionable. | Should |
+| #88 | Webhooks and visibility are tested; the **front half of the flow has no coverage** — nothing exercises `GetAuthorizationUrl` -> `AuthorizeApp` -> `HandleInstallation` -> `RegisterInstallation` -> `RefreshAppInstallationRepositories`. | With #83 |
+| #89 | Nothing exists. Now carries the ownership model above as its content. | **Highest leverage** — de-risks the whole cluster |
+| #85 | **Appears complete.** The rewrite delivered the events, listeners, 11 actions, the status lifecycle and the `metadata` exposure. | Close, pending confirmation |
+| #82 | **Audit delivered** — its findings are the table above. | Close into #89 |
+
+Suggested order: **#89 -> #83 -> #167 -> #87 -> #164 -> #84 -> #86 -> #88.**
+Documenting the model first is what stops the next consumer repeating #167.
 
 ---
 
