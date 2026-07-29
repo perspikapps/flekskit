@@ -167,7 +167,13 @@ runs:
           environment="${{ steps.target.outputs.env }}"
         fi
 
+        # Callers backslash-escape '&' in their selector inputs (e.g.
+        # "alias=host\&all") so GitHub Actions/YAML don't mangle it before it
+        # reaches this shell. Normalize it back to a plain '&' here rather
+        # than relying on the caller leaving the value unquoted for us -
+        # quoting below is otherwise correct and safer.
         selector="${{ inputs.selector || 'all' }}"
+        selector=$(printf '%s' "$selector" | sed 's/\\&/\&/g')
         if [ -n "$environment" ]; then
           selector="$selector&env=$environment"
         fi
