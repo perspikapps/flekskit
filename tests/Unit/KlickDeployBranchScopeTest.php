@@ -34,4 +34,12 @@ namespace {
 
         expect($slug)->toStartWith('feat-');
     });
+
+    it('rejects a non-positive max label length', function () {
+        expect(fn () => \Deployer\branchScopeSlug('feature/foo', 0))
+            ->toThrow(\RuntimeException::class, 'maxLabelLength must be at least 1');
+
+        expect(fn () => \Deployer\branchScopeSlug('feature/foo', -1))
+            ->toThrow(\RuntimeException::class, 'maxLabelLength must be at least 1');
+    });
 }

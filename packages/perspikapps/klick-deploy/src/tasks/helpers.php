@@ -16,16 +16,23 @@ function isUnstable(): bool
  * Derives a short, deterministic, filesystem/DNS/MySQL-safe slug identifying a
  * per-branch preview deployment.
  *
- * Two different branch names always produce two different slugs (a short hash
- * of the full branch name is always appended), and the result is bounded in
- * length regardless of how long the branch name is, so it stays safe to use in
- * subdomain labels (DNS 63 char limit) and cPanel database/user names (64 char
- * limit) once combined with the rest of the naming scheme.
+ * Different branch names are very unlikely to collide (a 6-hex-digit hash of
+ * the full branch name is always appended, alongside the truncated label),
+ * though — being a short hash — collision-resistant rather than collision-free.
+ * The result is bounded in length regardless of how long the branch name is,
+ * so it stays safe to use in subdomain labels (DNS 63 char limit) and cPanel
+ * database/user names (64 char limit) once combined with the rest of the
+ * naming scheme.
  *
- * @throws RuntimeException If the branch name contains no alphanumeric characters.
+ * @throws RuntimeException If the branch name contains no alphanumeric
+ *                           characters, or $maxLabelLength is less than 1.
  */
 function branchScopeSlug(string $branch, int $maxLabelLength = 10): string
 {
+    if ($maxLabelLength < 1) {
+        throw new RuntimeException("maxLabelLength must be at least 1, got [{$maxLabelLength}].");
+    }
+
     $normalized = strtolower(trim($branch));
     $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $normalized), '-');
 
