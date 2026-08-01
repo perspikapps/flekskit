@@ -5,7 +5,6 @@ namespace Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRe
 use Filament\Facades\Filament;
 use Filament\Resources\Pages\CreateRecord;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\ImportRepositoryStepWidget;
 
 class CreatePackageGitRepository extends CreateRecord
 {
@@ -16,15 +15,5 @@ class CreatePackageGitRepository extends CreateRecord
         $data['team_id'] = Filament::getTenant()->id;
 
         return $data;
-    }
-
-    /**
-     * @return array<class-string>
-     */
-    protected function getHeaderWidgets(): array
-    {
-        return [
-            ImportRepositoryStepWidget::class,
-        ];
     }
 }

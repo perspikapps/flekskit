@@ -4,7 +4,6 @@ namespace Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResou
 
 use Filament\Resources\Pages\ListRecords;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\PackagesStepWidget;
 
 /**
  * List page for the Package resource.
@@ -23,16 +22,6 @@ class ListPackages extends ListRecords
     protected function getHeaderActions(): array
     {
         return [];
-    }
-
-    /**
-     * @return array<class-string>
-     */
-    protected function getHeaderWidgets(): array
-    {
-        return [
-            PackagesStepWidget::class,
-        ];
     }
 }
 

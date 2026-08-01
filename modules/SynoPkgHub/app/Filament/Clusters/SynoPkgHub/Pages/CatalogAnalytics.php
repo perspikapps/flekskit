@@ -4,7 +4,6 @@ namespace Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Pages;
 
 use Filament\Pages\Page;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\AnalyticsStepWidget;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\CatalogDownloadsOverviewWidget;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\CatalogDownloadsTableWidget;
 
@@ -49,7 +48,6 @@ class CatalogAnalytics extends Page
     protected function getHeaderWidgets(): array
     {
         return [
-            AnalyticsStepWidget::class,
             CatalogDownloadsOverviewWidget::class,
         ];
     }

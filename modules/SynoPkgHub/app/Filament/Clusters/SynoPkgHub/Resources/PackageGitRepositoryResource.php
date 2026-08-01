@@ -76,6 +76,46 @@ class PackageGitRepositoryResource extends Resource
     protected static bool $isScopedToTenant = true;
 
     /**
+     * The shared field schema for declaring / editing a Git repository, reused by both
+     * the standalone create/edit form and the inline importAction() below.
+     *
+     * @return array<\Filament\Schemas\Components\Component>
+     */
+    protected static function repositoryFields(): array
+    {
+        return [
+            Select::make('url')
+                ->label('GitHub Repository')
+                ->options(fn () => GithubAppRepository::orderBy('full_name')
+                    ->pluck('full_name', 'url')
+                    ->toArray())
+                ->searchable()
+                ->required()
+                ->helperText('Select a repository available through the GitHub App integration.')
+                ->afterStateUpdated(function ($state, callable $set) {
+                    if ($state) {
+                        $repo = GithubAppRepository::where('url', $state)->first();
+                        if ($repo) {
+                            $set('name', $repo->name ?? $repo->full_name);
+                        }
+                    }
+                })
+                ->live()
+                ->rules([
+                    fn ($record) => Rule::unique('synopkg_github_repositories', 'url')
+                        ->where('team_id', Filament::getTenant()->id)
+                        ->ignore($record?->id),
+                ]),
+
+            TextInput::make('name')
+                ->label('Display Name')
+                ->maxLength(255)
+                ->nullable()
+                ->helperText('Optional friendly name; auto-filled from the repository selection.'),
+        ];
+    }
+
+    /**
      * Define the form schema for declaring / editing a Git repository.
      */
     public static function form(Schema $schema): Schema
@@ -84,37 +124,32 @@ class PackageGitRepositoryResource extends Resource
             ->components([
                 Section::make('Repository Details')
                     ->description('Declare a GitHub repository to track its releases automatically.')
-                    ->schema([
-                        Select::make('url')
-                            ->label('GitHub Repository')
-                            ->options(fn () => GithubAppRepository::orderBy('full_name')
-                                ->pluck('full_name', 'url')
-                                ->toArray())
-                            ->searchable()
-                            ->required()
-                            ->helperText('Select a repository available through the GitHub App integration.')
-                            ->afterStateUpdated(function ($state, callable $set) {
-                                if ($state) {
-                                    $repo = GithubAppRepository::where('url', $state)->first();
-                                    if ($repo) {
-                                        $set('name', $repo->name ?? $repo->full_name);
-                                    }
-                                }
-                            })
-                            ->live()
-                            ->rules([
-                                fn ($record) => Rule::unique('synopkg_github_repositories', 'url')
-                                    ->where('team_id', Filament::getTenant()->id)
-                                    ->ignore($record?->id),
-                            ]),
-
-                        TextInput::make('name')
-                            ->label('Display Name')
-                            ->maxLength(255)
-                            ->nullable()
-                            ->helperText('Optional friendly name; auto-filled from the repository selection.'),
-                    ]),
+                    ->schema(static::repositoryFields()),
             ]);
+    }
+
+    /**
+     * A standalone, modal-based version of the create form used to import a
+     * repository inline (e.g. from the SynoPkgHub workflow wizard) without
+     * navigating away to the dedicated create page.
+     */
+    public static function importAction(): Action
+    {
+        return Action::make('import')
+            ->label('Import Repository')
+            ->icon('heroicon-o-plus')
+            ->schema(static::repositoryFields())
+            ->action(function (array $data) {
+                static::getModel()::create([
+                    ...$data,
+                    'team_id' => Filament::getTenant()->id,
+                ]);
+
+                Notification::make()
+                    ->title('Repository imported')
+                    ->success()
+                    ->send();
+            });
     }
 
     /**
