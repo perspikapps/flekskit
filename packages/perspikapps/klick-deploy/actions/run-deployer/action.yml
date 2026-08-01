@@ -43,6 +43,10 @@ inputs:
     description: 'SSH configuration'
     required: false
     default: ''
+outputs:
+  deploy-url:
+    description: 'The deployed URL (https://<alias>), captured from the deploy:report_url marker. Empty for non-deploy commands (unlock/teardown). If the selector matched more than one host in a single run, only the last host printed is returned - keep selectors scoped to one host per job (as this package''s own workflows do via matrix + alias=<host>) to get an unambiguous value.'
+    value: ${{ steps.run.outputs.deploy-url }}
 runs:
   using: composite
   steps:
@@ -146,6 +150,7 @@ runs:
     # Run the deployer command. Unconditional: every event type is already
     # accounted for by the resolution step above.
     - name: Run Deployer
+      id: run
       shell: sh
       run: |
         set -eu
@@ -179,4 +184,21 @@ runs:
         fi
 
         echo "Running Deployer command: $args -- $selector"
-        $HOME/.composer/vendor/bin/dep $args -- "$selector"
+
+        # Redirect (not pipe) to a log file so `dep`'s own exit status is
+        # captured directly and portably (no bash-only pipefail needed),
+        # then replay the log so it still appears in the job output.
+        log_file=$(mktemp)
+        set +e
+        $HOME/.composer/vendor/bin/dep $args -- "$selector" >"$log_file" 2>&1
+        status=$?
+        set -e
+
+        cat "$log_file"
+
+        url=$(grep -o '##KLICK_DEPLOY_URL##.*' "$log_file" | tail -n1 | sed 's/##KLICK_DEPLOY_URL##//')
+        if [ -n "$url" ]; then
+          echo "deploy-url=$url" >> "$GITHUB_OUTPUT"
+        fi
+
+        exit $status

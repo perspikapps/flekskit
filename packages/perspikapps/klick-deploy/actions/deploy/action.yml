@@ -50,6 +50,10 @@ inputs:
     description: 'Default user name db seeding'
     required: false
     default: ''
+outputs:
+  deploy-url:
+    description: 'The deployed URL (https://<alias>). Empty if the selector matched no host or matched more than one.'
+    value: ${{ steps.deploy.outputs.deploy-url }}
 runs:
   using: composite
   steps:
@@ -62,6 +66,7 @@ runs:
 
     # Deploy the application to the development environment or force deployment
     - name: Deploy Application
+      id: deploy
       uses: ./packages/perspikapps/klick-deploy/actions/run-deployer
       with:
         php-version: ${{ inputs.php-version }}
