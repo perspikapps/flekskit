@@ -5,6 +5,7 @@ namespace Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRe
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\SyncStatusStepWidget;
 
 class ListPackageGitRepositories extends ListRecords
 {
@@ -14,6 +15,16 @@ class ListPackageGitRepositories extends ListRecords
     {
         return [
             CreateAction::make(),
+        ];
+    }
+
+    /**
+     * @return array<class-string>
+     */
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            SyncStatusStepWidget::class,
         ];
     }
 }

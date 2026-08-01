@@ -50,7 +50,7 @@ class PackageResource extends Resource
     /**
      * The navigation sort order.
      */
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
 
     /**
      * The model label for this resource.
