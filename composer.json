@@ -149,6 +149,10 @@
         "post-update-cmd-dev": [
             "@php artisan boost:update --ansi"
         ],
+        "pretest": [
+            "@php artisan optimize:clear --ansi",
+            "@php artisan package:discover --ansi"
+        ],
         "req": [
             "@base require",
             "@helpers @no_additional_args"
@@ -163,9 +167,11 @@
             "composer remove @additional_args --ignore-platform-reqs --update-with-all-dependencies --minimal-changes --ansi"
         ],
         "test": [
+            "@pretest",
             "vendor/bin/pest"
         ],
         "test-coverage": [
+            "@pretest",
             "vendor/bin/pest --coverage"
         ],
         "upg": [
