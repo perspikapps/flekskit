@@ -67,6 +67,7 @@
                             @foreach ($this->getExistingRepositories() as $repository)
                                 <button
                                     type="button"
+                                    wire:key="repository-{{ $repository->id }}"
                                     wire:click="selectRepository({{ $repository->id }})"
                                     @class([
                                         'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors',

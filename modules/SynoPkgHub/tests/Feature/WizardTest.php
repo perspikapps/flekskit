@@ -476,3 +476,101 @@ it('counts the team catalog tokens', function () {
 
     expect((new Wizard)->getTokenCount())->toBe(2);
 });
+
+it('getSelectedRepository ignores a tampered repositoryId belonging to another team', function () {
+    // repositoryId is Url-bound, so it can be set directly via the query
+    // string, bypassing selectRepository()'s ownership check entirely.
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $otherTeam = Team::factory()->create();
+    $foreignRepo = PackageGitRepository::factory()->create(['team_id' => $otherTeam->id]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    $wizard = new Wizard;
+    $wizard->repositoryId = $foreignRepo->id;
+
+    expect($wizard->getSelectedRepository())->toBeNull();
+});
+
+it('does not leak another team import log or package data through a tampered repositoryId', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $otherTeam = Team::factory()->create();
+    $foreignRepo = PackageGitRepository::factory()->create(['team_id' => $otherTeam->id]);
+
+    ImportLog::create([
+        'github_repository_id' => $foreignRepo->id,
+        'team_id' => $otherTeam->id,
+        'release_tag' => 'v1.0.0',
+        'triggered_by' => 'webhook',
+        'packages_found' => 1,
+        'builds_created' => 1,
+        'missing_flag' => false,
+        'error_message' => null,
+    ]);
+
+    Package::create([
+        'github_repository_id' => $foreignRepo->id,
+        'name' => 'owner/foreign',
+        'package' => 'owner/foreign',
+        'url' => 'https://github.com/owner/foreign',
+        'description' => 'Belongs to another team',
+    ]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    $wizard = new Wizard;
+    $wizard->repositoryId = $foreignRepo->id;
+
+    expect($wizard->isStepComplete(1))->toBeFalse()
+        ->and($wizard->isStepComplete(2))->toBeFalse()
+        ->and($wizard->isStepComplete(3))->toBeFalse()
+        ->and($wizard->getLatestImportLog())->toBeNull();
+
+    $wizard->step = 3;
+
+    expect($wizard->getCurrentStepWidgets())->toBe([
+        PackagesBrowserWidget::class => ['repositoryId' => null],
+    ]);
+});
+
+it('triggerImportAction refuses to sync another team repository through a tampered repositoryId', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $otherTeam = Team::factory()->create();
+    $foreignRepo = PackageGitRepository::factory()->create([
+        'team_id' => $otherTeam->id,
+        'url' => 'https://github.com/owner/foreign',
+    ]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    Queue::fake();
+
+    $wizard = new Wizard;
+    $wizard->repositoryId = $foreignRepo->id;
+
+    $wizard->triggerImportAction()->call();
+
+    Queue::assertNothingPushed();
+});
+
+it('importAction shows a notification and creates nothing when there is no tenant', function () {
+    $owner = User::factory()->create();
+
+    $this->actingAs($owner);
+
+    $wizard = new Wizard;
+
+    $wizard->importAction()->data([
+        'url' => 'https://github.com/owner/repo',
+        'name' => 'My Repo',
+    ])->call();
+
+    expect(PackageGitRepository::count())->toBe(0)
+        ->and($wizard->repositoryId)->toBeNull();
+});

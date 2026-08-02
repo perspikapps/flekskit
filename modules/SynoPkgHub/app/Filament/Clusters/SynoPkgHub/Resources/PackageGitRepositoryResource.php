@@ -103,7 +103,7 @@ class PackageGitRepositoryResource extends Resource
                 ->live()
                 ->rules([
                     fn ($record) => Rule::unique('synopkg_github_repositories', 'url')
-                        ->where('team_id', Filament::getTenant()->id)
+                        ->where('team_id', Filament::getTenant()?->id)
                         ->ignore($record?->id),
                 ]),
 

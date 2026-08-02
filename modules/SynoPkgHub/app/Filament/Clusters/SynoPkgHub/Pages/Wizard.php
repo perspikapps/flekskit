@@ -137,13 +137,24 @@ class Wizard extends Page
         }
     }
 
+    /**
+     * The repository being configured, provided it belongs to the current
+     * team. repositoryId is Url-bound and therefore user-tamperable, so
+     * every consumer of the selected repository must go through this method
+     * rather than trusting $this->repositoryId directly — it's the only
+     * place that re-verifies team ownership on every access.
+     */
     public function getSelectedRepository(): ?PackageGitRepository
     {
-        if (! $this->repositoryId) {
+        $tenant = Filament::getTenant();
+
+        if (! $this->repositoryId || ! $tenant) {
             return null;
         }
 
-        return PackageGitRepository::find($this->repositoryId);
+        return PackageGitRepository::where('id', $this->repositoryId)
+            ->where('team_id', $tenant->id)
+            ->first();
     }
 
     /**
@@ -151,11 +162,13 @@ class Wizard extends Page
      */
     public function getLatestImportLog(): ?ImportLog
     {
-        if (! $this->repositoryId) {
+        $repository = $this->getSelectedRepository();
+
+        if (! $repository) {
             return null;
         }
 
-        return ImportLog::where('github_repository_id', $this->repositoryId)
+        return ImportLog::where('github_repository_id', $repository->id)
             ->latest()
             ->first();
     }
@@ -171,12 +184,14 @@ class Wizard extends Page
             return false;
         }
 
+        $repository = $this->getSelectedRepository();
+
         return match ($step) {
-            1 => $this->repositoryId !== null,
-            2 => $this->repositoryId !== null
-                && ImportLog::where('github_repository_id', $this->repositoryId)->whereNull('error_message')->exists(),
-            3 => $this->repositoryId !== null
-                && Package::where('github_repository_id', $this->repositoryId)->exists(),
+            1 => $repository !== null,
+            2 => $repository !== null
+                && ImportLog::where('github_repository_id', $repository->id)->whereNull('error_message')->exists(),
+            3 => $repository !== null
+                && Package::where('github_repository_id', $repository->id)->exists(),
             4 => CatalogToken::where('team_id', $tenant->id)->exists(),
             default => true,
         };
@@ -226,6 +241,15 @@ class Wizard extends Page
             ->schema(PackageGitRepositoryResource::repositoryFields())
             ->action(function (array $data) {
                 $tenant = Filament::getTenant();
+
+                if (! $tenant) {
+                    Notification::make()
+                        ->title('No team selected')
+                        ->danger()
+                        ->send();
+
+                    return;
+                }
 
                 $repository = PackageGitRepository::create([
                     ...$data,
@@ -286,7 +310,7 @@ class Wizard extends Page
     public function getCurrentStepWidgets(): array
     {
         return match ($this->getCurrentStep()) {
-            3 => [PackagesBrowserWidget::class => ['repositoryId' => $this->repositoryId]],
+            3 => [PackagesBrowserWidget::class => ['repositoryId' => $this->getSelectedRepository()?->id]],
             default => [],
         };
     }
