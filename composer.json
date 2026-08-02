@@ -86,6 +86,9 @@
             "phpstan/extension-installer": true
         },
         "optimize-autoloader": true,
+        "platform": {
+            "php": "8.3.99"
+        },
         "preferred-install": "dist",
         "sort-packages": true
     },
@@ -102,14 +105,14 @@
     },
     "scripts": {
         "base": [
-            "composer @additional_args --ignore-platform-reqs --with-all-dependencies --minimal-changes --ansi"
+            "composer @additional_args --ignore-platform-req=ext-* --with-all-dependencies --minimal-changes --ansi"
         ],
         "helpers": [
             "@php artisan ide-helper:generate --ansi",
             "@php artisan ide-helper:meta --ansi"
         ],
         "inst": [
-            "composer install --ignore-platform-reqs"
+            "composer install --ignore-platform-req=ext-*"
         ],
         "link": [
             "composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
@@ -163,8 +166,7 @@
         ],
         "rmv": [
             "@base remove",
-            "@helpers @no_additional_args",
-            "composer remove @additional_args --ignore-platform-reqs --update-with-all-dependencies --minimal-changes --ansi"
+            "@helpers @no_additional_args"
         ],
         "test": [
             "@pretest",
