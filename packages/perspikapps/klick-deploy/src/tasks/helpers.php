@@ -45,3 +45,51 @@ function branchScopeSlug(string $branch, int $maxLabelLength = 10): string
 
     return $label.'-'.$hash;
 }
+
+/**
+ * Resolves the cPanel database/user name for the current host.
+ *
+ * When a per-branch preview scope is active (see cpanel_branch_scope.php),
+ * the name is suffixed with the scope slug so concurrent preview deployments
+ * against the same host template never share a database.
+ *
+ * @throws RuntimeException If required host configuration is missing, or the
+ *                           resulting name exceeds cPanel's 64 character limit.
+ */
+function resolveCpanelDatabaseName(): string
+{
+    // Retrieve the remote user
+    $user = currentHost()->get('remote_user');
+    if (empty($user)) {
+        throw new RuntimeException('No remote user found.');
+    }
+
+    // Retrieve the application name
+    $name = currentHost()->getLabels()['name'] ?? '';
+    if (empty($name)) {
+        throw new RuntimeException('No application name found.');
+    }
+
+    // Retrieve the environment or use a default value
+    $env = currentHost()->getLabels()['env'] ?? 'default';
+    if (empty($env)) {
+        throw new RuntimeException('No environment found.');
+    }
+
+    // Build the database name
+    $db_name = $user.'_'.strtolower($name).'_'.strtolower($env);
+
+    // Suffix with the per-branch preview scope, if any
+    $scope = get('branch_scope', null);
+    if (! empty($scope)) {
+        $db_name .= '_'.$scope;
+    }
+
+    // cPanel/MySQL hard-limits database and user names to 64 characters; fail
+    // clearly here instead of letting the UAPI call fail with a cryptic error.
+    if (strlen($db_name) > 64) {
+        throw new RuntimeException("Generated database name [{$db_name}] exceeds cPanel's 64 character limit. Shorten the application name, environment label, or branch name.");
+    }
+
+    return $db_name;
+}
