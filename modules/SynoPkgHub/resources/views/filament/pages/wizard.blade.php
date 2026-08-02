@@ -1,6 +1,6 @@
 <x-filament-panels::page>
     <div class="space-y-6">
-        <nav aria-label="SynoPkgHub workflow" class="-mx-1 overflow-x-auto px-1 pb-2">
+        <nav aria-label="SynoPkgHub wizard" class="-mx-1 overflow-x-auto px-1 pb-2">
             <ol class="flex min-w-max items-center gap-2 sm:min-w-0 sm:justify-between">
                 @foreach ($this->getSteps() as $number => $step)
                     @php

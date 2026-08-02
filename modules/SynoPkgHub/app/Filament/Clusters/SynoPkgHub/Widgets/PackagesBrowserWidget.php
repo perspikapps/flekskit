@@ -8,7 +8,7 @@ use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource;
 
 /**
  * Embeds PackageResource's own table (columns, Trigger Import action) into
- * the workflow wizard's "Packages" step, without its page chrome.
+ * the SynoPkgHub wizard's "Packages" step, without its page chrome.
  *
  * Optionally scoped to a single repository via the repositoryId mount
  * parameter, so the wizard can show only the packages that resulted from

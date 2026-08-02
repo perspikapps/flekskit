@@ -29,19 +29,19 @@ use Modules\SynoPkgHub\Models\PackageGitRepository;
  * Analytics is deliberately not part of this configuration flow — it stays
  * a standalone page.
  */
-class Workflow extends Page
+class Wizard extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-map';
 
-    protected static ?string $navigationLabel = 'Workflow';
+    protected static ?string $navigationLabel = 'Wizard';
 
     protected static ?int $navigationSort = 0;
 
-    protected static ?string $title = 'SynoPkgHub Workflow';
+    protected static ?string $title = 'SynoPkgHub Wizard';
 
     protected static ?string $cluster = SynoPkgHub::class;
 
-    protected string $view = 'synopkghub::filament.pages.workflow';
+    protected string $view = 'synopkghub::filament.pages.wizard';
 
     #[Url]
     public int $step = 1;

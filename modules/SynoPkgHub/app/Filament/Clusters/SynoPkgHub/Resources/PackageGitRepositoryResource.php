@@ -77,7 +77,7 @@ class PackageGitRepositoryResource extends Resource
 
     /**
      * The shared field schema for declaring / editing a Git repository, reused by both
-     * the standalone create/edit form and the SynoPkgHub workflow wizard's inline action.
+     * the standalone create/edit form and the SynoPkgHub wizard's inline action.
      *
      * @return array<\Filament\Schemas\Components\Component>
      */

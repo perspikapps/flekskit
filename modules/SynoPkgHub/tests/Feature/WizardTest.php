@@ -4,7 +4,7 @@ use App\Models\Team;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Pages\Workflow;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Pages\Wizard;
 use Modules\SynoPkgHub\Models\CatalogToken;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
@@ -13,14 +13,14 @@ use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
-it('defines all 4 workflow steps with a label, description and icon', function () {
+it('defines all 4 wizard steps with a label, description and icon', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
 
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $steps = (new Workflow)->getSteps();
+    $steps = (new Wizard)->getSteps();
 
     expect($steps)->toHaveCount(4)
         ->and(array_keys($steps))->toBe([1, 2, 3, 4]);
@@ -40,13 +40,13 @@ it('gates step 1 on having a selected repository', function () {
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $workflow = new Workflow;
+    $wizard = new Wizard;
 
-    expect($workflow->isStepComplete(1))->toBeFalse();
+    expect($wizard->isStepComplete(1))->toBeFalse();
 
-    $workflow->repositoryId = $repo->id;
+    $wizard->repositoryId = $repo->id;
 
-    expect($workflow->isStepComplete(1))->toBeTrue();
+    expect($wizard->isStepComplete(1))->toBeTrue();
 });
 
 it('gates step 2 on a successful import for the selected repository only', function () {
@@ -58,10 +58,10 @@ it('gates step 2 on a successful import for the selected repository only', funct
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $workflow = new Workflow;
-    $workflow->repositoryId = $repoA->id;
+    $wizard = new Wizard;
+    $wizard->repositoryId = $repoA->id;
 
-    expect($workflow->isStepComplete(2))->toBeFalse();
+    expect($wizard->isStepComplete(2))->toBeFalse();
 
     // A successful import on a different repository must not satisfy the gate.
     ImportLog::create([
@@ -75,7 +75,7 @@ it('gates step 2 on a successful import for the selected repository only', funct
         'error_message' => null,
     ]);
 
-    expect($workflow->isStepComplete(2))->toBeFalse();
+    expect($wizard->isStepComplete(2))->toBeFalse();
 
     // A failed import on the selected repository must not satisfy the gate.
     ImportLog::create([
@@ -89,7 +89,7 @@ it('gates step 2 on a successful import for the selected repository only', funct
         'error_message' => 'boom',
     ]);
 
-    expect($workflow->isStepComplete(2))->toBeFalse();
+    expect($wizard->isStepComplete(2))->toBeFalse();
 
     // Any triggered_by value counts, as long as it succeeded.
     ImportLog::create([
@@ -103,7 +103,7 @@ it('gates step 2 on a successful import for the selected repository only', funct
         'error_message' => null,
     ]);
 
-    expect($workflow->isStepComplete(2))->toBeTrue();
+    expect($wizard->isStepComplete(2))->toBeTrue();
 });
 
 it('gates step 3 on a retrieved package for the selected repository only', function () {
@@ -115,10 +115,10 @@ it('gates step 3 on a retrieved package for the selected repository only', funct
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $workflow = new Workflow;
-    $workflow->repositoryId = $repoA->id;
+    $wizard = new Wizard;
+    $wizard->repositoryId = $repoA->id;
 
-    expect($workflow->isStepComplete(3))->toBeFalse();
+    expect($wizard->isStepComplete(3))->toBeFalse();
 
     Package::create([
         'github_repository_id' => $repoB->id,
@@ -128,7 +128,7 @@ it('gates step 3 on a retrieved package for the selected repository only', funct
         'description' => 'A package on a different repository',
     ]);
 
-    expect($workflow->isStepComplete(3))->toBeFalse();
+    expect($wizard->isStepComplete(3))->toBeFalse();
 
     Package::create([
         'github_repository_id' => $repoA->id,
@@ -138,7 +138,7 @@ it('gates step 3 on a retrieved package for the selected repository only', funct
         'description' => 'A package',
     ]);
 
-    expect($workflow->isStepComplete(3))->toBeTrue();
+    expect($wizard->isStepComplete(3))->toBeTrue();
 });
 
 it('gates step 4 on at least one generated token', function () {
@@ -148,22 +148,22 @@ it('gates step 4 on at least one generated token', function () {
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $workflow = new Workflow;
+    $wizard = new Wizard;
 
-    expect($workflow->isStepComplete(4))->toBeFalse();
+    expect($wizard->isStepComplete(4))->toBeFalse();
 
     CatalogToken::factory()->create(['team_id' => $team->id]);
 
-    expect($workflow->isStepComplete(4))->toBeTrue();
+    expect($wizard->isStepComplete(4))->toBeTrue();
 });
 
 it('only exposes a standalone bottom-bar action for steps 2 and 4', function () {
-    $workflow = new Workflow;
+    $wizard = new Wizard;
 
-    expect($workflow->stepHasAction(1))->toBeFalse()
-        ->and($workflow->stepHasAction(2))->toBeTrue()
-        ->and($workflow->stepHasAction(3))->toBeFalse()
-        ->and($workflow->stepHasAction(4))->toBeTrue();
+    expect($wizard->stepHasAction(1))->toBeFalse()
+        ->and($wizard->stepHasAction(2))->toBeTrue()
+        ->and($wizard->stepHasAction(3))->toBeFalse()
+        ->and($wizard->stepHasAction(4))->toBeTrue();
 });
 
 it('selects an existing repository only if it belongs to the current team', function () {
@@ -177,13 +177,13 @@ it('selects an existing repository only if it belongs to the current team', func
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $workflow = new Workflow;
+    $wizard = new Wizard;
 
-    $workflow->selectRepository($otherRepo->id);
-    expect($workflow->repositoryId)->toBeNull();
+    $wizard->selectRepository($otherRepo->id);
+    expect($wizard->repositoryId)->toBeNull();
 
-    $workflow->selectRepository($ownRepo->id);
-    expect($workflow->repositoryId)->toBe($ownRepo->id);
+    $wizard->selectRepository($ownRepo->id);
+    expect($wizard->repositoryId)->toBe($ownRepo->id);
 });
 
 it('auto-selects the most recently declared repository on mount', function () {
@@ -196,10 +196,10 @@ it('auto-selects the most recently declared repository on mount', function () {
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $workflow = new Workflow;
-    $workflow->mount();
+    $wizard = new Wizard;
+    $wizard->mount();
 
-    expect($workflow->repositoryId)->toBe($latest->id);
+    expect($wizard->repositoryId)->toBe($latest->id);
 });
 
 it('leaves no repository selected on mount when the team has none', function () {
@@ -209,10 +209,10 @@ it('leaves no repository selected on mount when the team has none', function () 
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $workflow = new Workflow;
-    $workflow->mount();
+    $wizard = new Wizard;
+    $wizard->mount();
 
-    expect($workflow->repositoryId)->toBeNull();
+    expect($wizard->repositoryId)->toBeNull();
 });
 
 it('clamps step navigation within the 1-4 range', function () {
@@ -222,17 +222,17 @@ it('clamps step navigation within the 1-4 range', function () {
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $workflow = new Workflow;
-    $workflow->step = 1;
+    $wizard = new Wizard;
+    $wizard->step = 1;
 
-    $workflow->goToPreviousStep();
-    expect($workflow->getCurrentStep())->toBe(1);
+    $wizard->goToPreviousStep();
+    expect($wizard->getCurrentStep())->toBe(1);
 
-    $workflow->goToStep(99);
-    expect($workflow->getCurrentStep())->toBe(4);
+    $wizard->goToStep(99);
+    expect($wizard->getCurrentStep())->toBe(4);
 
-    $workflow->goToStep(-3);
-    expect($workflow->getCurrentStep())->toBe(1);
+    $wizard->goToStep(-3);
+    expect($wizard->getCurrentStep())->toBe(1);
 });
 
 it('refuses to advance past an incomplete step', function () {
@@ -243,18 +243,18 @@ it('refuses to advance past an incomplete step', function () {
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $workflow = new Workflow;
-    $workflow->step = 1;
+    $wizard = new Wizard;
+    $wizard->step = 1;
 
-    $workflow->goToNextStep();
+    $wizard->goToNextStep();
 
-    expect($workflow->getCurrentStep())->toBe(1);
+    expect($wizard->getCurrentStep())->toBe(1);
 
-    $workflow->repositoryId = $repo->id;
+    $wizard->repositoryId = $repo->id;
 
-    $workflow->goToNextStep();
+    $wizard->goToNextStep();
 
-    expect($workflow->getCurrentStep())->toBe(2);
+    expect($wizard->getCurrentStep())->toBe(2);
 });
 
 it('has no gate beyond the final catalog token step', function () {
@@ -264,12 +264,12 @@ it('has no gate beyond the final catalog token step', function () {
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $workflow = new Workflow;
-    $workflow->step = 4;
+    $wizard = new Wizard;
+    $wizard->step = 4;
 
     CatalogToken::factory()->create(['team_id' => $team->id]);
 
-    $workflow->goToNextStep();
+    $wizard->goToNextStep();
 
-    expect($workflow->getCurrentStep())->toBe(4);
+    expect($wizard->getCurrentStep())->toBe(4);
 });
