@@ -40,7 +40,7 @@ task('cpanel:teardown', function () {
 
     // Remove the database and its user (mysql-labelled hosts only)
     if ((currentHost()->getLabels()['db'] ?? null) === 'mysql') {
-        $db_name = resolveCpanelDatabaseName();
+        $db_name = databaseScopeSlug();
 
         info('Removing database <fg=bright-magenta>'.$db_name.'</>');
         uapi('Mysql', 'delete_database', ['name' => $db_name], tolerant: true);

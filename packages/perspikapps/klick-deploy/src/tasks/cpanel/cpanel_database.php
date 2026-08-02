@@ -11,7 +11,7 @@ namespace Deployer;
 desc('Add database if not exists');
 task('cpanel:database', function () {
 
-    $db_name = resolveCpanelDatabaseName();
+    $db_name = databaseScopeSlug();
 
     // Set environment variables for the database
     setenv('DB_CONNECTION', 'mysql');
