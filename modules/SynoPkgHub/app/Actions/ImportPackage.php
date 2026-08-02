@@ -465,6 +465,10 @@ class ImportPackage
         }
 
         foreach ($spk->icons as $size => $content) {
+            // PHP casts numeric array keys to int; `size` is an ENUM column and
+            // MySQL reads an integer as the enum *index*, so bind it as a string.
+            $size = (string) $size;
+
             $filename = "{$version->id}_{$size}.png";
 
             file_put_contents($iconsDir.'/'.$filename, $content);

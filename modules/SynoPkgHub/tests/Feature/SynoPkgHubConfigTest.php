@@ -1,5 +1,6 @@
 <?php
 
+use Modules\SynoPkgHub\Actions\SeedGithubAppConfig;
 use Tests\TestCase;
 
 /**
@@ -30,8 +31,13 @@ beforeEach(function () {
         $_SERVER[$key] = $value;
     });
 
-    // Rebuild the application container so providers register against the env vars above.
-    $this->refreshApplication();
+    // Re-evaluate the module config file against the env vars set above.
+    // refreshApplication() would reload the project .env on top of them —
+    // Dotenv rewrites variables it has already loaded once — so the config
+    // file is required directly instead.
+    config(['synopkghub' => require __DIR__.'/../../config/synopkghub.php']);
+
+    (new SeedGithubAppConfig)->handle();
 });
 
 afterEach(function () {

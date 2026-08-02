@@ -51,7 +51,7 @@ it('does not dispatch a job for a release tag already imported', function () {
         'description' => 'A package',
     ]);
 
-    Version::create(['package_id' => $package->id, 'version' => 'v1.0.0']);
+    Version::create(['package_id' => $package->id, 'version' => 'v1.0.0', 'upstream_version' => 'v1.0.0']);
 
     Http::fake([
         'api.github.com/repos/*/releases' => Http::response([
