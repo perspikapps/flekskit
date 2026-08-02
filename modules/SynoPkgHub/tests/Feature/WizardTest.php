@@ -4,7 +4,11 @@ use App\Models\Team;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Pages\Wizard;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\PackagesBrowserWidget;
+use Modules\SynoPkgHub\Jobs\ImportPackageJob;
 use Modules\SynoPkgHub\Models\CatalogToken;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
@@ -190,8 +194,10 @@ it('auto-selects the most recently declared repository on mount', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
 
-    PackageGitRepository::factory()->create(['team_id' => $team->id, 'created_at' => now()->subDay()]);
-    $latest = PackageGitRepository::factory()->create(['team_id' => $team->id, 'created_at' => now()]);
+    $older = PackageGitRepository::factory()->create(['team_id' => $team->id]);
+    $older->forceFill(['created_at' => now()->subDay()])->save();
+
+    $latest = PackageGitRepository::factory()->create(['team_id' => $team->id]);
 
     $this->actingAs($owner);
     Filament::setTenant($team);
@@ -272,4 +278,201 @@ it('has no gate beyond the final catalog token step', function () {
     $wizard->goToNextStep();
 
     expect($wizard->getCurrentStep())->toBe(4);
+});
+
+it('importAction declares a repository and selects it as current', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    $wizard = new Wizard;
+
+    $wizard->importAction()->data([
+        'url' => 'https://github.com/owner/repo',
+        'name' => 'My Repo',
+    ])->call();
+
+    $repo = PackageGitRepository::where('team_id', $team->id)->first();
+
+    expect($repo)->not->toBeNull()
+        ->and($repo->url)->toBe('https://github.com/owner/repo')
+        ->and($wizard->repositoryId)->toBe($repo->id);
+});
+
+it('triggerImportAction does nothing when no repository is selected', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    Queue::fake();
+
+    $wizard = new Wizard;
+    $wizard->repositoryId = null;
+
+    $wizard->triggerImportAction()->call();
+
+    Queue::assertNothingPushed();
+});
+
+it('triggerImportAction dispatches a sync job for the selected repository', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $repo = PackageGitRepository::factory()->create([
+        'team_id' => $team->id,
+        'url' => 'https://github.com/owner/repo',
+    ]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    Queue::fake();
+
+    Http::fake([
+        'api.github.com/repos/*/releases' => Http::response([
+            ['tag_name' => 'v1.0.0'],
+        ], 200),
+    ]);
+
+    $wizard = new Wizard;
+    $wizard->repositoryId = $repo->id;
+
+    $wizard->triggerImportAction()->call();
+
+    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $team->id
+        && $job->releaseTag === 'v1.0.0'
+        && $job->repositoryUrl === $repo->url);
+});
+
+it('generateTokenAction creates a catalog token for the team', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    $wizard = new Wizard;
+
+    $wizard->generateTokenAction()->data(['name' => 'NAS Token'])->call();
+
+    expect(CatalogToken::where('team_id', $team->id)->where('name', 'NAS Token')->exists())->toBeTrue();
+});
+
+it('lists existing repositories most-recent-first, scoped to the current team', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $otherTeam = Team::factory()->create();
+
+    $older = PackageGitRepository::factory()->create(['team_id' => $team->id]);
+    $older->forceFill(['created_at' => now()->subDay()])->save();
+
+    $newer = PackageGitRepository::factory()->create(['team_id' => $team->id]);
+    PackageGitRepository::factory()->create(['team_id' => $otherTeam->id]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    $repositories = (new Wizard)->getExistingRepositories();
+
+    expect($repositories)->toHaveCount(2)
+        ->and($repositories->pluck('id')->all())->toBe([$newer->id, $older->id]);
+});
+
+it('resolves the selected repository or null', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $repo = PackageGitRepository::factory()->create(['team_id' => $team->id]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    $wizard = new Wizard;
+
+    expect($wizard->getSelectedRepository())->toBeNull();
+
+    $wizard->repositoryId = $repo->id;
+
+    expect($wizard->getSelectedRepository()?->id)->toBe($repo->id);
+});
+
+it('resolves the latest import log for the selected repository', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $repo = PackageGitRepository::factory()->create(['team_id' => $team->id]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    $wizard = new Wizard;
+
+    expect($wizard->getLatestImportLog())->toBeNull();
+
+    $wizard->repositoryId = $repo->id;
+
+    $older = ImportLog::create([
+        'github_repository_id' => $repo->id,
+        'team_id' => $team->id,
+        'release_tag' => 'v1.0.0',
+        'triggered_by' => 'manual',
+        'packages_found' => 1,
+        'builds_created' => 1,
+        'missing_flag' => false,
+        'error_message' => null,
+    ]);
+    $older->forceFill(['created_at' => now()->subDay()])->save();
+
+    $latest = ImportLog::create([
+        'github_repository_id' => $repo->id,
+        'team_id' => $team->id,
+        'release_tag' => 'v1.0.1',
+        'triggered_by' => 'manual',
+        'packages_found' => 1,
+        'builds_created' => 1,
+        'missing_flag' => false,
+        'error_message' => null,
+    ]);
+
+    expect($wizard->getLatestImportLog()?->id)->toBe($latest->id)
+        ->and($wizard->getLatestImportLog()?->id)->not->toBe($older->id);
+});
+
+it('only embeds the packages widget on step 3, scoped to the selected repository', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $repo = PackageGitRepository::factory()->create(['team_id' => $team->id]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    $wizard = new Wizard;
+    $wizard->repositoryId = $repo->id;
+
+    $wizard->step = 3;
+    expect($wizard->getCurrentStepWidgets())->toBe([
+        PackagesBrowserWidget::class => ['repositoryId' => $repo->id],
+    ]);
+
+    foreach ([1, 2, 4] as $step) {
+        $wizard->step = $step;
+        expect($wizard->getCurrentStepWidgets())->toBe([]);
+    }
+});
+
+it('counts the team catalog tokens', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $otherTeam = Team::factory()->create();
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    expect((new Wizard)->getTokenCount())->toBe(0);
+
+    CatalogToken::factory()->count(2)->create(['team_id' => $team->id]);
+    CatalogToken::factory()->create(['team_id' => $otherTeam->id]);
+
+    expect((new Wizard)->getTokenCount())->toBe(2);
 });
