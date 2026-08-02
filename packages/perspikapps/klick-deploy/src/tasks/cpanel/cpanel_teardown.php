@@ -5,22 +5,6 @@ namespace Deployer;
 use RuntimeException;
 
 /**
- * Calls a cPanel UAPI function and turns any error into a warning instead of
- * throwing. Teardown must be idempotent: the PR may never have been deployed,
- * or may have already been torn down, so "the resource doesn't exist" is an
- * expected outcome, not a failure.
- */
-function uapiTolerant(string $module, string $function, ?array $args, string $successMessage, string $failureMessage): void
-{
-    try {
-        uapi($module, $function, $args);
-        info($successMessage);
-    } catch (RuntimeException $e) {
-        warning($failureMessage.': '.$e->getMessage());
-    }
-}
-
-/**
  * Removes a per-branch preview deployment: subdomain, database, database
  * user, mail account, and the deploy_path directory tree.
  *
@@ -49,47 +33,28 @@ task('cpanel:teardown', function () {
 
     info('Tearing down preview deployment for branch <fg=bright-magenta>'.$branchScope.'</> ('.$alias.')');
 
-    // Remove the subdomain
-    uapiTolerant(
-        'SubDomain',
-        'delsubdomain',
-        ['domain' => $alias],
-        'Removed subdomain <fg=bright-magenta>'.$alias.'</>',
-        'Could not remove subdomain <fg=bright-magenta>'.$alias.'</>'
-    );
+    // Remove the subdomain. Tolerant: it may already be gone, or the preview
+    // may never have been deployed - teardown must stay idempotent.
+    info('Removing subdomain <fg=bright-magenta>'.$alias.'</>');
+    uapi('SubDomain', 'delsubdomain', ['domain' => $alias], tolerant: true);
 
     // Remove the database and its user (mysql-labelled hosts only)
     if ((currentHost()->getLabels()['db'] ?? null) === 'mysql') {
         $db_name = resolveCpanelDatabaseName();
 
-        uapiTolerant(
-            'Mysql',
-            'delete_database',
-            ['name' => $db_name],
-            'Removed database <fg=bright-magenta>'.$db_name.'</>',
-            'Could not remove database <fg=bright-magenta>'.$db_name.'</>'
-        );
+        info('Removing database <fg=bright-magenta>'.$db_name.'</>');
+        uapi('Mysql', 'delete_database', ['name' => $db_name], tolerant: true);
 
-        uapiTolerant(
-            'Mysql',
-            'delete_user',
-            ['name' => $db_name],
-            'Removed database user <fg=bright-magenta>'.$db_name.'</>',
-            'Could not remove database user <fg=bright-magenta>'.$db_name.'</>'
-        );
+        info('Removing database user <fg=bright-magenta>'.$db_name.'</>');
+        uapi('Mysql', 'delete_user', ['name' => $db_name], tolerant: true);
     }
 
     // Remove the mailer account (smtp-labelled hosts only)
     if ((currentHost()->getLabels()['mail'] ?? null) === 'smtp') {
         $mailerEmail = 'no-reply@'.$alias;
 
-        uapiTolerant(
-            'Email',
-            'delete_pop',
-            ['email' => 'no-reply', 'domain' => $alias],
-            'Removed mail account <fg=bright-magenta>'.$mailerEmail.'</>',
-            'Could not remove mail account <fg=bright-magenta>'.$mailerEmail.'</>'
-        );
+        info('Removing mail account <fg=bright-magenta>'.$mailerEmail.'</>');
+        uapi('Email', 'delete_pop', ['email' => 'no-reply', 'domain' => $alias], tolerant: true);
     }
 
     // Remove the deployment files
