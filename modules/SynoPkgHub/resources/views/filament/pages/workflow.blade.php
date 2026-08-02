@@ -47,7 +47,10 @@
             </ol>
         </nav>
 
-        <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-white/5 sm:p-6">
+        <div
+            class="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-white/5 sm:p-6"
+            @if ($this->getCurrentStep() === 2 && ! $this->isStepComplete(2)) wire:poll.5s @endif
+        >
             <div class="mb-4">
                 <h2 class="text-base font-semibold text-gray-950 dark:text-white">
                     Step {{ $this->getCurrentStep() }}: {{ $this->getSteps()[$this->getCurrentStep()]['label'] }}
@@ -58,27 +61,75 @@
             </div>
 
             <div class="space-y-4">
-                @forelse ($this->getCurrentStepWidgets() as $widget)
-                    @livewire($widget)
-                @empty
-                    @if ($this->getCurrentStep() === 1)
+                @if ($this->getCurrentStep() === 1)
+                    @if ($this->getExistingRepositories()->isNotEmpty())
+                        <div class="space-y-2">
+                            @foreach ($this->getExistingRepositories() as $repository)
+                                <button
+                                    type="button"
+                                    wire:click="selectRepository({{ $repository->id }})"
+                                    @class([
+                                        'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors',
+                                        'border-primary-600 bg-primary-50 text-primary-700 dark:border-primary-400 dark:bg-primary-500/10 dark:text-primary-400' => $repository->id === $this->repositoryId,
+                                        'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/5' => $repository->id !== $this->repositoryId,
+                                    ])
+                                >
+                                    <span class="truncate">{{ $repository->name ?: $repository->url }}</span>
+                                    @if ($repository->id === $this->repositoryId)
+                                        @svg('heroicon-o-check', 'h-4 w-4 shrink-0')
+                                    @endif
+                                </button>
+                            @endforeach
+                        </div>
+                    @else
                         <p class="text-sm text-gray-500 dark:text-gray-400">
-                            @if ($this->isStepComplete(1))
-                                You have imported {{ $this->getRepositoryCount() }} repositor{{ $this->getRepositoryCount() === 1 ? 'y' : 'ies' }} so far.
-                            @else
-                                No repositories imported yet.
-                            @endif
-                        </p>
-                    @elseif ($this->getCurrentStep() === 4)
-                        <p class="text-sm text-gray-500 dark:text-gray-400">
-                            @if ($this->isStepComplete(4))
-                                You have generated {{ $this->getTokenCount() }} catalog token{{ $this->getTokenCount() === 1 ? '' : 's' }}.
-                            @else
-                                No catalog tokens generated yet.
-                            @endif
+                            No repositories tracked yet — add one below to get started.
                         </p>
                     @endif
-                @endforelse
+
+                    <div>
+                        {{ $this->importAction }}
+                    </div>
+                @elseif ($this->getCurrentStep() === 2)
+                    @php $repository = $this->getSelectedRepository(); @endphp
+
+                    @if ($repository)
+                        @php $latestLog = $this->getLatestImportLog(); @endphp
+
+                        <p class="text-sm text-gray-700 dark:text-gray-300">
+                            {{ $repository->name ?: $repository->url }}
+                        </p>
+
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            @if ($this->isStepComplete(2))
+                                Imported successfully
+                                @if ($latestLog?->created_at)
+                                    ({{ $latestLog->created_at->diffForHumans() }})
+                                @endif
+                            @elseif ($latestLog)
+                                Last attempt failed: {{ $latestLog->error_message }}
+                            @else
+                                No import has been triggered for this repository yet.
+                            @endif
+                        </p>
+                    @else
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            Choose a repository in step 1 first.
+                        </p>
+                    @endif
+                @elseif ($this->getCurrentStep() === 3)
+                    @foreach ($this->getCurrentStepWidgets() as $widget => $params)
+                        @livewire($widget, $params)
+                    @endforeach
+                @elseif ($this->getCurrentStep() === 4)
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        @if ($this->isStepComplete(4))
+                            You have generated {{ $this->getTokenCount() }} catalog token{{ $this->getTokenCount() === 1 ? '' : 's' }}.
+                        @else
+                            No catalog tokens generated yet.
+                        @endif
+                    </p>
+                @endif
             </div>
         </div>
 
@@ -92,9 +143,9 @@
                 Previous
             </x-filament::button>
 
-            @if ($this->getCurrentStep() < 5)
+            @if ($this->getCurrentStep() < 4)
                 @if ($this->stepHasAction($this->getCurrentStep()) && ! $this->isStepComplete($this->getCurrentStep()))
-                    {{ $this->getCurrentStep() === 1 ? $this->importAction : $this->generateTokenAction }}
+                    {{ $this->triggerImportAction }}
                 @else
                     <x-filament::button
                         type="button"
@@ -104,6 +155,8 @@
                         Next
                     </x-filament::button>
                 @endif
+            @elseif ($this->stepHasAction(4) && ! $this->isStepComplete(4))
+                {{ $this->generateTokenAction }}
             @endif
         </div>
     </div>

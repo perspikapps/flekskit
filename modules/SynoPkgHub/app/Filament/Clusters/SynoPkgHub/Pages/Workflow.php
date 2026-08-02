@@ -4,15 +4,14 @@ namespace Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Pages;
 
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Url;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\CatalogTokenResource;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\CatalogDownloadsOverviewWidget;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\CatalogDownloadsTableWidget;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\PackagesBrowserWidget;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\RepositoriesSyncStatusWidget;
 use Modules\SynoPkgHub\Models\CatalogToken;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
@@ -20,12 +19,15 @@ use Modules\SynoPkgHub\Models\PackageGitRepository;
 
 /**
  * A dedicated, step-by-step wizard walking a team through the SynoPkgHub
- * setup flow: import a repository, watch it sync, browse the resulting
- * packages, generate a catalog token, then review analytics.
+ * configuration flow for a single repository: choose it, make sure it has
+ * been imported, verify the resulting packages, then generate a catalog
+ * token.
  *
  * Each resource remains reachable individually via the normal cluster
  * navigation with its usual create/cancel controls; this page sequences
  * the same underlying forms/tables/actions with Prev/Next controls instead.
+ * Analytics is deliberately not part of this configuration flow — it stays
+ * a standalone page.
  */
 class Workflow extends Page
 {
@@ -45,11 +47,30 @@ class Workflow extends Page
     public int $step = 1;
 
     /**
-     * The current step, clamped to the valid 1-5 range.
+     * The repository currently being configured, flowing through steps 1-3.
+     */
+    #[Url]
+    public ?int $repositoryId = null;
+
+    public function mount(): void
+    {
+        if ($this->repositoryId !== null) {
+            return;
+        }
+
+        $latest = $this->getExistingRepositories()->first();
+
+        if ($latest) {
+            $this->repositoryId = $latest->id;
+        }
+    }
+
+    /**
+     * The current step, clamped to the valid 1-4 range.
      */
     public function getCurrentStep(): int
     {
-        return max(1, min(5, $this->step));
+        return max(1, min(4, $this->step));
     }
 
     /**
@@ -59,31 +80,84 @@ class Workflow extends Page
     {
         return [
             1 => [
-                'label' => 'Import Repositories',
-                'description' => 'Pick a GitHub repository to import and start tracking its releases.',
+                'label' => 'Choose Repository',
+                'description' => 'Pick an already-tracked repository, or declare a new one.',
                 'icon' => 'heroicon-o-code-bracket-square',
             ],
             2 => [
-                'label' => 'Sync Status',
-                'description' => 'Manage your tracked repositories and check their sync status.',
+                'label' => 'Trigger Import',
+                'description' => 'Make sure releases have been imported for this repository.',
                 'icon' => 'heroicon-o-arrow-path',
             ],
             3 => [
-                'label' => 'Packages',
-                'description' => 'Browse the packages retrieved from your tracked repositories.',
+                'label' => 'Verify Packages',
+                'description' => 'Check the packages detected for this repository.',
                 'icon' => 'heroicon-o-rectangle-stack',
             ],
             4 => [
-                'label' => 'Catalog Tokens',
+                'label' => 'Catalog Token',
                 'description' => 'Generate a token so your NAS can access your catalog.',
                 'icon' => 'heroicon-o-key',
             ],
-            5 => [
-                'label' => 'Analytics',
-                'description' => 'Review catalog download activity.',
-                'icon' => 'heroicon-o-chart-bar',
-            ],
         ];
+    }
+
+    /**
+     * The repositories already declared by the current team, most recent first.
+     *
+     * @return Collection<int, PackageGitRepository>
+     */
+    public function getExistingRepositories(): Collection
+    {
+        $tenant = Filament::getTenant();
+
+        if (! $tenant) {
+            return new Collection;
+        }
+
+        return PackageGitRepository::where('team_id', $tenant->id)
+            ->latest()
+            ->get();
+    }
+
+    /**
+     * Select an existing repository as the one being configured, provided it
+     * belongs to the current team.
+     */
+    public function selectRepository(int $id): void
+    {
+        $tenant = Filament::getTenant();
+
+        $belongsToTeam = $tenant && PackageGitRepository::where('id', $id)
+            ->where('team_id', $tenant->id)
+            ->exists();
+
+        if ($belongsToTeam) {
+            $this->repositoryId = $id;
+        }
+    }
+
+    public function getSelectedRepository(): ?PackageGitRepository
+    {
+        if (! $this->repositoryId) {
+            return null;
+        }
+
+        return PackageGitRepository::find($this->repositoryId);
+    }
+
+    /**
+     * The most recent import log for the repository being configured.
+     */
+    public function getLatestImportLog(): ?ImportLog
+    {
+        if (! $this->repositoryId) {
+            return null;
+        }
+
+        return ImportLog::where('github_repository_id', $this->repositoryId)
+            ->latest()
+            ->first();
     }
 
     /**
@@ -98,22 +172,26 @@ class Workflow extends Page
         }
 
         return match ($step) {
-            1 => PackageGitRepository::where('team_id', $tenant->id)->exists(),
-            2 => ImportLog::where('team_id', $tenant->id)->whereNull('error_message')->exists(),
-            3 => Package::whereHas('githubRepository', fn ($query) => $query->where('team_id', $tenant->id))->exists(),
+            1 => $this->repositoryId !== null,
+            2 => $this->repositoryId !== null
+                && ImportLog::where('github_repository_id', $this->repositoryId)->whereNull('error_message')->exists(),
+            3 => $this->repositoryId !== null
+                && Package::where('github_repository_id', $this->repositoryId)->exists(),
             4 => CatalogToken::where('team_id', $tenant->id)->exists(),
             default => true,
         };
     }
 
     /**
-     * Steps 1 and 4 are gated by a single dedicated action (import / generate
-     * token). Steps 2 and 3 are gated by activity performed inside their
-     * embedded table instead, so they have no standalone action button.
+     * Steps 2 and 4 have a single dedicated action gating the bottom
+     * Prev/Next bar (trigger import, generate token). Step 1 is a picker
+     * (existing repository or "Add Repository") rendered directly in the
+     * step content rather than as a single bottom-bar action, and step 3 is
+     * purely informational — the user just reviews the detected packages.
      */
     public function stepHasAction(int $step): bool
     {
-        return in_array($step, [1, 4], true);
+        return in_array($step, [2, 4], true);
     }
 
     public function goToPreviousStep(): void
@@ -127,21 +205,67 @@ class Workflow extends Page
             return;
         }
 
-        $this->step = min(5, $this->getCurrentStep() + 1);
+        $this->step = min(4, $this->getCurrentStep() + 1);
     }
 
     public function goToStep(int $step): void
     {
-        $this->step = max(1, min(5, $step));
+        $this->step = max(1, min(4, $step));
     }
 
     /**
-     * The inline action for step 1, reusing PackageGitRepositoryResource's
-     * own field schema and creation logic.
+     * The inline action for step 1: declare a new repository, reusing
+     * PackageGitRepositoryResource's own field schema, and immediately
+     * select it as the repository being configured.
      */
     public function importAction(): Action
     {
-        return PackageGitRepositoryResource::importAction();
+        return Action::make('import')
+            ->label('Add Repository')
+            ->icon('heroicon-o-plus')
+            ->schema(PackageGitRepositoryResource::repositoryFields())
+            ->action(function (array $data) {
+                $tenant = Filament::getTenant();
+
+                $repository = PackageGitRepository::create([
+                    ...$data,
+                    'team_id' => $tenant->id,
+                ]);
+
+                $this->repositoryId = $repository->id;
+
+                Notification::make()
+                    ->title('Repository added')
+                    ->success()
+                    ->send();
+            });
+    }
+
+    /**
+     * The inline action for step 2: trigger a backfill import for the
+     * repository being configured, reusing PackageGitRepositoryResource's
+     * existing "Sync Now" logic as-is.
+     */
+    public function triggerImportAction(): Action
+    {
+        return Action::make('triggerImport')
+            ->label('Trigger Import')
+            ->icon('heroicon-o-arrow-path')
+            ->requiresConfirmation()
+            ->action(function () {
+                $repository = $this->getSelectedRepository();
+
+                if (! $repository) {
+                    Notification::make()
+                        ->title('No repository selected')
+                        ->danger()
+                        ->send();
+
+                    return;
+                }
+
+                PackageGitRepositoryResource::dispatchSyncJobs($repository);
+            });
     }
 
     /**
@@ -157,21 +281,14 @@ class Workflow extends Page
      * The Filament widgets embedded in the current step, reusing each
      * resource's real table definition.
      *
-     * @return array<class-string>
+     * @return array<class-string, array<string, mixed>>
      */
     public function getCurrentStepWidgets(): array
     {
         return match ($this->getCurrentStep()) {
-            2 => [RepositoriesSyncStatusWidget::class],
-            3 => [PackagesBrowserWidget::class],
-            5 => [CatalogDownloadsOverviewWidget::class, CatalogDownloadsTableWidget::class],
+            3 => [PackagesBrowserWidget::class => ['repositoryId' => $this->repositoryId]],
             default => [],
         };
-    }
-
-    public function getRepositoryCount(): int
-    {
-        return PackageGitRepository::where('team_id', Filament::getTenant()?->id)->count();
     }
 
     public function getTokenCount(): int

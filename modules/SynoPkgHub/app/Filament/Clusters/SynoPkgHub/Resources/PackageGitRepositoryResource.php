@@ -77,11 +77,11 @@ class PackageGitRepositoryResource extends Resource
 
     /**
      * The shared field schema for declaring / editing a Git repository, reused by both
-     * the standalone create/edit form and the inline importAction() below.
+     * the standalone create/edit form and the SynoPkgHub workflow wizard's inline action.
      *
      * @return array<\Filament\Schemas\Components\Component>
      */
-    protected static function repositoryFields(): array
+    public static function repositoryFields(): array
     {
         return [
             Select::make('url')
@@ -126,30 +126,6 @@ class PackageGitRepositoryResource extends Resource
                     ->description('Declare a GitHub repository to track its releases automatically.')
                     ->schema(static::repositoryFields()),
             ]);
-    }
-
-    /**
-     * A standalone, modal-based version of the create form used to import a
-     * repository inline (e.g. from the SynoPkgHub workflow wizard) without
-     * navigating away to the dedicated create page.
-     */
-    public static function importAction(): Action
-    {
-        return Action::make('import')
-            ->label('Import Repository')
-            ->icon('heroicon-o-plus')
-            ->schema(static::repositoryFields())
-            ->action(function (array $data) {
-                static::getModel()::create([
-                    ...$data,
-                    'team_id' => Filament::getTenant()->id,
-                ]);
-
-                Notification::make()
-                    ->title('Repository imported')
-                    ->success()
-                    ->send();
-            });
     }
 
     /**
