@@ -1,0 +1,2 @@
+includes:
+    - packages/perspikapps/klick-deploy/phpstan.neon

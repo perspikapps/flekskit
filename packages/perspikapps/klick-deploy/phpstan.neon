@@ -1,0 +1,17 @@
+parameters:
+    excludePaths:
+        # Deployer recipe files: they call Deployer's own dynamically-loaded
+        # global functions (get, set, task, desc, before, after, option,
+        # input, run, info, warning, currentHost, ...), which are defined at
+        # runtime by deployer/deployer rather than through Composer's PSR-4
+        # autoloader. PHPStan has no way to resolve them statically, so every
+        # call site reports as "Function X not found" regardless of who
+        # wrote it or how correct it is. Excluding these paths is honest
+        # about that limitation rather than fighting it with stubs for a
+        # DSL PHPStan was never going to be able to type-check meaningfully.
+        # No FNM_PATHNAME is used internally, so a bare '*' already spans
+        # directory separators - this one pattern covers the whole subtree.
+        - src/tasks/*
+        # Shells out to PHP but isn't autoloaded/analyzed as part of the app;
+        # it stubs Deployer's globals itself for the same reason above.
+        - mcp/lib/branch-scope-bridge.php
