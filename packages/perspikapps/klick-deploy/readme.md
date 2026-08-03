@@ -112,6 +112,10 @@ After a successful `dep deploy`, the `deploy:report_url` task prints the final `
 
 `mcp/` ships a Model Context Protocol server (see [`mcp/README.md`](mcp/README.md)) so an AI agent can inspect `deploy.yml`, resolve which environment a branch maps to, preview what a per-branch preview deployment would be named, and — with a GitHub token — trigger and monitor a real deployment. A companion Claude Code skill (`klick-deploy`, in this monorepo at `.agents/skills/klick-deploy/SKILL.md`) documents how to use them together.
 
+### PHP/Composer Setup via `tomgrv/actions`
+
+`actions/run-deployer` (and `.github/workflows/deploy.yml`'s pre-build step) delegate PHP version/extension detection, `shivammathur/setup-php`, and `ramsey/composer-install` to [`tomgrv/actions/setup-php`](https://github.com/tomgrv/actions/tree/main/setup-php) rather than reimplementing that logic. `run-deployer` calls it unconditionally, so it never assumes the caller already prepared PHP — a package consumer can invoke `actions/deploy`/`actions/unlock`/`actions/teardown` directly with no setup step of their own.
+
 ### Automatic Crontab Setup
 
 The package automatically configures essential Laravel cron jobs during deployment:

@@ -28,11 +28,11 @@ All notable changes to `klick-deploy` will be documented in this file.
 ### Fixed
 
 - **`actions/run-deployer`**: the deployer command previously ran under 4 mutually-exclusive `if:` steps that only covered `pull_request review_requested`, `release/*` branches, and tags — pushes to `main`, and any `workflow_dispatch`-triggered run (including `actions/unlock`), matched none of them, so `dep` silently never executed. Replaced with one target-resolution step + a single unconditional run step covering every trigger, including a `dep=deploy`-only fallback that checks out whatever branch a `workflow_dispatch` run was dispatched against.
-- **`actions/run-deployer`**: `php-version` input was referenced but never declared, so it was always empty regardless of what callers passed; declared it properly and wired `actions/deploy` to forward its own `php-version` input through.
 - `resolveHostSecrets()` (`src/tasks/set_env.php`) now throws a distinct `Invalid %env() reference` error for Symfony-style `%env(...)%` values instead of the generic `Invalid %VAR% reference` message, matching the (previously failing) expectation already encoded in `tests/Unit/KlickDeployHostSecretsTest.php`.
 
 ### Changed
 
+- **`actions/run-deployer`** now delegates PHP version/extension detection, `shivammathur/setup-php`, and `ramsey/composer-install` to [`tomgrv/actions/setup-php`](https://github.com/tomgrv/actions/tree/main/setup-php) instead of a hand-rolled "is PHP/vendor already present" check plus its own copies of those steps (one of which, `php-version`, was a dead input — declared nowhere, so always empty). The action is now self-sufficient: callers no longer need to set PHP up themselves before invoking it. `.github/workflows/deploy.yml` (and the `dist/` template) do the same for their own pre-build PHP setup, for the same reason.
 - Updated platform.php to include crontab task file
 - Enhanced documentation with crontab features
 
