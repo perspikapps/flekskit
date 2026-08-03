@@ -16,18 +16,25 @@ If a commit touches `package.json` or `composer.json`, verify the matching lock 
 # npm — same check CI runs, installs nothing and rewrites nothing
 npm ci --dry-run --package-lock-only --workspaces --include-workspace-root
 
-# composer
-composer validate --no-check-all --no-check-publish
+# composer — schema, publish-readiness, and lock coherence in one pass
+composer validate --strict
 ```
 
 Drop `--workspaces --include-workspace-root` when the manifest declares no `workspaces`.
 
-If either reports drift, regenerate and stage the lock file with the manifest:
+If npm reports drift, regenerate and stage the lock file with the manifest:
 
 ```sh
 npm install --package-lock-only     # updates package-lock.json only
+```
+
+If composer reports drift under "# Lock file errors", regenerate the lock the same way:
+
+```sh
 composer update --lock              # updates composer.lock only
 ```
+
+Any other composer finding (a "# General warnings"/"# Publish errors" bullet — missing `license`, missing `description`, an unbound version constraint) is a manifest problem, not a lock problem: fix `composer.json` itself, there is nothing to regenerate.
 
 ### Rules
 
