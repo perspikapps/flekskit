@@ -1,0 +1,1 @@
+../../.agents/instructions/lock.instructions.md
