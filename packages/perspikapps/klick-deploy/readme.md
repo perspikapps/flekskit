@@ -94,6 +94,28 @@ upload+laravel://user@www.exemple.com/var/home/{{hostname}}?bin/php=/opt/plesk/p
 
 ## Features
 
+### Per-Branch Preview Deployments
+
+Passing `--branch-scope=<branch-name>` to `dep deploy` (or the `branch-scope` input on the `actions/deploy`/`actions/run-deployer` GitHub Actions) derives an isolated alias, `deploy_path`, and database name for that branch, so concurrent branches deployed against the same host template never collide. This is wired up automatically for pull request reviews: `.github/workflows/deploy.yml`'s `review_requested` trigger passes the PR's head branch as the scope, so every PR gets its own preview subdomain (e.g. `taskadabra-alpha.perspikapps.fr` + branch `feature/foo-bar` → `taskadabra-alpha-feature-fo-c6c1d9.perspikapps.fr`) instead of sharing one "alpha" host.
+
+Requirements: the host's `alias` must be a subdomain (e.g. `app-alpha.example.com`, not a bare root domain) so a sibling subdomain label can be derived.
+
+Corresponding cleanup runs via `dep cpanel:teardown --branch-scope=<branch-name>` (the `actions/teardown` GitHub Action), triggered by `.github/workflows/deploy-teardown.yml` on `pull_request: closed`. It removes the subdomain, database + user, mail account, and deploy_path directory for that branch. Teardown refuses to run without `--branch-scope`, so it can never be pointed at a real (non-preview) host, and tolerates resources that are already missing.
+
+After a successful `dep deploy`, the `deploy:report_url` task prints the final `https://<alias>` URL for CI to pick up. `actions/run-deployer` exposes it as a `deploy-url` output (bubbled up through `actions/deploy`), and `.github/workflows/deploy.yml` uses it to create or update a PR comment (via the new `actions/comment-deploy-url` action) linking straight to the deployed preview — re-deploys of the same host update the same comment instead of piling up duplicates.
+
+### GitHub Actions Manual Dispatch
+
+`deploy.yml` also accepts `workflow_dispatch` with `environment`, `branch-scope`, and `selector` inputs, so a deployment for an arbitrary branch can be triggered on demand (including via the MCP server's `trigger_deploy` tool — see below) without needing to push to `main`/`release/*` or request a PR review.
+
+### MCP Server & Skill
+
+`mcp/` ships a Model Context Protocol server (see [`mcp/README.md`](mcp/README.md)) so an AI agent can inspect `deploy.yml`, resolve which environment a branch maps to, preview what a per-branch preview deployment would be named, and — with a GitHub token — trigger and monitor a real deployment. A companion Claude Code skill (`klick-deploy`, in this monorepo at `.agents/skills/klick-deploy/SKILL.md`) documents how to use them together.
+
+### PHP/Composer Setup via `tomgrv/actions`
+
+`actions/run-deployer` (and `.github/workflows/deploy.yml`'s pre-build step) delegate PHP version/extension detection, `shivammathur/setup-php`, and `ramsey/composer-install` to [`tomgrv/actions/setup-php`](https://github.com/tomgrv/actions/tree/main/setup-php) rather than reimplementing that logic. `run-deployer` calls it unconditionally, so it never assumes the caller already prepared PHP — a package consumer can invoke `actions/deploy`/`actions/unlock`/`actions/teardown` directly with no setup step of their own.
+
 ### Automatic Crontab Setup
 
 The package automatically configures essential Laravel cron jobs during deployment:

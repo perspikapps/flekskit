@@ -2,8 +2,6 @@
 
 namespace Deployer;
 
-use RuntimeException;
-
 /**
  * Task to create a database and user on cPanel if they do not already exist.
  *
@@ -13,26 +11,7 @@ use RuntimeException;
 desc('Add database if not exists');
 task('cpanel:database', function () {
 
-    // Retrieve the remote user
-    $user = currentHost()->get('remote_user');
-    if (empty($user)) {
-        throw new RuntimeException('No remote user found.');
-    }
-
-    // Retrieve the application name
-    $name = currentHost()->getLabels()['name'] ?? '';
-    if (empty($name)) {
-        throw new RuntimeException('No application name found.');
-    }
-
-    // Retrieve the environment or use a default value
-    $env = currentHost()->getLabels()['env'] ?? 'default';
-    if (empty($env)) {
-        throw new RuntimeException('No environment found.');
-    }
-
-    // Build the database name
-    $db_name = $user.'_'.strtolower($name).'_'.strtolower($env);
+    $db_name = databaseScopeSlug();
 
     // Set environment variables for the database
     setenv('DB_CONNECTION', 'mysql');

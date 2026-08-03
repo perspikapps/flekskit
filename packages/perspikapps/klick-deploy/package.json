@@ -3,11 +3,20 @@
     "repository": {
         "url": "https://github.com/perspikapps/klick-deploy.git"
     },
+    "bin": {
+        "klick-deploy-mcp": "mcp/server.mjs"
+    },
     "scripts": {
         "lint": "npx --yes lint-staged",
+        "mcp": "node mcp/server.mjs",
         "test": "echo \"Warning: no test specified\"",
         "update": "npx --yes npm-check-updates -i -u",
         "update-all": "npm run update -ws --root"
+    },
+    "dependencies": {
+        "@modelcontextprotocol/sdk": "^1.29.0",
+        "js-yaml": "^4.1.0",
+        "zod": "^3.25.0"
     },
     "config": {
         "commitizen": {

@@ -28,7 +28,7 @@ namespace Deployer {
 }
 
 namespace {
-    require_once __DIR__.'/../../packages/perspikapps/klick-deploy/src/tasks/set_env.php';
+    require_once __DIR__.'/../../src/tasks/set_env.php';
 
     it('resolves host secrets from %VAR% references', function () {
         $resolved = \Deployer\resolveHostSecrets([
@@ -58,7 +58,7 @@ namespace {
         expect(fn () => \Deployer\resolveHostSecrets([
             'APP_KEY' => '%env()%',
         ], fn (string $name): string|false => false))
-            ->toThrow(RuntimeException::class, 'Invalid %VAR% reference for host secret [APP_KEY].');
+            ->toThrow(RuntimeException::class, 'Invalid %env() reference for host secret [APP_KEY].');
     });
 
     it('fails on invalid %VAR% reference syntax', function () {

@@ -6,10 +6,6 @@ branding:
   icon: 'check'
   color: 'blue'
 inputs:
-  php-version:
-    description: 'PHP version to use'
-    required: false
-    default: '8.3'
   app-version:
     description: 'Full semantic version string'
     required: false
@@ -34,6 +30,10 @@ inputs:
     description: 'Force deployment to a specific environment'
     required: false
     default: ''
+  branch-scope:
+    description: 'Branch name identifying an isolated per-branch preview deployment. Leave empty for a normal (non-preview) deployment.'
+    required: false
+    default: ''
   gitversion-configFilePath:
     description: 'Path to the GitVersion configuration file'
     required: false
@@ -46,6 +46,10 @@ inputs:
     description: 'Default user name db seeding'
     required: false
     default: ''
+outputs:
+  deploy-url:
+    description: 'The deployed URL (https://<alias>). Empty if the selector matched no host or matched more than one.'
+    value: ${{ steps.deploy.outputs.deploy-url }}
 runs:
   using: composite
   steps:
@@ -58,6 +62,7 @@ runs:
 
     # Deploy the application to the development environment or force deployment
     - name: Deploy Application
+      id: deploy
       uses: ./packages/perspikapps/klick-deploy/actions/run-deployer
       with:
         dep: deploy
@@ -67,6 +72,7 @@ runs:
           --default-user-name=${{ inputs.default-user-name }}
         selector: ${{ inputs.selector || 'all' }}
         environment: ${{ inputs.environment }}
+        branch-scope: ${{ inputs.branch-scope }}
         ssh-private-key: ${{ inputs.ssh-private-key }}
         known-hosts: ${{ inputs.known-hosts }}
         ssh-config: ${{ inputs.ssh-config }} # ssh_config; optional

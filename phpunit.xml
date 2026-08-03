@@ -14,6 +14,9 @@
         <testsuite name="SynoPkgHub">
             <directory>modules/SynoPkgHub/tests</directory>
         </testsuite>
+        <testsuite name="KlickDeploy">
+            <directory>packages/perspikapps/klick-deploy/tests</directory>
+        </testsuite>
     </testsuites>
     <groups>
         <exclude>
