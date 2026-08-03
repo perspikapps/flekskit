@@ -1,7 +1,7 @@
 <?php
 
 namespace {
-    require_once __DIR__.'/../../packages/perspikapps/klick-deploy/src/tasks/helpers.php';
+    require_once __DIR__.'/../../src/tasks/helpers.php';
 
     it('derives a deterministic, bounded slug from a branch name', function () {
         $first = \Deployer\branchScopeSlug('feature/foo-bar');

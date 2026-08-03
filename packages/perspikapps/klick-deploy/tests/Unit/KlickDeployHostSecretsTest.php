@@ -28,7 +28,7 @@ namespace Deployer {
 }
 
 namespace {
-    require_once __DIR__.'/../../packages/perspikapps/klick-deploy/src/tasks/set_env.php';
+    require_once __DIR__.'/../../src/tasks/set_env.php';
 
     it('resolves host secrets from %VAR% references', function () {
         $resolved = \Deployer\resolveHostSecrets([

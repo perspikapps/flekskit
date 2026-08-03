@@ -28,12 +28,7 @@ parameters:
         # Shells out to PHP but isn't autoloaded/analyzed as part of the app;
         # it stubs Deployer's globals itself for the same reason above.
         - mcp/lib/branch-scope-bridge.php
-        # This package's own tests live in the repo-root tests/ tree rather
-        # than tests/Feature|Unit inside the package - a pre-existing,
-        # documented exception here since phpunit.xml only scans root
-        # tests/ - and they call the Deployer-namespaced helpers above
-        # directly (e.g. \Deployer\branchScopeSlug()), hitting the same
-        # unresolvable-function-call issue. Reaches outside this directory
-        # on purpose; verified against a real phpstan.phar run that a
-        # relative path here resolves correctly through the root include.
-        - ../../../tests/Unit/KlickDeploy*.php
+        # Tests exercise the Deployer-namespaced helpers above directly
+        # (e.g. \Deployer\branchScopeSlug()), hitting the same
+        # unresolvable-function-call issue.
+        - tests/*
