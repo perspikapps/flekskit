@@ -54,11 +54,11 @@ namespace {
         ]);
     });
 
-    it('fails on invalid %env reference syntax', function () {
+    it('fails on unsupported %env()% reference syntax', function () {
         expect(fn () => \Deployer\resolveHostSecrets([
             'APP_KEY' => '%env()%',
         ], fn (string $name): string|false => false))
-            ->toThrow(RuntimeException::class, 'Invalid %env() reference for host secret [APP_KEY].');
+            ->toThrow(RuntimeException::class, 'Invalid %VAR% reference for host secret [APP_KEY].');
     });
 
     it('fails on invalid %VAR% reference syntax', function () {

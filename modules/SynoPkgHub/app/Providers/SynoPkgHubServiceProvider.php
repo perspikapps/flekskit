@@ -7,6 +7,7 @@ use Config;
 use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentColor;
 use Illuminate\Support\Facades\Blade;
+use Modules\SynoPkgHub\Actions\SeedGithubAppConfig;
 use Modules\SynoPkgHub\Console\ImportPackageCommand;
 use Modules\SynoPkgHub\Console\InstallCommand;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
@@ -75,6 +76,9 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
      */
     public function packageRegistered()
     {
+        // Publish the module's GitHub App credentials into the github-app package config.
+        (new SeedGithubAppConfig)->handle();
+
         $this->app->register(EventServiceProvider::class);
         $this->app->register(RouteServiceProvider::class);
         $this->app->register(AuthServiceProvider::class); // Register policies
