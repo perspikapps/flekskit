@@ -86,6 +86,9 @@
             "phpstan/extension-installer": true
         },
         "optimize-autoloader": true,
+        "platform": {
+            "php": "8.3.99"
+        },
         "preferred-install": "dist",
         "sort-packages": true
     },
@@ -102,14 +105,14 @@
     },
     "scripts": {
         "base": [
-            "composer @additional_args --ignore-platform-reqs --with-all-dependencies --minimal-changes --ansi"
+            "composer @additional_args --ignore-platform-req=ext-* --with-all-dependencies --minimal-changes --ansi"
         ],
         "helpers": [
             "@php artisan ide-helper:generate --ansi",
             "@php artisan ide-helper:meta --ansi"
         ],
         "inst": [
-            "composer install --ignore-platform-reqs"
+            "composer install --ignore-platform-req=ext-*"
         ],
         "link": [
             "composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
@@ -123,10 +126,7 @@
             "composer validate --no-check-all --strict 2>&1 | grep -Eoi 'Required package \\\"[^\\\"]+' | cut -d\"\\\"\" -f2 | xargs -r -I{} composer req {}"
         ],
         "post-autoload-dump": [
-            "@php artisan filament:upgrade --ansi",
-            "@php artisan filament:upgrade --ansi || true",
-            "@php artisan optimize --ansi",
-            "@php artisan package:discover --ansi",
+            "@prepare",
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump"
         ],
         "post-create-project-cmd": [
@@ -137,17 +137,26 @@
         "post-install-cmd": [
             "@php -r \"if ((string) getenv('COMPOSER_DEV_MODE') === '1') { passthru('composer post-install-cmd-dev', $exitCode); exit($exitCode); }\""
         ],
-        "post-install-cmd-dev": [],
+        "post-install-cmd-dev": [
+            "@base require laravel/boost --dev --no-interaction --ansi"
+        ],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
         "post-update-cmd": [
             "@php -r \"if ((string) getenv('COMPOSER_DEV_MODE') === '1') { passthru('composer post-update-cmd-dev --no-interaction', $exitCode); exit($exitCode); }\"",
-            "@php artisan boost:update --ansi",
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
         ],
         "post-update-cmd-dev": [
-            "@php artisan boost:update --ansi"
+            "@php artisan boost:update --ansi && git fix blanks || true"
+        ],
+        "prepare": [
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade --ansi || true",
+            "@php artisan optimize --ansi || true"
+        ],
+        "pretest": [
+            "@php artisan optimize:clear --ansi || true"
         ],
         "req": [
             "@base require",
@@ -159,13 +168,14 @@
         ],
         "rmv": [
             "@base remove",
-            "@helpers @no_additional_args",
-            "composer remove @additional_args --ignore-platform-reqs --update-with-all-dependencies --minimal-changes --ansi"
+            "@helpers @no_additional_args"
         ],
         "test": [
+            "@pretest",
             "vendor/bin/pest"
         ],
         "test-coverage": [
+            "@pretest",
             "vendor/bin/pest --coverage"
         ],
         "upg": [

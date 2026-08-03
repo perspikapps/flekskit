@@ -4,6 +4,27 @@ use Tests\TestCase;
 
 /*
 |--------------------------------------------------------------------------
+| In-Memory Test Environment
+|--------------------------------------------------------------------------
+|
+| Stale bootstrap/cache/*.php files (config, routes, package manifests, ...)
+| are baked against whatever environment last ran "composer install" or
+| "artisan optimize" — almost never the sqlite in-memory "testing" env
+| phpunit.xml defines. Booting the app against that mismatched cache
+| produces confusing, order-dependent failures. Wipe it once per test
+| run so every entry point (pest, artisan test, sail artisan test, CI)
+| always boots from source.
+|
+*/
+
+if ((getenv('APP_ENV') ?: ($_ENV['APP_ENV'] ?? null)) === 'testing') {
+    foreach (glob(__DIR__.'/../bootstrap/cache/*.php') ?: [] as $cached) {
+        @unlink($cached);
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
 | Test Case
 |--------------------------------------------------------------------------
 |

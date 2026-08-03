@@ -5,7 +5,7 @@ name: Validate Pull Request
 on:
   pull_request:
     types:
-      - review_requested
+      - ready_for_review
 
 env:
   COMPOSER_CACHE_DIR: ~/.composer/cache
@@ -27,10 +27,10 @@ jobs:
 
       - name: Set up PHP toolchain
         id: setup-php
-        uses: tomgrv/actions/setup-php@v0
+        uses: tomgrv/actions/setup-php@v1
 
       - name: Validate composer
-        uses: tomgrv/actions/check-composer@v0
+        uses: tomgrv/actions/check-composer@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -74,6 +74,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
+      - name: Set up PHP toolchain
+        id: setup-php
+        uses: tomgrv/actions/setup-php@v1
+
       - name: Run Pest/PHPUnit tests
         id: tests
-        uses: tomgrv/actions/run-phptests@v0
+        uses: tomgrv/actions/run-phptests@v1

@@ -42,7 +42,7 @@ class ImportLogResource extends Resource
     /**
      * The navigation sort order.
      */
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     /**
      * The model label for this resource.
