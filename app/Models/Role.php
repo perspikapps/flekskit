@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Laravel\Jetstream\Jetstream;
 use Spatie\Permission\Models\Role as SpatieRole;
 
@@ -42,12 +43,26 @@ use Spatie\Permission\Models\Role as SpatieRole;
  */
 class Role extends SpatieRole
 {
-    //
     /**
      * @return BelongsTo<Team, self>
      */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Jetstream::teamModel());
+    }
+
+    /**
+     * The `description` column is NOT NULL and, being a TEXT column, cannot
+     * carry a database default. Roles are commonly created with just a name
+     * (Shield, seeders, first-user registration), so mirror the backfill rule
+     * of the migration and derive the description from the name.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (self $role): void {
+            if (blank($role->description)) {
+                $role->description = Str::ucfirst(Str::lower($role->name));
+            }
+        });
     }
 }
