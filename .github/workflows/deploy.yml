@@ -51,6 +51,9 @@ jobs:
       fail-fast: false
       matrix:
         hosts: ${{ fromJson(needs.list-hosts.outputs.hosts) }}
+    permissions:
+      contents: write
+      pull-requests: write
     needs: list-hosts
     steps:
       - name: Checkout Repository
@@ -58,16 +61,12 @@ jobs:
       - name: Get commit author email
         id: committer
         run: echo "email=$(git log -1 --pretty=format:'%ae')" >> "$GITHUB_OUTPUT"
-      - name: Setup PHP & Composer Dependencies
-        uses: tomgrv/actions/setup-php@v0
+      - name: Setup PHP
+        uses: tomgrv/actions/setup-php@v2
         with:
           options: '--no-dev'
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          cache: 'npm'
-      - name: Node Install Dependencies
-        run: npm install
+      - name: Setup Node
+        uses: tomgrv/actions/setup-node@v2
       - name: Node Build Assets
         run: npm run build
       - name: Deploy with perspikapps/klick-deploy
