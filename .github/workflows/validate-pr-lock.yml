@@ -1,0 +1,40 @@
+# @format
+
+name: Validate PR Lock
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+
+env:
+  NODE_ENV: test
+
+jobs:
+  validate-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      # Deliberately not tomgrv/actions/setup-node and setup-php: both install
+      # dependencies, and installing is exactly what a stale lock file makes fail.
+      # Setting up the bare toolchains lets check-lock report the drift as a review
+      # annotation instead of the job dying on a raw npm EUSAGE dump.
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: Validate lock coherence
+        uses: tomgrv/actions/check-lock@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}

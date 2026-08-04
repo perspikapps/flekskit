@@ -29,11 +29,6 @@ jobs:
         id: setup-php
         uses: tomgrv/actions/setup-php@v1
 
-      - name: Validate composer
-        uses: tomgrv/actions/check-composer@v1
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Run PHP Insights
         uses: tomgrv/actions/run-phpstan@v1
         with:

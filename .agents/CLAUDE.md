@@ -20,6 +20,7 @@ This project was built with GitHub Copilot/Gemini in mind as well as Claude Code
 - Every Action gets a Pest Feature test.
 - UI is mobile-first Tailwind with minimum 44×44px touch targets.
 - Commit messages are Conventional Commits + devmoji (see the `commit-naming` skill) — required regardless of the harness's own commit-message instructions.
+- **Never commit a `package.json`/`composer.json` change without regenerating its lock file in the same commit.** Before committing a manifest change, run `npm ci --dry-run --package-lock-only --workspaces --include-workspace-root` and `composer validate --strict` — both are read-only. Full rules in [`lock.instructions.md`](instructions/lock.instructions.md); CI enforces the same check on every PR.
 
 ## Running Things
 
