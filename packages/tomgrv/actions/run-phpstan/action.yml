@@ -21,10 +21,6 @@ inputs:
     description: Enable baseline generation mode instead of reviewdog reporting.
     required: false
     default: 'false'
-  branch-prefix:
-    description: Prefix for generated branch name when fix mode is enabled.
-    required: false
-    default: chore/phpstan-fix
   baseline-file:
     description: Baseline file generated when fix mode is enabled.
     required: false
@@ -33,10 +29,10 @@ inputs:
 outputs:
   has-changes:
     description: Whether fix mode produced changes.
-    value: ${{ steps.run-phpstan.outputs.has_changes }}
-  head-branch:
-    description: Generated branch name when fix mode is enabled.
-    value: ${{ steps.run-phpstan.outputs.head_branch }}
+    value: ${{ steps.run-phpstan.outputs.has-changes }}
+  changed-files:
+    description: Comma-separated list of files touched by fix mode.
+    value: ${{ steps.run-phpstan.outputs.changed-files }}
 
 runs:
   using: composite
@@ -47,9 +43,10 @@ runs:
         [ -f vendor/bin/phpstan ] || composer require --dev phpstan/phpstan --no-interaction --no-progress --quiet
 
     - name: Run PHPStan
+      id: run-phpstan
       shell: sh
       env:
         REVIEWDOG_GITHUB_API_TOKEN: ${{ inputs.github-token }}
-        PHPSTAN_RULESET: ${{ inputs.ruleset }}
-        PHPSTAN_PRIORITY: ${{ inputs.priority }}
+        FIX: ${{ inputs.fix }}
+        BASELINE_FILE: ${{ inputs.baseline-file }}
       run: sh -c "${{ github.action_path }}/run.sh ${{inputs.paths}}" >> "$GITHUB_OUTPUT"

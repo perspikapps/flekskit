@@ -13,13 +13,14 @@ fi
 
 FIX="${FIX:-false}"
 TARGET_PATHS="${1:-app}"
+BASELINE_FILE="${BASELINE_FILE:-phpstan-baseline.neon}"
 
 echo "Running PHPStan analysis on: ${TARGET_PATHS}" >&2
 
 if [ "${FIX:-false}" = "true" ]; then
-  CHANGED=$({ vendor/bin/phpstan analyse  --error-format=github --memory-limit=512M --no-progress -- $(echo "${TARGET_PATHS}" | tr ',' ' ') >&2 || true } \
-  tee /dev/stderr | \
-    awk -F'file=|,line=' '{print $2}' | sort | uniq | paste -sd "," - | sed 's/^,//' )
+  vendor/bin/phpstan analyse --generate-baseline="${BASELINE_FILE}" --memory-limit=512M --no-progress -- $(echo "${TARGET_PATHS}" | tr ',' ' ') >&2 || true
+
+  CHANGED=$(git diff --name-only -- "${BASELINE_FILE}" | tee /dev/stderr | paste -sd "," -)
 
   if [ -n "$CHANGED" ]; then
     printf 'has-changes=true\n'
