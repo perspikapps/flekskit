@@ -17,7 +17,7 @@ use Perspikapps\LaravelGithubApp\Actions\SyncGithubVisibility;
  * Example usage:
  *   php artisan github-app:setup-visibility
  */
-class SetupGithubVisibilityCommand extends Command
+class SetupGithubAppVisibilityCommand extends Command
 {
     protected $signature = 'github-app:setup-visibility';
 

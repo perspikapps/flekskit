@@ -40,8 +40,8 @@ class GithubAppServiceProvider extends PackageServiceProvider
                 'Perspikapps\\LaravelGithubApp\\Filament\\Actions\\RegisterGithubAppAction',
             )
             ->hasCommands([
-                'Perspikapps\\LaravelGithubApp\\Console\\Commands\\SetupGithubAppCommand',
-                'Perspikapps\\LaravelGithubApp\\Console\\Commands\\SetupGithubVisibilityCommand',
+                'Perspikapps\\LaravelGithubApp\\Console\\Commands\\SetupGithubAppConfigCommand',
+                'Perspikapps\\LaravelGithubApp\\Console\\Commands\\SetupGithubAppVisibilityCommand',
             ])
             ->hasInstallCommand(
                 function (InstallCommand $command) {
