@@ -173,6 +173,36 @@ it('does not create duplicate builds when same release imported twice', function
     $this->assertDatabaseCount('synopkg_builds', 1);
 });
 
+it('stores a release body longer than 255 characters as the package description', function () {
+    $repo = PackageGitRepository::factory()->create([
+        'url' => 'https://github.com/owner/repo',
+    ]);
+
+    $longBody = str_repeat('Changelog entry describing a bug fix or feature in detail. ', 20);
+
+    Http::fake([
+        'github.com/owner/repo/releases/download/*' => Http::response('', 200),
+        'api.github.com/repos/*/releases/tags/*' => Http::response([
+            'name' => 'v1.0.0',
+            'body' => $longBody,
+            'assets' => [
+                [
+                    'id' => 12345,
+                    'name' => 'my-package-x86_64.spk',
+                    'browser_download_url' => 'https://github.com/owner/repo/releases/download/v1.0.0/my-package-x86_64.spk',
+                ],
+            ],
+        ], 200),
+    ]);
+
+    (new ImportPackage)->handle('owner/repo', 'v1.0.0', $repo->team_id);
+
+    $this->assertDatabaseHas('synopkg_packages', [
+        'package' => 'owner/repo',
+        'description' => $longBody,
+    ]);
+});
+
 it('normalises full github url to owner slash repo path', function () {
     $repo = PackageGitRepository::factory()->create([
         'url' => 'https://github.com/owner/repo',
