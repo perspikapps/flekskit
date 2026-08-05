@@ -6,7 +6,7 @@ on:
   pull_request:
     types:
       - closed
-run-name: "Teardown preview for PR #${{ github.event.pull_request.number }} (${{ github.head_ref }})"
+run-name: 'Teardown preview for PR #${{ github.event.pull_request.number }} (${{ github.head_ref }})'
 jobs:
   list-hosts:
     runs-on: ubuntu-latest
