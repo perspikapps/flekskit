@@ -18,7 +18,7 @@ on:
       environment:
         description: 'Environment to deploy to (e.g. production, staging, unstable). Leave empty to auto-detect from the branch/tag this workflow runs on.'
         required: false
-        default: ''
+        default: 'unstable'
       branch-scope:
         description: 'Optional branch name to create/update an isolated per-branch preview (only meaningful together with environment=unstable)'
         required: false
