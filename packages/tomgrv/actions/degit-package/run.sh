@@ -17,6 +17,10 @@ TARGET_SUBDIR="${TARGET_SUBDIR:?TARGET_SUBDIR is required}"
 EXCLUDE_PATHS="${EXCLUDE_PATHS:-.github,.devcontainer}"
 HEAD_BRANCH="${HEAD_BRANCH:-}"
 
+if [ "${EXCLUDE_PATHS}" = ".github,.devcontainer" ]; then
+  echo "::notice::EXCLUDE_PATHS not set, using default: .github,.devcontainer" >&2
+fi
+
 if [ -z "${SOURCE_ORG}" ] || [ -z "${SOURCE_NAME}" ]; then
     echo "::error::source-organization and source-repository are required" >&2
     exit 1
@@ -42,13 +46,18 @@ fi
 
 TARGET_PATH="./${TARGET_SUBDIR}"
 
-# Build rsync exclude arguments from the comma-separated EXCLUDE_PATHS input
+# Build rsync exclude arguments from the comma-separated EXCLUDE_PATHS input.
+# NOTE: must not pipe into the loop (e.g. via `sort` or `tr | while read`) -
+# that would run the loop in a subshell and lose EXCLUDE_ARGS assignments.
 EXCLUDE_ARGS=""
-echo ".git,${EXCLUDE_PATHS}" | tr ',' '\n' | sort --unique | while read -r exclude; do
+OLD_IFS="${IFS}"
+IFS=','
+for exclude in .git ${EXCLUDE_PATHS}; do
     if [ -n "${exclude}" ]; then
-        EXCLUDE_ARGS="${EXCLUDE_ARGS} --exclude='${exclude}'"
+        EXCLUDE_ARGS="${EXCLUDE_ARGS} --exclude=${exclude}"
     fi
 done
+IFS="${OLD_IFS}"
 
 echo "Syncing files from ${SOURCE_URL}/tree/${SOURCE_BRANCH} (SHA: ${SOURCE_SHA}) to <${TARGET_PATH}> (excluding paths: ${EXCLUDE_PATHS})" >&2
 
