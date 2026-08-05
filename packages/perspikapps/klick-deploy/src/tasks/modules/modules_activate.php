@@ -48,4 +48,4 @@ task('modules:activate', function () {
 });
 
 // Ensure the task runs after the setup step
-before('artisan:config:cache', 'modules:activate');
+before('deploy:symlink', 'modules:activate');
