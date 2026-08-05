@@ -151,10 +151,20 @@ class GithubApp extends Model
      * Get the private key fingerprint (SHA256 hash of the DER-encoded public key extracted from the private key).
      *
      * This is used by GitHub to identify the key, and is not a hash of the private key.
+     *
+     * Returns null (instead of throwing) when the stored key cannot be parsed, so that
+     * callers such as Filament form hydration don't turn a corrupt/invalid key into a 500.
      */
     public function getPrivateKeyFingerprint(): ?string
     {
-        $privateKeyPem = $this->getPrivateKeyDecrypted();
+        $privateKeyPem = null;
+
+        try {
+            $privateKeyPem = $this->getPrivateKeyDecrypted();
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         if (! $privateKeyPem) {
             return null;
         }
@@ -163,14 +173,18 @@ class GithubApp extends Model
         $privateKey = openssl_pkey_get_private($privateKeyPem);
 
         if ($privateKey === false) {
-            throw new \InvalidArgumentException('Invalid private key provided:'.print_r(openssl_error_string(), true));
+            report(new \InvalidArgumentException('Invalid private key provided for GithubApp #'.$this->getKey().': '.print_r(openssl_error_string(), true)));
+
+            return null;
         }
 
         // Export public key details
         $keyDetails = openssl_pkey_get_details($privateKey);
 
         if ($keyDetails === false || ! isset($keyDetails['key'])) {
-            throw new \RuntimeException('Failed to extract public key from private key.'.print_r(openssl_error_string(), true));
+            report(new \RuntimeException('Failed to extract public key from private key for GithubApp #'.$this->getKey().': '.print_r(openssl_error_string(), true)));
+
+            return null;
         }
 
         // Public key in PEM format

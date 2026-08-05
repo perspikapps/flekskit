@@ -270,4 +270,22 @@ class GithubAppTest extends TestCase
         // A different app has no installations
         $this->assertFalse(GithubApp::isInstalled(99999));
     }
+
+    /**
+     * Test that a corrupt/invalid stored private key does not crash fingerprint resolution.
+     *
+     * @return void
+     */
+    public function test_get_private_key_fingerprint_returns_null_for_invalid_key()
+    {
+        $app = GithubAppModel::create([
+            'id' => 40001,
+            'name' => 'Invalid Key App',
+            'client_id' => 'test-client-id-40001',
+            'client_secret' => 'test-client-secret',
+            'private_key' => 'not-a-valid-pem-key',
+        ]);
+
+        $this->assertNull($app->getPrivateKeyFingerprint());
+    }
 }
