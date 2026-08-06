@@ -12,7 +12,8 @@ on:
       - 'v[0-9]+.[0-9]+.[0-9]+-*'
   pull_request:
     types:
-      - review_requested
+      - ready_for_review
+      - synchronize
   workflow_dispatch:
     inputs:
       environment:
@@ -30,6 +31,12 @@ on:
 run-name: "${{ github.event_name == 'pull_request' && format('Publish alpha for PR #{0}', github.event.pull_request.number) || format('Publish on {0}', github.ref_name) }}"
 jobs:
   list-hosts:
+    # For pull_request events, only deploy once the PR is ready for review:
+    # `ready_for_review` always carries draft=false (that's the transition
+    # itself), and `synchronize` (new commits) must be skipped while the PR
+    # is still a draft. Other event types (push/tags/workflow_dispatch) are
+    # unaffected.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     outputs:
       hosts: ${{ steps.parse.outputs.hosts }}

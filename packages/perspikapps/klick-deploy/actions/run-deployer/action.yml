@@ -94,8 +94,9 @@ runs:
         tag=""
         env=""
 
-        if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.event.action }}" = "review_requested" ]; then
-          # PR review requested → deploy the exact reviewed commit to the unstable environment
+        if [ "${{ github.event_name }}" = "pull_request" ] && { [ "${{ github.event.action }}" = "ready_for_review" ] || [ "${{ github.event.action }}" = "synchronize" ]; }; then
+          # PR marked ready for review, or a new commit pushed to an
+          # already-ready PR → deploy the exact commit to the unstable environment
           branch="${{ github.sha }}"
           env="unstable"
         elif [ "${{ startsWith(github.ref, 'refs/heads/release') }}" = "true" ]; then

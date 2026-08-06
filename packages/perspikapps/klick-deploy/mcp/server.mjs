@@ -63,9 +63,9 @@ server.registerTool(
         inputSchema: {
             ref: z.string().describe('Branch or tag name, e.g. "main", "release/2.0", "v1.2.3", "v1.2.3-rc.1", or an arbitrary feature branch name.'),
             eventType: z
-                .enum(['push', 'pull_request_review_requested', 'workflow_dispatch'])
+                .enum(['push', 'pull_request_ready_for_review', 'workflow_dispatch'])
                 .default('push')
-                .describe('Which GitHub event would carry this ref. Use "pull_request_review_requested" to check what happens when review is requested on a PR from this branch.'),
+                .describe('Which GitHub event would carry this ref. Use "pull_request_ready_for_review" to check what happens when a PR from this branch is marked ready for review (or gets a new commit while already ready).'),
         },
     },
     async ({ ref, eventType }) => {
