@@ -33,10 +33,12 @@ task('cpanel:teardown', function () {
 
     info('Tearing down preview deployment for branch <fg=bright-magenta>'.$branchScope.'</> ('.$alias.')');
 
-    // Remove the subdomain. Tolerant: it may already be gone, or the preview
-    // may never have been deployed - teardown must stay idempotent.
+    // Remove the subdomain via cPanel API 2 (not UAPI - SubDomain::delsubdomain
+    // is unreliable through UAPI on some cPanel builds). Tolerant: it may
+    // already be gone, or the preview may never have been deployed - teardown
+    // must stay idempotent.
     info('Removing subdomain <fg=bright-magenta>'.$alias.'</>');
-    uapi('SubDomain', 'delsubdomain', ['domain' => $alias], tolerant: true);
+    api2('SubDomain', 'delsubdomain', ['domain' => $alias], tolerant: true);
 
     // Remove the database and its user (mysql-labelled hosts only)
     if ((currentHost()->getLabels()['db'] ?? null) === 'mysql') {
