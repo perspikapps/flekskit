@@ -89,7 +89,7 @@ function api2($module, $function, $args, $token = null, bool $tolerant = false)
         $args = implode(' ', $args);
     }
 
-    $decoded = json_decode(run("cpapi2 --output=json $module $function ".$args));
+    $decoded = json_decode(run("/usr/local/cpanel/bin/cpapi2 --output=json $module $function ".$args));
     $result = $decoded->cpanelresult ?? $decoded;
 
     // API 2 reports failure via event.result === 0, with the reason nested
