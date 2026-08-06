@@ -31,7 +31,7 @@ class GetTeamCatalog
         $language = Language::where('code', $languageCode)->first();
 
         $packages = Package::query()
-            ->whereHas('githubRepository', fn ($q) => $q->where('team_id', $teamId))
+            ->whereHas('githubRepository', fn ($q) => $q->visibleForTeam($teamId))
             ->with(['versions.builds.architectures', 'versions.builds.firmware', 'versions.descriptions', 'versions.displayNames'])
             ->get();
 

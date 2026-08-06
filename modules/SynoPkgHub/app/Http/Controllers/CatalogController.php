@@ -12,6 +12,7 @@ use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\CatalogToken;
 use Modules\SynoPkgHub\Models\Download;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 
 /**
  * Serves the team-scoped DSM Package Center catalog feed and tracks
@@ -51,9 +52,13 @@ class CatalogController extends Controller
 
         $buildRecord = Build::with('version.package.githubRepository')->findOrFail($build);
 
-        $teamId = $buildRecord->version?->package?->githubRepository?->team_id;
+        $repository = $buildRecord->version?->package?->githubRepository;
 
-        if ($teamId !== $catalogToken->team_id || ! $buildRecord->active) {
+        $isVisible = $repository && PackageGitRepository::whereKey($repository->id)
+            ->visibleForTeam($catalogToken->team_id)
+            ->exists();
+
+        if (! $isVisible || ! $buildRecord->active) {
             abort(404);
         }
 

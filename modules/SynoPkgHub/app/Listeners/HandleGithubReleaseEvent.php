@@ -69,6 +69,16 @@ class HandleGithubReleaseEvent
         }
 
         foreach ($repositories as $repository) {
+            if (! $repository->watch_enabled) {
+                Log::debug('SynoPkgHub: skipping webhook import - watch disabled for repository', [
+                    'repository_id' => $repository->id,
+                    'team_id' => $repository->team_id,
+                    'tag' => $releaseTag,
+                ]);
+
+                continue;
+            }
+
             if ($isPrerelease) {
                 $settings = SynoPkgTeamSettings::where('team_id', $repository->team_id)->first();
 

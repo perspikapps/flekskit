@@ -4,16 +4,21 @@ namespace Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRe
 
 use Filament\Facades\Filament;
 use Filament\Resources\Pages\CreateRecord;
+use Illuminate\Database\Eloquent\Model;
+use Modules\SynoPkgHub\Actions\RegisterPackageGitRepository;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource;
 
 class CreatePackageGitRepository extends CreateRecord
 {
     protected static string $resource = PackageGitRepositoryResource::class;
 
-    protected function mutateFormDataBeforeCreate(array $data): array
+    protected function handleRecordCreation(array $data): Model
     {
-        $data['team_id'] = Filament::getTenant()->id;
-
-        return $data;
+        return (new RegisterPackageGitRepository)->handle(
+            Filament::getTenant()->id,
+            $data['github_repository_id'],
+            $data['name'] ?? null,
+            $data['watch_enabled'] ?? true,
+        );
     }
 }

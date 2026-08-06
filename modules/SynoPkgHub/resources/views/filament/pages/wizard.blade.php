@@ -62,6 +62,34 @@
 
             <div class="space-y-4">
                 @if ($this->getCurrentStep() === 1)
+                    @if ($this->getVisibleGithubApps()->isNotEmpty())
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($this->getVisibleGithubApps() as $app)
+                                <a
+                                    href="{{ $this->getConnectUrl($app) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="fi-btn fi-btn-size-md fi-btn-color-primary fi-btn-outlined inline-flex min-h-11 items-center gap-1.5 font-semibold"
+                                >
+                                    <x-filament::icon icon="heroicon-o-link" class="h-5 w-5" />
+                                    Connect {{ $app->name }}
+                                </a>
+                            @endforeach
+                        </div>
+
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            @if ($this->getConnectedRepositoriesCount() > 0)
+                                {{ $this->getConnectedRepositoriesCount() }} repositor{{ $this->getConnectedRepositoriesCount() === 1 ? 'y is' : 'ies are' }} available to import from.
+                            @else
+                                No repositories available yet — connect a GitHub App above, then authorise it for the repositories you want to track.
+                            @endif
+                        </p>
+                    @else
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            No GitHub App is available to this team yet. Ask an administrator to grant visibility for one.
+                        </p>
+                    @endif
+                @elseif ($this->getCurrentStep() === 2)
                     @if ($this->getExistingRepositories()->isNotEmpty())
                         <div class="space-y-2">
                             @foreach ($this->getExistingRepositories() as $repository)
@@ -82,54 +110,98 @@
                                 </button>
                             @endforeach
                         </div>
-                    @else
-                        <p class="text-sm text-gray-500 dark:text-gray-400">
-                            No repositories tracked yet — add one below to get started.
-                        </p>
                     @endif
 
-                    <div>
-                        {{ $this->importAction }}
-                    </div>
-                @elseif ($this->getCurrentStep() === 2)
+                    <form wire:submit="registerRepository" class="space-y-4">
+                        {{ $this->repositoryForm }}
+
+                        <x-filament::button type="submit">
+                            Connect Repository
+                        </x-filament::button>
+                    </form>
+
                     @php $repository = $this->getSelectedRepository(); @endphp
 
                     @if ($repository)
                         @php $latestLog = $this->getLatestImportLog(); @endphp
 
-                        <p class="text-sm text-gray-700 dark:text-gray-300">
-                            {{ $repository->name ?: $repository->url }}
-                        </p>
+                        <div class="space-y-2 border-t border-gray-200 pt-4 dark:border-white/10">
+                            <p class="text-sm text-gray-700 dark:text-gray-300">
+                                {{ $repository->name ?: $repository->url }}
+                            </p>
 
-                        <p class="text-sm text-gray-500 dark:text-gray-400">
-                            @if ($this->isStepComplete(2))
-                                Imported successfully
-                                @if ($latestLog?->created_at)
-                                    ({{ $latestLog->created_at->diffForHumans() }})
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                @if ($this->isStepComplete(2))
+                                    Imported successfully
+                                    @if ($latestLog?->created_at)
+                                        ({{ $latestLog->created_at->diffForHumans() }})
+                                    @endif
+                                @elseif ($latestLog)
+                                    Last attempt failed: {{ $latestLog->error_message }}
+                                @else
+                                    No import has been triggered for this repository yet.
                                 @endif
-                            @elseif ($latestLog)
-                                Last attempt failed: {{ $latestLog->error_message }}
-                            @else
-                                No import has been triggered for this repository yet.
-                            @endif
-                        </p>
-                    @else
-                        <p class="text-sm text-gray-500 dark:text-gray-400">
-                            Choose a repository in step 1 first.
-                        </p>
+                            </p>
+
+                            <x-filament::button type="button" color="gray" wire:click="triggerImport">
+                                Import now
+                            </x-filament::button>
+                        </div>
                     @endif
                 @elseif ($this->getCurrentStep() === 3)
                     @foreach ($this->getCurrentStepWidgets() as $widget => $params)
                         @livewire($widget, $params)
                     @endforeach
                 @elseif ($this->getCurrentStep() === 4)
-                    <p class="text-sm text-gray-500 dark:text-gray-400">
-                        @if ($this->isStepComplete(4))
-                            You have generated {{ $this->getTokenCount() }} catalog token{{ $this->getTokenCount() === 1 ? '' : 's' }}.
-                        @else
-                            No catalog tokens generated yet.
-                        @endif
-                    </p>
+                    <form wire:submit="generateToken" class="space-y-4">
+                        {{ $this->tokenForm }}
+
+                        <x-filament::button type="submit">
+                            Generate Token
+                        </x-filament::button>
+                    </form>
+
+                    @if ($revealedToken)
+                        <div
+                            x-data="{ copied: false }"
+                            class="space-y-3 rounded-lg border border-primary-200 bg-primary-50 p-4 text-sm dark:border-primary-500/20 dark:bg-primary-500/10"
+                        >
+                            <p class="font-medium text-primary-800 dark:text-primary-300">
+                                This token will only be shown once — copy it now.
+                            </p>
+
+                            <div class="space-y-1">
+                                <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">Token</p>
+                                <code class="block truncate rounded bg-white px-2 py-1 text-xs dark:bg-gray-900">{{ $revealedToken }}</code>
+                            </div>
+
+                            <div class="space-y-1">
+                                <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">Catalog URL</p>
+                                <code class="block truncate rounded bg-white px-2 py-1 text-xs dark:bg-gray-900">{{ $revealedCatalogUrl }}</code>
+                            </div>
+
+                            <x-filament::button
+                                type="button"
+                                color="gray"
+                                x-on:click="
+                                    navigator.clipboard.writeText(@js($revealedCatalogUrl));
+                                    copied = true;
+                                    setTimeout(() => copied = false, 2000);
+                                "
+                            >
+                                <span x-show="! copied">Copy catalog URL</span>
+                                <span x-show="copied" x-cloak>Copied!</span>
+                            </x-filament::button>
+                        </div>
+                    @else
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            @if ($this->isStepComplete(4))
+                                You have generated {{ $this->getTokenCount() }} catalog token{{ $this->getTokenCount() === 1 ? '' : 's' }}.
+                            @else
+                                No catalog tokens generated yet.
+                            @endif
+                        </p>
+                    @endif
                 @endif
             </div>
         </div>
@@ -145,19 +217,13 @@
             </x-filament::button>
 
             @if ($this->getCurrentStep() < 4)
-                @if ($this->stepHasAction($this->getCurrentStep()) && ! $this->isStepComplete($this->getCurrentStep()))
-                    {{ $this->triggerImportAction }}
-                @else
-                    <x-filament::button
-                        type="button"
-                        wire:click="goToNextStep"
-                        :disabled="! $this->isStepComplete($this->getCurrentStep())"
-                    >
-                        Next
-                    </x-filament::button>
-                @endif
-            @elseif ($this->stepHasAction(4) && ! $this->isStepComplete(4))
-                {{ $this->generateTokenAction }}
+                <x-filament::button
+                    type="button"
+                    wire:click="goToNextStep"
+                    :disabled="! $this->isStepComplete($this->getCurrentStep())"
+                >
+                    Next
+                </x-filament::button>
             @endif
         </div>
     </div>

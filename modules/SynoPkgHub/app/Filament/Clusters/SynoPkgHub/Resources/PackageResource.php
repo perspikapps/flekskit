@@ -82,7 +82,7 @@ class PackageResource extends Resource
         }
 
         return $query->whereHas('githubRepository', function (Builder $q) use ($tenant) {
-            $q->where('team_id', $tenant->id);
+            $q->visibleForTeam($tenant->id);
         });
     }
 
@@ -153,6 +153,13 @@ class PackageResource extends Resource
                     ->openUrlInNewTab()
                     ->placeholder('—'),
 
+                TextColumn::make('shared_by')
+                    ->label('Shared By')
+                    ->getStateUsing(fn (Package $record) => $record->githubRepository?->team_id !== Filament::getTenant()?->id
+                        ? $record->githubRepository?->team?->name
+                        : null)
+                    ->placeholder('—'),
+
                 IconColumn::make('missing_versions')
                     ->label('Missing Builds')
                     ->getStateUsing(fn (Package $record) => $record->versions()->where('missing', true)->exists())
@@ -176,7 +183,8 @@ class PackageResource extends Resource
                     ->label('Trigger Import')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->requiresConfirmation()
-                    ->visible(fn () => Filament::getTenant()?->user_id === Auth::id())
+                    ->visible(fn (Package $record) => Filament::getTenant()?->user_id === Auth::id()
+                        && $record->githubRepository?->team_id === Filament::getTenant()?->id)
                     ->action(function (Package $record) {
                         $repository = $record->githubRepository;
 

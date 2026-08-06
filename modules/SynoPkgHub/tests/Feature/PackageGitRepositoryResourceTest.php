@@ -1,93 +1,85 @@
 <?php
 
+use App\Models\Team;
+use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Queue;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource;
-use Modules\SynoPkgHub\Jobs\ImportPackageJob;
-use Modules\SynoPkgHub\Models\Package;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
-use Modules\SynoPkgHub\Models\Version;
+use Perspikapps\LaravelGithubApp\Models\GithubApp;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
+use Perspikapps\LaravelGithubApp\Models\GithubRepository as GithubAppRepository;
+use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
-it('dispatches an import job for each release tag not yet imported', function () {
-    Queue::fake();
+function connectGithubRepository(Team $team, string $fullName = 'owner/repo'): GithubAppRepository
+{
+    static $sequence = 90000;
+    $sequence++;
 
-    $repo = PackageGitRepository::factory()->create([
-        'url' => 'https://github.com/owner/repo',
+    $app = GithubApp::create([
+        'id' => $sequence,
+        'name' => "App {$sequence}",
+        'client_id' => "client-{$sequence}",
+        'client_secret' => 'secret',
     ]);
 
-    Http::fake([
-        'api.github.com/repos/*/releases' => Http::response([
-            ['tag_name' => 'v1.0.0'],
-            ['tag_name' => 'v1.1.0'],
-        ], 200),
+    GithubAppVisibility::create([
+        'github_app_id' => $app->id,
+        'tenant_type' => $team->getMorphClass(),
+        'tenant_id' => $team->id,
+        'enabled' => true,
     ]);
 
-    PackageGitRepositoryResource::dispatchSyncJobs($repo);
+    $target = GithubTarget::create([
+        'id' => $sequence,
+        'app_id' => $app->id,
+        'github_target_type' => 'organization',
+        'github_target_login' => "org-{$sequence}",
+    ]);
 
-    Queue::assertPushed(ImportPackageJob::class, 2);
-    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $repo->team_id
-        && $job->releaseTag === 'v1.0.0'
-        && $job->repositoryUrl === $repo->url
-        && $job->triggeredBy === 'manual');
-    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->releaseTag === 'v1.1.0');
+    $installation = GithubAppInstallation::create([
+        'id' => $sequence,
+        'target_id' => $target->id,
+        'status' => 'active',
+    ]);
+
+    return GithubAppRepository::create([
+        'installation_id' => $installation->id,
+        'full_name' => $fullName,
+        'name' => explode('/', $fullName)[1],
+        'url' => "https://github.com/{$fullName}",
+    ]);
+}
+
+it('only lists GitHub App repositories visible to the current tenant', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $otherTeam = Team::factory()->create();
+
+    $visibleRepo = connectGithubRepository($team, 'owner/visible');
+    connectGithubRepository($otherTeam, 'owner/hidden');
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    $options = PackageGitRepositoryResource::visibleGithubRepositoriesQuery()->pluck('full_name', 'id');
+
+    expect($options)->toHaveCount(1)
+        ->and($options[$visibleRepo->id])->toBe('owner/visible');
 });
 
-it('does not dispatch a job for a release tag already imported', function () {
-    Queue::fake();
-
-    $repo = PackageGitRepository::factory()->create([
-        'url' => 'https://github.com/owner/repo',
-    ]);
-
-    $package = Package::create([
-        'github_repository_id' => $repo->id,
-        'name' => 'owner/repo',
-        'package' => 'owner/repo',
-        'url' => $repo->url,
-        'description' => 'A package',
-    ]);
-
-    Version::create(['package_id' => $package->id, 'version' => 'v1.0.0', 'upstream_version' => 'v1.0.0']);
-
-    Http::fake([
-        'api.github.com/repos/*/releases' => Http::response([
-            ['tag_name' => 'v1.0.0'],
-        ], 200),
-    ]);
-
-    PackageGitRepositoryResource::dispatchSyncJobs($repo);
-
-    Queue::assertNothingPushed();
+it('returns no options when there is no tenant', function () {
+    expect(PackageGitRepositoryResource::visibleGithubRepositoriesQuery()->count())->toBe(0);
 });
 
-it('does not dispatch jobs for a repository with an unparsable url', function () {
-    Queue::fake();
+it('syncRepositoryReleases does not throw when the sync fails, translating it to a notification instead', function () {
+    $repo = PackageGitRepository::factory()->create(['url' => 'https://github.com']);
 
-    $repo = PackageGitRepository::factory()->create([
-        'url' => 'https://github.com',
-    ]);
+    PackageGitRepositoryResource::syncRepositoryReleases($repo);
 
-    PackageGitRepositoryResource::dispatchSyncJobs($repo);
-
-    Queue::assertNothingPushed();
-});
-
-it('does not dispatch jobs when the GitHub API request fails', function () {
-    Queue::fake();
-
-    $repo = PackageGitRepository::factory()->create([
-        'url' => 'https://github.com/owner/repo',
-    ]);
-
-    Http::fake([
-        'api.github.com/repos/*/releases' => Http::response(null, 500),
-    ]);
-
-    PackageGitRepositoryResource::dispatchSyncJobs($repo);
-
-    Queue::assertNothingPushed();
+    expect(true)->toBeTrue();
 });

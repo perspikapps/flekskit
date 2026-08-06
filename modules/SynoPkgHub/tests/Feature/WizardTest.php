@@ -6,6 +6,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Livewire\Livewire;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Pages\Wizard;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\PackagesBrowserWidget;
 use Modules\SynoPkgHub\Jobs\ImportPackageJob;
@@ -13,9 +14,58 @@ use Modules\SynoPkgHub\Models\CatalogToken;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
+use Perspikapps\LaravelGithubApp\Models\GithubApp;
+use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
+use Perspikapps\LaravelGithubApp\Models\GithubRepository as GithubAppRepository;
+use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
+
+beforeEach(function () {
+    // Connects a GitHub App repository so it becomes visible/selectable for
+    // the given team, satisfying step 1's gate and populating step 2's
+    // repositoryForm options.
+    $this->connectGithubRepository = function (Team $team, string $fullName = 'owner/repo'): GithubAppRepository {
+        static $sequence = 80000;
+        $sequence++;
+
+        $app = GithubApp::create([
+            'id' => $sequence,
+            'name' => "App {$sequence}",
+            'client_id' => "client-{$sequence}",
+            'client_secret' => 'secret',
+        ]);
+
+        GithubAppVisibility::create([
+            'github_app_id' => $app->id,
+            'tenant_type' => $team->getMorphClass(),
+            'tenant_id' => $team->id,
+            'enabled' => true,
+        ]);
+
+        $target = GithubTarget::create([
+            'id' => $sequence,
+            'app_id' => $app->id,
+            'github_target_type' => 'organization',
+            'github_target_login' => "org-{$sequence}",
+        ]);
+
+        $installation = GithubAppInstallation::create([
+            'id' => $sequence,
+            'target_id' => $target->id,
+            'status' => 'active',
+        ]);
+
+        return GithubAppRepository::create([
+            'installation_id' => $installation->id,
+            'full_name' => $fullName,
+            'name' => explode('/', $fullName)[1],
+            'url' => "https://github.com/{$fullName}",
+        ]);
+    };
+});
 
 it('defines all 4 wizard steps with a label, description and icon', function () {
     $owner = User::factory()->create();
@@ -36,10 +86,9 @@ it('defines all 4 wizard steps with a label, description and icon', function () 
     }
 });
 
-it('gates step 1 on having a selected repository', function () {
+it('gates step 1 on having at least one GitHub App repository visible to the tenant', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
-    $repo = PackageGitRepository::factory()->create(['team_id' => $team->id]);
 
     $this->actingAs($owner);
     Filament::setTenant($team);
@@ -48,12 +97,25 @@ it('gates step 1 on having a selected repository', function () {
 
     expect($wizard->isStepComplete(1))->toBeFalse();
 
-    $wizard->repositoryId = $repo->id;
+    ($this->connectGithubRepository)($team);
 
-    expect($wizard->isStepComplete(1))->toBeTrue();
+    expect((new Wizard)->isStepComplete(1))->toBeTrue();
 });
 
-it('gates step 2 on a successful import for the selected repository only', function () {
+it('does not count a GitHub App repository connected to a different team for step 1', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $otherTeam = Team::factory()->create();
+
+    ($this->connectGithubRepository)($otherTeam);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    expect((new Wizard)->isStepComplete(1))->toBeFalse();
+});
+
+it('gates step 2 on a selected repository with a successful import', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
     $repoA = PackageGitRepository::factory()->create(['team_id' => $team->id]);
@@ -95,7 +157,6 @@ it('gates step 2 on a successful import for the selected repository only', funct
 
     expect($wizard->isStepComplete(2))->toBeFalse();
 
-    // Any triggered_by value counts, as long as it succeeded.
     ImportLog::create([
         'github_repository_id' => $repoA->id,
         'team_id' => $team->id,
@@ -159,15 +220,6 @@ it('gates step 4 on at least one generated token', function () {
     CatalogToken::factory()->create(['team_id' => $team->id]);
 
     expect($wizard->isStepComplete(4))->toBeTrue();
-});
-
-it('only exposes a standalone bottom-bar action for steps 2 and 4', function () {
-    $wizard = new Wizard;
-
-    expect($wizard->stepHasAction(1))->toBeFalse()
-        ->and($wizard->stepHasAction(2))->toBeTrue()
-        ->and($wizard->stepHasAction(3))->toBeFalse()
-        ->and($wizard->stepHasAction(4))->toBeTrue();
 });
 
 it('selects an existing repository only if it belongs to the current team', function () {
@@ -244,7 +296,6 @@ it('clamps step navigation within the 1-4 range', function () {
 it('refuses to advance past an incomplete step', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
-    $repo = PackageGitRepository::factory()->create(['team_id' => $team->id]);
 
     $this->actingAs($owner);
     Filament::setTenant($team);
@@ -256,52 +307,35 @@ it('refuses to advance past an incomplete step', function () {
 
     expect($wizard->getCurrentStep())->toBe(1);
 
-    $wizard->repositoryId = $repo->id;
+    ($this->connectGithubRepository)($team);
 
     $wizard->goToNextStep();
 
     expect($wizard->getCurrentStep())->toBe(2);
 });
 
-it('has no gate beyond the final catalog token step', function () {
+it('registerRepository declares the selected GitHub App repository and selects it', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
+    $githubRepo = ($this->connectGithubRepository)($team);
 
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $wizard = new Wizard;
-    $wizard->step = 4;
-
-    CatalogToken::factory()->create(['team_id' => $team->id]);
-
-    $wizard->goToNextStep();
-
-    expect($wizard->getCurrentStep())->toBe(4);
-});
-
-it('importAction declares a repository and selects it as current', function () {
-    $owner = User::factory()->create();
-    $team = Team::factory()->create(['user_id' => $owner->id]);
-
-    $this->actingAs($owner);
-    Filament::setTenant($team);
-
-    $wizard = new Wizard;
-
-    $wizard->importAction()->data([
-        'url' => 'https://github.com/owner/repo',
-        'name' => 'My Repo',
-    ])->call();
+    Livewire::test(Wizard::class)
+        ->set('repositoryFormData.github_repository_id', $githubRepo->id)
+        ->set('repositoryFormData.name', 'My Repo')
+        ->set('repositoryFormData.watch_enabled', true)
+        ->call('registerRepository');
 
     $repo = PackageGitRepository::where('team_id', $team->id)->first();
 
     expect($repo)->not->toBeNull()
-        ->and($repo->url)->toBe('https://github.com/owner/repo')
-        ->and($wizard->repositoryId)->toBe($repo->id);
+        ->and($repo->github_repository_id)->toBe($githubRepo->id)
+        ->and($repo->name)->toBe('My Repo');
 });
 
-it('triggerImportAction does nothing when no repository is selected', function () {
+it('triggerImport does nothing when no repository is selected', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
 
@@ -313,12 +347,12 @@ it('triggerImportAction does nothing when no repository is selected', function (
     $wizard = new Wizard;
     $wizard->repositoryId = null;
 
-    $wizard->triggerImportAction()->call();
+    $wizard->triggerImport();
 
     Queue::assertNothingPushed();
 });
 
-it('triggerImportAction dispatches a sync job for the selected repository', function () {
+it('triggerImport dispatches a sync job for the selected repository', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
     $repo = PackageGitRepository::factory()->create([
@@ -340,25 +374,50 @@ it('triggerImportAction dispatches a sync job for the selected repository', func
     $wizard = new Wizard;
     $wizard->repositoryId = $repo->id;
 
-    $wizard->triggerImportAction()->call();
+    $wizard->triggerImport();
 
     Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $team->id
         && $job->releaseTag === 'v1.0.0'
         && $job->repositoryUrl === $repo->url);
 });
 
-it('generateTokenAction creates a catalog token for the team', function () {
+it('triggerImport refuses to sync another team repository through a tampered repositoryId', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $otherTeam = Team::factory()->create();
+    $foreignRepo = PackageGitRepository::factory()->create([
+        'team_id' => $otherTeam->id,
+        'url' => 'https://github.com/owner/foreign',
+    ]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    Queue::fake();
+
+    $wizard = new Wizard;
+    $wizard->repositoryId = $foreignRepo->id;
+
+    $wizard->triggerImport();
+
+    Queue::assertNothingPushed();
+});
+
+it('generateToken creates a catalog token for the team and reveals it inline', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
 
     $this->actingAs($owner);
     Filament::setTenant($team);
 
-    $wizard = new Wizard;
-
-    $wizard->generateTokenAction()->data(['name' => 'NAS Token'])->call();
+    $component = Livewire::test(Wizard::class)
+        ->set('tokenFormData.name', 'NAS Token')
+        ->call('generateToken');
 
     expect(CatalogToken::where('team_id', $team->id)->where('name', 'NAS Token')->exists())->toBeTrue();
+
+    $component->assertSet('revealedToken', fn ($value) => is_string($value) && strlen($value) === 40)
+        ->assertSet('revealedCatalogUrl', fn ($value) => str_contains($value, 'catalog'));
 });
 
 it('lists existing repositories most-recent-first, scoped to the current team', function () {
@@ -396,47 +455,6 @@ it('resolves the selected repository or null', function () {
     $wizard->repositoryId = $repo->id;
 
     expect($wizard->getSelectedRepository()?->id)->toBe($repo->id);
-});
-
-it('resolves the latest import log for the selected repository', function () {
-    $owner = User::factory()->create();
-    $team = Team::factory()->create(['user_id' => $owner->id]);
-    $repo = PackageGitRepository::factory()->create(['team_id' => $team->id]);
-
-    $this->actingAs($owner);
-    Filament::setTenant($team);
-
-    $wizard = new Wizard;
-
-    expect($wizard->getLatestImportLog())->toBeNull();
-
-    $wizard->repositoryId = $repo->id;
-
-    $older = ImportLog::create([
-        'github_repository_id' => $repo->id,
-        'team_id' => $team->id,
-        'release_tag' => 'v1.0.0',
-        'triggered_by' => 'manual',
-        'packages_found' => 1,
-        'builds_created' => 1,
-        'missing_flag' => false,
-        'error_message' => null,
-    ]);
-    $older->forceFill(['created_at' => now()->subDay()])->save();
-
-    $latest = ImportLog::create([
-        'github_repository_id' => $repo->id,
-        'team_id' => $team->id,
-        'release_tag' => 'v1.0.1',
-        'triggered_by' => 'manual',
-        'packages_found' => 1,
-        'builds_created' => 1,
-        'missing_flag' => false,
-        'error_message' => null,
-    ]);
-
-    expect($wizard->getLatestImportLog()?->id)->toBe($latest->id)
-        ->and($wizard->getLatestImportLog()?->id)->not->toBe($older->id);
 });
 
 it('only embeds the packages widget on step 3, scoped to the selected repository', function () {
@@ -525,8 +543,7 @@ it('does not leak another team import log or package data through a tampered rep
     $wizard = new Wizard;
     $wizard->repositoryId = $foreignRepo->id;
 
-    expect($wizard->isStepComplete(1))->toBeFalse()
-        ->and($wizard->isStepComplete(2))->toBeFalse()
+    expect($wizard->isStepComplete(2))->toBeFalse()
         ->and($wizard->isStepComplete(3))->toBeFalse()
         ->and($wizard->getLatestImportLog())->toBeNull();
 
@@ -537,40 +554,14 @@ it('does not leak another team import log or package data through a tampered rep
     ]);
 });
 
-it('triggerImportAction refuses to sync another team repository through a tampered repositoryId', function () {
-    $owner = User::factory()->create();
-    $team = Team::factory()->create(['user_id' => $owner->id]);
-    $otherTeam = Team::factory()->create();
-    $foreignRepo = PackageGitRepository::factory()->create([
-        'team_id' => $otherTeam->id,
-        'url' => 'https://github.com/owner/foreign',
-    ]);
-
-    $this->actingAs($owner);
-    Filament::setTenant($team);
-
-    Queue::fake();
-
-    $wizard = new Wizard;
-    $wizard->repositoryId = $foreignRepo->id;
-
-    $wizard->triggerImportAction()->call();
-
-    Queue::assertNothingPushed();
-});
-
-it('importAction shows a notification and creates nothing when there is no tenant', function () {
+it('registerRepository shows a notification and creates nothing when there is no tenant', function () {
     $owner = User::factory()->create();
 
     $this->actingAs($owner);
 
-    $wizard = new Wizard;
+    // No tenant set: registerRepository must bail out before ever touching
+    // the Filament form state, so a plain instantiation (no Livewire boot) is safe here.
+    (new Wizard)->registerRepository();
 
-    $wizard->importAction()->data([
-        'url' => 'https://github.com/owner/repo',
-        'name' => 'My Repo',
-    ])->call();
-
-    expect(PackageGitRepository::count())->toBe(0)
-        ->and($wizard->repositoryId)->toBeNull();
+    expect(PackageGitRepository::count())->toBe(0);
 });

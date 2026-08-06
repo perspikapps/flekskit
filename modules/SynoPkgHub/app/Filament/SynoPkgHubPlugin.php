@@ -5,6 +5,7 @@ namespace Modules\SynoPkgHub\Filament;
 use Coolsam\Modules\Concerns\ModuleFilamentPlugin;
 use Filament\Contracts\Plugin;
 use Filament\Panel;
+use Modules\SynoPkgHub\Filament\Admin\Resources\CatalogGrantResource;
 use Perspikapps\FilamentGithubApp\FilamentGithubAppPlugin;
 
 class SynoPkgHubPlugin implements Plugin
@@ -29,5 +30,11 @@ class SynoPkgHubPlugin implements Plugin
             ->plugins([
                 FilamentGithubAppPlugin::make(),
             ]);
+
+        if ($panel->getId() === 'admin') {
+            $panel->resources([
+                CatalogGrantResource::class,
+            ]);
+        }
     }
 }

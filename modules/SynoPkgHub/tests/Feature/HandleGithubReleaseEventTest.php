@@ -111,6 +111,46 @@ it('dispatches import job for each team that declared the repository', function 
     Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $teamB->id && $job->releaseTag === 'v2.0.0');
 });
 
+it('skips repositories with automated watch disabled', function () {
+    Queue::fake();
+
+    PackageGitRepository::factory()->create([
+        'url' => 'https://github.com/owner/repo',
+        'watch_enabled' => false,
+    ]);
+
+    $event = ($this->makeEvent)([
+        'action' => 'published',
+        'repository' => ['full_name' => 'owner/repo'],
+        'release' => ['tag_name' => 'v1.0.0', 'prerelease' => false],
+    ]);
+
+    (new HandleGithubReleaseEvent)->handle($event);
+
+    Queue::assertNothingPushed();
+});
+
+it('imports for repositories with automated watch enabled (the default)', function () {
+    Queue::fake();
+
+    $repo = PackageGitRepository::factory()->create([
+        'url' => 'https://github.com/owner/repo',
+    ]);
+
+    expect($repo->watch_enabled)->toBeTrue();
+
+    $event = ($this->makeEvent)([
+        'action' => 'published',
+        'repository' => ['full_name' => 'owner/repo'],
+        'release' => ['tag_name' => 'v1.0.0', 'prerelease' => false],
+    ]);
+
+    (new HandleGithubReleaseEvent)->handle($event);
+
+    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $repo->team_id
+        && $job->releaseTag === 'v1.0.0');
+});
+
 it('skips prerelease for teams without allow prerelease setting', function () {
     Queue::fake();
 
