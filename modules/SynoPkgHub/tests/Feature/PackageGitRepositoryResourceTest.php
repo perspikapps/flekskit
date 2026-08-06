@@ -72,6 +72,58 @@ it('only lists GitHub App repositories visible to the current tenant', function 
         ->and($options[$visibleRepo->id])->toBe('owner/visible');
 });
 
+it('lists repositories from a user-type target regardless of the authorising user\'s team membership', function () {
+    // Mirrors GithubConnectionsPage::mount(): visibility is driven entirely by
+    // GithubAppVisibility for the tenant, not by whether the OAuth-authorising
+    // user happens to belong to that team.
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $unrelatedUser = User::factory()->create();
+
+    $app = GithubApp::create([
+        'id' => 95000,
+        'name' => 'User App',
+        'client_id' => 'client-95000',
+        'client_secret' => 'secret',
+    ]);
+
+    GithubAppVisibility::create([
+        'github_app_id' => $app->id,
+        'tenant_type' => $team->getMorphClass(),
+        'tenant_id' => $team->id,
+        'enabled' => true,
+    ]);
+
+    $target = GithubTarget::create([
+        'id' => 95000,
+        'app_id' => $app->id,
+        'owner_id' => $unrelatedUser->id,
+        'github_target_type' => 'user',
+        'github_target_login' => 'unrelated-user',
+    ]);
+
+    $installation = GithubAppInstallation::create([
+        'id' => 95000,
+        'target_id' => $target->id,
+        'status' => 'active',
+    ]);
+
+    $repo = GithubAppRepository::create([
+        'installation_id' => $installation->id,
+        'full_name' => 'owner/personal-repo',
+        'name' => 'personal-repo',
+        'url' => 'https://github.com/owner/personal-repo',
+    ]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    $options = PackageGitRepositoryResource::visibleGithubRepositoriesQuery()->pluck('full_name', 'id');
+
+    expect($options)->toHaveCount(1)
+        ->and($options[$repo->id])->toBe('owner/personal-repo');
+});
+
 it('returns no options when there is no tenant', function () {
     expect(PackageGitRepositoryResource::visibleGithubRepositoriesQuery()->count())->toBe(0);
 });
