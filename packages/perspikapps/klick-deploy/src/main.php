@@ -14,11 +14,12 @@ require_once __DIR__.'/tasks/artisan.php'; // Override artisan:migrate for alpha
 require_once __DIR__.'/tasks/auto_unlock.php'; // Force deploy:unlock after failed alpha deployments
 require_once __DIR__.'/tasks/deploy_url.php'; // Reports the final deployed URL for CI to pick up
 
-// Set the number of releases to keep on the server
+// Set the number of releases to keep on the server: none for unstable
+// (preview) deployments, only 1 for production and staging.
 if (function_exists('isUnstable') && isUnstable()) {
     set('keep_releases', 0);
 } else {
-    set('keep_releases', 2);
+    set('keep_releases', 1);
 }
 
 // Define the source path for the deployment

@@ -34,9 +34,11 @@ All notable changes to `klick-deploy` will be documented in this file.
 
 ### Changed
 
+- **`cpanel:teardown`**: removing the preview subdomain now uses cPanel API 2 (`SubDomain::delsubdomain` via new `api2()` helper, `src/tasks/cpanel.php`) instead of UAPI, since `SubDomain::delsubdomain` is unreliable through UAPI on some cPanel builds. The rest of teardown (database, mail account, `deploy_path` removal) is unchanged.
 - **`actions/run-deployer`** now delegates PHP version/extension detection, `shivammathur/setup-php`, and `ramsey/composer-install` to [`tomgrv/actions/setup-php`](https://github.com/tomgrv/actions/tree/main/setup-php) instead of a hand-rolled "is PHP/vendor already present" check plus its own copies of those steps (one of which, `php-version`, was a dead input — declared nowhere, so always empty). The action is now self-sufficient: callers no longer need to set PHP up themselves before invoking it. `.github/workflows/deploy.yml` (and the `dist/` template) do the same for their own pre-build PHP setup, for the same reason.
 - Updated platform.php to include crontab task file
 - Enhanced documentation with crontab features
+- Production and staging deployments now keep only 1 previous release (`keep_releases`, `src/main.php`) instead of 2, reducing disk usage on cPanel hosts. Unstable (preview) deployments continue to keep none.
 
 ## [1.0.0] - Initial Release
 
