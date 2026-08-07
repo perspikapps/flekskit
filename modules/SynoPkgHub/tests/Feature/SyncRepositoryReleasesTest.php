@@ -128,21 +128,30 @@ it('re-checks and imports a tag whose spk asset finished uploading after an earl
     // (a common CI pattern - create release, then upload build artifacts)
     // must not be skipped forever just because a Version row for its tag
     // already exists from an earlier sync that ran before the asset landed.
+    // Seeds the "declared but missing" state directly rather than via a
+    // first handle() call, since Http::fake() registrations for the same
+    // URL pattern don't override each other within a single test - the
+    // first-registered stub keeps matching.
     Queue::fake();
 
     $repo = PackageGitRepository::factory()->create([
         'url' => 'https://github.com/owner/repo',
     ]);
 
-    Http::fake([
-        'api.github.com/repos/*/releases' => Http::response([
-            ['tag_name' => 'v1.0.0', 'assets' => []],
-        ], 200),
+    $package = Package::create([
+        'github_repository_id' => $repo->id,
+        'name' => 'owner/repo',
+        'package' => 'owner/repo',
+        'url' => $repo->url,
+        'description' => 'A package',
     ]);
 
-    (new SyncRepositoryReleases)->handle($repo);
-
-    expect((bool) Version::where('version', 'v1.0.0')->first()?->missing)->toBeTrue();
+    Version::create([
+        'package_id' => $package->id,
+        'version' => 'v1.0.0',
+        'upstream_version' => 'v1.0.0',
+        'missing' => true,
+    ]);
 
     Http::fake([
         'api.github.com/repos/*/releases' => Http::response([
