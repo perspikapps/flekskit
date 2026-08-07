@@ -42,6 +42,16 @@ class PackageGitRepository extends Model
     protected $table = 'synopkg_github_repositories';
 
     /**
+     * Mirrors the column's DB-level default so a freshly created instance
+     * reflects it in memory without requiring a round-trip refresh.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'watch_enabled' => true,
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
