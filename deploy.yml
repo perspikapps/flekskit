@@ -18,7 +18,7 @@ hosts:
       platform: o2switch
       name: Taskadabra
       type: cpanel
-      env: production
+      env: production-fr
       runner: self-hosted, deploy
       db: mysql
       mail: smtp
@@ -32,7 +32,7 @@ hosts:
       platform: o2switch
       name: Taskadabra
       type: cpanel
-      env: unstable
+      env: unstable-fr
       runner: self-hosted, deploy
       db: mysql
       mail: smtp
@@ -45,7 +45,7 @@ hosts:
       platform: o2switch
       name: Taskadabra
       type: cpanel
-      env: staging
+      env: staging-fr
       runner: self-hosted, deploy
       db: mysql
       mail: smtp
