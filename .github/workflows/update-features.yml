@@ -44,4 +44,4 @@ jobs:
             Automated weekly feature updates.
 
             Command run:
-            - npm exec --yes -- tomgrv/devcontainer-features -u -s
+            - npm exec --yes -- tomgrv/devcontainer-features -- update -a
