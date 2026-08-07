@@ -234,3 +234,39 @@ it('normalises full github url to owner slash repo path', function () {
     expect($result['packages_found'])->toBe(1);
     $this->assertDatabaseHas('synopkg_packages', ['package' => 'owner/repo']);
 });
+
+it('still imports an spk asset whose filename matches no known architecture', function () {
+    $repo = PackageGitRepository::factory()->create([
+        'url' => 'https://github.com/owner/repo',
+    ]);
+
+    Http::fake([
+        'github.com/owner/repo/releases/download/*' => Http::response('', 200),
+        'api.github.com/repos/*/releases/tags/*' => Http::response([
+            'name' => 'v1.0.0',
+            'body' => 'Release notes',
+            'assets' => [
+                [
+                    'id' => 12345,
+                    'name' => 'my-package-riscv64.spk',
+                    'browser_download_url' => 'https://github.com/owner/repo/releases/download/v1.0.0/my-package-riscv64.spk',
+                ],
+            ],
+        ], 200),
+    ]);
+
+    $result = (new ImportPackage)->handle('owner/repo', 'v1.0.0', $repo->team_id);
+
+    expect($result['packages_found'])->toBe(1)
+        ->and($result['builds_created'])->toBe(1)
+        ->and($result['missing'])->toBeFalse();
+
+    $this->assertDatabaseHas('synopkg_builds', ['asset_id' => '12345', 'active' => 1]);
+
+    $version = Version::where('version', 'v1.0.0')->first();
+    expect($version)->not->toBeNull();
+
+    $build = $version->builds()->where('asset_id', '12345')->first();
+    expect($build)->not->toBeNull()
+        ->and($build->architectures)->toBeEmpty();
+});

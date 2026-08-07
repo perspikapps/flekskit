@@ -169,10 +169,15 @@ class ImportPackage
 
             $spkCount++;
 
+            // An spk asset whose filename matches no known architecture is
+            // still imported - architecture is metadata about the build, not
+            // a reason to throw the whole build (and its INFO data) away.
             $architecture = $this->inferArchitectureFromCollection($name, $architectures);
 
             if (! $architecture) {
-                continue;
+                Log::warning('SynoPkgHub: could not infer architecture from spk filename, importing without one', [
+                    'asset_name' => $name,
+                ]);
             }
 
             $firmware = $this->inferFirmwareFromCollection($name, $firmwares);
@@ -205,8 +210,10 @@ class ImportPackage
                 $buildsCreated++;
             }
 
-            // Associate the architecture via the pivot table
-            $build->architectures()->syncWithoutDetaching([$architecture->id]);
+            // Associate the architecture via the pivot table, when resolved
+            if ($architecture) {
+                $build->architectures()->syncWithoutDetaching([$architecture->id]);
+            }
 
             // Best-effort: download the .spk and extract its real metadata.
             // A corrupt or unreachable asset must not fail the whole import.
@@ -429,16 +436,15 @@ class ImportPackage
 
     /**
      * Create/update the version's localised Description and DisplayName
-     * records from the parsed INFO manifest.
+     * records from the parsed INFO manifest. A Language row is created on
+     * the fly for any locale code the .spk declares that isn't seeded yet -
+     * the INFO file parsed it successfully, so it shouldn't be discarded
+     * just because that locale hasn't been seen before.
      */
     private function syncDescriptions(Version $version, SPK $spk): void
     {
         foreach ($spk->descriptions() as $localeCode => $description) {
-            $language = Language::where('code', $localeCode)->first();
-
-            if (! $language) {
-                continue;
-            }
+            $language = Language::firstOrCreate(['code' => $localeCode]);
 
             Description::updateOrCreate(
                 ['version_id' => $version->id, 'language_id' => $language->id],
@@ -447,11 +453,7 @@ class ImportPackage
         }
 
         foreach ($spk->displayNames() as $localeCode => $displayName) {
-            $language = Language::where('code', $localeCode)->first();
-
-            if (! $language) {
-                continue;
-            }
+            $language = Language::firstOrCreate(['code' => $localeCode]);
 
             DisplayName::updateOrCreate(
                 ['version_id' => $version->id, 'language_id' => $language->id],
