@@ -83,6 +83,19 @@ class Wizard extends Page
      */
     public ?string $revealedCatalogUrl = null;
 
+    /**
+     * Whether step 2 should poll for the triggered import to complete.
+     *
+     * Only true once the user has explicitly triggered an import this visit -
+     * never derived from ambient "a repository happens to be selected and its
+     * import isn't done" state, because mount() may auto-select a team's most
+     * recent (still-importing) repository even while the user is filling in
+     * the form to declare a different one. Polling while that form is on
+     * screen re-renders the whole component on every tick and can wipe an
+     * unsubmitted Select pick before the user gets to submit it.
+     */
+    public bool $watchingImport = false;
+
     public function mount(): void
     {
         if ($this->repositoryId !== null) {
@@ -376,6 +389,8 @@ class Wizard extends Page
 
         try {
             (new SyncRepositoryReleases)->handle($repository, 'manual');
+
+            $this->watchingImport = true;
 
             Notification::make()->title('Import queued')->success()->send();
         } catch (GithubFetchException $e) {

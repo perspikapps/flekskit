@@ -260,6 +260,28 @@ it('auto-selects the most recently declared repository on mount', function () {
     expect($wizard->repositoryId)->toBe($latest->id);
 });
 
+it('does not start watching for import completion just because mount auto-selected a repository', function () {
+    // Regression test: mount() may auto-select an existing, still-importing
+    // repository while the user is on step 2 to declare a *different* one.
+    // watchingImport must stay false in that case, or wire:poll on step 2
+    // would fire immediately and can wipe the unsubmitted repository Select
+    // before the user gets to submit it.
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+
+    PackageGitRepository::factory()->create(['team_id' => $team->id]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    $wizard = new Wizard;
+    $wizard->mount();
+
+    expect($wizard->repositoryId)->not->toBeNull()
+        ->and($wizard->isStepComplete(2))->toBeFalse()
+        ->and($wizard->watchingImport)->toBeFalse();
+});
+
 it('leaves no repository selected on mount when the team has none', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
@@ -350,6 +372,7 @@ it('triggerImport does nothing when no repository is selected', function () {
     $wizard->triggerImport();
 
     Queue::assertNothingPushed();
+    expect($wizard->watchingImport)->toBeFalse();
 });
 
 it('triggerImport dispatches a sync job for the selected repository', function () {
@@ -379,6 +402,7 @@ it('triggerImport dispatches a sync job for the selected repository', function (
     Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $team->id
         && $job->releaseTag === 'v1.0.0'
         && $job->repositoryUrl === $repo->url);
+    expect($wizard->watchingImport)->toBeTrue();
 });
 
 it('triggerImport refuses to sync another team repository through a tampered repositoryId', function () {
@@ -401,6 +425,7 @@ it('triggerImport refuses to sync another team repository through a tampered rep
     $wizard->triggerImport();
 
     Queue::assertNothingPushed();
+    expect($wizard->watchingImport)->toBeFalse();
 });
 
 it('generateToken creates a catalog token for the team and reveals it inline', function () {
