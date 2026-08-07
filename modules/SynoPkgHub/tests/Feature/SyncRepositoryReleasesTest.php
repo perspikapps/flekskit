@@ -8,6 +8,8 @@ use Modules\SynoPkgHub\Enums\ImportLogType;
 use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Exceptions\GithubFetchException;
 use Modules\SynoPkgHub\Jobs\ImportPackageJob;
+use Modules\SynoPkgHub\Models\Architecture;
+use Modules\SynoPkgHub\Models\Firmware;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
@@ -185,4 +187,40 @@ it('throws when the GitHub API request fails', function () {
 
     expect(fn () => (new SyncRepositoryReleases)->handle($repo))
         ->toThrow(GithubFetchException::class, 'Failed to fetch releases from GitHub');
+});
+
+it('does not abort the rest of the sync when one release fails its import phase', function () {
+    // Regression: the app's default queue connection is 'sync', so dispatch()
+    // runs ImportPackage inline. Without a try/catch around that dispatch,
+    // one release's import failure (network hiccup, GitHub rate limit, bad
+    // asset) used to bubble up and abort the whole sync loop, silently
+    // preventing every later release in the same batch from ever getting
+    // its builds created.
+    Architecture::create(['code' => 'x86_64', 'family' => 'x86', 'patterns' => 'x86_64']);
+    Firmware::create(['version' => '7.2', 'build' => 42818, 'type' => 'DSM']);
+
+    $repo = PackageGitRepository::factory()->create([
+        'url' => 'https://github.com/owner/repo',
+    ]);
+
+    Http::fake([
+        'api.github.com/repos/owner/repo/releases/tags/v1.0.0' => Http::response(null, 500),
+        'api.github.com/repos/owner/repo/releases/tags/v1.1.0' => Http::response([
+            'name' => 'v1.1.0',
+            'body' => 'notes',
+            'assets' => [spkAsset('pkg_x86_64.spk', 2)],
+        ], 200),
+        'github.com/owner/repo/releases/download/*' => Http::response('', 200),
+        'api.github.com/repos/owner/repo/releases' => Http::response([
+            ['tag_name' => 'v1.0.0', 'assets' => [spkAsset('pkg_x86_64.spk', 1)]],
+            ['tag_name' => 'v1.1.0', 'assets' => [spkAsset('pkg_x86_64.spk', 2)]],
+        ], 200),
+    ]);
+
+    $result = (new SyncRepositoryReleases)->handle($repo);
+
+    expect($result['queued'])->toBe(1)
+        ->and($result['missing_tags'])->toBe(['v1.1.0']);
+
+    $this->assertDatabaseCount('synopkg_builds', 1);
 });

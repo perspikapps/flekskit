@@ -3,6 +3,7 @@
 namespace Modules\SynoPkgHub\Actions;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Modules\SynoPkgHub\Enums\ImportLogType;
 use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Exceptions\GithubFetchException;
@@ -11,6 +12,7 @@ use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Modules\SynoPkgHub\Models\Version;
+use Throwable;
 
 /**
  * SyncRepositoryReleases Action ("Sync Releases" phase)
@@ -81,8 +83,21 @@ class SyncRepositoryReleases
             $this->logSync($repository, $tag, $triggeredBy, ImportStatus::Successful, $spkCount);
 
             if ($spkCount > 0) {
-                ImportPackageJob::dispatch($repository->team_id, $tag, $repository->url, $triggeredBy);
-                $queuedTags[] = $tag;
+                // The app's default queue connection is 'sync', so dispatch()
+                // runs ImportPackage inline and can throw (network hiccup,
+                // GitHub rate limit, bad asset). ImportPackage already writes
+                // its own failed ImportLog before rethrowing - catch here so
+                // one bad release doesn't abort every other tag in this sync.
+                try {
+                    ImportPackageJob::dispatch($repository->team_id, $tag, $repository->url, $triggeredBy);
+                    $queuedTags[] = $tag;
+                } catch (Throwable $e) {
+                    Log::warning('SynoPkgHub: import_package phase failed for release tag, continuing sync', [
+                        'repository_id' => $repository->id,
+                        'tag' => $tag,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
             }
         }
 
