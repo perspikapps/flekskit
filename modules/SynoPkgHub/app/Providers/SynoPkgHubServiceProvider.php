@@ -8,6 +8,8 @@ use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentColor;
 use Illuminate\Support\Facades\Blade;
 use Modules\SynoPkgHub\Actions\SeedGithubAppConfig;
+use Modules\SynoPkgHub\Console\AppVisibilityCommand;
+use Modules\SynoPkgHub\Console\GenerateTokenCommand;
 use Modules\SynoPkgHub\Console\ImportPackageCommand;
 use Modules\SynoPkgHub\Console\InstallCommand;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
@@ -39,6 +41,8 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
             ->HasCommands([
                 ImportPackageCommand::class,
                 InstallCommand::class,
+                AppVisibilityCommand::class,
+                GenerateTokenCommand::class,
             ]);
     }
 

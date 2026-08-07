@@ -14,11 +14,16 @@ use Modules\SynoPkgHub\Models\CatalogToken;
 class GenerateCatalogToken
 {
     /**
+     * @param  int|null  $userId  Null for tokens generated outside a user
+     *                            session (e.g. the CLI or a seeder).
+     * @param  string|null  $forceToken  Use this exact plaintext value instead
+     *                                   of generating a random one - e.g. for
+     *                                   a stable, memorable dev/seed token.
      * @return array{token: CatalogToken, plainToken: string}
      */
-    public function handle(int $teamId, int $userId, string $name): array
+    public function handle(int $teamId, ?int $userId, string $name, ?string $forceToken = null): array
     {
-        $plainToken = CatalogToken::generateToken();
+        $plainToken = $forceToken ?? CatalogToken::generateToken();
 
         $token = CatalogToken::create([
             'team_id' => $teamId,

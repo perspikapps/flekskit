@@ -12,6 +12,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Default Catalog Token (unstable environment only)
+    |--------------------------------------------------------------------------
+    | A fixed, memorable plaintext token forced onto team 1's default catalog
+    | token by SynoPkgHubDatabaseSeeder when APP_ENV=unstable, so the demo
+    | catalog URL stays stable across reseeds instead of changing every time.
+    */
+    'default_catalog_token' => env('SYNOPKGHUB_DEFAULT_CATALOG_TOKEN', 'unstable-default-catalog-token'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Git Plugins
     |--------------------------------------------------------------------------
     | The git provider plugins available for repository selection.
