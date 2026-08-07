@@ -28,8 +28,10 @@ task('deploy:upload_assets', function () {
 
     // Resolve the target ref (branch, tag, or revision) being deployed.
     // The bare repo HEAD always points to its default branch, so we must compare
-    // the specific target ref on both sides instead of HEAD.
-    $target = get('target') ?: 'HEAD';
+    // the specific target ref on both sides instead of HEAD - 'target' is not a
+    // Deployer config key on its own, it must be composed from the --branch/--tag/
+    // --revision CLI options Deployer registers (whichever one was actually passed).
+    $target = get('branch') ?: get('tag') ?: get('revision') ?: 'HEAD';
     $escapedTarget = escapeshellarg($target);
     $escapedBare = escapeshellarg($bare);
     $escapedGit = escapeshellarg($git);
