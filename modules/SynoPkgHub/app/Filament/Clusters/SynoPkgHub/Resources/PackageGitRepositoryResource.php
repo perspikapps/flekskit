@@ -33,8 +33,8 @@ use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitReposito
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\RelationManagers\CatalogGrantsRelationManager;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\RelationManagers\ImportLogsRelationManager;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
+use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository as GithubAppRepository;
-use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
 /**
  * Filament resource for managing Git repository declarations per team.
@@ -90,14 +90,28 @@ class PackageGitRepositoryResource extends Resource
     {
         $tenant = Filament::getTenant();
 
+        if (! $tenant) {
+            return GithubAppRepository::query()->whereRaw('1 = 0');
+        }
+
+        // Mirrors GithubConnectionsPage::mount() exactly: every target of every
+        // GithubApp visible to this tenant, regardless of which user performed
+        // the OAuth authorisation. GithubTarget::scopeVisibleForTenant() also
+        // requires the authorising user to belong to the tenant for user-type
+        // targets, which is stricter than what the Connections page actually
+        // grants access on - using it here made repositories the user can
+        // already see on that page invisible in the wizard.
+        $targetIds = GithubAppVisibility::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('enabled', true)
+            ->with('githubApp.targets')
+            ->get()
+            ->pluck('githubApp.targets')
+            ->flatten()
+            ->pluck('id');
+
         return GithubAppRepository::query()
-            ->whereHas('installation.target', function (Builder $q) use ($tenant) {
-                if ($tenant) {
-                    $q->visibleForTenant($tenant);
-                } else {
-                    $q->whereRaw('1 = 0');
-                }
-            })
+            ->whereHas('installation', fn (Builder $q) => $q->whereIn('target_id', $targetIds))
             ->orderBy('full_name');
     }
 
