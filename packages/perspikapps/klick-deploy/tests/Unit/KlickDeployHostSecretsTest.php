@@ -25,6 +25,10 @@ namespace Deployer {
     if (! function_exists(__NAMESPACE__.'\\before')) {
         function before(string $task, string $do): void {}
     }
+
+    if (! function_exists(__NAMESPACE__.'\\after')) {
+        function after(string $task, string $do): void {}
+    }
 }
 
 namespace {
