@@ -2,32 +2,42 @@
 
 namespace Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Pages;
 
-use Filament\Actions\Action;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
+use Modules\SynoPkgHub\Actions\BuildCatalogAccessLink;
+use Modules\SynoPkgHub\Actions\GenerateCatalogToken;
+use Modules\SynoPkgHub\Actions\RegisterPackageGitRepository;
+use Modules\SynoPkgHub\Actions\SyncRepositoryReleases;
+use Modules\SynoPkgHub\Exceptions\GithubFetchException;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
-use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\CatalogTokenResource;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Widgets\PackagesBrowserWidget;
 use Modules\SynoPkgHub\Models\CatalogToken;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
+use Perspikapps\LaravelGithubApp\Facades\GithubApp;
+use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
+use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 
 /**
  * A dedicated, step-by-step wizard walking a team through the SynoPkgHub
- * configuration flow for a single repository: choose it, make sure it has
- * been imported, verify the resulting packages, then generate a catalog
- * token.
+ * configuration flow end to end: connect GitHub, select a repository and
+ * configure automated watching, review the imported catalog, then generate
+ * a Synology-ready catalog token.
  *
- * Each resource remains reachable individually via the normal cluster
- * navigation with its usual create/cancel controls; this page sequences
- * the same underlying forms/tables/actions with Prev/Next controls instead.
- * Analytics is deliberately not part of this configuration flow — it stays
- * a standalone page.
+ * Every step's primary action is collected inline in the step content —
+ * never behind a modal — so the happy path never requires more than the
+ * Connect/Import/Generate button already on screen. Each resource remains
+ * reachable individually via the normal cluster navigation for later edits;
+ * this page just sequences the same underlying forms/actions with
+ * Prev/Next controls.
  */
 class Wizard extends Page
 {
@@ -47,10 +57,30 @@ class Wizard extends Page
     public int $step = 1;
 
     /**
-     * The repository currently being configured, flowing through steps 1-3.
+     * The repository currently being configured, flowing through steps 2-3.
      */
     #[Url]
     public ?int $repositoryId = null;
+
+    /**
+     * @var array<string, mixed>|null
+     */
+    public ?array $repositoryFormData = [];
+
+    /**
+     * @var array<string, mixed>|null
+     */
+    public ?array $tokenFormData = [];
+
+    /**
+     * The plaintext token just generated in step 4, shown inline exactly once.
+     */
+    public ?string $revealedToken = null;
+
+    /**
+     * The catalog URL for the token just generated in step 4.
+     */
+    public ?string $revealedCatalogUrl = null;
 
     public function mount(): void
     {
@@ -80,17 +110,17 @@ class Wizard extends Page
     {
         return [
             1 => [
-                'label' => 'Choose Repository',
-                'description' => 'Pick an already-tracked repository, or declare a new one.',
-                'icon' => 'heroicon-o-code-bracket-square',
+                'label' => 'Connect GitHub',
+                'description' => 'Authorise a GitHub App so its repositories become available to import.',
+                'icon' => 'heroicon-o-link',
             ],
             2 => [
-                'label' => 'Trigger Import',
-                'description' => 'Make sure releases have been imported for this repository.',
-                'icon' => 'heroicon-o-arrow-path',
+                'label' => 'Select Repository & Watch',
+                'description' => 'Pick or declare a repository, import its releases, and choose whether to watch it automatically.',
+                'icon' => 'heroicon-o-code-bracket-square',
             ],
             3 => [
-                'label' => 'Verify Packages',
+                'label' => 'Browse Catalog',
                 'description' => 'Check the packages detected for this repository.',
                 'icon' => 'heroicon-o-rectangle-stack',
             ],
@@ -100,6 +130,48 @@ class Wizard extends Page
                 'icon' => 'heroicon-o-key',
             ],
         ];
+    }
+
+    /**
+     * The GitHub Apps visible to the current tenant, for step 1's "Connect" buttons.
+     *
+     * @return Collection<int, GithubAppModel>
+     */
+    public function getVisibleGithubApps(): Collection
+    {
+        $tenantId = Filament::getTenant()?->id;
+
+        if (! $tenantId) {
+            return new Collection;
+        }
+
+        return GithubAppVisibility::query()
+            ->where('tenant_id', $tenantId)
+            ->where('enabled', true)
+            ->with('githubApp')
+            ->get()
+            ->pluck('githubApp');
+    }
+
+    /**
+     * Generate the OAuth URL for a given app so the user can (re-)connect it.
+     */
+    public function getConnectUrl(GithubAppModel $app): string
+    {
+        try {
+            return GithubApp::getAuthorizationUrl($app->id);
+        } catch (\Throwable) {
+            return '#';
+        }
+    }
+
+    /**
+     * How many GitHub App repositories are available to declare, across every
+     * connection the current tenant has authorised.
+     */
+    public function getConnectedRepositoriesCount(): int
+    {
+        return PackageGitRepositoryResource::visibleGithubRepositoriesQuery()->count();
     }
 
     /**
@@ -187,7 +259,7 @@ class Wizard extends Page
         $repository = $this->getSelectedRepository();
 
         return match ($step) {
-            1 => $repository !== null,
+            1 => $this->getConnectedRepositoriesCount() > 0,
             2 => $repository !== null
                 && ImportLog::where('github_repository_id', $repository->id)->whereNull('error_message')->exists(),
             3 => $repository !== null
@@ -195,18 +267,6 @@ class Wizard extends Page
             4 => CatalogToken::where('team_id', $tenant->id)->exists(),
             default => true,
         };
-    }
-
-    /**
-     * Steps 2 and 4 have a single dedicated action gating the bottom
-     * Prev/Next bar (trigger import, generate token). Step 1 is a picker
-     * (existing repository or "Add Repository") rendered directly in the
-     * step content rather than as a single bottom-bar action, and step 3 is
-     * purely informational — the user just reviews the detected packages.
-     */
-    public function stepHasAction(int $step): bool
-    {
-        return in_array($step, [2, 4], true);
     }
 
     public function goToPreviousStep(): void
@@ -229,76 +289,118 @@ class Wizard extends Page
     }
 
     /**
-     * The inline action for step 1: declare a new repository, reusing
-     * PackageGitRepositoryResource's own field schema, and immediately
-     * select it as the repository being configured.
+     * The inline form for step 2: declare (or re-declare) a repository from
+     * the GitHub App repositories available to the current tenant, reusing
+     * PackageGitRepositoryResource's own field schema.
      */
-    public function importAction(): Action
+    public function repositoryForm(Schema $schema): Schema
     {
-        return Action::make('import')
-            ->label('Add Repository')
-            ->icon('heroicon-o-plus')
-            ->schema(PackageGitRepositoryResource::repositoryFields())
-            ->action(function (array $data) {
-                $tenant = Filament::getTenant();
-
-                if (! $tenant) {
-                    Notification::make()
-                        ->title('No team selected')
-                        ->danger()
-                        ->send();
-
-                    return;
-                }
-
-                $repository = PackageGitRepository::create([
-                    ...$data,
-                    'team_id' => $tenant->id,
-                ]);
-
-                $this->repositoryId = $repository->id;
-
-                Notification::make()
-                    ->title('Repository added')
-                    ->success()
-                    ->send();
-            });
+        return $schema
+            ->components(PackageGitRepositoryResource::repositoryFields())
+            ->statePath('repositoryFormData');
     }
 
     /**
-     * The inline action for step 2: trigger a backfill import for the
-     * repository being configured, reusing PackageGitRepositoryResource's
-     * existing "Sync Now" logic as-is.
+     * The inline form for step 4: name the catalog token about to be generated.
      */
-    public function triggerImportAction(): Action
+    public function tokenForm(Schema $schema): Schema
     {
-        return Action::make('triggerImport')
-            ->label('Trigger Import')
-            ->icon('heroicon-o-arrow-path')
-            ->requiresConfirmation()
-            ->action(function () {
-                $repository = $this->getSelectedRepository();
-
-                if (! $repository) {
-                    Notification::make()
-                        ->title('No repository selected')
-                        ->danger()
-                        ->send();
-
-                    return;
-                }
-
-                PackageGitRepositoryResource::dispatchSyncJobs($repository);
-            });
+        return $schema
+            ->components([
+                TextInput::make('name')
+                    ->label('Name')
+                    ->placeholder('e.g. Office NAS')
+                    ->required()
+                    ->maxLength(255),
+            ])
+            ->statePath('tokenFormData');
     }
 
     /**
-     * The inline action for step 4, reusing CatalogTokenResource's own
-     * token-generation action as-is.
+     * @return array<string, Schema>
      */
-    public function generateTokenAction(): Action
+    protected function getForms(): array
     {
-        return CatalogTokenResource::generateAction();
+        return [
+            'repositoryForm' => $this->repositoryForm($this->makeForm()),
+            'tokenForm' => $this->tokenForm($this->makeForm()),
+        ];
+    }
+
+    /**
+     * Step 2's primary action: declare the selected GitHub App repository for
+     * this team and select it as the repository being configured.
+     */
+    public function registerRepository(): void
+    {
+        $tenant = Filament::getTenant();
+
+        if (! $tenant) {
+            Notification::make()->title('No team selected')->danger()->send();
+
+            return;
+        }
+
+        $data = $this->repositoryForm->getState();
+
+        $repository = (new RegisterPackageGitRepository)->handle(
+            $tenant->id,
+            $data['github_repository_id'],
+            $data['name'] ?? null,
+            $data['watch_enabled'] ?? true,
+        );
+
+        $this->repositoryId = $repository->id;
+
+        Notification::make()->title('Repository connected')->success()->send();
+    }
+
+    /**
+     * Step 2's secondary action: trigger a backfill import for the
+     * repository being configured.
+     */
+    public function triggerImport(): void
+    {
+        $repository = $this->getSelectedRepository();
+
+        if (! $repository) {
+            Notification::make()->title('No repository selected')->danger()->send();
+
+            return;
+        }
+
+        try {
+            (new SyncRepositoryReleases)->handle($repository, 'manual');
+
+            Notification::make()->title('Import queued')->success()->send();
+        } catch (GithubFetchException $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+        }
+    }
+
+    /**
+     * Step 4's primary action: generate a catalog token for the team and
+     * reveal it inline (once) along with its catalog URL.
+     */
+    public function generateToken(): void
+    {
+        $tenant = Filament::getTenant();
+
+        if (! $tenant) {
+            Notification::make()->title('No team selected')->danger()->send();
+
+            return;
+        }
+
+        $data = $this->tokenForm->getState();
+
+        ['plainToken' => $plainToken] = (new GenerateCatalogToken)
+            ->handle($tenant->id, Auth::id(), $data['name']);
+
+        $this->revealedToken = $plainToken;
+        $this->revealedCatalogUrl = (new BuildCatalogAccessLink)->handle($plainToken);
+
+        $this->tokenForm->fill();
     }
 
     /**

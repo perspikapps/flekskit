@@ -15,6 +15,8 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Modules\SynoPkgHub\Actions\BuildCatalogAccessLink;
+use Modules\SynoPkgHub\Actions\GenerateCatalogToken;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\CatalogTokenResource\Pages\ListCatalogTokens;
 use Modules\SynoPkgHub\Models\CatalogToken;
@@ -165,16 +167,11 @@ class CatalogTokenResource extends Resource
             ])
             ->action(function (array $data) {
                 $tenant = Filament::getTenant();
-                $plainToken = CatalogToken::generateToken();
 
-                CatalogToken::create([
-                    'team_id' => $tenant->id,
-                    'user_id' => Auth::id(),
-                    'name' => $data['name'],
-                    'token_hash' => CatalogToken::hashToken($plainToken),
-                ]);
+                ['plainToken' => $plainToken] = (new GenerateCatalogToken)
+                    ->handle($tenant->id, Auth::id(), $data['name']);
 
-                $catalogUrl = route('synopkghub.synopkg.catalog', ['token' => $plainToken]);
+                $catalogUrl = (new BuildCatalogAccessLink)->handle($plainToken);
 
                 Notification::make()
                     ->title('Catalog token generated')

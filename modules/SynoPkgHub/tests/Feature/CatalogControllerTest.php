@@ -4,6 +4,7 @@ use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
+use Modules\SynoPkgHub\Models\CatalogGrant;
 use Modules\SynoPkgHub\Models\CatalogToken;
 use Modules\SynoPkgHub\Models\Download;
 use Modules\SynoPkgHub\Models\Firmware;
@@ -140,6 +141,99 @@ it('returns 404 when downloading a build belonging to a different team token', f
     CatalogToken::factory()
         ->withPlainToken($plainToken)
         ->create(['team_id' => $otherTeam->id]);
+
+    $response = $this->get(route('synopkghub.synopkg.download', [
+        'token' => $plainToken,
+        'build' => $fixture['build']->id,
+    ]));
+
+    $response->assertNotFound();
+});
+
+it('includes a shared repository in the catalog of a team with an enabled grant', function () {
+    $owningTeam = Team::factory()->create();
+    $grantedTeam = Team::factory()->create();
+
+    $fixture = createCatalogFixture($owningTeam->id, 'owner/shared');
+
+    CatalogGrant::factory()->create([
+        'package_git_repository_id' => $fixture['repo']->id,
+        'granted_team_id' => $grantedTeam->id,
+        'enabled' => true,
+    ]);
+
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $grantedTeam->id]);
+
+    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
+        'token' => $plainToken,
+        'arch' => 'x86_64',
+        'build' => $fixture['firmware']->build,
+        'language' => 'enu',
+    ]));
+
+    $response->assertOk();
+    expect($response->json('packages'))->toHaveCount(1)
+        ->and($response->json('packages.0.package'))->toBe('owner/shared');
+});
+
+it('excludes a repository not granted to a third-party team', function () {
+    $owningTeam = Team::factory()->create();
+    $thirdPartyTeam = Team::factory()->create();
+
+    createCatalogFixture($owningTeam->id, 'owner/private');
+
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $thirdPartyTeam->id]);
+
+    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
+        'token' => $plainToken,
+        'arch' => 'x86_64',
+        'build' => 42818,
+        'language' => 'enu',
+    ]));
+
+    $response->assertOk();
+    expect($response->json('packages'))->toBe([]);
+});
+
+it('allows a granted team to download a build from the shared repository', function () {
+    $owningTeam = Team::factory()->create();
+    $grantedTeam = Team::factory()->create();
+
+    $fixture = createCatalogFixture($owningTeam->id, 'owner/shared');
+
+    CatalogGrant::factory()->create([
+        'package_git_repository_id' => $fixture['repo']->id,
+        'granted_team_id' => $grantedTeam->id,
+        'enabled' => true,
+    ]);
+
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $grantedTeam->id]);
+
+    $response = $this->get(route('synopkghub.synopkg.download', [
+        'token' => $plainToken,
+        'build' => $fixture['build']->id,
+    ]));
+
+    $response->assertRedirect('https://example.com/owner-repo.spk');
+});
+
+it('returns 404 for a revoked grant', function () {
+    $owningTeam = Team::factory()->create();
+    $grantedTeam = Team::factory()->create();
+
+    $fixture = createCatalogFixture($owningTeam->id, 'owner/shared');
+
+    CatalogGrant::factory()->create([
+        'package_git_repository_id' => $fixture['repo']->id,
+        'granted_team_id' => $grantedTeam->id,
+        'enabled' => false,
+    ]);
+
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $grantedTeam->id]);
 
     $response = $this->get(route('synopkghub.synopkg.download', [
         'token' => $plainToken,

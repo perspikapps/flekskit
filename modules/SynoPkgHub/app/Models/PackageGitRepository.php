@@ -3,12 +3,14 @@
 namespace Modules\SynoPkgHub\Models;
 
 use App\Models\Team;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Modules\SynoPkgHub\Database\Factories\PackageGitRepositoryFactory;
+use Perspikapps\LaravelGithubApp\Models\GithubRepository as GithubAppRepository;
 
 /**
  * Class PackageGitRepository
@@ -19,11 +21,14 @@ use Modules\SynoPkgHub\Database\Factories\PackageGitRepositoryFactory;
  *
  * @property int $id
  * @property int $team_id
+ * @property int|null $github_repository_id
  * @property string $url
  * @property string|null $name
+ * @property bool $watch_enabled
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Team $team
+ * @property-read GithubAppRepository|null $githubAppRepository
  */
 class PackageGitRepository extends Model
 {
@@ -43,8 +48,10 @@ class PackageGitRepository extends Model
      */
     protected $fillable = [
         'team_id',
+        'github_repository_id',
         'url',
         'name',
+        'watch_enabled',
     ];
 
     /**
@@ -53,6 +60,18 @@ class PackageGitRepository extends Model
     protected static function newFactory(): PackageGitRepositoryFactory
     {
         return PackageGitRepositoryFactory::new();
+    }
+
+    /**
+     * Get the attribute casts.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'watch_enabled' => 'boolean',
+        ];
     }
 
     /**
@@ -66,6 +85,16 @@ class PackageGitRepository extends Model
     }
 
     /**
+     * Get the GitHub App repository this declaration was connected from.
+     *
+     * @return BelongsTo<GithubAppRepository, PackageGitRepository>
+     */
+    public function githubAppRepository(): BelongsTo
+    {
+        return $this->belongsTo(GithubAppRepository::class, 'github_repository_id');
+    }
+
+    /**
      * Get the import log entries for this repository.
      *
      * @return HasMany<ImportLog>
@@ -73,5 +102,31 @@ class PackageGitRepository extends Model
     public function importLogs(): HasMany
     {
         return $this->hasMany(ImportLog::class, 'github_repository_id');
+    }
+
+    /**
+     * Get the catalog grants sharing this repository with other teams.
+     *
+     * @return HasMany<CatalogGrant>
+     */
+    public function grants(): HasMany
+    {
+        return $this->hasMany(CatalogGrant::class, 'package_git_repository_id');
+    }
+
+    /**
+     * Scope to repositories visible to the given team: those it owns, plus
+     * those shared with it through an enabled CatalogGrant. Mirrors the
+     * opt-in visibility pattern of the laravel-github-app package's
+     * GithubAppVisibility, adapted to SynoPkgHub's own domain.
+     */
+    public function scopeVisibleForTeam(Builder $query, int $teamId): Builder
+    {
+        return $query->where(function (Builder $q) use ($teamId) {
+            $q->where('team_id', $teamId)
+                ->orWhereHas('grants', fn (Builder $g) => $g
+                    ->where('granted_team_id', $teamId)
+                    ->where('enabled', true));
+        });
     }
 }
