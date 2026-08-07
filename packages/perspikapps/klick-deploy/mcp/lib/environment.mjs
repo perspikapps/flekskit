@@ -11,18 +11,18 @@ const SEMVER_TAG = /^v\d+\.\d+\.\d+(-.+)?$/;
  *
  * @param {object} params
  * @param {string} params.ref Branch or tag name (e.g. "main", "release/2.0", "v1.2.3", "v1.2.3-rc.1", "feature/foo").
- * @param {'push'|'pull_request_review_requested'|'workflow_dispatch'} [params.eventType]
+ * @param {'push'|'pull_request_ready_for_review'|'workflow_dispatch'} [params.eventType]
  */
 export function resolveEnvironment({ ref, eventType = 'push' }) {
     if (!ref || typeof ref !== 'string') {
         throw new Error('`ref` is required (a branch or tag name).');
     }
 
-    if (eventType === 'pull_request_review_requested') {
+    if (eventType === 'pull_request_ready_for_review') {
         return {
             environment: 'unstable',
-            reason: 'Review requested on a pull request always deploys the reviewed commit to the unstable environment as an isolated per-branch preview.',
-            deployerCheckout: '<the exact reviewed commit SHA, not a branch name>',
+            reason: 'A pull request marked ready for review, or a new commit pushed to an already-ready PR, always deploys the exact commit to the unstable environment as an isolated per-branch preview.',
+            deployerCheckout: '<the exact commit SHA, not a branch name>',
             isPreview: true,
         };
     }
@@ -69,7 +69,7 @@ export function resolveEnvironment({ ref, eventType = 'push' }) {
 
     return {
         environment: null,
-        reason: 'This ref does not match any automatic environment rule (not main, not release/*, not a vX.Y.Z tag, and not a PR review request). Pushing it will not trigger a deploy under the current Deploy workflow triggers.',
+        reason: 'This ref does not match any automatic environment rule (not main, not release/*, not a vX.Y.Z tag, and not a PR ready for review). Pushing it will not trigger a deploy under the current Deploy workflow triggers.',
         deployerCheckout: null,
         isPreview: false,
     };
