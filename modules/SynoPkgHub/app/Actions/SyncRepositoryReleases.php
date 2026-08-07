@@ -16,10 +16,13 @@ use Modules\SynoPkgHub\Models\Version;
  * SyncRepositoryReleases Action ("Sync Releases" phase)
  *
  * GitHub-only read: lists every release tag for a repository and declares a
- * Package/Version row for each one not already known - no files are
- * downloaded here. Writes one ImportLog per tag (type=sync_release):
- * "successful" when a new version was declared, "skipped" when the tag was
- * already known. Newly-declared versions with at least one .spk asset are
+ * Package/Version row for each one that doesn't already have an spk asset
+ * recorded - no files are downloaded here. Writes one ImportLog per tag
+ * (type=sync_release): "successful" when a version was declared/updated,
+ * "skipped" when the tag already has an spk asset recorded. A release whose
+ * .spk upload finishes after this ran (or after an earlier sync found it
+ * empty) is re-declared, not skipped forever, since only tags with a
+ * confirmed asset count as done. Versions with at least one .spk asset are
  * then queued for the separate "Import Packages" phase (ImportPackageJob),
  * which downloads/extracts the actual build files.
  *
@@ -48,9 +51,13 @@ class SyncRepositoryReleases
             throw new GithubFetchException('Failed to fetch releases from GitHub');
         }
 
-        $importedTags = Version::whereHas('package', function ($q) use ($repository) {
+        // A tag only counts as "known" once it actually has an spk asset
+        // attached (missing=false) - a tag declared earlier with no asset
+        // yet (e.g. a release whose .spk upload finished after the webhook/
+        // sync ran) must keep being re-checked, not skipped forever.
+        $completedTags = Version::whereHas('package', function ($q) use ($repository) {
             $q->where('github_repository_id', $repository->id);
-        })->limit(1000)->pluck('version')->unique();
+        })->where('missing', false)->limit(1000)->pluck('version')->unique();
 
         $queuedTags = [];
         $skipped = 0;
@@ -62,7 +69,7 @@ class SyncRepositoryReleases
                 continue;
             }
 
-            if ($importedTags->contains($tag)) {
+            if ($completedTags->contains($tag)) {
                 $this->logSync($repository, $tag, $triggeredBy, ImportStatus::Skipped);
                 $skipped++;
 

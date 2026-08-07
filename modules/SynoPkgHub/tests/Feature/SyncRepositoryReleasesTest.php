@@ -123,6 +123,43 @@ it('declares the version but does not dispatch a job when the release has no spk
         ->and($log->missing_flag)->toBeTrue();
 });
 
+it('re-checks and imports a tag whose spk asset finished uploading after an earlier sync found it empty', function () {
+    // Regression: a release created before its .spk asset upload finishes
+    // (a common CI pattern - create release, then upload build artifacts)
+    // must not be skipped forever just because a Version row for its tag
+    // already exists from an earlier sync that ran before the asset landed.
+    Queue::fake();
+
+    $repo = PackageGitRepository::factory()->create([
+        'url' => 'https://github.com/owner/repo',
+    ]);
+
+    Http::fake([
+        'api.github.com/repos/*/releases' => Http::response([
+            ['tag_name' => 'v1.0.0', 'assets' => []],
+        ], 200),
+    ]);
+
+    (new SyncRepositoryReleases)->handle($repo);
+
+    expect((bool) Version::where('version', 'v1.0.0')->first()?->missing)->toBeTrue();
+
+    Http::fake([
+        'api.github.com/repos/*/releases' => Http::response([
+            ['tag_name' => 'v1.0.0', 'assets' => [spkAsset()]],
+        ], 200),
+    ]);
+
+    $result = (new SyncRepositoryReleases)->handle($repo);
+
+    expect($result['queued'])->toBe(1)
+        ->and($result['skipped'])->toBe(0);
+
+    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->releaseTag === 'v1.0.0');
+
+    expect((bool) Version::where('version', 'v1.0.0')->first()?->missing)->toBeFalse();
+});
+
 it('throws for a repository with an unparsable url', function () {
     $repo = PackageGitRepository::factory()->create(['url' => 'https://github.com']);
 
