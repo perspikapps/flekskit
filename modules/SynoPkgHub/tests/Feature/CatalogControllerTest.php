@@ -63,7 +63,7 @@ it('returns the catalog scoped to the token team and updates last_used_at', func
         ->withPlainToken($plainToken)
         ->create(['team_id' => $team->id, 'last_used_at' => null]);
 
-    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
+    $response = $this->postJson(route('synopkghub.synopkg.catalog', [
         'token' => $plainToken,
         'arch' => 'x86_64',
         'build' => $fixture['firmware']->build,
@@ -80,7 +80,7 @@ it('returns the catalog scoped to the token team and updates last_used_at', func
 });
 
 it('returns 404 for an unknown token', function () {
-    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
+    $response = $this->postJson(route('synopkghub.synopkg.catalog', [
         'token' => 'does-not-exist',
         'arch' => 'x86_64',
         'build' => 42818,
@@ -100,7 +100,7 @@ it('returns 404 for a revoked token', function () {
 
     $catalogToken->delete();
 
-    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
+    $response = $this->postJson(route('synopkghub.synopkg.catalog', [
         'token' => $plainToken,
         'arch' => 'x86_64',
         'build' => 42818,
@@ -108,6 +108,25 @@ it('returns 404 for a revoked token', function () {
     ]));
 
     $response->assertNotFound();
+});
+
+it('redirects a GET request with a valid token to the welcome page', function () {
+    $team = Team::factory()->create();
+    $plainToken = CatalogToken::generateToken();
+
+    CatalogToken::factory()
+        ->withPlainToken($plainToken)
+        ->create(['team_id' => $team->id]);
+
+    $response = $this->get(route('synopkghub.synopkg.catalog', ['token' => $plainToken]));
+
+    $response->assertRedirect(route('welcome'));
+});
+
+it('redirects a GET request with an invalid token to the welcome page', function () {
+    $response = $this->get(route('synopkghub.synopkg.catalog', ['token' => 'does-not-exist']));
+
+    $response->assertRedirect(route('welcome'));
 });
 
 it('records a download and redirects to the build asset url', function () {
@@ -165,7 +184,7 @@ it('includes a shared repository in the catalog of a team with an enabled grant'
     $plainToken = CatalogToken::generateToken();
     CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $grantedTeam->id]);
 
-    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
+    $response = $this->postJson(route('synopkghub.synopkg.catalog', [
         'token' => $plainToken,
         'arch' => 'x86_64',
         'build' => $fixture['firmware']->build,
@@ -186,7 +205,7 @@ it('excludes a repository not granted to a third-party team', function () {
     $plainToken = CatalogToken::generateToken();
     CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $thirdPartyTeam->id]);
 
-    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
+    $response = $this->postJson(route('synopkghub.synopkg.catalog', [
         'token' => $plainToken,
         'arch' => 'x86_64',
         'build' => 42818,

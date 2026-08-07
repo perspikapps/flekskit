@@ -20,7 +20,10 @@ Route::group([], function () {
 
     // Team-scoped DSM Package Center catalog feed and download tracking.
     // The {token} segment is a CatalogToken's plaintext value - invalid or
-    // revoked tokens 404.
-    Route::get('/catalog/{token}', [CatalogController::class, 'index'])->name('synopkg.catalog');
+    // revoked tokens 404. DSM Package Center issues its catalog request as
+    // POST; a stray GET (e.g. a browser visiting the link) redirects home
+    // instead of validating the token or serving the feed.
+    Route::get('/catalog/{token}', [CatalogController::class, 'redirectToWelcome'])->name('synopkg.catalog');
+    Route::post('/catalog/{token}', [CatalogController::class, 'index']);
     Route::get('/catalog/{token}/download/{build}', [CatalogController::class, 'download'])->name('synopkg.download');
 });
