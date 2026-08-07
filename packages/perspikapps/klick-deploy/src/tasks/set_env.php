@@ -273,7 +273,7 @@ task('deploy:set_env', function () {
     }
 
     writeln('');
-})->addAfter('artisan:key:generate');
+});
 
 // Run this task before caching the configuration
-before('artisan:config:cache', 'deploy:set_env');
+after('deploy:env', 'deploy:set_env');
