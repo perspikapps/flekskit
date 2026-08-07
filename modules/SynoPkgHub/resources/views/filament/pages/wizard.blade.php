@@ -49,7 +49,10 @@
 
         <div
             class="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-white/5 sm:p-6"
-            @if (! $this->isStepComplete($this->getCurrentStep()) && in_array($this->getCurrentStep(), [1, 2], true)) wire:poll.5s @endif
+            @if (
+                ($this->getCurrentStep() === 1 && ! $this->isStepComplete(1))
+                || ($this->getCurrentStep() === 2 && $this->getSelectedRepository() && ! $this->isStepComplete(2))
+            ) wire:poll.5s @endif
         >
             <div class="mb-4">
                 <h2 class="text-base font-semibold text-gray-950 dark:text-white">
