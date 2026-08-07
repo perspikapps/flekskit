@@ -11,6 +11,8 @@ use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\Description;
 use Modules\SynoPkgHub\Models\DisplayName;
 use Modules\SynoPkgHub\Models\Firmware;
+use Modules\SynoPkgHub\Enums\ImportLogType;
+use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Models\Icon;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Language;
@@ -21,11 +23,14 @@ use Modules\SynoPkgHub\Utils\SPK;
 use Throwable;
 
 /**
- * ImportPackage Action
+ * ImportPackage Action ("Import Packages" phase)
  *
- * Imports a specific GitHub release tag for a repository and creates
- * or updates the corresponding Package, Version and Build records.
- * Writes an ImportLog on success or failure.
+ * Imports a specific GitHub release tag for a repository: creates/updates
+ * the Package and Version rows, then downloads its .spk asset(s), extracts
+ * their INFO manifest, and populates the Build/Architecture/etc rows that
+ * make up the catalog. Writes an ImportLog (type=import_package) on success
+ * or failure. Distinct from SyncRepositoryReleases, which only reads GitHub
+ * to discover which release tags are new - no files are downloaded there.
  */
 class ImportPackage
 {
@@ -67,6 +72,8 @@ class ImportPackage
                 'team_id' => $teamId,
                 'release_tag' => $releaseTag,
                 'triggered_by' => $triggeredBy,
+                'type' => ImportLogType::ImportPackage,
+                'status' => ImportStatus::Successful,
                 'packages_found' => $result['packages_found'],
                 'builds_created' => $result['builds_created'],
                 'missing_flag' => $result['missing'],
@@ -80,6 +87,8 @@ class ImportPackage
                 'team_id' => $teamId,
                 'release_tag' => $releaseTag,
                 'triggered_by' => $triggeredBy,
+                'type' => ImportLogType::ImportPackage,
+                'status' => ImportStatus::Failed,
                 'packages_found' => 0,
                 'builds_created' => 0,
                 'missing_flag' => true,
@@ -154,7 +163,7 @@ class ImportPackage
         foreach ($release['assets'] ?? [] as $asset) {
             $name = $asset['name'] ?? '';
 
-            if (! $this->isValidSpkAsset($name)) {
+            if (! self::isValidSpkAsset($name)) {
                 continue;
             }
 
@@ -218,8 +227,11 @@ class ImportPackage
 
     /**
      * Determine whether a release asset filename is a valid (non-debug) .spk file.
+     *
+     * Public so SyncRepositoryReleases can count spk assets in a release
+     * during discovery without re-deriving this rule.
      */
-    private function isValidSpkAsset(string $name): bool
+    public static function isValidSpkAsset(string $name): bool
     {
         if (pathinfo($name, PATHINFO_EXTENSION) !== 'spk') {
             return false;
@@ -240,7 +252,7 @@ class ImportPackage
         foreach ($assets as $asset) {
             $name = $asset['name'] ?? '';
 
-            if (! $this->isValidSpkAsset($name)) {
+            if (! self::isValidSpkAsset($name)) {
                 continue;
             }
 

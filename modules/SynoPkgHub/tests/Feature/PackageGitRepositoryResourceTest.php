@@ -142,7 +142,7 @@ it('syncRepositoryReleases does not throw when the sync fails, translating it to
     expect(true)->toBeTrue();
 });
 
-it('automatically triggers an import right after a repository is declared via the create page', function () {
+it('automatically triggers a release sync right after a repository is declared via the create page', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
     $githubRepo = connectGithubRepository($team, 'owner/repo');
@@ -153,7 +153,9 @@ it('automatically triggers an import right after a repository is declared via th
     Queue::fake();
     Http::fake([
         'api.github.com/repos/*/releases' => Http::response([
-            ['tag_name' => 'v1.0.0'],
+            ['tag_name' => 'v1.0.0', 'assets' => [
+                ['id' => 1, 'name' => 'pkg_x64.spk', 'browser_download_url' => 'https://example.test/pkg_x64.spk'],
+            ]],
         ], 200),
     ]);
 
@@ -170,7 +172,7 @@ it('automatically triggers an import right after a repository is declared via th
         && $job->releaseTag === 'v1.0.0');
 });
 
-it('view page import action dispatches a sync job for the owner', function () {
+it('view page sync releases action dispatches an import job for the owner', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
     $repo = PackageGitRepository::factory()->create([
@@ -184,18 +186,20 @@ it('view page import action dispatches a sync job for the owner', function () {
     Queue::fake();
     Http::fake([
         'api.github.com/repos/*/releases' => Http::response([
-            ['tag_name' => 'v1.0.0'],
+            ['tag_name' => 'v1.0.0', 'assets' => [
+                ['id' => 1, 'name' => 'pkg_x64.spk', 'browser_download_url' => 'https://example.test/pkg_x64.spk'],
+            ]],
         ], 200),
     ]);
 
     Livewire::test(ViewPackageGitRepository::class, ['record' => $repo->getRouteKey()])
-        ->callAction('import');
+        ->callAction('syncReleases');
 
     Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $team->id
         && $job->releaseTag === 'v1.0.0');
 });
 
-it('hides the view page import action from non-owner team members', function () {
+it('hides the view page sync releases action from non-owner team members', function () {
     $owner = User::factory()->create();
     $member = User::factory()->create();
     $team = Team::factory()->create(['user_id' => $owner->id]);
@@ -208,5 +212,5 @@ it('hides the view page import action from non-owner team members', function () 
     Filament::setTenant($team);
 
     Livewire::test(ViewPackageGitRepository::class, ['record' => $repo->getRouteKey()])
-        ->assertActionHidden('import');
+        ->assertActionHidden('syncReleases');
 });

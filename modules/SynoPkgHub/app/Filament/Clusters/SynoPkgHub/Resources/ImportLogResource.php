@@ -12,6 +12,8 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Modules\SynoPkgHub\Enums\ImportLogType;
+use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Enums\TriggeredBy;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\ImportLogResource\Pages\ListImportLogs;
@@ -95,6 +97,23 @@ class ImportLogResource extends Resource
                     ->badge()
                     ->sortable(),
 
+                TextColumn::make('type')
+                    ->label('Phase')
+                    ->badge()
+                    ->formatStateUsing(fn (ImportLogType $state) => $state === ImportLogType::SyncRelease ? 'Sync Releases' : 'Import Packages')
+                    ->color(fn (ImportLogType $state) => $state === ImportLogType::SyncRelease ? 'gray' : 'info')
+                    ->sortable(),
+
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->color(fn (ImportStatus $state) => match ($state) {
+                        ImportStatus::Successful => 'success',
+                        ImportStatus::Skipped => 'gray',
+                        ImportStatus::Failed => 'danger',
+                    })
+                    ->sortable(),
+
                 TextColumn::make('packages_found')
                     ->label('Packages Found')
                     ->numeric()
@@ -140,6 +159,21 @@ class ImportLogResource extends Resource
                     ->options(
                         collect(TriggeredBy::cases())
                             ->mapWithKeys(fn (TriggeredBy $case) => [$case->value => ucfirst($case->value)])
+                            ->toArray()
+                    ),
+
+                SelectFilter::make('type')
+                    ->label('Phase')
+                    ->options([
+                        ImportLogType::SyncRelease->value => 'Sync Releases',
+                        ImportLogType::ImportPackage->value => 'Import Packages',
+                    ]),
+
+                SelectFilter::make('status')
+                    ->label('Status')
+                    ->options(
+                        collect(ImportStatus::cases())
+                            ->mapWithKeys(fn (ImportStatus $case) => [$case->value => ucfirst($case->value)])
                             ->toArray()
                     ),
 

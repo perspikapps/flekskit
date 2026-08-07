@@ -16,8 +16,8 @@ class ViewPackageGitRepository extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('import')
-                ->label('Import')
+            Action::make('syncReleases')
+                ->label('Sync Releases')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->requiresConfirmation()
                 ->visible(fn () => Filament::getTenant()?->user_id === Auth::id())

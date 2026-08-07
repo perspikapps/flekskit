@@ -4,6 +4,8 @@ use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Modules\SynoPkgHub\Actions\ImportPackage;
+use Modules\SynoPkgHub\Enums\ImportLogType;
+use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Firmware;
 use Modules\SynoPkgHub\Models\ImportLog;
@@ -44,7 +46,9 @@ it('writes a failure import log and rethrows when github api returns error', fun
         ->and($log->error_message)->not->toBeNull()
         ->and($log->missing_flag)->toBeTrue()
         ->and($log->packages_found)->toBe(0)
-        ->and($log->builds_created)->toBe(0);
+        ->and($log->builds_created)->toBe(0)
+        ->and($log->type)->toBe(ImportLogType::ImportPackage)
+        ->and($log->status)->toBe(ImportStatus::Failed);
 });
 
 it('creates package version and build on successful import', function () {
@@ -86,7 +90,9 @@ it('creates package version and build on successful import', function () {
         ->and($log->packages_found)->toBe(1)
         ->and($log->builds_created)->toBe(1)
         ->and($log->missing_flag)->toBeFalse()
-        ->and($log->error_message)->toBeNull();
+        ->and($log->error_message)->toBeNull()
+        ->and($log->type)->toBe(ImportLogType::ImportPackage)
+        ->and($log->status)->toBe(ImportStatus::Successful);
 });
 
 it('skips debug spk files', function () {

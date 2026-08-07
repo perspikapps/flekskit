@@ -219,7 +219,7 @@ class PackageGitRepositoryResource extends Resource
                     ->action(fn (PackageGitRepository $record) => (new ToggleRepositoryWatch)
                         ->handle($record, ! $record->watch_enabled)),
                 Action::make('syncNow')
-                    ->label('Sync Now')
+                    ->label('Sync Releases')
                     ->icon('heroicon-o-arrow-path')
                     ->requiresConfirmation()
                     ->visible(fn () => Filament::getTenant()?->user_id === Auth::id())
@@ -249,12 +249,12 @@ class PackageGitRepositoryResource extends Resource
         }
 
         if ($result['queued'] === 0) {
-            Notification::make()->title('All releases are already up to date')->info()->send();
+            Notification::make()->title("All releases are already up to date ({$result['skipped']} skipped)")->info()->send();
 
             return;
         }
 
-        Notification::make()->title("Queued {$result['queued']} import job(s)")->success()->send();
+        Notification::make()->title("Found {$result['queued']} new release(s), queued for import ({$result['skipped']} already known)")->success()->send();
     }
 
     /**

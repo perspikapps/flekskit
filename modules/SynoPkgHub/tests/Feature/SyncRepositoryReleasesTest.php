@@ -4,8 +4,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Modules\SynoPkgHub\Actions\SyncRepositoryReleases;
+use Modules\SynoPkgHub\Enums\ImportLogType;
+use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Exceptions\GithubFetchException;
 use Modules\SynoPkgHub\Jobs\ImportPackageJob;
+use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Modules\SynoPkgHub\Models\Version;
@@ -13,7 +16,16 @@ use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
-it('dispatches an import job for each release tag not yet imported', function () {
+function spkAsset(string $name = 'pkg_x64.spk', int $id = 1): array
+{
+    return [
+        'id' => $id,
+        'name' => $name,
+        'browser_download_url' => "https://github.com/owner/repo/releases/download/v1.0.0/{$name}",
+    ];
+}
+
+it('declares a Package/Version and dispatches an import job for each new release tag with an spk asset', function () {
     Queue::fake();
 
     $repo = PackageGitRepository::factory()->create([
@@ -22,14 +34,15 @@ it('dispatches an import job for each release tag not yet imported', function ()
 
     Http::fake([
         'api.github.com/repos/*/releases' => Http::response([
-            ['tag_name' => 'v1.0.0'],
-            ['tag_name' => 'v1.1.0'],
+            ['tag_name' => 'v1.0.0', 'assets' => [spkAsset('pkg_x64.spk', 1)]],
+            ['tag_name' => 'v1.1.0', 'assets' => [spkAsset('pkg_x64.spk', 2)]],
         ], 200),
     ]);
 
     $result = (new SyncRepositoryReleases)->handle($repo, 'manual');
 
     expect($result['queued'])->toBe(2)
+        ->and($result['skipped'])->toBe(0)
         ->and($result['missing_tags'])->toBe(['v1.0.0', 'v1.1.0']);
 
     Queue::assertPushed(ImportPackageJob::class, 2);
@@ -37,9 +50,17 @@ it('dispatches an import job for each release tag not yet imported', function ()
         && $job->releaseTag === 'v1.0.0'
         && $job->repositoryUrl === $repo->url
         && $job->triggeredBy === 'manual');
+
+    expect(Version::where('version', 'v1.0.0')->exists())->toBeTrue();
+
+    $log = ImportLog::where('release_tag', 'v1.0.0')->first();
+    expect($log->type)->toBe(ImportLogType::SyncRelease)
+        ->and($log->status)->toBe(ImportStatus::Successful)
+        ->and($log->packages_found)->toBe(1)
+        ->and($log->missing_flag)->toBeFalse();
 });
 
-it('does not dispatch a job for a release tag already imported', function () {
+it('logs a skipped sync_release entry and does not dispatch a job for a release tag already imported', function () {
     Queue::fake();
 
     $repo = PackageGitRepository::factory()->create([
@@ -58,14 +79,48 @@ it('does not dispatch a job for a release tag already imported', function () {
 
     Http::fake([
         'api.github.com/repos/*/releases' => Http::response([
-            ['tag_name' => 'v1.0.0'],
+            ['tag_name' => 'v1.0.0', 'assets' => [spkAsset()]],
         ], 200),
     ]);
 
     $result = (new SyncRepositoryReleases)->handle($repo);
 
-    expect($result['queued'])->toBe(0);
+    expect($result['queued'])->toBe(0)
+        ->and($result['skipped'])->toBe(1);
+
     Queue::assertNothingPushed();
+
+    $log = ImportLog::where('release_tag', 'v1.0.0')->first();
+    expect($log->type)->toBe(ImportLogType::SyncRelease)
+        ->and($log->status)->toBe(ImportStatus::Skipped);
+});
+
+it('declares the version but does not dispatch a job when the release has no spk asset', function () {
+    Queue::fake();
+
+    $repo = PackageGitRepository::factory()->create([
+        'url' => 'https://github.com/owner/repo',
+    ]);
+
+    Http::fake([
+        'api.github.com/repos/*/releases' => Http::response([
+            ['tag_name' => 'v1.0.0', 'assets' => []],
+        ], 200),
+    ]);
+
+    $result = (new SyncRepositoryReleases)->handle($repo);
+
+    expect($result['queued'])->toBe(0)
+        ->and($result['skipped'])->toBe(0);
+
+    Queue::assertNothingPushed();
+
+    expect(Version::where('version', 'v1.0.0')->first()?->missing)->toBeTrue();
+
+    $log = ImportLog::where('release_tag', 'v1.0.0')->first();
+    expect($log->status)->toBe(ImportStatus::Successful)
+        ->and($log->packages_found)->toBe(0)
+        ->and($log->missing_flag)->toBeTrue();
 });
 
 it('throws for a repository with an unparsable url', function () {

@@ -2,6 +2,8 @@
 
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\SynoPkgHub\Enums\ImportLogType;
+use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Enums\TriggeredBy;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
@@ -89,11 +91,32 @@ it('can be created in failed state via factory', function () {
 
     expect($log->error_message)->not->toBeNull()
         ->and($log->packages_found)->toBe(0)
-        ->and($log->builds_created)->toBe(0);
+        ->and($log->builds_created)->toBe(0)
+        ->and($log->status)->toBe(ImportStatus::Failed);
 
     $this->assertDatabaseHas('synopkg_import_logs', [
         'id' => $log->id,
         'packages_found' => 0,
         'builds_created' => 0,
     ]);
+});
+
+it('casts type and status to enums', function () {
+    $log = ImportLog::factory()->syncRelease()->create();
+
+    $fresh = $log->fresh();
+
+    expect($fresh->type)->toBeInstanceOf(ImportLogType::class)
+        ->and($fresh->type)->toBe(ImportLogType::SyncRelease)
+        ->and($fresh->status)->toBeInstanceOf(ImportStatus::class)
+        ->and($fresh->status)->toBe(ImportStatus::Successful);
+});
+
+it('can be created in skipped state via factory', function () {
+    $log = ImportLog::factory()->skipped()->create();
+
+    expect($log->type)->toBe(ImportLogType::SyncRelease)
+        ->and($log->status)->toBe(ImportStatus::Skipped)
+        ->and($log->packages_found)->toBe(0)
+        ->and($log->builds_created)->toBe(0);
 });
