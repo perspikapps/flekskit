@@ -15,7 +15,7 @@ tomgrv/actions is a suite of modular, reusable GitHub composite actions designed
 - [**config-bot**](config-bot/README.md): Configure git bot identity and authentication for CI/CD.
 - [**setup-php**](setup-php/README.md): Setup PHP, Composer, and extensions as per composer for CI jobs.
 - [**clean-history**](clean-history/README.md): Remove old workflow run history, keeping a minimum number of days and runs per workflow.
-- [**create-or-replace-ref**](create-or-replace-ref/README.md): Create a git ref (tag/branch), or force-update it if it already exists.
+- [**create-update-ref**](create-update-ref/README.md): Create a git ref (tag/branch), or force-update it if it already exists.
 
 ### Monorepo
 
@@ -35,7 +35,7 @@ tomgrv/actions is a suite of modular, reusable GitHub composite actions designed
 
 - [**create-pr**](create-pr/README.md): Open or update a pull request for a branch, with customizable title/body/labels.
 - [**check-pr-format**](check-pr-format/README.md): Validate PR title and body format.
-- [**comment-pr**](comment-pr/README.md): Create or update a pull request comment, keyed by a stable marker.
+- [**create-pr-comment**](create-pr-comment/README.md): Create or update a pull request comment, keyed by a stable marker.
 
 See each action's README for usage, inputs, and outputs.
 

@@ -102,7 +102,7 @@ Requirements: the host's `alias` must be a subdomain (e.g. `app-alpha.example.co
 
 Corresponding cleanup runs via `dep cpanel:teardown --branch-scope=<branch-name>` (the `actions/teardown` GitHub Action), triggered by `.github/workflows/deploy-teardown.yml` on `pull_request: closed`. It removes the subdomain, database + user, mail account, and deploy_path directory for that branch. Teardown refuses to run without `--branch-scope`, so it can never be pointed at a real (non-preview) host, and tolerates resources that are already missing.
 
-After a successful `dep deploy`, the `deploy:report_url` task prints the final `https://<alias>` URL for CI to pick up. `actions/run-deployer` exposes it as a `deploy-url` output (bubbled up through `actions/deploy`), and `.github/workflows/deploy.yml` uses it to create or update a PR comment (via the generic [`tomgrv/actions/comment-pr`](https://github.com/tomgrv/actions/tree/main/comment-pr) action, keyed per host) linking straight to the deployed preview — re-deploys of the same host update the same comment instead of piling up duplicates.
+After a successful `dep deploy`, the `deploy:report_url` task prints the final `https://<alias>` URL for CI to pick up. `actions/run-deployer` exposes it as a `deploy-url` output (bubbled up through `actions/deploy`), and `.github/workflows/deploy.yml` uses it to create or update a PR comment (via the generic [`tomgrv/actions/create-pr-comment`](https://github.com/tomgrv/actions/tree/main/create-pr-comment) action, keyed per host) linking straight to the deployed preview — re-deploys of the same host update the same comment instead of piling up duplicates.
 
 ### GitHub Actions Manual Dispatch
 

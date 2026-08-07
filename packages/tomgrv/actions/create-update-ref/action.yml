@@ -1,8 +1,8 @@
 # @format
 
-# @package tomgrv/actions/create-or-replace-ref
+# @package tomgrv/actions/create-update-ref
 
-name: Create or Replace Ref
+name: Create or Update Ref
 description: Create a git ref (tag/branch). If it already exists, updates it to point at the given SHA.
 author: Perspikapps
 branding:
@@ -23,16 +23,16 @@ inputs:
 outputs:
   action:
     description: Whether the ref was "created" or "updated".
-    value: ${{ steps.create-or-replace-ref.outputs.action }}
+    value: ${{ steps.create-update-ref.outputs.action }}
   ref:
     description: The ref that was created or updated.
-    value: ${{ steps.create-or-replace-ref.outputs.ref }}
+    value: ${{ steps.create-update-ref.outputs.ref }}
 
 runs:
   using: composite
   steps:
-    - name: Create or replace ref
-      id: create-or-replace-ref
+    - name: Create or update ref
+      id: create-update-ref
       shell: sh
       env:
         GH_TOKEN: ${{ inputs.github-token }}

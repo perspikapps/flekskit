@@ -1,8 +1,8 @@
 # @format
 
-# @package tomgrv/actions/comment-pr
+# @package tomgrv/actions/create-pr-comment
 
-name: Comment PR
+name: Create PR Comment
 description: Create or update a pull request comment, keyed by a stable marker so repeated calls edit the same comment instead of creating duplicates.
 author: Perspikapps
 branding:
@@ -26,19 +26,19 @@ inputs:
 outputs:
   action:
     description: Whether the comment was "created" or "updated".
-    value: ${{ steps.comment-pr.outputs.action }}
+    value: ${{ steps.create-pr-comment.outputs.action }}
   comment-id:
     description: ID of the created or updated comment.
-    value: ${{ steps.comment-pr.outputs.comment-id }}
+    value: ${{ steps.create-pr-comment.outputs.comment-id }}
   comment-url:
     description: HTML URL of the created or updated comment.
-    value: ${{ steps.comment-pr.outputs.comment-url }}
+    value: ${{ steps.create-pr-comment.outputs.comment-url }}
 
 runs:
   using: composite
   steps:
     - name: Create or update PR comment
-      id: comment-pr
+      id: create-pr-comment
       shell: sh
       env:
         GH_TOKEN: ${{ inputs.github-token }}

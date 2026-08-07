@@ -1,6 +1,6 @@
 <!-- @format -->
 
-# GitHub Action: Comment PR
+# GitHub Action: Create PR Comment
 
 Creates or updates a pull request comment. Comments are keyed by a stable `key` input, embedded in the comment as a hidden marker, so repeated calls with the same key edit the existing comment instead of creating duplicates.
 
@@ -41,7 +41,7 @@ HTML URL of the created or updated comment.
 ```yaml
 - name: Comment deployment URL on PR
   if: ${{ github.event_name == 'pull_request' && steps.deploy.outputs.deploy-url != '' }}
-  uses: tomgrv/actions/comment-pr@v0
+  uses: tomgrv/actions/create-pr-comment@v0
   with:
     github-token: ${{ secrets.GITHUB_TOKEN }}
     pr-number: ${{ github.event.pull_request.number }}

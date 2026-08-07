@@ -1,6 +1,6 @@
 <!-- @format -->
 
-# GitHub Action: Create or Replace Ref
+# GitHub Action: Create or Update Ref
 
 Creates a git ref (tag or branch). If the ref already exists, it is force-updated to point at the given SHA instead of failing.
 
@@ -32,7 +32,7 @@ The ref that was created or updated.
 
 ```yaml
 - name: Tag deployed version
-  uses: tomgrv/actions/create-or-replace-ref@v0
+  uses: tomgrv/actions/create-update-ref@v0
   with:
     github-token: ${{ secrets.GITHUB_TOKEN }}
     ref: refs/tags/deploy/myhost
