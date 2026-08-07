@@ -8,6 +8,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
 use Modules\SynoPkgHub\Actions\BuildCatalogAccessLink;
@@ -135,14 +136,18 @@ class Wizard extends Page
     /**
      * The GitHub Apps visible to the current tenant, for step 1's "Connect" buttons.
      *
-     * @return Collection<int, GithubAppModel>
+     * pluck() always returns a base Support Collection, even when plucking
+     * related Eloquent models off an Eloquent Collection — hence the
+     * distinct return type from getExistingRepositories().
+     *
+     * @return SupportCollection<int, GithubAppModel>
      */
-    public function getVisibleGithubApps(): Collection
+    public function getVisibleGithubApps(): SupportCollection
     {
         $tenantId = Filament::getTenant()?->id;
 
         if (! $tenantId) {
-            return new Collection;
+            return new SupportCollection;
         }
 
         return GithubAppVisibility::query()
