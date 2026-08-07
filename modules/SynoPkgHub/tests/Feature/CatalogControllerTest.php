@@ -63,7 +63,7 @@ it('returns the catalog scoped to the token team and updates last_used_at', func
         ->withPlainToken($plainToken)
         ->create(['team_id' => $team->id, 'last_used_at' => null]);
 
-    $response = $this->postJson(route('synopkghub.synopkg.catalog', [
+    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
         'token' => $plainToken,
         'arch' => 'x86_64',
         'build' => $fixture['firmware']->build,
@@ -79,8 +79,26 @@ it('returns the catalog scoped to the token team and updates last_used_at', func
     expect($catalogToken->fresh()->last_used_at)->not->toBeNull();
 });
 
-it('returns 404 for an unknown token', function () {
+it('also accepts the catalog request as POST', function () {
+    $team = Team::factory()->create();
+    $fixture = createCatalogFixture($team->id, 'owner/repo');
+
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $team->id]);
+
     $response = $this->postJson(route('synopkghub.synopkg.catalog', [
+        'token' => $plainToken,
+        'arch' => 'x86_64',
+        'build' => $fixture['firmware']->build,
+        'language' => 'enu',
+    ]));
+
+    $response->assertOk();
+    expect($response->json('packages'))->toHaveCount(1);
+});
+
+it('returns 404 for an unknown token', function () {
+    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
         'token' => 'does-not-exist',
         'arch' => 'x86_64',
         'build' => 42818,
@@ -100,7 +118,7 @@ it('returns 404 for a revoked token', function () {
 
     $catalogToken->delete();
 
-    $response = $this->postJson(route('synopkghub.synopkg.catalog', [
+    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
         'token' => $plainToken,
         'arch' => 'x86_64',
         'build' => 42818,
@@ -110,7 +128,7 @@ it('returns 404 for a revoked token', function () {
     $response->assertNotFound();
 });
 
-it('redirects a GET request with a valid token to the welcome page', function () {
+it('redirects to the welcome page when the DSM params are missing, valid token', function () {
     $team = Team::factory()->create();
     $plainToken = CatalogToken::generateToken();
 
@@ -123,7 +141,7 @@ it('redirects a GET request with a valid token to the welcome page', function ()
     $response->assertRedirect(route('welcome'));
 });
 
-it('redirects a GET request with an invalid token to the welcome page', function () {
+it('redirects to the welcome page when the DSM params are missing, invalid token', function () {
     $response = $this->get(route('synopkghub.synopkg.catalog', ['token' => 'does-not-exist']));
 
     $response->assertRedirect(route('welcome'));

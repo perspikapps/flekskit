@@ -20,10 +20,10 @@ Route::group([], function () {
 
     // Team-scoped DSM Package Center catalog feed and download tracking.
     // The {token} segment is a CatalogToken's plaintext value - invalid or
-    // revoked tokens 404. DSM Package Center issues its catalog request as
-    // POST; a stray GET (e.g. a browser visiting the link) redirects home
-    // instead of validating the token or serving the feed.
-    Route::get('/catalog/{token}', [CatalogController::class, 'redirectToWelcome'])->name('synopkg.catalog');
-    Route::post('/catalog/{token}', [CatalogController::class, 'index']);
+    // revoked tokens 404. The synology package repository protocol has no
+    // fixed HTTP method (DSM sends a GET query string; some client builds
+    // POST) - both are accepted here, and CatalogRequest redirects home
+    // when the DSM-specific params aren't present, e.g. a browser visit.
+    Route::match(['get', 'post'], '/catalog/{token}', [CatalogController::class, 'index'])->name('synopkg.catalog');
     Route::get('/catalog/{token}/download/{build}', [CatalogController::class, 'download'])->name('synopkg.download');
 });

@@ -24,7 +24,7 @@ class CatalogController extends Controller
 {
     /**
      * Return the catalog feed for the team identified by the given token.
-     * DSM Package Center requests this via POST.
+     * Accepts GET or POST - see routes/web.php.
      */
     public function index(CatalogRequest $request, string $token): JsonResponse
     {
@@ -42,16 +42,6 @@ class CatalogController extends Controller
         );
 
         return response()->json($catalog);
-    }
-
-    /**
-     * A stray GET to the catalog feed URL (e.g. a browser opening the
-     * shared link) redirects home rather than serving the feed or
-     * validating the token.
-     */
-    public function redirectToWelcome(): RedirectResponse
-    {
-        return redirect()->route('welcome');
     }
 
     /**
