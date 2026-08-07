@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\SynoPkgHub\Actions\GetTeamCatalog;
+use Modules\SynoPkgHub\Actions\LogSynologyRequest;
 use Modules\SynoPkgHub\Http\Requests\CatalogRequest;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
@@ -29,6 +30,8 @@ class CatalogController extends Controller
     public function index(CatalogRequest $request, string $token): JsonResponse
     {
         $catalogToken = $this->resolveCatalogToken($token);
+
+        (new LogSynologyRequest)->handle($catalogToken, $request->all());
 
         $beta = $request->input('package_update_channel') === 'beta';
 

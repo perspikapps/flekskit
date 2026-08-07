@@ -47,8 +47,12 @@ class GetTeamCatalog
             [$version, $matchedBuild] = $match;
 
             $transformed[] = [
-                'package' => $package->package,
-                'version' => $version->upstream_version,
+                // spk_package/spk_version come from the .spk's own INFO
+                // manifest - the identity DSM actually tracks installs and
+                // upgrades by. Fall back to the pre-extraction values for
+                // rows imported before this column existed.
+                'package' => $package->spk_package ?? $package->package,
+                'version' => $version->spk_version ?? $version->upstream_version,
                 'dname' => $version->displayNames->firstWhere('language_id', $language?->id)?->display_name ?? $package->name,
                 'desc' => $version->descriptions->firstWhere('language_id', $language?->id)?->description ?? $package->description,
                 'changelog' => $version->changelog,
@@ -57,7 +61,9 @@ class GetTeamCatalog
                 'distributor' => $version->distributor,
                 'distributor_url' => $version->distributor_url,
                 'license' => $version->license,
-                'checksum' => $matchedBuild->checksum,
+                'beta' => $version->beta,
+                'md5' => $matchedBuild->checksum,
+                'size' => $matchedBuild->size,
                 'link' => route('synopkghub.synopkg.download', [
                     'token' => $rawToken,
                     'build' => $matchedBuild->id,

@@ -18,4 +18,11 @@ enum ImportLogType: string
      * and populates Build/Architecture/etc rows for the catalog.
      */
     case ImportPackage = 'import_package';
+
+    /**
+     * An inbound DSM Package Center catalog request against a CatalogToken -
+     * not an import, but logged for auditing/troubleshooting which NAS
+     * devices are pulling a team's catalog.
+     */
+    case Synology = 'synology';
 }

@@ -38,6 +38,9 @@ it('extracts real spk metadata end to end', function () {
 
     $version = Version::where('version', 'v1.2.3')->first();
 
+    expect($version->package->spk_package)->toBe('testpkg')
+        ->and($version->spk_version)->toBe('1.2.3');
+
     expect($version->maintainer)->toBe('Test Maintainer')
         ->and($version->maintainer_url)->toBe('https://example.test/maintainer')
         ->and($version->distributor)->toBe('Test Distributor')
@@ -54,6 +57,7 @@ it('extracts real spk metadata end to end', function () {
     $build = $version->builds->first();
     expect($build->checksum)->not->toBeNull()
         ->and($build->extract_size)->toBe(12345)
+        ->and($build->size)->toBe(strlen($spkBinary))
         ->and($build->path)->toBe("{$build->id}.spk");
 
     $this->assertFileExists(storage_path('app/spk/'.$build->path));

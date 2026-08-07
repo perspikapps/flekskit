@@ -39,7 +39,7 @@ class ImportLogResource extends Resource
     /**
      * The navigation label for this resource.
      */
-    protected static ?string $navigationLabel = 'Import Logs';
+    protected static ?string $navigationLabel = 'Logs';
 
     /**
      * The navigation sort order.
@@ -49,7 +49,12 @@ class ImportLogResource extends Resource
     /**
      * The model label for this resource.
      */
-    protected static ?string $modelLabel = 'Import Log';
+    protected static ?string $modelLabel = 'Log';
+
+    /**
+     * The plural model label for this resource.
+     */
+    protected static ?string $pluralModelLabel = 'Logs';
 
     /**
      * The cluster this resource belongs to.
@@ -100,8 +105,16 @@ class ImportLogResource extends Resource
                 TextColumn::make('type')
                     ->label('Phase')
                     ->badge()
-                    ->formatStateUsing(fn (ImportLogType $state) => $state === ImportLogType::SyncRelease ? 'Sync Releases' : 'Import Packages')
-                    ->color(fn (ImportLogType $state) => $state === ImportLogType::SyncRelease ? 'gray' : 'info')
+                    ->formatStateUsing(fn (ImportLogType $state) => match ($state) {
+                        ImportLogType::SyncRelease => 'Sync Releases',
+                        ImportLogType::ImportPackage => 'Import Packages',
+                        ImportLogType::Synology => 'Synology Request',
+                    })
+                    ->color(fn (ImportLogType $state) => match ($state) {
+                        ImportLogType::SyncRelease => 'gray',
+                        ImportLogType::ImportPackage => 'info',
+                        ImportLogType::Synology => 'warning',
+                    })
                     ->sortable(),
 
                 TextColumn::make('status')
@@ -141,8 +154,15 @@ class ImportLogResource extends Resource
                     ->trueColor('danger')
                     ->falseColor('success'),
 
+                TextColumn::make('details')
+                    ->label('Details')
+                    ->limit(60)
+                    ->tooltip(fn (ImportLog $record) => $record->details)
+                    ->placeholder('—')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
                 TextColumn::make('created_at')
-                    ->label('Imported At')
+                    ->label('Logged At')
                     ->dateTime()
                     ->sortable(),
             ])
@@ -167,6 +187,7 @@ class ImportLogResource extends Resource
                     ->options([
                         ImportLogType::SyncRelease->value => 'Sync Releases',
                         ImportLogType::ImportPackage->value => 'Import Packages',
+                        ImportLogType::Synology->value => 'Synology Request',
                     ]),
 
                 SelectFilter::make('status')

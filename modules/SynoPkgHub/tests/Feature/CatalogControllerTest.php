@@ -8,6 +8,7 @@ use Modules\SynoPkgHub\Models\CatalogGrant;
 use Modules\SynoPkgHub\Models\CatalogToken;
 use Modules\SynoPkgHub\Models\Download;
 use Modules\SynoPkgHub\Models\Firmware;
+use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Modules\SynoPkgHub\Models\Version;
@@ -79,6 +80,55 @@ it('returns the catalog scoped to the token team and updates last_used_at', func
     expect($catalogToken->fresh()->last_used_at)->not->toBeNull();
 });
 
+it('exposes the spk INFO package/version identity, not the repo path/release tag', function () {
+    $team = Team::factory()->create();
+    $fixture = createCatalogFixture($team->id, 'owner/repo');
+
+    $fixture['package']->update(['spk_package' => 'testpkg']);
+    $fixture['version']->update(['spk_version' => '1.2.3-4']);
+    $fixture['build']->update(['size' => 654321]);
+
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $team->id]);
+
+    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
+        'token' => $plainToken,
+        'arch' => 'x86_64',
+        'build' => $fixture['firmware']->build,
+        'language' => 'enu',
+    ]));
+
+    $response->assertOk();
+    $entry = $response->json('packages.0');
+
+    expect($entry['package'])->toBe('testpkg')
+        ->and($entry['version'])->toBe('1.2.3-4')
+        ->and($entry['md5'])->toBe('abc123')
+        ->and($entry['size'])->toBe(654321)
+        ->and($entry)->not->toHaveKey('checksum');
+});
+
+it('falls back to the repo path/release tag when spk identity has not been extracted yet', function () {
+    $team = Team::factory()->create();
+    $fixture = createCatalogFixture($team->id, 'owner/repo');
+
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $team->id]);
+
+    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
+        'token' => $plainToken,
+        'arch' => 'x86_64',
+        'build' => $fixture['firmware']->build,
+        'language' => 'enu',
+    ]));
+
+    $response->assertOk();
+    $entry = $response->json('packages.0');
+
+    expect($entry['package'])->toBe('owner/repo')
+        ->and($entry['version'])->toBe('1.0.0');
+});
+
 it('also accepts the catalog request as POST', function () {
     $team = Team::factory()->create();
     $fixture = createCatalogFixture($team->id, 'owner/repo');
@@ -126,6 +176,40 @@ it('returns 404 for a revoked token', function () {
     ]));
 
     $response->assertNotFound();
+});
+
+it('logs a synology ImportLog entry with the request params on a valid catalog request', function () {
+    $team = Team::factory()->create();
+    $fixture = createCatalogFixture($team->id);
+
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $team->id]);
+
+    $this->getJson(route('synopkghub.synopkg.catalog', [
+        'token' => $plainToken,
+        'arch' => 'x86_64',
+        'build' => $fixture['firmware']->build,
+        'language' => 'enu',
+    ]))->assertOk();
+
+    $this->assertDatabaseHas('synopkg_import_logs', [
+        'team_id' => $team->id,
+        'type' => 'synology',
+        'status' => 'successful',
+    ]);
+
+    $log = ImportLog::where('team_id', $team->id)->where('type', 'synology')->firstOrFail();
+    expect(json_decode($log->details, true))->toMatchArray(['arch' => 'x86_64', 'language' => 'enu']);
+});
+
+it('does not log an ImportLog entry when the DSM params are missing', function () {
+    $team = Team::factory()->create();
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $team->id]);
+
+    $this->get(route('synopkghub.synopkg.catalog', ['token' => $plainToken]));
+
+    $this->assertDatabaseCount('synopkg_import_logs', 0);
 });
 
 it('redirects to the welcome page when the DSM params are missing, valid token', function () {

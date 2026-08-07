@@ -104,6 +104,12 @@ class PackageResource extends Resource
                             ->maxLength(255)
                             ->disabled(),
 
+                        TextInput::make('spk_package')
+                            ->label('DSM Package ID')
+                            ->helperText('Read from the .spk INFO manifest - this is the identity DSM uses to track installs and upgrades. Empty until a build is imported.')
+                            ->maxLength(255)
+                            ->disabled(),
+
                         TextInput::make('url')
                             ->label('Repository URL')
                             ->url()

@@ -217,7 +217,7 @@ class ImportPackage
 
             // Best-effort: download the .spk and extract its real metadata.
             // A corrupt or unreachable asset must not fail the whole import.
-            $this->extractSpkMetadata($build, $version, $downloadUrl);
+            $this->extractSpkMetadata($package, $build, $version, $downloadUrl);
         }
 
         // Mark version as missing when no .spk assets were found
@@ -372,7 +372,7 @@ class ImportPackage
      * Failures are logged and swallowed: a single unreachable or corrupt
      * .spk asset must not abort the rest of the release import.
      */
-    private function extractSpkMetadata(Build $build, Version $version, string $downloadUrl): void
+    private function extractSpkMetadata(Package $package, Build $build, Version $version, string $downloadUrl): void
     {
         // PharData requires a recognised file extension even with an
         // explicit format hint, so tempnam()'s extension-less name won't do.
@@ -399,10 +399,17 @@ class ImportPackage
             $build->update([
                 'path' => $filename,
                 'checksum' => md5_file($tmpFile),
+                'size' => filesize($tmpFile),
                 'extract_size' => isset($spk->info['extractsize']) ? (int) $spk->info['extractsize'] : null,
             ]);
 
+            // The .spk's own INFO is the only source DSM trusts for package
+            // identity/version (see Package/Version docblocks) - SPK::parseSPK
+            // already guarantees both keys are present.
+            $package->update(['spk_package' => $spk->info['package']]);
+
             $version->update([
+                'spk_version' => $spk->info['version'],
                 'distributor' => $spk->info['distributor'] ?? null,
                 'distributor_url' => $spk->info['distributor_url'] ?? null,
                 'maintainer' => $spk->info['maintainer'] ?? null,

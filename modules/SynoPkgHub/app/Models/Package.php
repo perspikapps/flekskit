@@ -11,6 +11,12 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  * Class Package
  *
  * Represents a package in the SynoPkgHub module.
+ *
+ * `package` is the GitHub "owner/repo" path this package was declared
+ * from (this app's own identity key). `spk_package` is the DSM package
+ * identity - the `package=` key from the .spk's own INFO manifest, which
+ * DSM uses to track installed packages and upgrades. They are unrelated
+ * strings that can differ; only `spk_package` belongs in the catalog feed.
  */
 class Package extends Model
 {
@@ -30,6 +36,7 @@ class Package extends Model
         'github_repository_id',
         'name',
         'package',
+        'spk_package',
         'url',
         'description',
     ];

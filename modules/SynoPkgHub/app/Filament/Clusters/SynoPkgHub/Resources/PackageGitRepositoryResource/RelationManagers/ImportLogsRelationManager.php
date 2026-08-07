@@ -57,8 +57,16 @@ class ImportLogsRelationManager extends RelationManager
                 TextColumn::make('type')
                     ->label('Phase')
                     ->badge()
-                    ->formatStateUsing(fn (ImportLogType $state) => $state === ImportLogType::SyncRelease ? 'Sync Releases' : 'Import Packages')
-                    ->color(fn (ImportLogType $state) => $state === ImportLogType::SyncRelease ? 'gray' : 'info')
+                    ->formatStateUsing(fn (ImportLogType $state) => match ($state) {
+                        ImportLogType::SyncRelease => 'Sync Releases',
+                        ImportLogType::ImportPackage => 'Import Packages',
+                        ImportLogType::Synology => 'Synology Request',
+                    })
+                    ->color(fn (ImportLogType $state) => match ($state) {
+                        ImportLogType::SyncRelease => 'gray',
+                        ImportLogType::ImportPackage => 'info',
+                        ImportLogType::Synology => 'warning',
+                    })
                     ->sortable(),
 
                 TextColumn::make('status')

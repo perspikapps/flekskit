@@ -21,16 +21,17 @@ use Modules\SynoPkgHub\Enums\TriggeredBy;
  * "import_package" entry (.spk download/extraction, populates Builds).
  *
  * @property int $id
- * @property int $github_repository_id
+ * @property int|null $github_repository_id
  * @property int $team_id
- * @property string $release_tag
- * @property TriggeredBy $triggered_by
+ * @property string|null $release_tag
+ * @property TriggeredBy|null $triggered_by
  * @property ImportLogType $type
  * @property ImportStatus $status
  * @property int $packages_found
  * @property int $builds_created
  * @property bool $missing_flag
  * @property string|null $error_message
+ * @property string|null $details
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read PackageGitRepository $githubRepository
@@ -63,6 +64,7 @@ class ImportLog extends Model
         'builds_created',
         'missing_flag',
         'error_message',
+        'details',
     ];
 
     /**
