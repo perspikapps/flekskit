@@ -13,9 +13,10 @@ use Modules\SynoPkgHub\Models\Version;
  *
  * Fetches all release tags for a repository from GitHub, determines which
  * ones have not yet been imported for the team, and dispatches an
- * ImportPackageJob for each missing tag. Used for both the on-demand
- * "Sync Now" / "Import now" action and the wizard's manual import step —
- * independent of the repository's automated watch_enabled toggle.
+ * ImportPackageJob for each missing tag. Used for the on-demand "Import"
+ * action and the auto-import triggered right after a repository is
+ * declared — independent of the repository's automated watch_enabled
+ * toggle.
  */
 class SyncRepositoryReleases
 {

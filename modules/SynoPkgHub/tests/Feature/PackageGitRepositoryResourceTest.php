@@ -4,7 +4,13 @@ use App\Models\Team;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use Livewire\Livewire;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\CreatePackageGitRepository;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\ViewPackageGitRepository;
+use Modules\SynoPkgHub\Jobs\ImportPackageJob;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
@@ -134,4 +140,73 @@ it('syncRepositoryReleases does not throw when the sync fails, translating it to
     PackageGitRepositoryResource::syncRepositoryReleases($repo);
 
     expect(true)->toBeTrue();
+});
+
+it('automatically triggers an import right after a repository is declared via the create page', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $githubRepo = connectGithubRepository($team, 'owner/repo');
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    Queue::fake();
+    Http::fake([
+        'api.github.com/repos/*/releases' => Http::response([
+            ['tag_name' => 'v1.0.0'],
+        ], 200),
+    ]);
+
+    Livewire::test(CreatePackageGitRepository::class)
+        ->fillForm([
+            'github_repository_id' => $githubRepo->id,
+            'name' => 'My Repo',
+            'watch_enabled' => true,
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $team->id
+        && $job->releaseTag === 'v1.0.0');
+});
+
+it('view page import action dispatches a sync job for the owner', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $repo = PackageGitRepository::factory()->create([
+        'team_id' => $team->id,
+        'url' => 'https://github.com/owner/repo',
+    ]);
+
+    $this->actingAs($owner);
+    Filament::setTenant($team);
+
+    Queue::fake();
+    Http::fake([
+        'api.github.com/repos/*/releases' => Http::response([
+            ['tag_name' => 'v1.0.0'],
+        ], 200),
+    ]);
+
+    Livewire::test(ViewPackageGitRepository::class, ['record' => $repo->getRouteKey()])
+        ->callAction('import');
+
+    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $team->id
+        && $job->releaseTag === 'v1.0.0');
+});
+
+it('hides the view page import action from non-owner team members', function () {
+    $owner = User::factory()->create();
+    $member = User::factory()->create();
+    $team = Team::factory()->create(['user_id' => $owner->id]);
+    $repo = PackageGitRepository::factory()->create([
+        'team_id' => $team->id,
+        'url' => 'https://github.com/owner/repo',
+    ]);
+
+    $this->actingAs($member);
+    Filament::setTenant($team);
+
+    Livewire::test(ViewPackageGitRepository::class, ['record' => $repo->getRouteKey()])
+        ->assertActionHidden('import');
 });

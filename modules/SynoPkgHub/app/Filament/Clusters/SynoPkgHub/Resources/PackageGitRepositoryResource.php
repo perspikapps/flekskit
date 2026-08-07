@@ -100,7 +100,7 @@ class PackageGitRepositoryResource extends Resource
         // requires the authorising user to belong to the tenant for user-type
         // targets, which is stricter than what the Connections page actually
         // grants access on - using it here made repositories the user can
-        // already see on that page invisible in the wizard.
+        // already see on that page invisible in this select.
         $targetIds = GithubAppVisibility::query()
             ->where('tenant_id', $tenant->id)
             ->where('enabled', true)
@@ -116,8 +116,7 @@ class PackageGitRepositoryResource extends Resource
     }
 
     /**
-     * The shared field schema for declaring / editing a Git repository, reused by both
-     * the standalone create/edit form and the SynoPkgHub wizard's inline form.
+     * The shared field schema for declaring / editing a Git repository.
      *
      * @return array<\Filament\Schemas\Components\Component>
      */

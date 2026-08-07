@@ -9,8 +9,8 @@ use Perspikapps\LaravelGithubApp\Models\GithubRepository as GithubAppRepository;
  * RegisterPackageGitRepository Action
  *
  * Declares (or re-declares) a team's tracking of a GitHub App-connected
- * repository. Idempotent per (team_id, github_repository_id) so replaying
- * the wizard step — e.g. only to flip watch_enabled — never duplicates the
+ * repository. Idempotent per (team_id, github_repository_id) so re-submitting
+ * the create form — e.g. only to flip watch_enabled — never duplicates the
  * declaration.
  */
 class RegisterPackageGitRepository

@@ -14,11 +14,15 @@ class CreatePackageGitRepository extends CreateRecord
 
     protected function handleRecordCreation(array $data): Model
     {
-        return (new RegisterPackageGitRepository)->handle(
+        $repository = (new RegisterPackageGitRepository)->handle(
             Filament::getTenant()->id,
             $data['github_repository_id'],
             $data['name'] ?? null,
             $data['watch_enabled'] ?? true,
         );
+
+        PackageGitRepositoryResource::syncRepositoryReleases($repository);
+
+        return $repository;
     }
 }
