@@ -85,14 +85,16 @@ jobs:
           default-user-mail: ${{ steps.committer.outputs.email || secrets.DEFAULT_USER_MAIL }}
           default-user-name: ${{ secrets.DEFAULT_USER_NAME }}
       - name: Tag Deployed Version
-        uses: ./packages/perspikapps/klick-deploy/actions/create-or-replace-ref
+        uses: ./packages/tomgrv/actions/create-update-ref
         with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           ref: refs/tags/deploy/${{ matrix.hosts.host }}${{ github.event.pull_request.number && format('-pr{0}', github.event.pull_request.number) || '' }}
           sha: ${{ github.sha }}
       - name: Comment Deployment URL on PR
         if: ${{ github.event_name == 'pull_request' && steps.deploy.outputs.deploy-url != '' }}
-        uses: ./packages/perspikapps/klick-deploy/actions/comment-deploy-url
+        uses: ./packages/tomgrv/actions/create-pr-comment
         with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           pr-number: ${{ github.event.pull_request.number }}
-          host: ${{ matrix.hosts.host }}
-          url: ${{ steps.deploy.outputs.deploy-url }}
+          key: deploy-${{ matrix.hosts.host }}
+          body: "🚀 Deployed **${{ matrix.hosts.host }}** → ${{ steps.deploy.outputs.deploy-url }}"
