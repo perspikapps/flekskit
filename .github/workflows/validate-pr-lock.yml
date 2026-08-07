@@ -5,10 +5,8 @@ name: Validate PR Lock
 on:
   pull_request:
     types:
-      - opened
-      - synchronize
-      - reopened
       - ready_for_review
+      - synchronize
 
 env:
   NODE_ENV: test
