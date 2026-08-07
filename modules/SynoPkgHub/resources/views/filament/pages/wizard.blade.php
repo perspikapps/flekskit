@@ -112,13 +112,23 @@
                         </div>
                     @endif
 
-                    <form wire:submit="registerRepository" class="space-y-4">
-                        {{ $this->repositoryForm }}
+                    @if ($this->getConnectedRepositoriesCount() > 0)
+                        <form wire:submit="registerRepository" class="space-y-4">
+                            {{ $this->repositoryForm }}
 
-                        <x-filament::button type="submit">
-                            Connect Repository
+                            <x-filament::button type="submit">
+                                Connect Repository
+                            </x-filament::button>
+                        </form>
+                    @else
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            No repository is available yet — go back to step 1 and connect a GitHub App first.
+                        </p>
+
+                        <x-filament::button type="button" color="gray" wire:click="goToStep(1)">
+                            Back to Connect GitHub
                         </x-filament::button>
-                    </form>
+                    @endif
 
                     @php $repository = $this->getSelectedRepository(); @endphp
 
