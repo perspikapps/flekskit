@@ -115,7 +115,7 @@ it('declares the version but does not dispatch a job when the release has no spk
 
     Queue::assertNothingPushed();
 
-    expect(Version::where('version', 'v1.0.0')->first()?->missing)->toBeTrue();
+    expect((bool) Version::where('version', 'v1.0.0')->first()?->missing)->toBeTrue();
 
     $log = ImportLog::where('release_tag', 'v1.0.0')->first();
     expect($log->status)->toBe(ImportStatus::Successful)
