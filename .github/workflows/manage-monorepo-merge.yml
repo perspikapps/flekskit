@@ -76,6 +76,15 @@ jobs:
           source-branch: ${{ inputs.source-branch }}
           exclude-paths: ${{ inputs.exclude-paths }}
 
+      # config-bot installs a global http.extraheader (scoped to the source
+      # package's token) so degit-package can clone a private source repo.
+      # It must be removed before pushing back to this repo: actions/checkout
+      # already set its own conditional extraheader for flekskit, and having
+      # both active at once makes git send two Authorization headers and get
+      # rejected with "Duplicate header: Authorization".
+      - name: Remove source-package git credential override
+        run: git config --global --unset-all http.https://github.com/.extraheader || true
+
       - name: Create or update pull request
         if: ${{ steps.degit.outputs.has-changes == 'true' }}
         uses: tomgrv/actions/create-pr@v2
