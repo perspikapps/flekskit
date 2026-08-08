@@ -19,7 +19,7 @@ class InjectEnvRibbon
     /**
      * The EnvRibbon instance.
      *
-     * @var LaravelDebugbar
+     * @var EnvRibbon
      */
     protected $envribbon;
 
