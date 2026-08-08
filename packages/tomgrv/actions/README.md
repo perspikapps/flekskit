@@ -14,8 +14,10 @@ tomgrv/actions is a suite of modular, reusable GitHub composite actions designed
 
 - [**config-bot**](config-bot/README.md): Configure git bot identity and authentication for CI/CD.
 - [**setup-php**](setup-php/README.md): Setup PHP, Composer, and extensions as per composer for CI jobs.
+- [**setup-reviewdog**](setup-reviewdog/README.md): Install reviewdog for actions that report findings as annotations/comments.
 - [**clean-history**](clean-history/README.md): Remove old workflow run history, keeping a minimum number of days and runs per workflow.
 - [**create-update-ref**](create-update-ref/README.md): Create a git ref (tag/branch), or force-update it if it already exists.
+- [**run-deployer**](run-deployer/README.md): Install PHP Deployer and run a `dep` command, reporting warnings/errors via reviewdog.
 
 ### Monorepo
 

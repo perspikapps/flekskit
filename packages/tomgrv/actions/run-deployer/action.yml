@@ -1,7 +1,10 @@
 # @format
 
+# @package tomgrv/actions/run-deployer
+
 name: 'Run PHP Deployer'
 description: 'Setup  & run PHP Deployer'
+author: Perspikapps
 branding:
   icon: 'check'
   color: 'blue'
@@ -78,9 +81,9 @@ runs:
 
     # Install reviewdog so Deployer warnings/errors can be reported as check annotations
     - name: Set up reviewdog
-      uses: reviewdog/action-setup@v1
+      uses: tomgrv/actions/setup-reviewdog@v0
       with:
-        reviewdog_version: ${{ inputs.reviewdog-version }}
+        version: ${{ inputs.reviewdog-version }}
 
     # Add the SSH private key to the SSH agent
     - name: Install SSH key

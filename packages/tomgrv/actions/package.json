@@ -29,7 +29,9 @@
         "run-pint",
         "check-secret",
         "check-security-composer",
-        "check-security-npm"
+        "check-security-npm",
+        "run-deployer",
+        "setup-reviewdog"
     ],
     "repository": {
         "type": "git",
