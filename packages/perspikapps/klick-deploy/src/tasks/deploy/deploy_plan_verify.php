@@ -5,6 +5,16 @@ namespace Deployer;
 use RuntimeException;
 
 /**
+ * Computes a deterministic hash identifying an ordered sequence of task
+ * names, such as the resolved pipeline returned by Deployer's
+ * ScriptManager::getTasks() for a given command.
+ */
+function hashExecutionPlan(array $taskNames): string
+{
+    return hash('sha256', implode('|', $taskNames));
+}
+
+/**
  * Verifies the resolved 'deploy' execution plan against an optional
  * `deploy_plan_hash` declared in deploy.yml, before the deploy lock is
  * acquired.
@@ -21,7 +31,7 @@ use RuntimeException;
  * verification is performed: the check only logs the computed hash for
  * visibility and never blocks the deploy.
  */
-before('deploy:lock', function () {
+task('deploy:plan_verify', function () {
     $taskNames = array_map(
         fn (Task\Task $task) => $task->getName(),
         Deployer::get()->scriptManager->getTasks('deploy')
@@ -46,4 +56,6 @@ before('deploy:lock', function () {
     }
 
     info("Execution plan hash verified: <fg=green>{$planHash}</>.");
-});
+})->hidden();
+
+before('deploy:lock', 'deploy:plan_verify');
