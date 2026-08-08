@@ -1,7 +1,7 @@
 # @format
 
 name: 'Teardown PHP Project'
-description: 'Remove a per-branch cPanel preview deployment created by klick-deploy (subdomain, database, mail account, and files)'
+description: 'Remove a preview deployment scope created by klick-deploy (subdomain, database, mail account, and files)'
 branding:
   icon: 'trash-2'
   color: 'red'
@@ -26,8 +26,8 @@ inputs:
     description: 'Force teardown against a specific environment'
     required: false
     default: ''
-  branch-scope:
-    description: 'Branch name identifying the per-branch preview deployment to remove. Required: teardown refuses to run without it, so it can never remove a non-preview host.'
+  scope:
+    description: 'Identifier for the preview deployment to remove (typically a branch name). Required: teardown refuses to run without it, so it can never remove a non-preview host.'
     required: true
   github-token:
     description: 'GitHub token for reviewdog reporting of Deployer warnings/errors as check annotations. Defaults to github.token when not set.'
@@ -39,10 +39,10 @@ runs:
     - name: Teardown Preview Hosts
       uses: tomgrv/actions/run-deployer@v2
       with:
-        dep: cpanel:teardown
+        dep: deploy:teardown
         selector: ${{ inputs.selector || 'all' }}
         environment: ${{ inputs.environment }}
-        branch-scope: ${{ inputs.branch-scope }}
+        scope: ${{ inputs.scope }}
         ssh-private-key: ${{ inputs.ssh-private-key }}
         known-hosts: ${{ inputs.known-hosts }}
         ssh-config: ${{ inputs.ssh-config }} # ssh_config; optional

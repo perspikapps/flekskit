@@ -8,7 +8,8 @@ namespace Deployer;
 // -----------------------------------------------------------------------------
 
 // Load deploy-lifecycle deployment tasks.
-require_once __DIR__.'/deploy/deploy_branch_scope.php';  // Per-branch preview deployments (--branch-scope), host-type-agnostic.
+require_once __DIR__.'/deploy/deploy_scope.php';         // Isolated preview deployment scoping (--scope), host-type-agnostic.
+require_once __DIR__.'/deploy/deploy_teardown.php';      // Generic master teardown task; provisioning components hook their :down tasks onto it.
 require_once __DIR__.'/deploy/deploy_auto_unlock.php';   // Force deploy:unlock after failed alpha deployments.
 require_once __DIR__.'/deploy/deploy_plan_verify.php';   // Verifies the deploy execution plan hash before locking.
 require_once __DIR__.'/deploy/deploy_upload_assets.php'; // Uploads locally built public assets to the remote server.

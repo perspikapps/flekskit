@@ -63,7 +63,7 @@ jobs:
           known-hosts: ${{ secrets.KNOWN_HOSTS }}
           environment: unstable
           selector: alias=${{ matrix.preview.prefix }}\&${{ vars.SELECTOR || 'all'}}
-          branch-scope: ${{ matrix.preview.branch }}
+          scope: ${{ matrix.preview.branch }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Delete stale deploy tag
         env:

@@ -14,8 +14,8 @@ namespace {
         expect(\Deployer\databaseScopeSlug())->toBe('perspika_synopkghub_unstable');
     });
 
-    it('suffixes with the branch_scope when a preview scope is active', function () {
-        $GLOBALS['__deployer_test_config']['branch_scope'] = 'feature-fo-c6c1d9';
+    it('suffixes with the scope slug when a preview scope is active', function () {
+        $GLOBALS['__deployer_test_config']['scope'] = 'feature-fo-c6c1d9';
 
         expect(\Deployer\databaseScopeSlug())->toBe('perspika_synopkghub_unstable_feature-fo-c6c1d9');
     });

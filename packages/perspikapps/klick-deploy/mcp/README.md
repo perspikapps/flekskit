@@ -2,7 +2,7 @@
 
 # klick-deploy MCP server
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server that lets an AI agent (Claude Code, Claude Desktop, or any MCP client) reason about and drive a `klick-deploy`-powered deployment pipeline: which environment a branch maps to, what a per-branch preview deployment would be named, whether `deploy.yml` is configured correctly, and — with a token — actually kicking off a deployment.
+A [Model Context Protocol](https://modelcontextprotocol.io) server that lets an AI agent (Claude Code, Claude Desktop, or any MCP client) reason about and drive a `klick-deploy`-powered deployment pipeline: which environment a branch maps to, what a preview deployment scope would be named, whether `deploy.yml` is configured correctly, and — with a token — actually kicking off a deployment.
 
 See the `klick-deploy` skill (`.agents/skills/klick-deploy/SKILL.md`) for how an agent is expected to use these tools together.
 
@@ -13,11 +13,11 @@ See the `klick-deploy` skill (`.agents/skills/klick-deploy/SKILL.md`) for how an
 | `list_hosts`              |     ✅     | Lists hosts from a `deploy.yml` file matching a selector.                                            |
 | `validate_deploy_config`  |     ✅     | Checks a `deploy.yml` file for common mistakes (missing fields, bad secrets, non-subdomain cPanel aliases). |
 | `resolve_environment`     |     ✅     | Explains which environment a branch/tag would deploy to, and why.                                    |
-| `preview_branch_scope`    |     ✅     | Shows the exact alias/deploy_path/database a per-branch preview would use, without touching cPanel.  |
+| `preview_scope`           |     ✅     | Shows the exact alias/deploy_path/database a preview deployment scope would use, without touching cPanel. |
 | `trigger_deploy`          |     ❌     | **Dispatches a real deployment** via the GitHub Actions `deploy.yml` workflow.                        |
 | `get_deploy_status`       |     ✅     | Fetches the status of a workflow run (e.g. one started by `trigger_deploy`).                          |
 
-`preview_branch_scope` requires a `php` binary on `PATH` — it shells out to `lib/branch-scope-bridge.php`, which loads the actual `branchScopeSlug()`/`getRootDomain()`/`getSubDomain()` functions from `../src/tasks/helpers.php` and `../src/tasks/cpanel.php` (with Deployer's task/option/hook functions stubbed as no-ops) so the preview can never drift from what a real `dep deploy --branch-scope=<branch>` run does. No SSH or cPanel credentials are involved.
+`preview_scope` requires a `php` binary on `PATH` — it shells out to `lib/scope-bridge.php`, which loads the actual `scopeSlug()`/`getRootDomain()`/`getSubDomain()` functions from `../src/tasks/helpers.php` (all three are pure, with no Deployer runtime dependency, so no stubbing is needed) so the preview can never drift from what a real `dep deploy --scope=<value>` run does. No SSH or cPanel credentials are involved.
 
 `trigger_deploy` and `get_deploy_status` need a GitHub token with permission to dispatch/read Actions workflow runs on the target repository, via the `GITHUB_TOKEN` (or `GH_TOKEN`) environment variable, or a `token` tool argument.
 

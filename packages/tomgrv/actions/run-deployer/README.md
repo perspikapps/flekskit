@@ -35,9 +35,9 @@ Composite action that installs PHP Deployer and runs a `dep` command over SSH. T
 
 **Optional.** The environment to use for the deployer command. Defaults to the environment determined by [`resolve-environment`](../resolve-environment/README.md) from the triggering git branch/tag.
 
-### branch-scope
+### scope
 
-**Optional.** Branch name identifying an isolated per-branch preview deployment, forwarded as `--branch-scope` to Deployer. Leave empty for a normal (non-preview) deployment.
+**Optional.** Identifier for an isolated preview deployment (typically a branch name), forwarded as `--scope` to Deployer. Leave empty for a normal (non-preview) deployment.
 
 ### ssh-private-key
 
