@@ -2,10 +2,8 @@
 
 namespace {
     require_once __DIR__.'/DeployerTaskStubs.php';
-    require_once __DIR__.'/../../src/tasks/helpers.php'; // Real isUnstable()/getRootDomain()/getSubDomain()/scopeOwnershipMarker(), driven by the stubbed currentHost().
+    require_once __DIR__.'/../../src/tasks/helpers.php'; // Real isUnstable()/getRootDomain()/getSubDomain(), driven by the stubbed currentHost().
     require_once __DIR__.'/../../src/tasks/deploy/deploy_scope.php';
-    require_once __DIR__.'/../../src/tasks/deploy/deploy_scope_guard.php';
-    require_once __DIR__.'/../../src/tasks/deploy/deploy_scope_release.php';
 
     beforeEach(function () {
         $GLOBALS['__deployer_test_config'] = [];

@@ -133,17 +133,3 @@ function getSubDomain($fqdn)
 
     return $subDomain;
 }
-
-/**
- * Returns the path of the ownership marker used by deploy:scope_guard /
- * deploy:scope_release to claim/release a preview scope slug.
- *
- * Lives one level above {{deploy_path}} so it survives deploy:release's own
- * directory churn (releases/, current symlink, ...) for the lifetime of the
- * scope, and is shared by both the guard (claim) and release (unclaim) tasks
- * so they can never drift on where the marker actually lives.
- */
-function scopeOwnershipMarker(string $slug): string
-{
-    return '{{deploy_path}}/../.preview-scope-'.$slug;
-}
