@@ -13,6 +13,20 @@ set('public_assets_paths', [
 ]);
 
 /**
+ * Guards against uploading locally built assets that don't match what's on
+ * the remote: if the local and remote SHAs for the target ref differ, the
+ * local build tree isn't the one that was actually deployed.
+ *
+ * @throws Exception If the local and remote SHAs differ.
+ */
+function assertTreeAligned(string $local, string $remote, string $target): void
+{
+    if ($local !== $remote) {
+        throw new Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $target\nLocal : $local <- $target");
+    }
+}
+
+/**
  * Task to upload built assets to the remote server.
  *
  * This task ensures that the local repository is aligned with the remote repository,
@@ -45,11 +59,8 @@ task('deploy:upload_assets', function () {
     $local = runLocally("git rev-parse $escapedTarget"); // Get the local SHA for the target
     $remote = run("$escapedGit --git-dir=$escapedBare rev-parse $escapedTarget"); // Get the remote SHA for the same target
 
-    // Ensure the local and remote repositories are aligned
-    // If they are not aligned, throw an exception to prevent uploading mismatched assets.
-    if ($local != $remote) {
-        throw new Exception("Tree mismatch, cannot upload locally built assets!\nRemote: $remote <- $target\nLocal : $local <- $target");
-    }
+    // Ensure the local and remote repositories are aligned before uploading mismatched assets.
+    assertTreeAligned($local, $remote, $target);
 
     // Log a message indicating that the local repository is aligned with the remote repository
     info('Local repository aligned with <fg=cyan>'.get('hostname').'</> repository.');
