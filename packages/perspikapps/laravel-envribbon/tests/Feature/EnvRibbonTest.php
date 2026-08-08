@@ -4,6 +4,9 @@ use Perspikapps\LaravelEnvRibbon\EnvRibbon;
 use Perspikapps\LaravelEnvRibbon\Facades\EnvRibbon as EnvRibbonFacade;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Tests\TestCase;
+
+uses(TestCase::class);
 
 test('service provider registers EnvRibbon', function () {
     expect($this->app->make(EnvRibbon::class))->toBeInstanceOf(EnvRibbon::class);
@@ -14,7 +17,7 @@ test('facade resolves correctly', function () {
 });
 
 test('isEnabled returns true when enabled', function () {
-    $envribbon = new EnvRibbon($this->app, $this->app->make('AvtoDev\AppVersion\AppVersionManagerInterface'));
+    $envribbon = $this->app->make(EnvRibbon::class);
     $envribbon->enable();
 
     expect($envribbon->isEnabled())->toBeTrue();
@@ -22,14 +25,14 @@ test('isEnabled returns true when enabled', function () {
 
 test('isEnabled returns false when disabled in config', function () {
     $this->app['config']->set('env-ribbon.enabled', false);
-    $envribbon = new EnvRibbon($this->app, $this->app->make('AvtoDev\AppVersion\AppVersionManagerInterface'));
+    $envribbon = $this->app->make(EnvRibbon::class);
 
     expect($envribbon->isEnabled())->toBeFalse();
 });
 
 test('enable forces enabled state regardless of config', function () {
     $this->app['config']->set('env-ribbon.enabled', false);
-    $envribbon = new EnvRibbon($this->app, $this->app->make('AvtoDev\AppVersion\AppVersionManagerInterface'));
+    $envribbon = $this->app->make(EnvRibbon::class);
     $envribbon->enable();
 
     expect($envribbon->isEnabled())->toBeTrue();
@@ -37,7 +40,7 @@ test('enable forces enabled state regardless of config', function () {
 
 test('loadConfig handles null environments gracefully', function () {
     $this->app['config']->set('env-ribbon.environments', null);
-    $envribbon = new EnvRibbon($this->app, $this->app->make('AvtoDev\AppVersion\AppVersionManagerInterface'));
+    $envribbon = $this->app->make(EnvRibbon::class);
 
     expect($envribbon)->toBeInstanceOf(EnvRibbon::class);
 });
@@ -58,7 +61,7 @@ test('modifyResponse injects ribbon into html', function () {
 
 test('modifyResponse does not inject when disabled', function () {
     $this->app['config']->set('env-ribbon.enabled', false);
-    $envribbon = new EnvRibbon($this->app, $this->app->make('AvtoDev\AppVersion\AppVersionManagerInterface'));
+    $envribbon = $this->app->make(EnvRibbon::class);
 
     $html = '<html><head></head><body><p>Hello</p></body></html>';
     $response = new Response($html);
