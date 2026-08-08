@@ -41,7 +41,7 @@ inputs:
     default: ''
 outputs:
   deploy-url:
-    description: 'The deployed URL (https://<alias>), captured from the deploy:report_url marker. Empty for non-deploy commands (unlock/teardown). If the selector matched more than one host in a single run, only the last host printed is returned - keep selectors scoped to one host per job (as this package''s own workflows do via matrix + alias=<host>) to get an unambiguous value.'
+    description: "The deployed URL (https://<alias>), captured from the deploy:report_url marker. Empty for non-deploy commands (unlock/teardown). If the selector matched more than one host in a single run, only the last host printed is returned - keep selectors scoped to one host per job (as this package's own workflows do via matrix + alias=<host>) to get an unambiguous value."
     value: ${{ steps.run.outputs.deploy-url }}
 runs:
   using: composite
@@ -94,8 +94,9 @@ runs:
         tag=""
         env=""
 
-        if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.event.action }}" = "review_requested" ]; then
-          # PR review requested → deploy the exact reviewed commit to the unstable environment.
+        if [ "${{ github.event_name }}" = "pull_request" ] && { [ "${{ github.event.action }}" = "ready_for_review" ] || [ "${{ github.event.action }}" = "synchronize" ]; }; then
+          # PR marked ready for review, or a new commit pushed to an
+          # already-ready PR → deploy the exact commit to the unstable environment.
           # NOTE: github.sha is NOT the PR's head commit for pull_request events - GitHub sets
           # it to an ephemeral auto-generated merge commit (refs/pull/<n>/merge) that a normal
           # mirror clone never fetches, so `git archive` on it fails with "not a tree object".

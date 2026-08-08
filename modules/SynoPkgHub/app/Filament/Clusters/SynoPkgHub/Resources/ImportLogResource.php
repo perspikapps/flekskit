@@ -12,6 +12,8 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Modules\SynoPkgHub\Enums\ImportLogType;
+use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Enums\TriggeredBy;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\ImportLogResource\Pages\ListImportLogs;
@@ -37,7 +39,7 @@ class ImportLogResource extends Resource
     /**
      * The navigation label for this resource.
      */
-    protected static ?string $navigationLabel = 'Import Logs';
+    protected static ?string $navigationLabel = 'Logs';
 
     /**
      * The navigation sort order.
@@ -47,7 +49,12 @@ class ImportLogResource extends Resource
     /**
      * The model label for this resource.
      */
-    protected static ?string $modelLabel = 'Import Log';
+    protected static ?string $modelLabel = 'Log';
+
+    /**
+     * The plural model label for this resource.
+     */
+    protected static ?string $pluralModelLabel = 'Logs';
 
     /**
      * The cluster this resource belongs to.
@@ -95,6 +102,31 @@ class ImportLogResource extends Resource
                     ->badge()
                     ->sortable(),
 
+                TextColumn::make('type')
+                    ->label('Phase')
+                    ->badge()
+                    ->formatStateUsing(fn (ImportLogType $state) => match ($state) {
+                        ImportLogType::SyncRelease => 'Sync Releases',
+                        ImportLogType::ImportPackage => 'Import Packages',
+                        ImportLogType::Synology => 'Synology Request',
+                    })
+                    ->color(fn (ImportLogType $state) => match ($state) {
+                        ImportLogType::SyncRelease => 'gray',
+                        ImportLogType::ImportPackage => 'info',
+                        ImportLogType::Synology => 'warning',
+                    })
+                    ->sortable(),
+
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->color(fn (ImportStatus $state) => match ($state) {
+                        ImportStatus::Successful => 'success',
+                        ImportStatus::Skipped => 'gray',
+                        ImportStatus::Failed => 'danger',
+                    })
+                    ->sortable(),
+
                 TextColumn::make('packages_found')
                     ->label('Packages Found')
                     ->numeric()
@@ -122,8 +154,15 @@ class ImportLogResource extends Resource
                     ->trueColor('danger')
                     ->falseColor('success'),
 
+                TextColumn::make('details')
+                    ->label('Details')
+                    ->limit(60)
+                    ->tooltip(fn (ImportLog $record) => $record->details)
+                    ->placeholder('—')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
                 TextColumn::make('created_at')
-                    ->label('Imported At')
+                    ->label('Logged At')
                     ->dateTime()
                     ->sortable(),
             ])
@@ -140,6 +179,22 @@ class ImportLogResource extends Resource
                     ->options(
                         collect(TriggeredBy::cases())
                             ->mapWithKeys(fn (TriggeredBy $case) => [$case->value => ucfirst($case->value)])
+                            ->toArray()
+                    ),
+
+                SelectFilter::make('type')
+                    ->label('Phase')
+                    ->options([
+                        ImportLogType::SyncRelease->value => 'Sync Releases',
+                        ImportLogType::ImportPackage->value => 'Import Packages',
+                        ImportLogType::Synology->value => 'Synology Request',
+                    ]),
+
+                SelectFilter::make('status')
+                    ->label('Status')
+                    ->options(
+                        collect(ImportStatus::cases())
+                            ->mapWithKeys(fn (ImportStatus $case) => [$case->value => ucfirst($case->value)])
                             ->toArray()
                     ),
 

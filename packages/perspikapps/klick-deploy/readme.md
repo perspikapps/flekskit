@@ -96,13 +96,26 @@ upload+laravel://user@www.exemple.com/var/home/{{hostname}}?bin/php=/opt/plesk/p
 
 ### Per-Branch Preview Deployments
 
-Passing `--branch-scope=<branch-name>` to `dep deploy` (or the `branch-scope` input on the `actions/deploy`/`actions/run-deployer` GitHub Actions) derives an isolated alias, `deploy_path`, and database name for that branch, so concurrent branches deployed against the same host template never collide. This is wired up automatically for pull request reviews: `.github/workflows/deploy.yml`'s `review_requested` trigger passes the PR's head branch as the scope, so every PR gets its own preview subdomain (e.g. `taskadabra-alpha.perspikapps.fr` + branch `feature/foo-bar` → `taskadabra-alpha-feature-fo-c6c1d9.perspikapps.fr`) instead of sharing one "alpha" host.
+Passing `--branch-scope=<branch-name>` to `dep deploy` (or the `branch-scope` input on the `actions/deploy`/`actions/run-deployer` GitHub Actions) derives an isolated alias, `deploy_path`, and database name for that branch, so concurrent branches deployed against the same host template never collide. This is wired up automatically once a pull request is ready for review: `.github/workflows/deploy.yml`'s `ready_for_review`/`synchronize` triggers pass the PR's head branch as the scope, so every PR gets its own preview subdomain (e.g. `taskadabra-alpha.perspikapps.fr` + branch `feature/foo-bar` → `taskadabra-alpha-feature-fo-c6c1d9.perspikapps.fr`) instead of sharing one "alpha" host.
 
 Requirements: the host's `alias` must be a subdomain (e.g. `app-alpha.example.com`, not a bare root domain) so a sibling subdomain label can be derived.
 
 Corresponding cleanup runs via `dep cpanel:teardown --branch-scope=<branch-name>` (the `actions/teardown` GitHub Action), triggered by `.github/workflows/deploy-teardown.yml` on `pull_request: closed`. It removes the subdomain, database + user, mail account, and deploy_path directory for that branch. Teardown refuses to run without `--branch-scope`, so it can never be pointed at a real (non-preview) host, and tolerates resources that are already missing.
 
 After a successful `dep deploy`, the `deploy:report_url` task prints the final `https://<alias>` URL for CI to pick up. `actions/run-deployer` exposes it as a `deploy-url` output (bubbled up through `actions/deploy`), and `.github/workflows/deploy.yml` uses it to create or update a PR comment (via the generic [`tomgrv/actions/create-pr-comment`](https://github.com/tomgrv/actions/tree/main/create-pr-comment) action, keyed per host) linking straight to the deployed preview — re-deploys of the same host update the same comment instead of piling up duplicates.
+
+### Execution Plan Hash Verification
+
+Before the deploy lock is acquired, `deploy:lock`'s `before` hook computes a SHA-256 hash of the exact ordered list of tasks Deployer's `ScriptManager` resolves for the `deploy` command (including `before`/`after` hooks) and compares it against an optional `deploy_plan_hash` value — settable globally under `deploy.yml`'s top-level `config:` block, or per host alongside `deploy_path`/`remote_user`:
+
+```yaml
+config:
+  deploy_plan_hash: '3f2a9c...' # sha256 of the resolved `deploy` task pipeline
+```
+
+- **Hash configured and mismatched**: the plan about to run, its computed hash, and the configured hash are logged, and the deploy aborts before locking — this catches the deploy task pipeline silently drifting from what was reviewed (a recipe or dependency update reordering/adding tasks).
+- **Hash configured and matching**: the deploy proceeds normally.
+- **No `deploy_plan_hash` configured**: the check is purely informative — it logs the computed hash and never blocks the deploy.
 
 ### GitHub Actions Manual Dispatch
 

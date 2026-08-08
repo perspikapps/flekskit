@@ -1,11 +1,12 @@
 # @format
 
-name: Validate Pull Request
+name: Validate PR PHP Code
 
 on:
   pull_request:
     types:
       - ready_for_review
+      - synchronize
 
 env:
   COMPOSER_CACHE_DIR: ~/.composer/cache
@@ -27,20 +28,19 @@ jobs:
 
       - name: Set up PHP toolchain
         id: setup-php
-        uses: tomgrv/actions/setup-php@v1
+        uses: tomgrv/actions/setup-php@v2
 
-      - name: Run PHP Insights
-        uses: tomgrv/actions/run-phpstan@v1
+      - name: Validate composer
+        uses: tomgrv/actions/check-laravel@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          paths: app,config,database,resources,routes,tests,modules,packages
 
-      - name: Run PHPMD
-        uses: tomgrv/actions/run-phpmd@v0
+      - name: Run FilaCheck
+        if: ${{ hashFiles('app/Filament/**') != '' }}
+        uses: tomgrv/actions/run-filacheck@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          paths: app,config,database,resources,routes,tests,modules,packages
-          priority: min
+          path: app/Filament
 
   run-php-tests:
     runs-on: ubuntu-latest

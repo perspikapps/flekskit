@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+        $middleware->validateCsrfTokens(except: [
+            'synopkghub/catalog/*',
+        ]);
         if (env('APP_ENV') == 'local' || env('APP_ENV') == 'developement') {
             $middleware->trustProxies(at: '*');
         }

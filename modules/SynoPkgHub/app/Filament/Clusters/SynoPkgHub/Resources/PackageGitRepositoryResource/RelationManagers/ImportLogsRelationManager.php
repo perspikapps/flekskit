@@ -7,6 +7,8 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Modules\SynoPkgHub\Enums\ImportLogType;
+use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Models\ImportLog;
 
 /**
@@ -50,6 +52,31 @@ class ImportLogsRelationManager extends RelationManager
                 TextColumn::make('triggered_by')
                     ->label('Triggered By')
                     ->badge()
+                    ->sortable(),
+
+                TextColumn::make('type')
+                    ->label('Phase')
+                    ->badge()
+                    ->formatStateUsing(fn (ImportLogType $state) => match ($state) {
+                        ImportLogType::SyncRelease => 'Sync Releases',
+                        ImportLogType::ImportPackage => 'Import Packages',
+                        ImportLogType::Synology => 'Synology Request',
+                    })
+                    ->color(fn (ImportLogType $state) => match ($state) {
+                        ImportLogType::SyncRelease => 'gray',
+                        ImportLogType::ImportPackage => 'info',
+                        ImportLogType::Synology => 'warning',
+                    })
+                    ->sortable(),
+
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->color(fn (ImportStatus $state) => match ($state) {
+                        ImportStatus::Successful => 'success',
+                        ImportStatus::Skipped => 'gray',
+                        ImportStatus::Failed => 'danger',
+                    })
                     ->sortable(),
 
                 TextColumn::make('packages_found')

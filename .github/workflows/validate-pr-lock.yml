@@ -1,14 +1,12 @@
 # @format
 
-name: Validate PR Lock
+name: Validate PR Lock Files
 
 on:
   pull_request:
     types:
-      - opened
-      - synchronize
-      - reopened
       - ready_for_review
+      - synchronize
 
 env:
   NODE_ENV: test

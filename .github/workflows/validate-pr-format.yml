@@ -1,11 +1,12 @@
 # @format
 
-name: Validate PR Title
+name: Validate PR Format
 
 on:
   pull_request:
     types:
       - ready_for_review
+      - synchronize
 
 permissions:
   contents: read

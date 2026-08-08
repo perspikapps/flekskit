@@ -4,6 +4,8 @@ use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Modules\SynoPkgHub\Actions\ImportPackage;
+use Modules\SynoPkgHub\Enums\ImportLogType;
+use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Firmware;
 use Modules\SynoPkgHub\Models\ImportLog;
@@ -44,7 +46,9 @@ it('writes a failure import log and rethrows when github api returns error', fun
         ->and($log->error_message)->not->toBeNull()
         ->and($log->missing_flag)->toBeTrue()
         ->and($log->packages_found)->toBe(0)
-        ->and($log->builds_created)->toBe(0);
+        ->and($log->builds_created)->toBe(0)
+        ->and($log->type)->toBe(ImportLogType::ImportPackage)
+        ->and($log->status)->toBe(ImportStatus::Failed);
 });
 
 it('creates package version and build on successful import', function () {
@@ -86,7 +90,9 @@ it('creates package version and build on successful import', function () {
         ->and($log->packages_found)->toBe(1)
         ->and($log->builds_created)->toBe(1)
         ->and($log->missing_flag)->toBeFalse()
-        ->and($log->error_message)->toBeNull();
+        ->and($log->error_message)->toBeNull()
+        ->and($log->type)->toBe(ImportLogType::ImportPackage)
+        ->and($log->status)->toBe(ImportStatus::Successful);
 });
 
 it('skips debug spk files', function () {
@@ -227,4 +233,40 @@ it('normalises full github url to owner slash repo path', function () {
 
     expect($result['packages_found'])->toBe(1);
     $this->assertDatabaseHas('synopkg_packages', ['package' => 'owner/repo']);
+});
+
+it('still imports an spk asset whose filename matches no known architecture', function () {
+    $repo = PackageGitRepository::factory()->create([
+        'url' => 'https://github.com/owner/repo',
+    ]);
+
+    Http::fake([
+        'github.com/owner/repo/releases/download/*' => Http::response('', 200),
+        'api.github.com/repos/*/releases/tags/*' => Http::response([
+            'name' => 'v1.0.0',
+            'body' => 'Release notes',
+            'assets' => [
+                [
+                    'id' => 12345,
+                    'name' => 'my-package-riscv64.spk',
+                    'browser_download_url' => 'https://github.com/owner/repo/releases/download/v1.0.0/my-package-riscv64.spk',
+                ],
+            ],
+        ], 200),
+    ]);
+
+    $result = (new ImportPackage)->handle('owner/repo', 'v1.0.0', $repo->team_id);
+
+    expect($result['packages_found'])->toBe(1)
+        ->and($result['builds_created'])->toBe(1)
+        ->and($result['missing'])->toBeFalse();
+
+    $this->assertDatabaseHas('synopkg_builds', ['asset_id' => '12345', 'active' => 1]);
+
+    $version = Version::where('version', 'v1.0.0')->first();
+    expect($version)->not->toBeNull();
+
+    $build = $version->builds()->where('asset_id', '12345')->first();
+    expect($build)->not->toBeNull()
+        ->and($build->architectures)->toBeEmpty();
 });

@@ -10,6 +10,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Class Version
  *
  * Represents a version of a package in the SynoPkgHub module.
+ *
+ * `version` is this app's own identity key for the row (the git release
+ * tag it was declared from - see ImportPackage's updateOrCreate match).
+ * `spk_version` is the DSM package version - the `version=` key from the
+ * .spk's own INFO manifest, which DSM compares to decide whether an
+ * upgrade is available. They are unrelated strings that can differ; only
+ * `spk_version` belongs in the catalog feed.
  */
 class Version extends Model
 {
@@ -28,6 +35,7 @@ class Version extends Model
     protected $fillable = [
         'package_id',
         'version',
+        'spk_version',
         'upstream_version',
         'changelog',
         'report_url',

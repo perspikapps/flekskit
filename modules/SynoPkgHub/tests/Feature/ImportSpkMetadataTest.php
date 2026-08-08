@@ -38,6 +38,9 @@ it('extracts real spk metadata end to end', function () {
 
     $version = Version::where('version', 'v1.2.3')->first();
 
+    expect($version->package->spk_package)->toBe('testpkg')
+        ->and($version->spk_version)->toBe('1.2.3');
+
     expect($version->maintainer)->toBe('Test Maintainer')
         ->and($version->maintainer_url)->toBe('https://example.test/maintainer')
         ->and($version->distributor)->toBe('Test Distributor')
@@ -54,6 +57,7 @@ it('extracts real spk metadata end to end', function () {
     $build = $version->builds->first();
     expect($build->checksum)->not->toBeNull()
         ->and($build->extract_size)->toBe(12345)
+        ->and($build->size)->toBe(strlen($spkBinary))
         ->and($build->path)->toBe("{$build->id}.spk");
 
     $this->assertFileExists(storage_path('app/spk/'.$build->path));
@@ -67,4 +71,40 @@ it('extracts real spk metadata end to end', function () {
 
     $icon = $version->icons()->where('size', '256')->first();
     $this->assertFileExists(storage_path('app/icons/'.$icon->path));
+});
+
+it('creates a Language row on the fly for a locale the spk declares but the app has not seeded yet', function () {
+    Architecture::create(['code' => 'x86_64', 'family' => 'x86', 'patterns' => 'x86_64']);
+    Firmware::create(['version' => '7.2', 'build' => 42818, 'type' => 'DSM']);
+
+    expect(Language::where('code', 'ger')->exists())->toBeFalse();
+
+    $repo = PackageGitRepository::factory()->create(['url' => 'https://github.com/owner/repo']);
+
+    $spkBinary = file_get_contents(__DIR__.'/../Fixtures/test-package.spk');
+
+    Http::fake([
+        'github.com/owner/repo/releases/download/*' => Http::response($spkBinary, 200),
+        'api.github.com/repos/*/releases/tags/*' => Http::response([
+            'name' => 'v1.2.3',
+            'body' => 'release notes',
+            'assets' => [[
+                'id' => 999,
+                'name' => 'test-package-x86_64.spk',
+                'browser_download_url' => 'https://github.com/owner/repo/releases/download/v1.2.3/test-package-x86_64.spk',
+            ]],
+        ], 200),
+    ]);
+
+    (new ImportPackage)->handle('owner/repo', 'v1.2.3', $repo->team_id);
+
+    $language = Language::where('code', 'ger')->first();
+    expect($language)->not->toBeNull()
+        ->and($language->description)->toBeNull();
+
+    $version = Version::where('version', 'v1.2.3')->first();
+    expect($version->descriptions()->count())->toBe(1)
+        ->and($version->descriptions()->first()->description)->toBe('Ein Testpaket')
+        ->and($version->displayNames()->count())->toBe(1)
+        ->and($version->displayNames()->first()->display_name)->toBe('Testpaket');
 });

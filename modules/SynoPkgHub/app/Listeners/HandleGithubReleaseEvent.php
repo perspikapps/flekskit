@@ -69,6 +69,16 @@ class HandleGithubReleaseEvent
         }
 
         foreach ($repositories as $repository) {
+            if (! $repository->watch_enabled) {
+                Log::debug('SynoPkgHub: skipping webhook import - watch disabled for repository', [
+                    'repository_id' => $repository->id,
+                    'team_id' => $repository->team_id,
+                    'tag' => $releaseTag,
+                ]);
+
+                continue;
+            }
+
             if ($isPrerelease) {
                 $settings = SynoPkgTeamSettings::where('team_id', $repository->team_id)->first();
 
@@ -82,7 +92,20 @@ class HandleGithubReleaseEvent
                 }
             }
 
-            ImportPackageJob::dispatch($repository->team_id, $releaseTag, $repositoryUrl, 'webhook');
+            // The app's default queue connection is 'sync', so dispatch() runs
+            // ImportPackage inline and can throw - catch here so one team's
+            // failed import doesn't stop the release from reaching the other
+            // teams that also declared this repository.
+            try {
+                ImportPackageJob::dispatch($repository->team_id, $releaseTag, $repositoryUrl, 'webhook');
+            } catch (\Throwable $e) {
+                Log::warning('SynoPkgHub: webhook import_package phase failed, continuing for other teams', [
+                    'repository_id' => $repository->id,
+                    'team_id' => $repository->team_id,
+                    'tag' => $releaseTag,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
     }
 }

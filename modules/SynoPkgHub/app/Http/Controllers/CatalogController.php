@@ -7,11 +7,13 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\SynoPkgHub\Actions\GetTeamCatalog;
+use Modules\SynoPkgHub\Actions\LogSynologyRequest;
 use Modules\SynoPkgHub\Http\Requests\CatalogRequest;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\CatalogToken;
 use Modules\SynoPkgHub\Models\Download;
+use Modules\SynoPkgHub\Models\PackageGitRepository;
 
 /**
  * Serves the team-scoped DSM Package Center catalog feed and tracks
@@ -23,10 +25,13 @@ class CatalogController extends Controller
 {
     /**
      * Return the catalog feed for the team identified by the given token.
+     * Accepts GET or POST - see routes/web.php.
      */
     public function index(CatalogRequest $request, string $token): JsonResponse
     {
         $catalogToken = $this->resolveCatalogToken($token);
+
+        (new LogSynologyRequest)->handle($catalogToken, $request->all());
 
         $beta = $request->input('package_update_channel') === 'beta';
 
@@ -51,9 +56,13 @@ class CatalogController extends Controller
 
         $buildRecord = Build::with('version.package.githubRepository')->findOrFail($build);
 
-        $teamId = $buildRecord->version?->package?->githubRepository?->team_id;
+        $repository = $buildRecord->version?->package?->githubRepository;
 
-        if ($teamId !== $catalogToken->team_id || ! $buildRecord->active) {
+        $isVisible = $repository && PackageGitRepository::whereKey($repository->id)
+            ->visibleForTeam($catalogToken->team_id)
+            ->exists();
+
+        if (! $isVisible || ! $buildRecord->active) {
             abort(404);
         }
 

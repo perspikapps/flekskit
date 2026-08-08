@@ -184,7 +184,10 @@ class GithubTarget extends Model
                         $userQ->where('github_target_type', 'user')
                             ->whereHas('owner', function (Builder $ownerQ) use ($tenantRelation, $tenant) {
                                 $ownerQ->whereHas($tenantRelation, function (Builder $teamQ) use ($tenant) {
-                                    $teamQ->where($tenant->getKeyName(), $tenant->getKey());
+                                    // Qualified with the tenant's own table: an unqualified key column
+                                    // is ambiguous once whereHas joins in a pivot table (e.g. team_user)
+                                    // that also has its own `id` column.
+                                    $teamQ->where($tenant->getTable().'.'.$tenant->getKeyName(), $tenant->getKey());
                                 });
                             });
                     });

@@ -34,6 +34,7 @@ class Build extends Model
         'publisher_user_id',
         'asset_id',
         'extract_size',
+        'size',
         'path',
         'url',
         'checksum',

@@ -11,32 +11,39 @@ use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
+use Modules\SynoPkgHub\Actions\SyncRepositoryReleases;
+use Modules\SynoPkgHub\Actions\ToggleRepositoryWatch;
+use Modules\SynoPkgHub\Exceptions\GithubFetchException;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\CreatePackageGitRepository;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\EditPackageGitRepository;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\ListPackageGitRepositories;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\ViewPackageGitRepository;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\RelationManagers\CatalogGrantsRelationManager;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\RelationManagers\ImportLogsRelationManager;
-use Modules\SynoPkgHub\Jobs\ImportPackageJob;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
-use Modules\SynoPkgHub\Models\Version;
+use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository as GithubAppRepository;
 
 /**
  * Filament resource for managing Git repository declarations per team.
  *
- * Each team can declare one or more GitHub repositories to be tracked by SynoPkgHub.
- * The same repository URL may be declared by multiple teams, but within a single team
- * each URL must be unique.
+ * Each team can declare one or more GitHub repositories to be tracked by SynoPkgHub,
+ * selected from the repositories made available through the team's GitHub App
+ * connections (see the "Connections" page from the filament-github-app package).
+ * The same GitHub App repository may be declared by multiple teams, but within a
+ * single team it must be unique.
  */
 class PackageGitRepositoryResource extends Resource
 {
@@ -76,33 +83,60 @@ class PackageGitRepositoryResource extends Resource
     protected static bool $isScopedToTenant = true;
 
     /**
-     * The shared field schema for declaring / editing a Git repository, reused by both
-     * the standalone create/edit form and the SynoPkgHub wizard's inline action.
+     * GitHub App repositories connected through a target visible to the
+     * current tenant, i.e. the pool a team may declare a PackageGitRepository from.
+     */
+    public static function visibleGithubRepositoriesQuery(): Builder
+    {
+        $tenant = Filament::getTenant();
+
+        if (! $tenant) {
+            return GithubAppRepository::query()->whereRaw('1 = 0');
+        }
+
+        // Mirrors GithubConnectionsPage::mount() exactly: every target of every
+        // GithubApp visible to this tenant, regardless of which user performed
+        // the OAuth authorisation. GithubTarget::scopeVisibleForTenant() also
+        // requires the authorising user to belong to the tenant for user-type
+        // targets, which is stricter than what the Connections page actually
+        // grants access on - using it here made repositories the user can
+        // already see on that page invisible in this select.
+        $targetIds = GithubAppVisibility::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('enabled', true)
+            ->with('githubApp.targets')
+            ->get()
+            ->pluck('githubApp.targets')
+            ->flatten()
+            ->pluck('id');
+
+        return GithubAppRepository::query()
+            ->whereHas('installation', fn (Builder $q) => $q->whereIn('target_id', $targetIds))
+            ->orderBy('full_name');
+    }
+
+    /**
+     * The shared field schema for declaring / editing a Git repository.
      *
      * @return array<\Filament\Schemas\Components\Component>
      */
     public static function repositoryFields(): array
     {
         return [
-            Select::make('url')
+            Select::make('github_repository_id')
                 ->label('GitHub Repository')
-                ->options(fn () => GithubAppRepository::orderBy('full_name')
-                    ->pluck('full_name', 'url')
-                    ->toArray())
+                ->options(fn () => static::visibleGithubRepositoriesQuery()->pluck('full_name', 'id'))
                 ->searchable()
                 ->required()
-                ->helperText('Select a repository available through the GitHub App integration.')
+                ->live()
+                ->helperText('Select a repository connected through GitHub Connections.')
                 ->afterStateUpdated(function ($state, callable $set) {
-                    if ($state) {
-                        $repo = GithubAppRepository::where('url', $state)->first();
-                        if ($repo) {
-                            $set('name', $repo->name ?? $repo->full_name);
-                        }
+                    if ($state && $repo = GithubAppRepository::find($state)) {
+                        $set('name', $repo->name ?? $repo->full_name);
                     }
                 })
-                ->live()
                 ->rules([
-                    fn ($record) => Rule::unique('synopkg_github_repositories', 'url')
+                    fn ($record) => Rule::unique('synopkg_github_repositories', 'github_repository_id')
                         ->where('team_id', Filament::getTenant()?->id)
                         ->ignore($record?->id),
                 ]),
@@ -112,6 +146,11 @@ class PackageGitRepositoryResource extends Resource
                 ->maxLength(255)
                 ->nullable()
                 ->helperText('Optional friendly name; auto-filled from the repository selection.'),
+
+            Toggle::make('watch_enabled')
+                ->label('Automated watch (webhook)')
+                ->helperText('When enabled, new GitHub releases are imported automatically.')
+                ->default(true),
         ];
     }
 
@@ -147,6 +186,11 @@ class PackageGitRepositoryResource extends Resource
                     ->searchable()
                     ->placeholder('—'),
 
+                IconColumn::make('watch_enabled')
+                    ->label('Watch')
+                    ->boolean()
+                    ->sortable(),
+
                 TextColumn::make('importLogs_count')
                     ->label('Imports')
                     ->counts('importLogs')
@@ -168,13 +212,19 @@ class PackageGitRepositoryResource extends Resource
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make(),
+                Action::make('toggleWatch')
+                    ->label(fn (PackageGitRepository $record) => $record->watch_enabled ? 'Pause Watch' : 'Resume Watch')
+                    ->icon(fn (PackageGitRepository $record) => $record->watch_enabled ? 'heroicon-o-pause' : 'heroicon-o-play')
+                    ->visible(fn () => Filament::getTenant()?->user_id === Auth::id())
+                    ->action(fn (PackageGitRepository $record) => (new ToggleRepositoryWatch)
+                        ->handle($record, ! $record->watch_enabled)),
                 Action::make('syncNow')
-                    ->label('Sync Now')
+                    ->label('Sync Releases')
                     ->icon('heroicon-o-arrow-path')
                     ->requiresConfirmation()
                     ->visible(fn () => Filament::getTenant()?->user_id === Auth::id())
                     ->action(function (PackageGitRepository $record) {
-                        static::dispatchSyncJobs($record);
+                        static::syncRepositoryReleases($record);
                     }),
             ])
             ->toolbarActions([
@@ -185,64 +235,26 @@ class PackageGitRepositoryResource extends Resource
     }
 
     /**
-     * Fetch all release tags for the given repository from GitHub, determine which
-     * tags have not yet been imported for the current tenant, and dispatch
-     * ImportPackageJob for each missing tag.
+     * Trigger an on-demand release sync for the given repository, translating
+     * the SyncRepositoryReleases Action's result/failure into a Notification.
      */
-    public static function dispatchSyncJobs(PackageGitRepository $record): void
+    public static function syncRepositoryReleases(PackageGitRepository $record): void
     {
-        $parsed = parse_url($record->url);
-        $path = ltrim($parsed['path'] ?? '', '/');
-
-        if (! $path) {
-            Notification::make()
-                ->title('Invalid repository URL')
-                ->danger()
-                ->send();
+        try {
+            $result = (new SyncRepositoryReleases)->handle($record, 'manual');
+        } catch (GithubFetchException $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
 
             return;
         }
 
-        $response = Http::withHeaders(['Accept' => 'application/vnd.github+json'])
-            ->get("https://api.github.com/repos/{$path}/releases");
-
-        if ($response->failed()) {
-            Notification::make()
-                ->title('Failed to fetch releases from GitHub')
-                ->danger()
-                ->send();
+        if ($result['queued'] === 0) {
+            Notification::make()->title("All releases are already up to date ({$result['skipped']} skipped)")->info()->send();
 
             return;
         }
 
-        $remoteTags = collect($response->json())
-            ->pluck('tag_name')
-            ->filter()
-            ->values();
-
-        $importedTags = Version::whereHas('package', function ($q) use ($record) {
-            $q->where('github_repository_id', $record->id);
-        })->limit(1000)->pluck('version')->unique()->values();
-
-        $missingTags = $remoteTags->diff($importedTags)->values();
-
-        if ($missingTags->isEmpty()) {
-            Notification::make()
-                ->title('All releases are already up to date')
-                ->info()
-                ->send();
-
-            return;
-        }
-
-        foreach ($missingTags as $tag) {
-            ImportPackageJob::dispatch($record->team_id, $tag, $record->url, 'manual');
-        }
-
-        Notification::make()
-            ->title("Queued {$missingTags->count()} import job(s)")
-            ->success()
-            ->send();
+        Notification::make()->title("Found {$result['queued']} new release(s), queued for import ({$result['skipped']} already known)")->success()->send();
     }
 
     /**
@@ -254,6 +266,7 @@ class PackageGitRepositoryResource extends Resource
     {
         return [
             ImportLogsRelationManager::class,
+            CatalogGrantsRelationManager::class,
         ];
     }
 

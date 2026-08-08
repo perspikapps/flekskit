@@ -2,9 +2,12 @@
 
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Modules\SynoPkgHub\Jobs\ImportPackageJob;
 use Modules\SynoPkgHub\Listeners\HandleGithubReleaseEvent;
+use Modules\SynoPkgHub\Models\Architecture;
+use Modules\SynoPkgHub\Models\Firmware;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Modules\SynoPkgHub\Models\SynoPkgTeamSettings;
 use Perspikapps\LaravelGithubApp\Events\GithubReleaseEvent;
@@ -111,6 +114,46 @@ it('dispatches import job for each team that declared the repository', function 
     Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $teamB->id && $job->releaseTag === 'v2.0.0');
 });
 
+it('skips repositories with automated watch disabled', function () {
+    Queue::fake();
+
+    PackageGitRepository::factory()->create([
+        'url' => 'https://github.com/owner/repo',
+        'watch_enabled' => false,
+    ]);
+
+    $event = ($this->makeEvent)([
+        'action' => 'published',
+        'repository' => ['full_name' => 'owner/repo'],
+        'release' => ['tag_name' => 'v1.0.0', 'prerelease' => false],
+    ]);
+
+    (new HandleGithubReleaseEvent)->handle($event);
+
+    Queue::assertNothingPushed();
+});
+
+it('imports for repositories with automated watch enabled (the default)', function () {
+    Queue::fake();
+
+    $repo = PackageGitRepository::factory()->create([
+        'url' => 'https://github.com/owner/repo',
+    ]);
+
+    expect($repo->watch_enabled)->toBeTrue();
+
+    $event = ($this->makeEvent)([
+        'action' => 'published',
+        'repository' => ['full_name' => 'owner/repo'],
+        'release' => ['tag_name' => 'v1.0.0', 'prerelease' => false],
+    ]);
+
+    (new HandleGithubReleaseEvent)->handle($event);
+
+    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $repo->team_id
+        && $job->releaseTag === 'v1.0.0');
+});
+
 it('skips prerelease for teams without allow prerelease setting', function () {
     Queue::fake();
 
@@ -155,4 +198,33 @@ it('imports prerelease for team with allow prerelease enabled', function () {
         && $job->releaseTag === 'v1.0.0-beta.1'
         && $job->triggeredBy === 'webhook'
     );
+});
+
+it('does not let one team\'s failed import escape and stop the other teams from being processed', function () {
+    // Regression: the app's default queue connection is 'sync', so
+    // dispatch() runs ImportPackage inline and can throw. Without a
+    // try/catch around it, the first team's failure used to bubble out of
+    // this listener entirely, leaving every other team sharing the same
+    // repository unprocessed for that release.
+    Architecture::create(['code' => 'x86_64', 'family' => 'x86', 'patterns' => 'x86_64']);
+    Firmware::create(['version' => '7.2', 'build' => 42818, 'type' => 'DSM']);
+
+    $teamA = Team::factory()->create();
+    $url = 'https://github.com/owner/repo';
+
+    PackageGitRepository::create(['team_id' => $teamA->id, 'url' => $url]);
+
+    Http::fake([
+        'api.github.com/repos/owner/repo/releases/tags/v1.0.0' => Http::response(null, 500),
+    ]);
+
+    $event = ($this->makeEvent)([
+        'action' => 'published',
+        'repository' => ['full_name' => 'owner/repo'],
+        'release' => ['tag_name' => 'v1.0.0', 'prerelease' => false],
+    ]);
+
+    (new HandleGithubReleaseEvent)->handle($event);
+
+    expect(true)->toBeTrue();
 });

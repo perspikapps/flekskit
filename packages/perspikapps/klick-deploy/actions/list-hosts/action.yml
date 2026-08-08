@@ -29,8 +29,8 @@ outputs:
 runs:
   using: composite
   steps:
-    # PR review → unstable (alpha URL, fresh DB)
-    - if: ${{ github.event_name == 'pull_request' && github.event.action == 'review_requested' }}
+    # PR ready for review, or a new commit on an already-ready PR → unstable (alpha URL, fresh DB)
+    - if: ${{ github.event_name == 'pull_request' && (github.event.action == 'ready_for_review' || github.event.action == 'synchronize') }}
       id: unstable
       shell: sh
       run: |
@@ -76,7 +76,7 @@ runs:
         # or inputs.environment must be explicitly provided.
         if [ -z "$selector" ]; then
           if [ -z "${{ inputs.environment }}" ]; then
-            echo "Error: No deployment environment detected. The workflow is not running on a pull_request review_requested event, a release/* branch, or the main branch. Provide the 'environment' input to override." >&2
+            echo "Error: No deployment environment detected. The workflow is not running on a pull_request ready_for_review/synchronize event, a release/* branch, or the main branch. Provide the 'environment' input to override." >&2
             exit 1
           fi
           # Build a fallback selector from the provided environment input

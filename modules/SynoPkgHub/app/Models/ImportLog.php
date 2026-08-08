@@ -8,22 +8,30 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Modules\SynoPkgHub\Database\Factories\ImportLogFactory;
+use Modules\SynoPkgHub\Enums\ImportLogType;
+use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Enums\TriggeredBy;
 
 /**
  * Class ImportLog
  *
- * Records each package import attempt for auditing purposes.
+ * Records each import attempt for auditing purposes. One row per release tag
+ * per phase: a "sync_release" entry (GitHub-only read, declares new Package/
+ * Version rows) and, when it found something new, a follow-up
+ * "import_package" entry (.spk download/extraction, populates Builds).
  *
  * @property int $id
- * @property int $github_repository_id
+ * @property int|null $github_repository_id
  * @property int $team_id
- * @property string $release_tag
- * @property TriggeredBy $triggered_by
+ * @property string|null $release_tag
+ * @property TriggeredBy|null $triggered_by
+ * @property ImportLogType $type
+ * @property ImportStatus $status
  * @property int $packages_found
  * @property int $builds_created
  * @property bool $missing_flag
  * @property string|null $error_message
+ * @property string|null $details
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read PackageGitRepository $githubRepository
@@ -50,10 +58,13 @@ class ImportLog extends Model
         'team_id',
         'release_tag',
         'triggered_by',
+        'type',
+        'status',
         'packages_found',
         'builds_created',
         'missing_flag',
         'error_message',
+        'details',
     ];
 
     /**
@@ -73,6 +84,8 @@ class ImportLog extends Model
     {
         return [
             'triggered_by' => TriggeredBy::class,
+            'type' => ImportLogType::class,
+            'status' => ImportStatus::class,
             'missing_flag' => 'boolean',
         ];
     }

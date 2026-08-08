@@ -11,6 +11,8 @@ use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\Description;
 use Modules\SynoPkgHub\Models\DisplayName;
 use Modules\SynoPkgHub\Models\Firmware;
+use Modules\SynoPkgHub\Enums\ImportLogType;
+use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Models\Icon;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Language;
@@ -21,11 +23,14 @@ use Modules\SynoPkgHub\Utils\SPK;
 use Throwable;
 
 /**
- * ImportPackage Action
+ * ImportPackage Action ("Import Packages" phase)
  *
- * Imports a specific GitHub release tag for a repository and creates
- * or updates the corresponding Package, Version and Build records.
- * Writes an ImportLog on success or failure.
+ * Imports a specific GitHub release tag for a repository: creates/updates
+ * the Package and Version rows, then downloads its .spk asset(s), extracts
+ * their INFO manifest, and populates the Build/Architecture/etc rows that
+ * make up the catalog. Writes an ImportLog (type=import_package) on success
+ * or failure. Distinct from SyncRepositoryReleases, which only reads GitHub
+ * to discover which release tags are new - no files are downloaded there.
  */
 class ImportPackage
 {
@@ -67,6 +72,8 @@ class ImportPackage
                 'team_id' => $teamId,
                 'release_tag' => $releaseTag,
                 'triggered_by' => $triggeredBy,
+                'type' => ImportLogType::ImportPackage,
+                'status' => ImportStatus::Successful,
                 'packages_found' => $result['packages_found'],
                 'builds_created' => $result['builds_created'],
                 'missing_flag' => $result['missing'],
@@ -80,6 +87,8 @@ class ImportPackage
                 'team_id' => $teamId,
                 'release_tag' => $releaseTag,
                 'triggered_by' => $triggeredBy,
+                'type' => ImportLogType::ImportPackage,
+                'status' => ImportStatus::Failed,
                 'packages_found' => 0,
                 'builds_created' => 0,
                 'missing_flag' => true,
@@ -154,16 +163,21 @@ class ImportPackage
         foreach ($release['assets'] ?? [] as $asset) {
             $name = $asset['name'] ?? '';
 
-            if (! $this->isValidSpkAsset($name)) {
+            if (! self::isValidSpkAsset($name)) {
                 continue;
             }
 
             $spkCount++;
 
+            // An spk asset whose filename matches no known architecture is
+            // still imported - architecture is metadata about the build, not
+            // a reason to throw the whole build (and its INFO data) away.
             $architecture = $this->inferArchitectureFromCollection($name, $architectures);
 
             if (! $architecture) {
-                continue;
+                Log::warning('SynoPkgHub: could not infer architecture from spk filename, importing without one', [
+                    'asset_name' => $name,
+                ]);
             }
 
             $firmware = $this->inferFirmwareFromCollection($name, $firmwares);
@@ -196,12 +210,14 @@ class ImportPackage
                 $buildsCreated++;
             }
 
-            // Associate the architecture via the pivot table
-            $build->architectures()->syncWithoutDetaching([$architecture->id]);
+            // Associate the architecture via the pivot table, when resolved
+            if ($architecture) {
+                $build->architectures()->syncWithoutDetaching([$architecture->id]);
+            }
 
             // Best-effort: download the .spk and extract its real metadata.
             // A corrupt or unreachable asset must not fail the whole import.
-            $this->extractSpkMetadata($build, $version, $downloadUrl);
+            $this->extractSpkMetadata($package, $build, $version, $downloadUrl);
         }
 
         // Mark version as missing when no .spk assets were found
@@ -218,8 +234,11 @@ class ImportPackage
 
     /**
      * Determine whether a release asset filename is a valid (non-debug) .spk file.
+     *
+     * Public so SyncRepositoryReleases can count spk assets in a release
+     * during discovery without re-deriving this rule.
      */
-    private function isValidSpkAsset(string $name): bool
+    public static function isValidSpkAsset(string $name): bool
     {
         if (pathinfo($name, PATHINFO_EXTENSION) !== 'spk') {
             return false;
@@ -240,7 +259,7 @@ class ImportPackage
         foreach ($assets as $asset) {
             $name = $asset['name'] ?? '';
 
-            if (! $this->isValidSpkAsset($name)) {
+            if (! self::isValidSpkAsset($name)) {
                 continue;
             }
 
@@ -353,7 +372,7 @@ class ImportPackage
      * Failures are logged and swallowed: a single unreachable or corrupt
      * .spk asset must not abort the rest of the release import.
      */
-    private function extractSpkMetadata(Build $build, Version $version, string $downloadUrl): void
+    private function extractSpkMetadata(Package $package, Build $build, Version $version, string $downloadUrl): void
     {
         // PharData requires a recognised file extension even with an
         // explicit format hint, so tempnam()'s extension-less name won't do.
@@ -380,10 +399,17 @@ class ImportPackage
             $build->update([
                 'path' => $filename,
                 'checksum' => md5_file($tmpFile),
+                'size' => filesize($tmpFile),
                 'extract_size' => isset($spk->info['extractsize']) ? (int) $spk->info['extractsize'] : null,
             ]);
 
+            // The .spk's own INFO is the only source DSM trusts for package
+            // identity/version (see Package/Version docblocks) - SPK::parseSPK
+            // already guarantees both keys are present.
+            $package->update(['spk_package' => $spk->info['package']]);
+
             $version->update([
+                'spk_version' => $spk->info['version'],
                 'distributor' => $spk->info['distributor'] ?? null,
                 'distributor_url' => $spk->info['distributor_url'] ?? null,
                 'maintainer' => $spk->info['maintainer'] ?? null,
@@ -417,16 +443,15 @@ class ImportPackage
 
     /**
      * Create/update the version's localised Description and DisplayName
-     * records from the parsed INFO manifest.
+     * records from the parsed INFO manifest. A Language row is created on
+     * the fly for any locale code the .spk declares that isn't seeded yet -
+     * the INFO file parsed it successfully, so it shouldn't be discarded
+     * just because that locale hasn't been seen before.
      */
     private function syncDescriptions(Version $version, SPK $spk): void
     {
         foreach ($spk->descriptions() as $localeCode => $description) {
-            $language = Language::where('code', $localeCode)->first();
-
-            if (! $language) {
-                continue;
-            }
+            $language = Language::firstOrCreate(['code' => $localeCode]);
 
             Description::updateOrCreate(
                 ['version_id' => $version->id, 'language_id' => $language->id],
@@ -435,11 +460,7 @@ class ImportPackage
         }
 
         foreach ($spk->displayNames() as $localeCode => $displayName) {
-            $language = Language::where('code', $localeCode)->first();
-
-            if (! $language) {
-                continue;
-            }
+            $language = Language::firstOrCreate(['code' => $localeCode]);
 
             DisplayName::updateOrCreate(
                 ['version_id' => $version->id, 'language_id' => $language->id],
