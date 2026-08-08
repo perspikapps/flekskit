@@ -41,26 +41,15 @@ namespace {
         expect($GLOBALS['__deployer_test_config']['alias'])->toBe('app-alpha.example.com');
     });
 
-    it('resolves the scoped alias/deploy_path and knows nothing about cPanel', function () {
+    it('resolves the scoped alias/deploy_path, removes deploy_path, and knows nothing about cPanel', function () {
         $GLOBALS['__deployer_test_options']['scope'] = 'feature/foo-bar';
 
         ($GLOBALS['__deployer_test_tasks']['deploy:teardown'])();
 
         $slug = \Deployer\scopeSlug('feature/foo-bar');
         expect($GLOBALS['__deployer_test_config']['deploy_path'])->toBe("/home/user/app_alpha-{$slug}");
-        // The master task itself issues no remote commands - that's delegated
-        // entirely to whatever hooks onto it (deploy:teardown_files, the
-        // cPanel :down tasks, deploy:scope_release).
-        expect($GLOBALS['__deployer_test_run_calls'])->toBe([]);
-    });
-
-    // --- deploy:teardown_files (generic file cleanup, hooked onto deploy:teardown) ---
-
-    it('teardown_files removes the deploy_path tree', function () {
-        ($GLOBALS['__deployer_test_tasks']['deploy:teardown_files'])();
-
         expect($GLOBALS['__deployer_test_run_calls'])->toHaveCount(1);
-        expect($GLOBALS['__deployer_test_run_calls'][0])->toBe("rm -rf '/home/user/app_alpha'");
+        expect($GLOBALS['__deployer_test_run_calls'][0])->toBe("rm -rf '/home/user/app_alpha-{$slug}'");
     });
 
     // --- cPanel component :down tasks (each self-hooks onto deploy:teardown) ---
