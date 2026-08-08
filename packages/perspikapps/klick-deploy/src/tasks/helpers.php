@@ -6,10 +6,14 @@ use RuntimeException;
 
 /**
  * Returns true when the current host is labelled as an unstable environment.
+ *
+ * Matches by substring (not exact equality) because real host inventories
+ * qualify the base label per-region/platform (e.g. `unstable-fr`), not just
+ * the bare `unstable` value.
  */
 function isUnstable(): bool
 {
-    return (currentHost()->getLabels()['env'] ?? 'production') === 'unstable';
+    return str_contains(currentHost()->getLabels()['env'] ?? 'production', 'unstable');
 }
 
 /**

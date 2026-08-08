@@ -1,0 +1,66 @@
+# @format
+
+name: Reconcile Preview Deployments
+
+# Safety net for orphaned per-branch previews: normally deploy-teardown.yml
+# tears down a preview the moment its PR closes, using that PR's *current*
+# head branch. That misses two cases - a branch renamed mid-PR (the old
+# scope's subdomain/db/mail/files are never revisited), and a teardown run
+# that itself failed transiently. This walks every `deploy/<host>-pr<N>` tag
+# (created on each successful preview deploy) and tears down any whose PR is
+# no longer open, using the PR's recorded head branch rather than whatever
+# ref happens to be checked out today.
+on:
+  schedule: [{ cron: '0 3 * * *' }] # Daily at 03:00 UTC
+  workflow_dispatch:
+
+jobs:
+  find-stale:
+    runs-on: ubuntu-latest
+    outputs:
+      stale: ${{ steps.find.outputs.stale }}
+    steps:
+      - name: Checkout Repository with full history and tags
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: List stale preview deploy tags
+        id: find
+        uses: ./packages/perspikapps/klick-deploy/actions/list-stale-previews
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  teardown-stale:
+    needs: find-stale
+    if: ${{ needs.find-stale.outputs.stale != '[]' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-${{ matrix.preview.host }}-pr${{ matrix.preview.pr }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        preview: ${{ fromJson(needs.find-stale.outputs.stale) }}
+    permissions:
+      contents: write
+      checks: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+      - name: Teardown stale preview with perspikapps/klick-deploy
+        uses: ./packages/perspikapps/klick-deploy/actions/teardown
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          ssh-config: |
+            Host *
+              StrictHostKeyChecking no
+              UserKnownHostsFile /dev/null
+          known-hosts: ${{ secrets.KNOWN_HOSTS }}
+          environment: unstable
+          selector: alias=${{ matrix.preview.host }}\&${{ vars.SELECTOR || 'all'}}
+          branch-scope: ${{ matrix.preview.branch }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Delete stale deploy tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api --method DELETE "repos/${{ github.repository }}/git/refs/tags/${{ matrix.preview.tag }}"

@@ -1,0 +1,52 @@
+# @format
+
+name: 'List stale per-branch previews'
+description: 'Finds deploy/<host>-pr<N> tags whose PR is no longer open, so their preview can be torn down'
+branding:
+  icon: 'trash-2'
+  color: 'blue'
+inputs:
+  github-token:
+    description: 'GitHub token used to query PR state via the gh CLI.'
+    required: true
+outputs:
+  stale:
+    description: 'JSON array of {host, branch, pr, tag} objects, one per preview whose PR is closed/merged/gone and still has a deploy tag.'
+    value: ${{ steps.find.outputs.stale }}
+runs:
+  using: composite
+  steps:
+    - name: Find stale preview deploy tags
+      id: find
+      shell: sh
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        REPO: ${{ github.repository }}
+      run: |
+        set -eu
+
+        stale='[]'
+
+        # Tags are created by deploy.yml as deploy/<host>-pr<N> on every
+        # successful PR preview deploy (see "Tag Deployed Version"). Requires
+        # the caller's checkout step to use fetch-depth: 0 so tags are present.
+        for tag in $(git tag -l 'deploy/*-pr*'); do
+          rest="${tag#deploy/}"
+          pr="${rest##*-pr}"
+          host="${rest%-pr"${pr}"}"
+
+          case "${pr}" in
+            ''|*[!0-9]*) continue ;; # not a "<host>-pr<N>" tag - skip
+          esac
+
+          state=$(gh api "repos/${REPO}/pulls/${pr}" --jq '.state' 2>/dev/null || echo 'gone')
+          branch=$(gh api "repos/${REPO}/pulls/${pr}" --jq '.head.ref' 2>/dev/null || echo '')
+
+          if [ "${state}" != 'open' ] && [ -n "${branch}" ]; then
+            echo "Stale preview: host=${host} pr=${pr} branch=${branch} (PR state: ${state})" >&2
+            stale=$(printf '%s' "${stale}" | jq -c --arg host "${host}" --arg branch "${branch}" --arg pr "${pr}" --arg tag "${tag}" \
+              '. + [{host: $host, branch: $branch, pr: ($pr | tonumber), tag: $tag}]')
+          fi
+        done
+
+        echo "stale=${stale}" >> "$GITHUB_OUTPUT"
