@@ -9,9 +9,7 @@ require_once __DIR__.'/tasks/platform.php'; // Tasks related to platform configu
 require_once __DIR__.'/tasks/cpanel.php'; // Tasks related to cPanel configuration
 require_once __DIR__.'/tasks/set_env.php'; // Tasks for setting environment variables
 require_once __DIR__.'/tasks/set_version.php'; // Tasks for setting application version
-require_once __DIR__.'/tasks/upload_assets.php'; // Tasks for uploading assets
 require_once __DIR__.'/tasks/artisan.php'; // Override artisan:migrate for alpha env reset
-require_once __DIR__.'/tasks/auto_unlock.php'; // Force deploy:unlock after failed alpha deployments
 require_once __DIR__.'/tasks/deploy.php'; // Tasks related to the deploy lifecycle
 
 // Set the number of releases to keep on the server: none for unstable
