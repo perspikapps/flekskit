@@ -27,7 +27,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v6
       - name: Clean History
-        uses: ./.github/actions/clean-history
+        uses: ./packages/tomgrv/actions/clean-history
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           workflows: ${{ inputs.workflows }}

@@ -2,8 +2,6 @@
 
 # GitHub Action: Create PR Comment
 
-> Kept locally: `tomgrv/actions` dropped this in favor of `confirm-comment` (reactions only), which isn't a functional replacement. flekskit's `deploy.yml` still needs a sticky upsert comment, so it lives under `.github/actions/` instead of the vendored `packages/tomgrv/actions/` package.
-
 Creates or updates a pull request comment. Comments are keyed by a stable `key` input, embedded in the comment as a hidden marker, so repeated calls with the same key edit the existing comment instead of creating duplicates.
 
 ## Inputs

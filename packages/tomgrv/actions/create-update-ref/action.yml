@@ -1,6 +1,6 @@
 # @format
 
-# @package flekskit/.github/actions/create-update-ref
+# @package tomgrv/actions/create-update-ref
 
 name: Create or Update Ref
 description: Create a git ref (tag/branch). If it already exists, updates it to point at the given SHA.

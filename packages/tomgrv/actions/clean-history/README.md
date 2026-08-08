@@ -2,8 +2,6 @@
 
 # GitHub Action: Clean Workflow History
 
-> Kept locally: dropped from `tomgrv/actions` in v2.0.0 with no replacement. flekskit's `clean.yml` still needs it, so it lives under `.github/actions/` instead of the vendored `packages/tomgrv/actions/` package.
-
 Removes old workflow run history for all or selected workflows in a repository.
 Keeps at least the last **N days** of history and the last **N most-recent runs** per workflow — whichever set is larger.
 

@@ -1,6 +1,6 @@
 # @format
 
-# @package flekskit/.github/actions/create-pr-comment
+# @package tomgrv/actions/create-pr-comment
 
 name: Create PR Comment
 description: Create or update a pull request comment, keyed by a stable marker so repeated calls edit the same comment instead of creating duplicates.

@@ -2,8 +2,6 @@
 
 # GitHub Action: Create or Update Ref
 
-> Kept locally: `tomgrv/actions` dropped this in favor of `rebase-pr` (rebasing PR branches, unrelated). flekskit's `deploy.yml` still needs to tag deployed SHAs, so it lives under `.github/actions/` instead of the vendored `packages/tomgrv/actions/` package.
-
 Creates a git ref (tag or branch). If the ref already exists, it is force-updated to point at the given SHA instead of failing.
 
 ## Inputs

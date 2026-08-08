@@ -1,6 +1,6 @@
 # @format
 
-# @package flekskit/.github/actions/clean-history
+# @package tomgrv/actions/clean-history
 
 name: Clean Workflow History
 description: Remove old workflow run history, keeping at least a minimum number of days and runs per workflow.
