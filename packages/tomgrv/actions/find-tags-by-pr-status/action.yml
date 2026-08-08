@@ -10,7 +10,7 @@ branding:
   color: 'blue'
 inputs:
   pattern:
-    description: 'Glob pattern of tags to scan (git tag -l syntax). Each matching tag must end in -pr<N> for a numeric N - the part before it becomes "prefix" in the output.'
+    description: 'Glob pattern of tags to scan (git tag -l syntax). Each matching tag must end in -pr<N> for a numeric N; whatever the first "*" in this pattern matched, up to that suffix, becomes "prefix" in the output - the pattern''s own static prefix (e.g. "deploy/") is stripped, not included.'
     required: false
     default: 'deploy/*-pr*'
   status:

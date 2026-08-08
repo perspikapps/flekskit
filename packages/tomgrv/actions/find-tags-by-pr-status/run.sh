@@ -13,13 +13,20 @@ fi
 
 matches='[]'
 
+# The static part of PATTERN before its first '*' (e.g. "deploy/*-pr*" ->
+# "deploy/") is a fixed namespace, not caller-meaningful data - strip it from
+# "prefix" below so callers get back only what the wildcard actually matched
+# (e.g. a host alias), not the pattern's own literal tag namespace.
+static_prefix=$(printf '%s' "${PATTERN}" | sed 's/\*.*//')
+
 # Each matching tag is expected to end in -pr<N> for a numeric N; everything
-# before that becomes "prefix" (the caller decides what that means - e.g. a
-# host alias). Requires the caller's checkout step to use fetch-depth: 0 so
-# tags are present.
+# between the pattern's static prefix and that suffix becomes "prefix" (the
+# caller decides what that means - e.g. a host alias). Requires the caller's
+# checkout step to use fetch-depth: 0 so tags are present.
 for tag in $(git tag -l "${PATTERN}"); do
     pr="${tag##*-pr}"
     prefix="${tag%-pr"${pr}"}"
+    prefix="${prefix#"${static_prefix}"}"
 
     case "${pr}" in
         '' | *[!0-9]*) continue ;; # doesn't end in -pr<N> - skip

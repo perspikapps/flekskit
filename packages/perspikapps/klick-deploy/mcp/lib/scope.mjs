@@ -51,8 +51,11 @@ export async function previewScope({ deployFile = 'deploy.yml', host, scope }) {
         throw new Error(`Host [${host}] was not found in ${deployFile}.`);
     }
 
-    if (hostConfig.labels?.type !== 'cpanel') {
-        throw new Error(`Host [${host}] is not labelled type=cpanel; preview scoping only applies to cPanel hosts.`);
+    // Mirrors deploy:scope's own isUnstable() check (helpers.php): preview
+    // scoping is gated by env being unstable, not by host type - it's
+    // host-type-agnostic, so this must not require type=cpanel.
+    if (!/unstable/.test(hostConfig.labels?.env ?? '')) {
+        throw new Error(`Host [${host}] is not labelled env=unstable (or a variant like "unstable-fr"); preview scoping is refused against non-preview hosts.`);
     }
 
     if (!hostConfig.deploy_path) {

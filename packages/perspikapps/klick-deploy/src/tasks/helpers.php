@@ -99,14 +99,19 @@ function databaseScopeSlug(int $maxLabelLength = 64): string
 }
 
 /**
- * Extracts the root (registrable) domain from a fully qualified domain name,
- * e.g. `app-alpha.example.com` -> `example.com`.
+ * Extracts the last two labels of a fully qualified domain name, e.g.
+ * `app-alpha.example.com` -> `example.com`. Naive last-two-labels split, not
+ * true registrable-domain (public suffix list) parsing - multi-part TLDs
+ * like `example.co.uk` would incorrectly yield `co.uk`. Every host alias
+ * this recipe deals with is a plain `.com`/`.fr`/`.eu`-style single-label
+ * TLD, so this has been sufficient in practice; it is not a general-purpose
+ * domain parser.
  *
  * Pure string parsing, not a cPanel API call - shared by anything that needs
  * to split an alias into a subdomain label and its parent domain, including
- * per-branch preview scoping and cPanel's own subdomain provisioning.
+ * preview deployment scoping and cPanel's own subdomain provisioning.
  */
-function getRootDomain($fqdn)
+function getRootDomain(string $fqdn): string
 {
     $parts = explode('.', $fqdn);
     $numParts = count($parts);
@@ -126,7 +131,7 @@ function getRootDomain($fqdn)
  * `app-alpha.example.com` -> `app-alpha`. Empty when $fqdn is already a bare
  * root domain.
  */
-function getSubDomain($fqdn)
+function getSubDomain(string $fqdn): string
 {
     $rootDomain = getRootDomain(trim($fqdn));
     $subDomain = trim(str_replace($rootDomain, '', $fqdn), '.');
