@@ -1,0 +1,221 @@
+<?php
+
+/**
+ * GithubTarget model
+ *
+ * @description Represents a GitHub user or organisation that has authorised the
+ *              GitHub App via OAuth. Created during the OAuth callback (not during
+ *              an installation webhook). Linked to a GitHub App via `app_id`.
+ *
+ *              `id` is the GitHub numeric target ID (non-auto-increment) found in
+ *              the `X-Github-Hook-Installation-Target-Id` webhook header and in the
+ *              GitHub user/org API response. This allows direct FK joins from
+ *              `github_installations.target_id`.
+ *
+ *              After creation, a RefreshTargetInstallations action is dispatched
+ *              automatically to pull any existing installations from the GitHub API.
+ */
+
+namespace Perspikapps\LaravelGithubApp\Models;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Support\Facades\Log;
+use Perspikapps\LaravelGithubApp\Events\GithubTargetUpdatedEvent;
+
+class GithubTarget extends Model
+{
+    /**
+     * The primary key is the GitHub numeric target ID (user or org).
+     * Not auto-incrementing — GitHub assigns this value.
+     *
+     * @var string
+     */
+    protected $primaryKey = 'id';
+
+    /**
+     * GitHub assigns the target ID; it is not auto-incremented by the DB.
+     *
+     * @var bool
+     */
+    public $incrementing = false;
+
+    /**
+     * @var string
+     */
+    protected $keyType = 'integer';
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<string>
+     */
+    protected $fillable = [
+        'id',
+        'app_id',
+        'owner_id',
+        'github_target_type',
+        'github_target_login',
+        'access_token',
+        'refresh_token',
+        'token_expires_at',
+        'metadata',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'id' => 'integer',
+            'app_id' => 'integer',
+            'owner_id' => 'integer',
+            'metadata' => 'array',
+            'token_expires_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Get the table associated with the model.
+     */
+    public function getTable(): string
+    {
+        return config('github-app.table_names.targets', 'github_targets');
+    }
+
+    /**
+     * Boot the model.
+     *
+     * After a GithubTarget is created (OAuth authorisation completed), automatically
+     * trigger a refresh of existing GitHub App installations for this target so that
+     * any pre-existing installations are immediately visible.
+     */
+    protected static function booted(): void
+    {
+        static::created(function (self $target) {
+            try {
+                GithubTargetUpdatedEvent::dispatch($target);
+            } catch (\Throwable $e) {
+                // Non-fatal: the refresh will succeed later via a manual action or webhook.
+                Log::warning('GithubTargetUpdatedEvent failed after target creation', [
+                    'target_id' => $target->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        });
+    }
+
+    /**
+     * Boot the model.
+     *
+     * @return void
+     */
+    public static function boot()
+    {
+        parent::boot();
+
+        // Register model event listeners for saving
+        static::saving(
+            function (self $model) {}
+        );
+
+        // Register model event listeners for deleting
+        static::deleting(
+            function (self $model) {
+                $model->installations()->delete();
+            }
+        );
+    }
+
+    /**
+     * Get the GitHub App that this target authorised.
+     */
+    public function app(): BelongsTo
+    {
+        return $this->belongsTo(GithubApp::class, 'app_id');
+    }
+
+    /**
+     * Get the local user that performed the OAuth authorisation for this target.
+     * Used to resolve User-type visibility through the user → tenant relation.
+     */
+    public function owner(): BelongsTo
+    {
+        $userModel = config('auth.providers.users.model', User::class);
+
+        return $this->belongsTo($userModel, 'owner_id');
+    }
+
+    /**
+     * Scope to targets that are visible for the given tenant.
+     *
+     * - For `User`-type targets: the authorising user must be a member of the tenant
+     *   (via the relation named in `config('github-app.tenant_relation', 'teams')`)
+     *   AND the linked GithubApp must be enabled for the tenant in github_app_visibilities.
+     * - For `Organization`-type targets: the linked GithubApp must be enabled for the tenant.
+     *
+     * @param  Model  $tenant  Any tenant model instance (polymorphic via getMorphClass).
+     */
+    public function scopeVisibleForTenant(Builder $query, Model $tenant): Builder
+    {
+        $morphClass = $tenant->getMorphClass();
+        $tenantKey = $tenant->getKey();
+        $tenantRelation = config('github-app.tenant_relation', 'teams');
+
+        // Both User and Org types require the linked app to have an enabled visibility record.
+        return $query
+            ->whereHas('app.visibilities', function (Builder $v) use ($morphClass, $tenantKey) {
+                $v->where('tenant_type', $morphClass)
+                    ->where('tenant_id', $tenantKey)
+                    ->where('enabled', true);
+            })
+            ->where(function (Builder $q) use ($tenantRelation, $tenant) {
+                // Org-type: no additional membership check required.
+                $q->where('github_target_type', '!=', 'user')
+                    // User-type: the authorising owner must belong to the tenant.
+                    ->orWhere(function (Builder $userQ) use ($tenantRelation, $tenant) {
+                        $userQ->where('github_target_type', 'user')
+                            ->whereHas('owner', function (Builder $ownerQ) use ($tenantRelation, $tenant) {
+                                $ownerQ->whereHas($tenantRelation, function (Builder $teamQ) use ($tenant) {
+                                    // Qualified with the tenant's own table: an unqualified key column
+                                    // is ambiguous once whereHas joins in a pivot table (e.g. team_user)
+                                    // that also has its own `id` column.
+                                    $teamQ->where($tenant->getTable().'.'.$tenant->getKeyName(), $tenant->getKey());
+                                });
+                            });
+                    });
+            });
+    }
+
+    /**
+     * Get the installations associated with this target.
+     * Joins via github_installations.target_id = github_targets.id
+     */
+    public function installations(): HasMany
+    {
+        return $this->hasMany(GithubAppInstallation::class, 'target_id', 'id');
+    }
+
+    /**
+     * Get the repositories accessible through this target's installations.
+     * Joins via github_installations.target_id = github_targets.id
+     */
+    public function repositories(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            GithubRepository::class,
+            GithubAppInstallation::class,
+            'target_id',       // Foreign key on installations table
+            'installation_id', // Foreign key on repositories table
+            'id',              // Local key on targets table
+            'id'               // Local key on installations table
+        );
+    }
+}
