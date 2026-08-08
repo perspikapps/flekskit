@@ -34,9 +34,9 @@ class EnvRibbon
     protected $visible = null;
 
     /**
-     * @param  Application  $app
+     * @param  ?Application  $app
      */
-    public function __construct($app, AppVersionManager $appversion)
+    public function __construct(?Application $app = null, AppVersionManager $appversion = null)
     {
         if (! $app) {
             $app = app();   // Fallback when $app is not given
@@ -121,6 +121,10 @@ class EnvRibbon
 
         $config = $this->app['config'];
         $environments = value($config->get('env-ribbon.environments'));
+
+        if (! is_array($environments)) {
+            return;
+        }
 
         $index = array_key_exists($current, $environments) ? $current : '*';
 
