@@ -66,10 +66,10 @@ jobs:
         id: committer
         run: echo "email=$(git log -1 --pretty=format:'%ae')" >> "$GITHUB_OUTPUT"
       - name: Setup PHP & Composer Dependencies
-        uses: tomgrv/actions/setup-php@v0
+        uses: tomgrv/actions/setup-php@v2
         with:
           options: '--no-dev'
-      - uses: actions/setup-node@v3
+      - uses: tomgrv/actions/setup-node@v2
         with:
           node-version: '24'
           cache: 'npm'
@@ -105,4 +105,4 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           pr-number: ${{ github.event.pull_request.number }}
           key: deploy-${{ matrix.hosts.host }}
-          body: "🚀 Deployed **${{ matrix.hosts.host }}** → ${{ steps.deploy.outputs.deploy-url }}"
+          body: '🚀 Deployed **${{ matrix.hosts.host }}** → ${{ steps.deploy.outputs.deploy-url }}'

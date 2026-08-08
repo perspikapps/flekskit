@@ -67,7 +67,7 @@ runs:
     # Deploy the application to the development environment or force deployment
     - name: Deploy Application
       id: deploy
-      uses: tomgrv/actions/run-deployer@v2.5
+      uses: tomgrv/actions/run-deployer@v2
       with:
         dep: deploy
         options:
@@ -81,4 +81,3 @@ runs:
         known-hosts: ${{ inputs.known-hosts }}
         ssh-config: ${{ inputs.ssh-config }} # ssh_config; optional
         github-token: ${{ inputs.github-token || github.token }}
-

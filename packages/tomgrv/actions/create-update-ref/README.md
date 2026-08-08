@@ -32,9 +32,9 @@ The ref that was created or updated.
 
 ```yaml
 - name: Tag deployed version
-  uses: tomgrv/actions/create-update-ref@v0
+  uses: tomgrv/actions/create-update-ref@v2
   with:
-    github-token: ${{ secrets.GITHUB_TOKEN }}
-    ref: refs/tags/deploy/myhost
-    sha: ${{ github.sha }}
+      github-token: ${{ secrets.GITHUB_TOKEN }}
+      ref: refs/tags/deploy/myhost
+      sha: ${{ github.sha }}
 ```

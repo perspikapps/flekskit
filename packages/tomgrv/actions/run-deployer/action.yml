@@ -62,7 +62,7 @@ runs:
     # self-sufficient (no caller-side setup assumed) without duplicating that
     # logic: https://github.com/tomgrv/actions/tree/main/setup-php
     - name: Setup PHP & Composer Dependencies
-      uses: tomgrv/actions/setup-php@v0
+      uses: tomgrv/actions/setup-php@v2
       with:
         options: '--no-dev'
 
@@ -82,7 +82,7 @@ runs:
 
     # Install reviewdog so Deployer warnings/errors can be reported as check annotations
     - name: Set up reviewdog
-      uses: tomgrv/actions/setup-reviewdog@v0
+      uses: tomgrv/actions/setup-reviewdog@v2
       with:
         version: ${{ inputs.reviewdog-version }}
 

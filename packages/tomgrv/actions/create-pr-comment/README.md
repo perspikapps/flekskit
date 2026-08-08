@@ -41,10 +41,10 @@ HTML URL of the created or updated comment.
 ```yaml
 - name: Comment deployment URL on PR
   if: ${{ github.event_name == 'pull_request' && steps.deploy.outputs.deploy-url != '' }}
-  uses: tomgrv/actions/create-pr-comment@v0
+  uses: tomgrv/actions/create-pr-comment@v2
   with:
-    github-token: ${{ secrets.GITHUB_TOKEN }}
-    pr-number: ${{ github.event.pull_request.number }}
-    key: deploy-${{ matrix.hosts.host }}
-    body: "🚀 Deployed **${{ matrix.hosts.host }}** → ${{ steps.deploy.outputs.deploy-url }}"
+      github-token: ${{ secrets.GITHUB_TOKEN }}
+      pr-number: ${{ github.event.pull_request.number }}
+      key: deploy-${{ matrix.hosts.host }}
+      body: '🚀 Deployed **${{ matrix.hosts.host }}** → ${{ steps.deploy.outputs.deploy-url }}'
 ```
