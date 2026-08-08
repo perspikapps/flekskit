@@ -14,7 +14,7 @@ use RuntimeException;
 //       they hook their creation logic onto deploy:release (see
 //       cpanel_domain.php, cpanel_database.php, cpanel_mail.php's :down
 //       tasks); the ownership marker is released after those via
-//       deploy:scope_release (deploy_scope.php).
+//       deploy:scope_guard:down (deploy_scope_guard.php).
 // -----------------------------------------------------------------------------
 
 desc('Remove a preview deployment scope (files + whatever provisioning tasks hook into this)');
@@ -43,8 +43,6 @@ task('deploy:teardown', function () {
 });
 
 // Component :down tasks (cpanel:domain:down, cpanel:database:down,
-// cpanel:mail:down, ...) hook themselves in here via after('deploy:teardown', ...),
-// mirroring how their :up counterparts hook onto after('deploy:release', ...).
-// deploy:scope_release runs after them (registered from a later-loaded file),
-// releasing the ownership marker only once every resource is actually gone.
-after('deploy:teardown', 'deploy:scope_release');
+// cpanel:mail:down, deploy:scope_guard:down, ...) hook themselves in here
+// via after('deploy:teardown', ...), mirroring how their :up counterparts
+// hook onto after('deploy:release', ...) - see each task's own file.
