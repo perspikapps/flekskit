@@ -12,6 +12,7 @@ require_once __DIR__.'/tasks/set_version.php'; // Tasks for setting application 
 require_once __DIR__.'/tasks/upload_assets.php'; // Tasks for uploading assets
 require_once __DIR__.'/tasks/artisan.php'; // Override artisan:migrate for alpha env reset
 require_once __DIR__.'/tasks/auto_unlock.php'; // Force deploy:unlock after failed alpha deployments
+require_once __DIR__.'/tasks/deploy_plan_verify.php'; // Verify the deploy execution plan hash before locking
 require_once __DIR__.'/tasks/deploy_url.php'; // Reports the final deployed URL for CI to pick up
 
 // Set the number of releases to keep on the server: none for unstable

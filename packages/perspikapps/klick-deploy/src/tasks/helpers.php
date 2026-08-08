@@ -93,3 +93,13 @@ function databaseScopeSlug(int $maxLabelLength = 64): string
 
     return $db_name;
 }
+
+/**
+ * Computes a deterministic hash identifying an ordered sequence of task
+ * names, such as the resolved pipeline returned by Deployer's
+ * ScriptManager::getTasks() for a given command.
+ */
+function hashExecutionPlan(array $taskNames): string
+{
+    return hash('sha256', implode('|', $taskNames));
+}
