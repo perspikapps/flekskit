@@ -46,6 +46,10 @@ inputs:
     description: 'Default user name db seeding'
     required: false
     default: ''
+  github-token:
+    description: 'GitHub token for reviewdog reporting of Deployer warnings/errors as check annotations. Defaults to github.token when not set.'
+    required: false
+    default: ''
 outputs:
   deploy-url:
     description: 'The deployed URL (https://<alias>). Empty if the selector matched no host or matched more than one.'
@@ -63,7 +67,7 @@ runs:
     # Deploy the application to the development environment or force deployment
     - name: Deploy Application
       id: deploy
-      uses: ./packages/perspikapps/klick-deploy/actions/run-deployer
+      uses: tomgrv/actions/run-deployer@v2.5
       with:
         dep: deploy
         options:
@@ -76,4 +80,5 @@ runs:
         ssh-private-key: ${{ inputs.ssh-private-key }}
         known-hosts: ${{ inputs.known-hosts }}
         ssh-config: ${{ inputs.ssh-config }} # ssh_config; optional
+        github-token: ${{ inputs.github-token || github.token }}
 

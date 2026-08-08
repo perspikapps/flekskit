@@ -1,7 +1,10 @@
 # @format
 
+# @package tomgrv/actions/run-deployer
+
 name: 'Run PHP Deployer'
 description: 'Setup  & run PHP Deployer'
+author: Perspikapps
 branding:
   icon: 'check'
   color: 'blue'
@@ -39,6 +42,14 @@ inputs:
     description: 'SSH configuration'
     required: false
     default: ''
+  github-token:
+    description: 'GitHub token for reviewdog reporting of Deployer warnings/errors as check annotations. Defaults to github.token when not set.'
+    required: false
+    default: ''
+  reviewdog-version:
+    description: 'The version of reviewdog to install.'
+    required: false
+    default: 'v0.20.3'
 outputs:
   deploy-url:
     description: "The deployed URL (https://<alias>), captured from the deploy:report_url marker. Empty for non-deploy commands (unlock/teardown). If the selector matched more than one host in a single run, only the last host printed is returned - keep selectors scoped to one host per job (as this package's own workflows do via matrix + alias=<host>) to get an unambiguous value."
@@ -68,6 +79,12 @@ runs:
         fi
         echo "Adding Deployer to PATH"
         echo "$HOME/.composer/vendor/bin" >> $GITHUB_PATH
+
+    # Install reviewdog so Deployer warnings/errors can be reported as check annotations
+    - name: Set up reviewdog
+      uses: tomgrv/actions/setup-reviewdog@v0
+      with:
+        version: ${{ inputs.reviewdog-version }}
 
     # Add the SSH private key to the SSH agent
     - name: Install SSH key
@@ -135,6 +152,8 @@ runs:
     - name: Run Deployer
       id: run
       shell: sh
+      env:
+        REVIEWDOG_GITHUB_API_TOKEN: ${{ inputs.github-token || github.token }}
       run: |
         set -eu
 
@@ -178,6 +197,16 @@ runs:
         set -e
 
         cat "$log_file"
+
+        # Report Deployer warnings/errors as reviewdog check annotations. Best-effort:
+        # never let reviewdog's own outcome affect the step's exit status below.
+        jq -R -s -f "${{ github.action_path }}/rdjson.jq" <"$log_file" | \
+          reviewdog \
+            -f=rdjson \
+            -name="deployer" \
+            -reporter=${REVIEWDOG_REPORTER:-github-check} \
+            -filter-mode=nofilter \
+            -fail-level=none >&2 || true
 
         url=$(grep -o '##KLICK_DEPLOY_URL##.*' "$log_file" | tail -n1 | sed 's/##KLICK_DEPLOY_URL##//')
         if [ -n "$url" ]; then

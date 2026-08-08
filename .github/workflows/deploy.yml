@@ -61,6 +61,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      checks: write
     needs: list-hosts
     steps:
       - name: Checkout Repository
@@ -91,6 +92,7 @@ jobs:
           branch-scope: ${{ github.head_ref || inputs.branch-scope || '' }}
           default-user-mail: ${{ steps.committer.outputs.email || secrets.DEFAULT_USER_MAIL }}
           default-user-name: ${{ secrets.DEFAULT_USER_NAME }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Tag Deployed Version
         uses: ./packages/tomgrv/actions/create-update-ref
         with:
