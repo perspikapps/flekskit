@@ -1,3 +1,5 @@
+# @format
+
 name: 'Unlock PHP Project'
 description: 'Unlock hosts managed with Deployer'
 branding:
@@ -7,15 +9,15 @@ inputs:
   ssh-private-key:
     description: 'SSH private key for deployment'
     required: true
-    default: ""
+    default: ''
   known-hosts:
     description: 'Known hosts for SSH'
     required: true
-    default: ""
+    default: ''
   ssh-config:
     description: 'SSH configuration'
     required: false
-    default: ""
+    default: ''
   selector:
     description: 'Selector for the deployment'
     required: false
@@ -23,16 +25,16 @@ inputs:
   environment:
     description: 'Force deployment to a specific environment'
     required: false
-    default: ""
+    default: ''
   github-token:
     description: 'GitHub token for reviewdog reporting of Deployer warnings/errors as check annotations. Defaults to github.token when not set.'
     required: false
-    default: ""
+    default: ''
 runs:
   using: composite
   steps:
     - name: Unlock Hosts
-      uses: tomgrv/actions/run-deployer@v2.5
+      uses: tomgrv/actions/run-deployer@v2
       with:
         dep: deploy:unlock
         selector: ${{ inputs.selector || 'all' }}
@@ -41,4 +43,3 @@ runs:
         known-hosts: ${{ inputs.known-hosts }}
         ssh-config: ${{ inputs.ssh-config }} # ssh_config; optional
         github-token: ${{ inputs.github-token || github.token }}
-
