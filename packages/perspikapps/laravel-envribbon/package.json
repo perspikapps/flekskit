@@ -1,42 +1,57 @@
 {
-    "name": "@perspikapps/laravel-envribbon",
+    "private": true,
     "repository": {
         "url": "https://github.com/perspikapps/laravel-envribbon.git"
     },
+    "dependencies": {},
+    "devDependencies": {
+        "npm-check-updates": "*"
+    },
+    "peerDependencies": {
+        "@commitlint/cli": "^19.2.2",
+        "@commitlint/config-conventional": "^19.2.2",
+        "@commitlint/core": "^19.2.2",
+        "@commitlint/cz-commitlint": "^19.2.0",
+        "commit-and-tag-version": "^12.4.1",
+        "commitizen": "^4.3.0",
+        "conventional-changelog-cli": "^2.1.1",
+        "devmoji": "^2.3.0",
+        "git-precommit-checks": "3.1.0",
+        "husky": "^9.0.11",
+        "lint-staged": "^15.2.2",
+        "prettier": "^3.2.5"
+    },
     "scripts": {
         "lint": "npx --yes lint-staged",
+        "release": "npx --yes commit-and-tag-version --no-verify --",
         "test": "echo \"Warning: no test specified\"",
-        "update": "npx --yes npm-check-updates -i -u",
-        "update-all": "npm run update -ws --root"
+        "update": "npm-check-updates -i -u",
+        "update-all": "npm run update -w --root"
     },
+    "subPackages": [],
     "config": {
         "commitizen": {
-            "path": "@commitlint/cz-commitlint"
+            "path": "commitiquette"
         }
     },
-    "prettier": {
-        "insertPragma": true,
-        "overrides": [
-            {
-                "files": "*.yml",
-                "options": {
-                    "useTabs": true,
-                    "tabWidth": 2
-                }
-            }
+    "husky": {
+        "hooks": {
+            "pre-commit": "git-precommit-checks && lint-staged",
+            "prepare-commit-msg": "[[ $(grep -cv -e '^#' -e '^$' .git/COMMIT_EDITMSG) -eq 0 ]] && (exec < /dev/tty && git cz --hook && devmoji -e || echo skip commit) || echo skip prepare",
+            "commit-msg": "commitlint -E HUSKY_GIT_PARAMS"
+        }
+    },
+    "lint-staged": {
+        "*.{js,jsx,ts,tsx,md,html,css,json,vue}": [
+            "prettier --write"
         ],
-        "plugins": [
-            "prettier-plugin-sh"
-        ],
-        "semi": false,
-        "singleQuote": true,
-        "tabWidth": 4,
-        "trailingComma": "es5"
+        "*.php": [
+            "composer lint"
+        ]
     },
     "commitlint": {
         "extends": [
-            "@commitlint/config-conventional",
-            "@commitlint/config-workspace-scopes"
+            "@commitlint/config-conventional"
         ],
         "rules": {
             "subject-case": [
@@ -47,33 +62,57 @@
                     "pascal-case",
                     "upper-case"
                 ]
+            ],
+            "scope-enum": [
+                2,
+                "always",
+                [
+                    "deps",
+                    "release",
+                    "security",
+                    "i18n",
+                    "config",
+                    "add",
+                    "remove",
+                    "breaking",
+                    "auth",
+                    "ui-ux",
+                    "api",
+                    "model"
+                ]
             ]
         }
     },
     "git-precommit-checks": {
         "rules": [
             {
-                "message": "You've got leftover conflict markers",
+                "message": "You’ve got leftover conflict markers",
                 "regex": "/^[<>|=]{4,}/m"
             },
             {
-                "filter": "(^package\\.json|\\.git-precommit-checks.json)$",
                 "message": "You have unfinished devs",
                 "nonBlocking": "true",
                 "regex": "(?:FIXME|TODO)"
             }
         ]
     },
-    "lint-staged": {
-        "*.json": [
-            "normalize-json -c -w -a -i -f local -l true",
-            "npx --yes prettier --write"
-        ],
-        "*.php": [
-            "composer lint"
-        ],
-        "*.{js,jsx,ts,tsx,md,html,css,vue,yaml,yml}": [
-            "npx --yes prettier --write"
+    "prettier": {
+        "trailingComma": "es5",
+        "tabWidth": 4,
+        "semi": false,
+        "singleQuote": true,
+        "insertPragma": true
+    },
+    "standard-version": {
+        "bumpFiles": [
+            {
+                "filename": "composer.json",
+                "type": "json"
+            },
+            {
+                "filename": "VERSION",
+                "type": "plain-text"
+            }
         ]
     }
 }
