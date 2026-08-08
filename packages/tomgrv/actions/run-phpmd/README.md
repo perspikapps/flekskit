@@ -2,19 +2,90 @@
 
 # GitHub Action: Validate PR PHPMD
 
-This action runs PHPMD and reports findings with reviewdog.
+Runs [PHP Mess Detector](https://phpmd.org/) and reports findings inline via reviewdog. PHP and Composer dependencies are set up automatically via [**setup-php**](../setup-php/README.md), and reviewdog via [**setup-reviewdog**](../setup-reviewdog/README.md); both are skipped if they already ran earlier in the job. `phpmd` itself is installed globally via `setup-php`'s `require` input (`phpmd/phpmd`), unless already required locally in `composer.json` (and thus in `vendor/`) or already installed globally.
 
 ## Inputs
 
 ### github-token
 
-Required. GitHub token for reviewdog reporting.
+**Optional.** GitHub token for reviewdog reporting. Defaults to `github.token`.
 
-## Usage
+### paths
+
+**Optional.** Comma-separated list of paths to analyze. Defaults to `app`.
+
+### ruleset
+
+**Optional.** Comma-separated rule set names (e.g. `cleancode,codesize`) and/or paths to custom ruleset XML files. Leave empty to automatically use `phpmd.xml` from the repository root when present, or fall back to the default ruleset (`cleancode,codesize,controversial,design,naming,unusedcode`) otherwise.
+
+### priority
+
+**Optional.** Minimum issue priority to report (`min`/`max`). Defaults to `max`.
+
+### name
+
+**Optional.** Name reported by reviewdog to identify this check. Defaults to `phpmd`.
+
+### level
+
+**Optional.** Report level for reviewdog `[info,warning,error]`. Defaults to `error`.
+
+### reporter
+
+**Optional.** Reporter of reviewdog command `[github-pr-check,github-check,github-pr-review]`. Defaults to `github-pr-check`.
+
+### filter-mode
+
+**Optional.** Filtering mode for the reviewdog command `[added,diff_context,file,nofilter]`. Defaults to `nofilter`.
+
+### fail-level
+
+**Optional.** Exit code for reviewdog if it finds at least the specified level `[none,any,info,warning,error]`. Defaults to `none`.
+
+### reviewdog-flags
+
+**Optional.** Additional reviewdog flags. Defaults to empty.
+
+## Outputs
+
+This action has no outputs.
+
+## Works well with
+
+- [**check-laravel**](../check-laravel/README.md) — wraps this action as part of the Laravel check suite.
+- [**setup-php**](../setup-php/README.md) — included automatically; add it explicitly only to pass custom `options`/`tools`, or once at the top of the job to share the setup across several PHP actions.
+- [**setup-reviewdog**](../setup-reviewdog/README.md) — included automatically; add it explicitly only to pass a custom `version`.
+- [**run-phpstan**](../run-phpstan/README.md) — complement PHPMD with static analysis.
+- [**run-phpinsights**](../run-phpinsights/README.md) — complement PHPMD with code quality insights.
+
+## Local Usage
+
+Run this action locally using the root `npx @tomgrv/actions` dispatcher:
+
+```sh
+npx @tomgrv/actions run-phpmd
+```
+
+Required environment variables must be set before running. See [Inputs](#inputs) for details.
+
+## Example
 
 ```yaml
-- name: Run PHPMD
-  uses: tomgrv/actions/run-phpmd
-  with:
-      github-token: ${{ secrets.GITHUB_TOKEN }}
+name: PR PHP Checks
+
+on:
+    pull_request:
+
+jobs:
+    phpmd:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Run PHPMD
+              uses: tomgrv/actions/run-phpmd@v1
+              with:
+                  github-token: ${{ secrets.GITHUB_TOKEN }}
+                  paths: app
+                  ruleset: cleancode,codesize,naming
 ```
