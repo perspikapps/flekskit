@@ -23,5 +23,5 @@ Composite action that installs PHP Deployer, resolves the deploy target (branch/
     selector: env=production
     ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
     known-hosts: ${{ secrets.KNOWN_HOSTS }}
-    github-token: ${{ secrets.GITHUB_TOKEN }}
+    github-token: ${{ secrets.GITHUB_TOKEN }} # optional, defaults to github.token
 ```

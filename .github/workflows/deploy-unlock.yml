@@ -38,6 +38,7 @@ jobs:
       matrix:
         hosts: ${{ fromJson(needs.list-hosts.outputs.hosts) }}
     permissions:
+      contents: read
       checks: write
     needs: list-hosts
     steps:
