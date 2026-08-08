@@ -1,24 +1,7 @@
 <?php
 
-namespace Deployer {
-    if (! function_exists(__NAMESPACE__.'\\set')) {
-        function set(string $name, $value): void {}
-    }
-
-    if (! function_exists(__NAMESPACE__.'\\desc')) {
-        function desc(string $description): void {}
-    }
-
-    if (! function_exists(__NAMESPACE__.'\\task')) {
-        function task(string $name, callable $callback) {}
-    }
-
-    if (! function_exists(__NAMESPACE__.'\\after')) {
-        function after(string $task, string $do): void {}
-    }
-}
-
 namespace {
+    require_once __DIR__.'/DeployerTaskStubs.php';
     require_once __DIR__.'/../../src/tasks/deploy/deploy_upload_assets.php';
 
     it('allows uploading when the local and remote trees are aligned', function () {

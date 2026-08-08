@@ -1,44 +1,14 @@
 <?php
 
-namespace Deployer {
-    if (! class_exists(__NAMESPACE__.'\\TaskStub')) {
-        class TaskStub
-        {
-            public function addAfter(string $task): self
-            {
-                return $this;
-            }
-        }
-    }
-
-    if (! function_exists(__NAMESPACE__.'\\desc')) {
-        function desc(string $description): void {}
-    }
-
-    if (! function_exists(__NAMESPACE__.'\\task')) {
-        function task(string $name, callable $callback): TaskStub
-        {
-            return new TaskStub;
-        }
-    }
-
-    if (! function_exists(__NAMESPACE__.'\\before')) {
-        function before(string $task, string $do): void {}
-    }
-
-    if (! function_exists(__NAMESPACE__.'\\after')) {
-        function after(string $task, string $do): void {}
-    }
-}
-
 namespace {
-    require_once __DIR__.'/../../src/tasks/set_env.php';
+    require_once __DIR__ . '/DeployerTaskStubs.php';
+    require_once __DIR__ . '/../../src/tasks/set_env.php';
 
     it('resolves host secrets from %VAR% references', function () {
         $resolved = \Deployer\resolveHostSecrets([
             'MAIL_PASSWORD' => '%MAIL_PASSWORD%',
             'APP_KEY' => '%APP_KEY%',
-        ], fn (string $name): string|false => match ($name) {
+        ], fn(string $name): string|false => match ($name) {
             'APP_KEY' => 'base64:secret-key',
             'MAIL_PASSWORD' => 'mail secret',
             default => false,
@@ -59,23 +29,23 @@ namespace {
     });
 
     it('fails on unsupported %env()% reference syntax', function () {
-        expect(fn () => \Deployer\resolveHostSecrets([
+        expect(fn() => \Deployer\resolveHostSecrets([
             'APP_KEY' => '%env()%',
-        ], fn (string $name): string|false => false))
+        ], fn(string $name): string|false => false))
             ->toThrow(RuntimeException::class, 'Invalid %env() reference for host secret [APP_KEY].');
     });
 
     it('fails on invalid %VAR% reference syntax', function () {
-        expect(fn () => \Deployer\resolveHostSecrets([
+        expect(fn() => \Deployer\resolveHostSecrets([
             'APP_KEY' => '%APP_KEY',
-        ], fn (string $name): string|false => false))
+        ], fn(string $name): string|false => false))
             ->toThrow(RuntimeException::class, 'Invalid %VAR% reference for host secret [APP_KEY].');
     });
 
     it('treats keyed scalar values as encrypted inline secrets', function () {
         $resolved = \Deployer\resolveHostSecrets([
             'APP_KEY' => 'encrypted-app-key',
-        ], fn (string $name): string|false => match ($name) {
+        ], fn(string $name): string|false => match ($name) {
             'DEPLOY_APP_KEY' => 'plain-app-key',
             default => false,
         });
@@ -98,7 +68,7 @@ namespace {
             'MAIL_PASSWORD' => [
                 'env' => 'DEPLOY_MAIL_PASSWORD',
             ],
-        ], fn (string $name): string|false => match ($name) {
+        ], fn(string $name): string|false => match ($name) {
             'DEPLOY_APP_KEY' => 'plain-app-key',
             'DEPLOY_MAIL_PASSWORD' => 'plain-mail-password',
             default => false,
@@ -119,9 +89,9 @@ namespace {
     });
 
     it('fails when a declared host secret environment variable is missing', function () {
-        expect(fn () => \Deployer\resolveHostSecrets([
+        expect(fn() => \Deployer\resolveHostSecrets([
             'MISSING_SECRET' => null,
-        ], fn (string $name): string|false => false))
+        ], fn(string $name): string|false => false))
             ->toThrow(RuntimeException::class, 'Missing environment variable [MISSING_SECRET] for host secret [MISSING_SECRET].');
     });
 
