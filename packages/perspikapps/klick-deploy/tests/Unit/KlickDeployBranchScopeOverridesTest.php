@@ -2,8 +2,8 @@
 
 namespace {
     require_once __DIR__.'/DeployerTaskStubs.php';
-    require_once __DIR__.'/../../src/tasks/helpers.php'; // Real isUnstable(), driven by the stubbed currentHost().
-    require_once __DIR__.'/../../src/tasks/cpanel.php';
+    require_once __DIR__.'/../../src/tasks/helpers.php'; // Real isUnstable()/getRootDomain()/getSubDomain(), driven by the stubbed currentHost().
+    require_once __DIR__.'/../../src/tasks/deploy/deploy_branch_scope.php';
 
     beforeEach(function () {
         $GLOBALS['__deployer_test_config'] = [];
@@ -86,7 +86,7 @@ namespace {
     it('branch_scope_guard is a no-op for a non-preview deployment', function () {
         $GLOBALS['__deployer_test_config'] = []; // no branch_scope set
 
-        ($GLOBALS['__deployer_test_tasks']['cpanel:branch_scope_guard'])();
+        ($GLOBALS['__deployer_test_tasks']['deploy:branch_scope_guard'])();
 
         expect($GLOBALS['__deployer_test_run_calls'])->toBe([]);
     });
@@ -98,7 +98,7 @@ namespace {
 
         $GLOBALS['__deployer_test_run_handler'] = fn (string $cmd) => str_contains($cmd, 'cat ') ? '' : '';
 
-        ($GLOBALS['__deployer_test_tasks']['cpanel:branch_scope_guard'])();
+        ($GLOBALS['__deployer_test_tasks']['deploy:branch_scope_guard'])();
 
         $writeCalls = array_values(array_filter(
             $GLOBALS['__deployer_test_run_calls'],
@@ -116,7 +116,27 @@ namespace {
         // Simulate the marker file already holding a *different* branch name.
         $GLOBALS['__deployer_test_run_handler'] = fn (string $cmd) => str_starts_with($cmd, 'cat ') ? 'some/other-branch' : '';
 
-        expect(fn () => ($GLOBALS['__deployer_test_tasks']['cpanel:branch_scope_guard'])())
+        expect(fn () => ($GLOBALS['__deployer_test_tasks']['deploy:branch_scope_guard'])())
             ->toThrow(RuntimeException::class, 'already owned by branch');
+    });
+
+    it('branch_scope_release is a no-op for a non-preview deployment', function () {
+        $GLOBALS['__deployer_test_config'] = []; // no branch_scope set
+
+        ($GLOBALS['__deployer_test_tasks']['deploy:branch_scope_release'])();
+
+        expect($GLOBALS['__deployer_test_run_calls'])->toBe([]);
+    });
+
+    it('branch_scope_release removes the ownership marker for a scoped deployment', function () {
+        $GLOBALS['__deployer_test_config']['alias'] = 'app-alpha.example.com';
+        $GLOBALS['__deployer_test_config']['deploy_path'] = '/home/user/app_alpha';
+        $scope = \Deployer\applyBranchScopeOverrides('feature/foo-bar');
+
+        ($GLOBALS['__deployer_test_tasks']['deploy:branch_scope_release'])();
+
+        expect($GLOBALS['__deployer_test_run_calls'])->toHaveCount(1);
+        expect($GLOBALS['__deployer_test_run_calls'][0])->toStartWith('rm -f');
+        expect($GLOBALS['__deployer_test_run_calls'][0])->toContain(".preview-scope-{$scope}");
     });
 }

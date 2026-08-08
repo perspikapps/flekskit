@@ -63,11 +63,13 @@ task('cpanel:teardown', function () {
     info('Removing deploy path <fg=bright-magenta>'.$deployPath.'</>');
     run('rm -rf '.escapeshellarg($deployPath));
 
-    // Remove the collision-guard ownership marker (see cpanel_branch_scope.php)
-    // so the scope slug can be legitimately reused by a future deploy of the
-    // same (or a colliding) branch name without tripping a false collision.
-    $marker = dirname($deployPath).'/.preview-scope-'.$scope;
-    run('rm -f '.escapeshellarg($marker));
+    // Release the collision-guard ownership marker so the scope slug can be
+    // legitimately reused by a future deploy of the same (or a colliding)
+    // branch name without tripping a false collision. Delegated to the
+    // generic branch-scope feature (see deploy_branch_scope.php) rather than
+    // reimplemented here - this task has no business knowing the marker's
+    // path or naming scheme.
+    invoke('deploy:branch_scope_release');
 
     info('Preview deployment for branch <fg=bright-magenta>'.$branchScope.'</> torn down.');
 })->select('type=cpanel');

@@ -16,7 +16,7 @@ function deployUrlMarker(string $alias): string
 /**
  * Prints the deployed URL marker after a successful deploy.
  *
- * Runs after cpanel:branch_scope (or any other alias override) has already
+ * Runs after deploy:branch_scope (or any other alias override) has already
  * applied, so {{alias}} always reflects the real deployed host.
  */
 task('deploy:report_url', function () {

@@ -3,6 +3,7 @@
 namespace {
     require_once __DIR__.'/DeployerTaskStubs.php';
     require_once __DIR__.'/../../src/tasks/helpers.php';
+    require_once __DIR__.'/../../src/tasks/deploy/deploy_branch_scope.php'; // applyBranchScopeOverrides(), invoked directly by cpanel:teardown.
     require_once __DIR__.'/../../src/tasks/cpanel.php';
 
     beforeEach(function () {
@@ -14,6 +15,7 @@ namespace {
         $GLOBALS['__deployer_test_options'] = [];
         $GLOBALS['__deployer_test_run_calls'] = [];
         $GLOBALS['__deployer_test_run_handler'] = null;
+        $GLOBALS['__deployer_test_invoked'] = [];
     });
 
     it('refuses to run without --branch-scope', function () {
@@ -35,7 +37,7 @@ namespace {
         expect($GLOBALS['__deployer_test_run_calls'])->toBe([]);
     });
 
-    it('tears down a genuinely scoped preview and cleans up its ownership marker', function () {
+    it('tears down a genuinely scoped preview and delegates ownership marker cleanup', function () {
         $GLOBALS['__deployer_test_options']['branch-scope'] = 'feature/foo-bar';
 
         ($GLOBALS['__deployer_test_tasks']['cpanel:teardown'])();
@@ -45,8 +47,10 @@ namespace {
             fn ($c) => str_starts_with($c, 'rm ')
         ));
 
-        // One rm for the deploy_path tree, one for the ownership marker.
-        expect($rmCalls)->toHaveCount(2);
+        // Only the deploy_path tree - marker cleanup is delegated to the
+        // generic deploy:branch_scope_release task, not run directly here.
+        expect($rmCalls)->toHaveCount(1);
+        expect($GLOBALS['__deployer_test_invoked'])->toBe(['deploy:branch_scope_release']);
         expect($GLOBALS['__deployer_test_config']['deploy_path'])->toEndWith(\Deployer\branchScopeSlug('feature/foo-bar'));
     });
 }

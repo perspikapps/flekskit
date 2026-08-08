@@ -97,3 +97,39 @@ function databaseScopeSlug(int $maxLabelLength = 64): string
 
     return $db_name;
 }
+
+/**
+ * Extracts the root (registrable) domain from a fully qualified domain name,
+ * e.g. `app-alpha.example.com` -> `example.com`.
+ *
+ * Pure string parsing, not a cPanel API call - shared by anything that needs
+ * to split an alias into a subdomain label and its parent domain, including
+ * per-branch preview scoping and cPanel's own subdomain provisioning.
+ */
+function getRootDomain($fqdn)
+{
+    $parts = explode('.', $fqdn);
+    $numParts = count($parts);
+
+    if ($numParts > 2) {
+        // Combine the last two parts to create the root domain
+        $rootDomain = $parts[$numParts - 2].'.'.$parts[$numParts - 1];
+    } else {
+        $rootDomain = $fqdn;
+    }
+
+    return $rootDomain;
+}
+
+/**
+ * Extracts the subdomain label from a fully qualified domain name, e.g.
+ * `app-alpha.example.com` -> `app-alpha`. Empty when $fqdn is already a bare
+ * root domain.
+ */
+function getSubDomain($fqdn)
+{
+    $rootDomain = getRootDomain(trim($fqdn));
+    $subDomain = trim(str_replace($rootDomain, '', $fqdn), '.');
+
+    return $subDomain;
+}

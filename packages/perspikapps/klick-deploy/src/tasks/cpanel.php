@@ -18,7 +18,7 @@ use RuntimeException;
  * @return object The decoded JSON result from the API.
  *
  * @throws RuntimeException If the token is missing or the API returns errors
- *                           and $tolerant is false.
+ *                          and $tolerant is false.
  *
  * @desc This function wraps a cURL call to the cPanel UAPI, handling errors and decoding the response.
  */
@@ -122,29 +122,6 @@ function api2($module, $function, $args, $token = null, bool $tolerant = false)
     return $result;
 }
 
-function getRootDomain($fqdn)
-{
-    $parts = explode('.', $fqdn);
-    $numParts = count($parts);
-
-    if ($numParts > 2) {
-        // Combine the last two parts to create the root domain
-        $rootDomain = $parts[$numParts - 2].'.'.$parts[$numParts - 1];
-    } else {
-        $rootDomain = $fqdn;
-    }
-
-    return $rootDomain;
-}
-
-function getSubDomain($fqdn)
-{
-    $rootDomain = getRootDomain(trim($fqdn));
-    $subDomain = trim(str_replace($rootDomain, '', $fqdn), '.');
-
-    return $subDomain;
-}
-
 function searchDomain($domains, $fdqn)
 {
     return array_search($fdqn, array_column($domains, 'domain'));
@@ -153,7 +130,6 @@ function searchDomain($domains, $fdqn)
 // Load additional cPanel-related deployment tasks
 require_once __DIR__.'/crypto.php';
 require_once __DIR__.'/set_env.php';
-require_once __DIR__.'/cpanel/cpanel_branch_scope.php'; // Isolated per-branch preview deployments
 require_once __DIR__.'/cpanel/cpanel_writable.php';
 require_once __DIR__.'/cpanel/cpanel_database.php';
 require_once __DIR__.'/cpanel/cpanel_domain.php';

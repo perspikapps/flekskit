@@ -18,24 +18,29 @@ jobs:
   find-stale:
     runs-on: ubuntu-latest
     outputs:
-      stale: ${{ steps.find.outputs.stale }}
+      stale: ${{ steps.find.outputs.matches }}
     steps:
       - name: Checkout Repository with full history and tags
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: List stale preview deploy tags
+      - name: Find deploy tags whose PR is closed
         id: find
-        uses: ./packages/perspikapps/klick-deploy/actions/list-stale-previews
+        uses: ./packages/tomgrv/actions/find-tags-by-pr-status
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          # Defaults (deploy/*-pr* / closed) match this repo's own tagging
+          # convention (see "Tag Deployed Version" in deploy.yml) - spelled
+          # out here for clarity rather than relying on the action's defaults.
+          pattern: 'deploy/*-pr*'
+          status: 'closed'
 
   teardown-stale:
     needs: find-stale
     if: ${{ needs.find-stale.outputs.stale != '[]' }}
     runs-on: ubuntu-latest
     concurrency:
-      group: deploy-${{ matrix.preview.host }}-pr${{ matrix.preview.pr }}
+      group: deploy-${{ matrix.preview.prefix }}-pr${{ matrix.preview.pr }}
       cancel-in-progress: true
     strategy:
       fail-fast: false
@@ -57,7 +62,7 @@ jobs:
               UserKnownHostsFile /dev/null
           known-hosts: ${{ secrets.KNOWN_HOSTS }}
           environment: unstable
-          selector: alias=${{ matrix.preview.host }}\&${{ vars.SELECTOR || 'all'}}
+          selector: alias=${{ matrix.preview.prefix }}\&${{ vars.SELECTOR || 'all'}}
           branch-scope: ${{ matrix.preview.branch }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Delete stale deploy tag

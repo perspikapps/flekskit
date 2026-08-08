@@ -5,6 +5,16 @@ namespace Deployer;
 use RuntimeException;
 use Symfony\Component\Console\Input\InputOption;
 
+// -----------------------------------------------------------------------------
+// @file deploy_branch_scope.php
+// @desc Per-branch preview deployments (--branch-scope). Host-type-agnostic:
+//       rewrites alias/deploy_path/database the same way regardless of which
+//       provisioning tasks (cPanel or otherwise) act on those values
+//       afterwards. Nothing in this file is cPanel-specific or select()s on
+//       a host type - it's a loosely coupled feature any host can opt into
+//       simply by being labelled env=unstable.
+// -----------------------------------------------------------------------------
+
 option(
     'branch-scope',
     null,
@@ -25,13 +35,14 @@ const BRANCH_SCOPE_MAX_LABEL_LENGTH = 63;
  * so a sibling subdomain label can be derived for the preview (e.g.
  * `app-alpha-feature-fo-1a2b3c.example.com`). This keeps the result a single,
  * flat DNS label instead of a nested subdomain, which cPanel's SubDomain API
- * does not reliably support.
+ * does not reliably support - a naming constraint, not a cPanel dependency:
+ * this function only ever rewrites `alias`/`deploy_path` config values.
  *
  * Guarded against:
  * - being applied to anything but an unstable host (a preview must never
  *   silently rewrite a production/staging host's alias/deploy_path/database);
- * - producing a DNS label over 63 characters (cPanel/DNS would otherwise
- *   fail deep inside `cpanel:subdomain` with a much less clear error, or
+ * - producing a DNS label over 63 characters (provisioning would otherwise
+ *   fail deep inside a downstream task with a much less clear error, or
  *   silently truncate on lenient builds);
  * - being re-applied on top of an already-scoped host in the same process
  *   (idempotent no-op for the same branch, hard failure for a different one -
@@ -64,7 +75,7 @@ function applyBranchScopeOverrides(?string $branchScope): ?string
             return $existingScope;
         }
 
-        throw new RuntimeException("cpanel:branch_scope has already been applied with scope [{$existingScope}]; refusing to re-apply with a different scope [{$scope}], which would corrupt the alias/deploy_path.");
+        throw new RuntimeException("deploy:branch_scope has already been applied with scope [{$existingScope}]; refusing to re-apply with a different scope [{$scope}], which would corrupt the alias/deploy_path.");
     }
 
     if (! isUnstable()) {
@@ -101,30 +112,46 @@ function applyBranchScopeOverrides(?string $branchScope): ?string
 }
 
 desc('Derive an isolated alias/deploy_path/database name for a per-branch preview deployment');
-task('cpanel:branch_scope', function () {
+task('deploy:branch_scope', function () {
     applyBranchScopeOverrides(input()->getOption('branch-scope'));
-})->select('type=cpanel');
+});
 
 // Must run before deploy:info, the very first task in the `deploy` chain, so
 // every later task — provisioning, env vars, crontab — sees the scoped
 // alias/deploy_path rather than the host's literal configuration.
-before('deploy:info', 'cpanel:branch_scope');
+before('deploy:info', 'deploy:branch_scope');
+
+/**
+ * Returns the path of the ownership marker used by deploy:branch_scope_guard
+ * / deploy:branch_scope_release to claim/release a preview scope slug.
+ *
+ * Lives one level above {{deploy_path}} so it survives deploy:release's own
+ * directory churn (releases/, current symlink, ...) for the lifetime of the
+ * scope, and is shared by both the guard (claim) and release (unclaim) tasks
+ * below so they can never drift on where the marker actually lives.
+ */
+function branchScopeOwnershipMarker(string $scope): string
+{
+    return '{{deploy_path}}/../.preview-scope-'.$scope;
+}
 
 /**
  * Guards against two different branches silently colliding on the same
  * derived scope slug (branchScopeSlug() is collision-resistant, not
- * collision-free). Writes/checks a small ownership marker file at the
- * *scoped* deploy_path recording the raw branch name that first claimed it:
- * if a later deploy under the same scope carries a different raw branch
- * name, that's a real collision - refuse instead of silently reusing (and
- * corrupting) the other branch's live preview.
+ * collision-free). Claims the scope the same way a lock claims exclusive
+ * access: writes/checks a small ownership marker recording the raw branch
+ * name that first claimed it. If a later deploy under the same scope carries
+ * a different raw branch name, that's a real collision - refuse instead of
+ * silently reusing (and corrupting) the other branch's live preview.
  *
- * Runs after deploy:release, once {{deploy_path}} exists remotely - the
- * marker lives one level up so it survives `deploy:release`'s own directory
- * churn (releases/, current symlink, etc.) for the lifetime of the scope.
+ * Runs after deploy:release, once {{deploy_path}} exists remotely - on a
+ * brand-new preview, deploy_path's parent directory isn't provisioned until
+ * a downstream task (e.g. subdomain creation) runs at that same point in the
+ * pipeline, so this can't run any earlier than deploy:release without
+ * failing to write the marker at all.
  */
 desc('Guard against two branches colliding on the same preview scope');
-task('cpanel:branch_scope_guard', function () {
+task('deploy:branch_scope_guard', function () {
     $scope = get('branch_scope', null);
 
     if ($scope === null) {
@@ -132,7 +159,7 @@ task('cpanel:branch_scope_guard', function () {
     }
 
     $branch = get('branch_scope_source');
-    $marker = '{{deploy_path}}/../.preview-scope-'.$scope;
+    $marker = branchScopeOwnershipMarker($scope);
 
     $existing = trim(run("cat {$marker} 2>/dev/null || true"));
 
@@ -141,6 +168,29 @@ task('cpanel:branch_scope_guard', function () {
     }
 
     run("printf '%s' ".escapeshellarg($branch)." > {$marker}");
-})->select('type=cpanel');
+});
 
-after('deploy:release', 'cpanel:branch_scope_guard');
+after('deploy:release', 'deploy:branch_scope_guard');
+
+/**
+ * Releases the ownership marker claimed by deploy:branch_scope_guard, so the
+ * scope slug can be legitimately reused by a future deploy of the same (or a
+ * colliding) branch name without tripping a false collision.
+ *
+ * Deliberately not hooked to Deployer's own deploy:unlock - that fires at
+ * the end of every *successful* deploy too (to release deploy:lock for the
+ * next one), which would immediately erase a scope's ownership marker the
+ * moment its first deploy finished. This is only ever meant to run as part
+ * of an explicit teardown, so callers (e.g. cpanel:teardown) invoke it
+ * directly instead.
+ */
+desc('Release the ownership marker for a per-branch preview scope (teardown only)');
+task('deploy:branch_scope_release', function () {
+    $scope = get('branch_scope', null);
+
+    if ($scope === null) {
+        return; // Not a scoped (preview) deployment - nothing to release.
+    }
+
+    run('rm -f '.branchScopeOwnershipMarker($scope));
+});
