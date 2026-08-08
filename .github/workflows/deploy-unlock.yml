@@ -37,6 +37,8 @@ jobs:
       fail-fast: false
       matrix:
         hosts: ${{ fromJson(needs.list-hosts.outputs.hosts) }}
+    permissions:
+      checks: write
     needs: list-hosts
     steps:
       - name: Checkout Repository
@@ -52,3 +54,4 @@ jobs:
           known-hosts: ${{ secrets.KNOWN_HOSTS }}
           environment: ${{ vars.ENVIRONMENT || inputs.environment }}
           selector: alias=${{ matrix.hosts.host }}\&${{ vars.SELECTOR || inputs.selector || 'all'}}
+          github-token: ${{ secrets.GITHUB_TOKEN }}

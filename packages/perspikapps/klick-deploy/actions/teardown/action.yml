@@ -29,6 +29,9 @@ inputs:
   branch-scope:
     description: 'Branch name identifying the per-branch preview deployment to remove. Required: teardown refuses to run without it, so it can never remove a non-preview host.'
     required: true
+  github-token:
+    description: 'GitHub token for reviewdog reporting of Deployer warnings/errors as check annotations.'
+    required: true
 runs:
   using: composite
   steps:
@@ -42,3 +45,4 @@ runs:
         ssh-private-key: ${{ inputs.ssh-private-key }}
         known-hosts: ${{ inputs.known-hosts }}
         ssh-config: ${{ inputs.ssh-config }} # ssh_config; optional
+        github-token: ${{ inputs.github-token }}
