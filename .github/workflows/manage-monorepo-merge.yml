@@ -67,7 +67,7 @@ jobs:
 
       - name: Degit package content
         id: degit
-        uses: ./packages/tomgrv/actions/degit-package
+        uses: tomgrv/actions/degit-package@v2
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           source-organization: ${{ matrix.package.org }}
