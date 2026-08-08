@@ -66,7 +66,7 @@ runs:
     # Deploy the application to the development environment or force deployment
     - name: Deploy Application
       id: deploy
-      uses: tomgrv/actions/run-deployer@v0
+      uses: tomgrv/actions/run-deployer@v2.5
       with:
         dep: deploy
         options:

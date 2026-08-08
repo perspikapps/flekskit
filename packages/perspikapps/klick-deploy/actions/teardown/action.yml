@@ -36,7 +36,7 @@ runs:
   using: composite
   steps:
     - name: Teardown Preview Hosts
-      uses: tomgrv/actions/run-deployer@v0
+      uses: tomgrv/actions/run-deployer@v2.5
       with:
         dep: cpanel:teardown
         selector: ${{ inputs.selector || 'all' }}
