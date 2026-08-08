@@ -62,9 +62,7 @@ IFS="${OLD_IFS}"
 echo "Syncing files from ${SOURCE_URL}/tree/${SOURCE_BRANCH} (SHA: ${SOURCE_SHA}) to <${TARGET_PATH}> (excluding paths: ${EXCLUDE_PATHS})" >&2
 
 # Sync files from the source repository to the target subdirectory, excluding specified paths.
-mkdir -p "${TARGET_PATH}"
-
-if ! rsync -a --delete ${EXCLUDE_ARGS} "${WORKDIR}/" "${TARGET_PATH}/"; then
+if ! mkdir -p "${TARGET_PATH}" && rsync -a --delete ${EXCLUDE_ARGS} "${WORKDIR}/" "${TARGET_PATH}/"; then
     echo "::error::Failed to sync files from ${SOURCE_URL}/tree/${SOURCE_BRANCH} to <${TARGET_PATH}>" >&2
     exit 1
 fi
