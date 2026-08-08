@@ -25,10 +25,13 @@ parameters:
         # directory separators - this one pattern covers the whole subtree
         # (src/main.php itself, plus everything under src/tasks/).
         - src/*
-        # Shells out to PHP but isn't autoloaded/analyzed as part of the app;
-        # it stubs Deployer's globals itself for the same reason above.
-        - mcp/lib/branch-scope-bridge.php
+        # Shells out to PHP but isn't autoloaded/analyzed as part of the app.
+        # No longer stubs Deployer's globals (scopeSlug()/getRootDomain()/
+        # getSubDomain() are all pure, in helpers.php, which has no top-level
+        # Deployer calls of its own) - excluded anyway since it's a CLI
+        # entrypoint script, not application code.
+        - mcp/lib/scope-bridge.php
         # Tests exercise the Deployer-namespaced helpers above directly
-        # (e.g. \Deployer\branchScopeSlug()), hitting the same
+        # (e.g. \Deployer\scopeSlug()), hitting the same
         # unresolvable-function-call issue.
         - tests/*
