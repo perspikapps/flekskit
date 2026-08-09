@@ -25,7 +25,7 @@ jobs:
         id: setup-php
         uses: tomgrv/actions/setup-php@v2
 
-      - name: Validate composer
+      - name: Validate Laravel code
         uses: tomgrv/actions/check-laravel@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -33,6 +33,7 @@ jobs:
           phpmd: false
           phpinsights: false
           tests: false
+          paths: app, migrations, routes, database, tests, resources, config, lang, modules, packages
 
       - name: Run FilaCheck
         if: ${{ hashFiles('app/Filament/**') != '' }}
