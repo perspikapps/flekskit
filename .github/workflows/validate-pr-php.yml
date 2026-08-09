@@ -33,7 +33,7 @@ jobs:
           phpmd: false
           phpinsights: false
           tests: false
-          paths: app, migrations, routes, database, tests, resources, config, lang, modules, packages
+          paths: app, routes, database, tests, resources, config, lang, modules, packages
 
       - name: Run FilaCheck
         if: ${{ hashFiles('app/Filament/**') != '' }}
