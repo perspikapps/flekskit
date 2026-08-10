@@ -16,6 +16,7 @@
     "require": {
         "bezhansalleh/filament-shield": "^4.0",
         "coolsam/modules": "^5.0",
+        "deployer/deployer": "^7.0",
         "filament/filament": "^4.0",
         "filament/upgrade": "^4.0",
         "laravel/framework": "^12.0",

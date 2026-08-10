@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fd81b6af8f8d415a319f434471f3c58f",
+    "content-hash": "af6b8482c267d6152974c1a3b249dd7b",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -5378,7 +5378,7 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/filament-github-app",
+                "url": "./packages/perspikapps/filament-github-app",
                 "reference": "b1e1a91f54a6ea48888932f64d1d7c59b63c3aab"
             },
             "require": {
@@ -5426,7 +5426,7 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/klick-deploy",
+                "url": "./packages/perspikapps/klick-deploy",
                 "reference": "d71dff763b3fef62574b0a738e2f37227268a950"
             },
             "require": {
@@ -5536,7 +5536,7 @@
             "version": "4.0.0",
             "dist": {
                 "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/klick-pages",
+                "url": "./packages/perspikapps/klick-pages",
                 "reference": "15e66a289cb614f18e1bf6ff2500221492ce2c6f"
             },
             "require": {
@@ -5658,7 +5658,7 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/klick-ui",
+                "url": "./packages/perspikapps/klick-ui",
                 "reference": "efcc598f62bfa289b7d8efbfdbd1cd800af05777"
             },
             "require": {
@@ -5789,12 +5789,12 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/laravel-envribbon",
-                "reference": "d096c585f80732e8128b3ef060a32cc8df7630cb"
+                "url": "./packages/perspikapps/laravel-envribbon",
+                "reference": "68a4e8c84ea8c10482f1f84b8bee483753c9e74a"
             },
             "require": {
                 "avto-dev/app-version-laravel": "^3.6",
-                "php": ">=7.4",
+                "php": ">=8.0",
                 "spatie/laravel-package-tools": "^1.18"
             },
             "require-dev": {
@@ -5842,10 +5842,7 @@
                     "@composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
                 ],
                 "lint": [
-                    "php-cs-fixer fix -v --config=.php_cs --using-cache=no"
-                ],
-                "lint-check": [
-                    "php-cs-fixer fix -v --config=.php_cs --using-cache=no --dry-run"
+                    "vendor/bin/pint --ansi --dirty"
                 ],
                 "lock": [
                     "@composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do @composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done;",
@@ -5869,22 +5866,38 @@
                     "@composer require --ignore-platform-reqs --with-all-dependencies",
                     "@composer helpers"
                 ],
+                "req-all": [
+                    "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer req @additional_args",
+                    "@composer helpers"
+                ],
                 "reqdev": [
                     "@composer require --ignore-platform-reqs --with-all-dependencies --dev ",
+                    "@composer helpers"
+                ],
+                "reqdev-all": [
+                    "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction --dev @additional_args; composer reqdev @additional_args",
                     "@composer helpers"
                 ],
                 "rmv": [
                     "@composer remove --ignore-platform-reqs --with-all-dependencies",
                     "@composer helpers"
                 ],
+                "rmv-all": [
+                    "npx lerna exec -- composer remove --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer rmv @additional_args",
+                    "@composer helpers"
+                ],
                 "test": [
-                    "phpunit --coverage-text"
+                    "vendor/bin/pest"
                 ],
                 "test-coverage": [
                     "vendor/bin/pest --coverage"
                 ],
                 "upg": [
                     "@composer update --ignore-platform-reqs --with-all-dependencies",
+                    "@composer helpers"
+                ],
+                "upg-all": [
+                    "npx lerna exec -- composer upgrade --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer upg @additional_args",
                     "@composer helpers"
                 ]
             },
@@ -5917,7 +5930,7 @@
             "version": "0.1.1",
             "dist": {
                 "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/laravel-github-app",
+                "url": "./packages/perspikapps/laravel-github-app",
                 "reference": "4b6b9808f07c9748f1ea8ea29e84d19635681d7a"
             },
             "require": {
@@ -18041,5 +18054,5 @@
     "platform-overrides": {
         "php": "8.3.99"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }
