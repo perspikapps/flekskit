@@ -56,7 +56,8 @@
         "pestphp/pest": "^4.7",
         "pestphp/pest-plugin-arch": "^4.0",
         "pestphp/pest-plugin-laravel": "^4.1",
-        "phpmd/phpmd": "^2.15"
+        "phpmd/phpmd": "^2.15",
+        "squizlabs/php_codesniffer": "^3.13.6"
     },
     "repositories": {
         "packages-perspikapps-local": {
