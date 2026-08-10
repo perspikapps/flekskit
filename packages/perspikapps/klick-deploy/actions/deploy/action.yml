@@ -64,6 +64,13 @@ runs:
       with:
         configFilePath: ${{ inputs.gitversion-configFilePath }}
 
+    # Ensure Composer dependencies (including deployer) are installed
+    - name: Install Composer Dependencies
+      run: composer install --no-dev --no-interaction --prefer-dist
+      shell: bash
+      env:
+        COMPOSER_ALLOW_SUPERUSER: 1
+
     # Deploy the application to the development environment or force deployment
     - name: Deploy Application
       id: deploy
