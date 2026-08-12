@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fd81b6af8f8d415a319f434471f3c58f",
+    "content-hash": "62b63e1ead833c2ffc73790282853923",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -5790,11 +5790,11 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/laravel-envribbon",
-                "reference": "d096c585f80732e8128b3ef060a32cc8df7630cb"
+                "reference": "68a4e8c84ea8c10482f1f84b8bee483753c9e74a"
             },
             "require": {
                 "avto-dev/app-version-laravel": "^3.6",
-                "php": ">=7.4",
+                "php": ">=8.0",
                 "spatie/laravel-package-tools": "^1.18"
             },
             "require-dev": {
@@ -5842,10 +5842,7 @@
                     "@composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
                 ],
                 "lint": [
-                    "php-cs-fixer fix -v --config=.php_cs --using-cache=no"
-                ],
-                "lint-check": [
-                    "php-cs-fixer fix -v --config=.php_cs --using-cache=no --dry-run"
+                    "vendor/bin/pint --ansi --dirty"
                 ],
                 "lock": [
                     "@composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do @composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done;",
@@ -5869,22 +5866,38 @@
                     "@composer require --ignore-platform-reqs --with-all-dependencies",
                     "@composer helpers"
                 ],
+                "req-all": [
+                    "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer req @additional_args",
+                    "@composer helpers"
+                ],
                 "reqdev": [
                     "@composer require --ignore-platform-reqs --with-all-dependencies --dev ",
+                    "@composer helpers"
+                ],
+                "reqdev-all": [
+                    "npx lerna exec -- composer require --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction --dev @additional_args; composer reqdev @additional_args",
                     "@composer helpers"
                 ],
                 "rmv": [
                     "@composer remove --ignore-platform-reqs --with-all-dependencies",
                     "@composer helpers"
                 ],
+                "rmv-all": [
+                    "npx lerna exec -- composer remove --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer rmv @additional_args",
+                    "@composer helpers"
+                ],
                 "test": [
-                    "phpunit --coverage-text"
+                    "vendor/bin/pest"
                 ],
                 "test-coverage": [
                     "vendor/bin/pest --coverage"
                 ],
                 "upg": [
                     "@composer update --ignore-platform-reqs --with-all-dependencies",
+                    "@composer helpers"
+                ],
+                "upg-all": [
+                    "npx lerna exec -- composer upgrade --ignore-platform-reqs --with-all-dependencies --no-install --no-interaction @additional_args; composer upg @additional_args",
                     "@composer helpers"
                 ]
             },

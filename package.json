@@ -38,7 +38,6 @@
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.60.2",
         "@tailwindcss/oxide-linux-x64-gnu": "^4.2.4",
-        "@tomgrv/actions": "file:./packages/tomgrv/actions",
         "lightningcss-linux-x64-gnu": "^1.32.0"
     },
     "peerDependencies": {
@@ -63,22 +62,22 @@
             {
                 "files": "*.json",
                 "options": {
-                    "useTabs": false,
-                    "tabWidth": 4
+                    "tabWidth": 4,
+                    "useTabs": false
                 }
             },
             {
                 "files": "*.yml",
                 "options": {
-                    "useTabs": false,
-                    "tabWidth": 2
+                    "tabWidth": 2,
+                    "useTabs": false
                 }
             },
             {
                 "files": "*.yml",
                 "options": {
-                    "useTabs": true,
-                    "tabWidth": 2
+                    "tabWidth": 2,
+                    "useTabs": true
                 }
             }
         ],
