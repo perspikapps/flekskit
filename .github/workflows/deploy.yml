@@ -42,7 +42,7 @@ jobs:
       hosts: ${{ steps.parse.outputs.hosts }}
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Parse Deploy Config
         id: parse
         uses: ./packages/perspikapps/klick-deploy/actions/list-hosts
@@ -65,7 +65,7 @@ jobs:
     needs: list-hosts
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Get commit author email
         id: committer
         run: echo "email=$(git log -1 --pretty=format:'%ae')" >> "$GITHUB_OUTPUT"
