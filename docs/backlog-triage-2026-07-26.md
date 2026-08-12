@@ -4,7 +4,17 @@
 
 Audit of every open issue and pull request against `develop` at `836625d`.
 
-> **Correction (same day).** The first version of this report said "9 open PRs".
+> **Update 2026-08-12.** `develop` has moved to `f42b9d9` (14 commits). Rebased
+> the three PRs this triage still owns (#163, #47, #46 — all still clean, zero
+> conflicts) onto the new tip. Re-verified every still-open recommendation from
+> this report against current code; nothing has drifted except what's logged in
+> [Since this report — 2026-08-12](#since-this-report--2026-08-12). Short version:
+> **#161 merged** exactly as recommended, **#131 stayed closed**, and everything
+> flagged as still-open (#164, #167, #151, #153, #150 pre-check, #142, #141, #159,
+> the GitHub App cluster) is verified still open on current `develop` — no silent
+> regressions, nothing landed underneath the recommendation.
+
+> **Correction (same day, original).** The first version of this report said "9 open PRs".
 > That was wrong — the PR listing was paginated at 10 and never advanced, so six
 > older PRs (#38, #34, #32, #29, #27, #25) were never audited. The real count was
 > **16 open PRs**. They are covered in [Pull requests — second pass](#pull-requests--second-pass),
@@ -174,6 +184,52 @@ Tenant scoping is a **separate opt-in layer**, `github_app_visibilities`: polymo
 
 Suggested order: **#89 -> #83 -> #167 -> #87 -> #164 -> #84 -> #86 -> #88.**
 Documenting the model first is what stops the next consumer repeating #167.
+
+---
+
+## Since this report — 2026-08-12
+
+`develop` moved from `836625d` to `f42b9d9` (14 commits, mostly package syncs and
+devcontainer updates). What changed for this triage:
+
+**#161 merged** (`e52d9bd`, 2026-08-03) — exactly the recommendation from the
+[klick-deploy decision](#2-klick-deploy--161-lands-crypto-kept). Confirms the call:
+#131 stayed closed, its crypto work is still parked in #153 untouched.
+
+**Per-branch preview deployments have since been disabled again.** New issue
+**#196** documents it directly: the feature #161 shipped was turned off in
+`deploy.yml` — no `workflow_dispatch` branch-scope input, `pull_request` trigger
+narrowed back to `review_requested` only — with the code kept in place pending a
+keep-or-remove decision. Two PRs are mid-flight on this surface:
+
+- **#193** — a "no-compromise robustness review" of `--branch-scope`: enforces the
+  env guard that was previously only documented, fixes `isUnstable()` missing
+  labels like `unstable-fr`, adds DNS-length and idempotency guards, fixes the
+  `deploy.yml`/`deploy-teardown.yml` concurrency groups never setting
+  `cancel-in-progress: true`. 42/42 tests passing per its description. Draft,
+  `mergeable_state: unstable`.
+- **#195** — one-line fix moving `cpanel:subdomain` to run `before('deploy:release')`
+  instead of `after()`, since the scoped deploy path didn't exist yet when the
+  release task ran. Not draft, `mergeable_state: unstable`.
+
+**This changes the #34 guidance.** The earlier recommendation — rebase
+`platform_reset_db` down once #161 lands, on the assumption that #161's per-branch
+isolation might make a destructive DB reset unnecessary — assumed per-branch preview
+was live. It currently isn't (#196). #34 should wait on #196's keep/remove decision
+rather than rebase now against a disabled feature.
+
+**#174** (new, unrelated to this cluster) adds a "Trigger Install" admin action to
+`GithubAppInstallationResource` — a different feature from #167/#83/#89, doesn't
+touch the repository-picker scoping.
+
+**Everything else verified unchanged**: `synopkghub.php:43-52` still requests the
+over-broad permissions (#164 still needed, confirmed not superseded by #174),
+`PackageGitRepositoryResource.php:90` still lists repositories unscoped (#167 still
+needed), `crypto.php` still not required in `main.php` (#153), no task reads the
+`platform` label (#151), `auto_unlock` still only fires `after('deploy:failed')`
+(#150's stale-lock pre-check still missing).
+
+**Rebased onto `f42b9d9`**, all still zero-conflict: #163 (this report), #47, #46.
 
 ---
 
