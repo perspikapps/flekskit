@@ -97,7 +97,9 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
     use HasFactory;
     use HasProfilePhoto;
     use HasRoles;
-    use HasTeams;
+    use HasTeams {
+        HasTeams::teams insteadof HasRoles;
+    }
     use Notifiable;
     use TwoFactorAuthenticatable;
 
