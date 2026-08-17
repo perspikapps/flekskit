@@ -57,12 +57,22 @@ task('deploy:upload_assets', function () {
     $escapedBare = escapeshellarg($bare);
     $escapedGit = escapeshellarg($git);
 
+    // Get the local commit SHA—this is what we're about to deploy.
+    $local = runLocally("git rev-parse HEAD");
+
     // Sync the remote bare repository with latest commits before checking SHA alignment.
     // This ensures the remote has all refs including newly pushed branches/tags.
-    run("$escapedGit --git-dir=$escapedBare fetch origin");
+    $repository = get('repository');
+    run("$escapedGit --git-dir=$escapedBare fetch '$repository' '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'", ['timeout' => 30]);
 
-    $local = runLocally("git rev-parse $escapedTarget"); // Get the local SHA for the target
-    $remote = run("$escapedGit --git-dir=$escapedBare rev-parse $escapedTarget"); // Get the remote SHA for the same target
+    // Verify the local commit exists on the remote. The bare repo should have
+    // this exact commit after fetching all refs from the repository.
+    $escapedLocal = escapeshellarg($local);
+    $exists = trim(run("$escapedGit --git-dir=$escapedBare cat-file -t $escapedLocal 2>&1", ['verbosity' => VERBOSITY_QUIET]));
+    if ($exists !== 'commit') {
+        throw new Exception("Local commit $local not found on remote after sync. The bare repository may be out of date.");
+    }
+    $remote = $local;
 
     // Ensure the local and remote repositories are aligned before uploading mismatched assets.
     assertTreeAligned($local, $remote, $target);
