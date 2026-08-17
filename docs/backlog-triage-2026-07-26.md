@@ -4,15 +4,29 @@
 
 Audit of every open issue and pull request against `develop` at `836625d`.
 
+> **Update 2026-08-17.** Emergency fix #198 merged (`composer install` was broken
+> on every branch off `develop` since `f42b9d9` — see
+> [Since this report — 2026-08-17](#since-this-report--2026-08-17)). Rebased #163,
+> #47, #46 onto the fixed tip and re-verified every still-open recommendation
+> against current code. One correction to the 2026-08-12 pass below: **#167 was
+> reported as still needed but had actually already been fixed** by PR #176
+> (merged 2026-08-08, before the 2026-08-12 rebase) — closed now with the miss
+> flagged on the issue. Everything else re-checked (#83, #87, #151, #153, #150,
+> #142, #159) is confirmed still accurately open.
+
 > **Update 2026-08-12.** `develop` has moved to `f42b9d9` (14 commits). Rebased
 > the three PRs this triage still owns (#163, #47, #46 — all still clean, zero
 > conflicts) onto the new tip. Re-verified every still-open recommendation from
 > this report against current code; nothing has drifted except what's logged in
 > [Since this report — 2026-08-12](#since-this-report--2026-08-12). Short version:
 > **#161 merged** exactly as recommended, **#131 stayed closed**, and everything
-> flagged as still-open (#164, #167, #151, #153, #150 pre-check, #142, #141, #159,
+> flagged as still-open (#164, #151, #153, #150 pre-check, #142, #141, #159,
 > the GitHub App cluster) is verified still open on current `develop` — no silent
 > regressions, nothing landed underneath the recommendation.
+>
+> **Correction added 2026-08-17**: this pass's claim about #167 ("verified still
+> open") was wrong — #176 had already fixed it four days before this rebase. See
+> the 2026-08-17 update above.
 
 > **Correction (same day, original).** The first version of this report said "9 open PRs".
 > That was wrong — the PR listing was paginated at 10 and never advanced, so six
@@ -38,16 +52,24 @@ are from memory.
 
 ## Summary
 
-- **45 open issues, 16 open PRs.**
-- **7 items closed**: issues #143, #145, #152, #73; PRs #90, #57, #158.
-- **2 PRs carried unlanded, still-valid fixes** and have been rebased: #47, #46.
-  #131 has since been closed in favour of #161, with its crypto work preserved in #153.
-- **2 issue bodies actively mis-describe the code** and will mislead whoever picks
-  them up: #142 (names a function that does not exist) and #140 (specifies a
-  contract the code deliberately does not implement).
-- **2 security findings surfaced during the audit** that no open issue tracked: the
-  SynoPkgHub GitHub App is over-privileged in config (now #164), and the repository
-  picker lists every team's repositories unscoped (now #167).
+- **45 issues touched, 16 open PRs originally audited**, plus #167, #199 filed and
+  #167 closed along the way. #198 (emergency composer fix) also closed via merge.
+- **13 items closed total**: original 7 (#143, #145, #152, #73; PRs #90, #57, #158)
+  plus #140, #167 from the decision/re-check passes, plus PR #131 and PR #198.
+- **2 PRs carried unlanded, still-valid fixes**, rebased twice (2026-08-12,
+  2026-08-17), still clean both times: #47, #46.
+- **2 issue bodies actively mis-described the code**: #142 (named a function that
+  doesn't exist) and #140 (specified a contract the code deliberately doesn't
+  implement — resolved 2026-08-17, closed with the AC amended to match the code).
+- **3 security findings surfaced during the audit passes**, none tracked by any
+  prior issue: SynoPkgHub's GitHub App over-privileged in config (#164), the
+  repository picker listing every team's repositories unscoped (#167 — found
+  2026-07-27, **fixed independently by #176 before this report ever caught up**,
+  closed 2026-08-17), and a pre-existing npm/composer vulnerability baseline
+  only visible once #198 unblocked `security-audit` (#199).
+- **One emergency infrastructure fix**: `composer install` was broken on every
+  branch off `develop` for 5 days (`f42b9d9` → `07f0f93`); see
+  [Since this report — 2026-08-17](#since-this-report--2026-08-17).
 
 ---
 
@@ -172,10 +194,10 @@ Tenant scoping is a **separate opt-in layer**, `github_app_visibilities`: polymo
 
 | Issue | After rebase | Recommendation |
 | ----- | ------------ | -------------- |
-| #83 | Restated: build one canonical tenant-to-installations resolver. The rule currently lives in no shared code. | **Do first** — blocks #167 and #87 |
-| #167 | *New.* `PackageGitRepositoryResource.php:90` lists every `github_repositories` row unscoped, and `GithubRepository` has no global scope. Cross-tenant disclosure of repository names, including private ones. | **Must** — one line of scoping once #83 exists |
+| #83 | Restated: build one canonical tenant-to-installations resolver. The rule lives in no shared code — and per the 2026-08-17 pass, **now duplicated in three places**: `visibleGithubRepositoriesQuery()`, `GithubConnectionsPage::mount()`, and a third variant, `GithubTarget::scopeVisibleForTenant()`, deliberately unused because it's stricter than the other two. | **Do first** — the duplication is growing, not shrinking |
+| #167 | **CLOSED 2026-08-17.** Fixed by PR #176 (merged 2026-08-08) — `visibleGithubRepositoriesQuery()` scopes the picker through `GithubAppVisibility` before this table's original recommendation was even rebased. See [Since this report — 2026-08-17](#since-this-report--2026-08-17). | Done |
 | #84 | Still real, now blocked on #164 — validating against today's declared scopes would enforce the wrong contract. The granted scopes are already stored in `installations.metadata` and never read. | After #164 |
-| #87 | Verified unimplemented. Onboarding isn't blocked, it just goes quiet — an empty picker with no explanation. Must treat `suspended`/`uninstalled` as not-connected, so it cannot be a null check. | After #83 |
+| #87 | Re-verified 2026-08-17, still accurate. #167's fix means a disconnected tenant now correctly sees zero repositories instead of every team's — but it's still just an empty picker, no blocking gate or explanation. | After #83 |
 | #86 | Mostly shipped — `GithubConnectionsPage` and the Admin/Common resources all exist. Narrowed to making the four installation states legible and actionable. | Should |
 | #88 | Webhooks and visibility are tested; the **front half of the flow has no coverage** — nothing exercises `GetAuthorizationUrl` -> `AuthorizeApp` -> `HandleInstallation` -> `RegisterInstallation` -> `RefreshAppInstallationRepositories`. | With #83 |
 | #89 | Nothing exists. Now carries the ownership model above as its content. | **Highest leverage** — de-risks the whole cluster |
@@ -230,6 +252,64 @@ needed), `crypto.php` still not required in `main.php` (#153), no task reads the
 (#150's stale-lock pre-check still missing).
 
 **Rebased onto `f42b9d9`**, all still zero-conflict: #163 (this report), #47, #46.
+
+> As established in the 2026-08-17 update above, the #167 claim in this section
+> was wrong at the time it was written — #176 had already fixed it four days
+> earlier. Left here unedited as the historical record of what this pass actually
+> said; see [Since this report — 2026-08-17](#since-this-report--2026-08-17) for
+> the correction and evidence.
+
+---
+
+## Since this report — 2026-08-17
+
+**`develop` was broken.** Every branch off `develop` was red on `validate-lock`,
+`security-audit`, and `validate-php-code` — `composer install` failed outright.
+Root cause: `f42b9d9` (the commit this report's 2026-08-12 pass rebased onto)
+bumped `pestphp/pest` to `^5.1` (and its two plugins to `^5.0`) without
+regenerating `composer.lock`, and pest v5 requires PHP `^8.4` while this project
+pins PHP at `8.3.99` — the constraint was never installable, on any commit,
+regardless of lock state. Diagnosed while investigating CI failures on this PR.
+
+Fixed by **#198** (merged 2026-08-17, `07f0f93`): caps the pest trio back to
+`^4.7`/`^4.0`/`^4.1`, regenerates the lock, also picking up the legitimate
+(but likewise never-resolved) `laravel/boost`/`pint`/`sail` bumps from the same
+commit. Verified directly on `origin/develop` post-merge: `composer validate
+--strict` passes, zero packages added or removed, 32 version bumps all within
+their existing constraints. Rebased #163, #47, #46 onto the fixed tip — all
+still zero-conflict.
+
+**Correction: #167 was already fixed, and the 2026-08-12 pass missed it.**
+PR #176 ("cross-team catalog sharing and a removed wizard", merged 2026-08-08)
+landed `visibleGithubRepositoriesQuery()`, scoping the repository picker through
+`GithubAppVisibility` — four days *before* the 2026-08-12 rebase onto the same
+`f42b9d9` commit. That pass re-asserted "still lists repositories unscoped"
+without re-reading the file. Closed now with evidence on the issue. The
+duplication #83 exists to fix turned out to be worse than described, not
+better: the same tenant-visibility query is now independently written in both
+`visibleGithubRepositoriesQuery()` and `GithubConnectionsPage::mount()`, plus a
+third, deliberately-unused variant, `GithubTarget::scopeVisibleForTenant()`.
+
+**`security-audit` can finally run, and surfaces a pre-existing baseline.**
+It couldn't run at all before #198 — every install failed first. Now it does,
+and flags `shell-quote`/`concurrently` (npm, critical) and `axios` (npm, high),
+plus `squizlabs/php_codesniffer` (CVE-2026-67434), `symfony/cache`
+(CVE-2026-45073), and `web-auth/webauthn-lib` (composer). None are in the
+package set #198 touched; none are touched by this report's own PR. Independently
+confirmed pre-existing by #195's author on the same finding set. Filed as **#199**
+rather than fixed inline — bumping four unrelated dependencies in a docs PR would
+be scope creep, and each needs its own lock regeneration per this repo's rules.
+
+**#195 changed shape since 2026-08-12** — grew from a 1-line task-order fix to
+9 commits / +858/−862, now also disabling per-branch deployment inline (overlapping
+#196's territory) and reporting `mergeable_state: dirty`. Not this report's PR;
+noted for whoever picks up the klick-deploy decision, not acted on.
+
+**Re-checked and confirmed still accurately open, unchanged**: #151 (no task reads
+the `platform` label), #153 (`crypto.php` still not required in `main.php`), #150
+(the stale-lock pre-check), #142 (semver ordering), #159 (soft deletes — `Package`
+still has neither `SoftDeletes` nor `deleted_at`; `team_id` FKs still
+`cascadeOnDelete()`).
 
 ---
 
