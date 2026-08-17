@@ -23,8 +23,10 @@ jobs:
           environment: ${{ vars.ENVIRONMENT || 'unstable' }}
           labels: runner
   teardown-hosts:
-    cancel-timeout-minutes: 30
-    concurrency: deploy-${{ matrix.hosts.host }}-pr${{ github.event.pull_request.number }}
+    timeout-minutes: 30
+    concurrency:
+      group: deploy-${{ matrix.hosts.host }}-pr${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     runs-on: ${{  matrix.hosts.runner || 'ubuntu-latest'  }}
     strategy:
       fail-fast: false
@@ -48,5 +50,5 @@ jobs:
           known-hosts: ${{ secrets.KNOWN_HOSTS }}
           environment: ${{ vars.ENVIRONMENT || 'unstable' }}
           selector: alias=${{ matrix.hosts.host }}\&${{ vars.SELECTOR || 'all'}}
-          branch-scope: ${{ github.head_ref }}
+          scope: ${{ github.head_ref }}
           github-token: ${{ secrets.GITHUB_TOKEN }}

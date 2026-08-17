@@ -30,8 +30,8 @@ inputs:
     description: 'Force deployment to a specific environment'
     required: false
     default: ''
-  branch-scope:
-    description: 'Branch name identifying an isolated per-branch preview deployment. Leave empty for a normal (non-preview) deployment.'
+  scope:
+    description: 'Identifier for an isolated preview deployment (typically a branch name). Leave empty for a normal (non-preview) deployment.'
     required: false
     default: ''
   gitversion-configFilePath:
@@ -76,7 +76,7 @@ runs:
           --default-user-name=${{ inputs.default-user-name }}
         selector: ${{ inputs.selector || 'all' }}
         environment: ${{ inputs.environment }}
-        branch-scope: ${{ inputs.branch-scope }}
+        scope: ${{ inputs.scope }}
         ssh-private-key: ${{ inputs.ssh-private-key }}
         known-hosts: ${{ inputs.known-hosts }}
         ssh-config: ${{ inputs.ssh-config }} # ssh_config; optional

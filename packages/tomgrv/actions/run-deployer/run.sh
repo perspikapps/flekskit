@@ -8,7 +8,7 @@ SELECTOR="${SELECTOR:-all}"
 TARGET_BRANCH="${TARGET_BRANCH:-}"
 TARGET_TAG="${TARGET_TAG:-}"
 TARGET_ENVIRONMENT="${TARGET_ENVIRONMENT:-}"
-BRANCH_SCOPE="${BRANCH_SCOPE:-}"
+SCOPE="${SCOPE:-}"
 ENVIRONMENT="${ENVIRONMENT:-}"
 REVIEWDOG_REPORTER="${REVIEWDOG_REPORTER:-github-check}"
 
@@ -20,8 +20,8 @@ fi
 if [ -n "${TARGET_TAG}" ]; then
     args="${args} --tag=${TARGET_TAG}"
 fi
-if [ -n "${BRANCH_SCOPE}" ]; then
-    args="${args} --branch-scope=${BRANCH_SCOPE}"
+if [ -n "${SCOPE}" ]; then
+    args="${args} --scope=${SCOPE}"
 fi
 
 environment="${ENVIRONMENT}"

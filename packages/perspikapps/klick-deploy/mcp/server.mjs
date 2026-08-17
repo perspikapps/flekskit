@@ -4,7 +4,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { listHosts, validateDeployConfig } from './lib/deployConfig.mjs';
 import { resolveEnvironment } from './lib/environment.mjs';
-import { previewBranchScope } from './lib/branchScope.mjs';
+import { previewScope } from './lib/scope.mjs';
 import { triggerDeploy, getDeployStatus } from './lib/github.mjs';
 
 const server = new McpServer({ name: 'klick-deploy', version: '1.0.0' });
@@ -78,19 +78,19 @@ server.registerTool(
 );
 
 server.registerTool(
-    'preview_branch_scope',
+    'preview_scope',
     {
-        title: 'Preview a per-branch preview deployment',
-        description: 'Shows the exact subdomain alias, deploy_path, and database-naming that a per-branch preview deployment (--branch-scope) would use for a given host + branch, WITHOUT touching cPanel, SSH, or DNS. Delegates the string derivation to the real Deployer recipe code (branchScopeSlug/getRootDomain/getSubDomain via PHP), so the preview can never drift from what `cpanel:branch_scope` actually does at deploy time. Requires a `php` binary on PATH. Read-only.',
+        title: 'Preview a preview deployment scope',
+        description: 'Shows the exact subdomain alias, deploy_path, and database-naming that a preview deployment scope (--scope) would use for a given host + scope value, WITHOUT touching cPanel, SSH, or DNS. Delegates the string derivation to the real Deployer recipe code (scopeSlug/getRootDomain/getSubDomain via PHP), so the preview can never drift from what `deploy:scope` actually does at deploy time. Requires a `php` binary on PATH. Read-only.',
         inputSchema: {
             deployFile: z.string().default('deploy.yml').describe('Path to the deploy.yml file, relative to the repository root.'),
-            host: z.string().describe('The base/template host alias from deploy.yml (e.g. "taskadabra-alpha.perspikapps.fr"), not the branch-scoped alias.'),
-            branch: z.string().describe('Branch name to preview a scope for, e.g. the PR\'s head branch.'),
+            host: z.string().describe('The base/template host alias from deploy.yml (e.g. "taskadabra-alpha.perspikapps.fr"), not the scoped alias.'),
+            scope: z.string().describe('Identifier to preview a scope for (typically a branch name), e.g. the PR\'s head branch.'),
         },
     },
-    async ({ deployFile, host, branch }) => {
+    async ({ deployFile, host, scope }) => {
         try {
-            return textResult(await previewBranchScope({ deployFile, host, branch }));
+            return textResult(await previewScope({ deployFile, host, scope }));
         } catch (error) {
             return errorResult(error);
         }
@@ -107,15 +107,15 @@ server.registerTool(
             repo: z.string().describe('Repository name, e.g. "flekskit".'),
             ref: z.string().describe('Branch (or tag) to check out and deploy.'),
             environment: z.string().default('').describe('Environment to deploy to (e.g. "unstable", "staging", "production"). Leave empty to auto-detect from `ref` (main/release/tag only — an arbitrary branch requires this to be set explicitly).'),
-            branchScope: z.string().default('').describe('Branch name to use for an isolated per-branch preview (only meaningful with environment="unstable"). Usually the same value as `ref`.'),
+            scope: z.string().default('').describe('Identifier to use for an isolated preview (only meaningful with environment="unstable"), typically a branch name. Usually the same value as `ref`.'),
             selector: z.string().default('all').describe('Additional host selector criteria, e.g. "name=Taskadabra".'),
             workflowFile: z.string().default('deploy.yml').describe('Workflow file name to dispatch.'),
             token: z.string().optional().describe('GitHub token. Defaults to the GITHUB_TOKEN/GH_TOKEN environment variable.'),
         },
     },
-    async ({ owner, repo, ref, environment, branchScope, selector, workflowFile, token }) => {
+    async ({ owner, repo, ref, environment, scope, selector, workflowFile, token }) => {
         try {
-            return textResult(await triggerDeploy({ owner, repo, ref, environment, branchScope, selector, workflowFile, token }));
+            return textResult(await triggerDeploy({ owner, repo, ref, environment, scope, selector, workflowFile, token }));
         } catch (error) {
             return errorResult(error);
         }

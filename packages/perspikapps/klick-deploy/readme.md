@@ -94,13 +94,17 @@ upload+laravel://user@www.exemple.com/var/home/{{hostname}}?bin/php=/opt/plesk/p
 
 ## Features
 
-### Per-Branch Preview Deployments
+### Preview Deployment Scoping
 
-Passing `--branch-scope=<branch-name>` to `dep deploy` (or the `branch-scope` input on the `actions/deploy`/`actions/run-deployer` GitHub Actions) derives an isolated alias, `deploy_path`, and database name for that branch, so concurrent branches deployed against the same host template never collide. This is wired up automatically once a pull request is ready for review: `.github/workflows/deploy.yml`'s `ready_for_review`/`synchronize` triggers pass the PR's head branch as the scope, so every PR gets its own preview subdomain (e.g. `taskadabra-alpha.perspikapps.fr` + branch `feature/foo-bar` → `taskadabra-alpha-feature-fo-c6c1d9.perspikapps.fr`) instead of sharing one "alpha" host.
+Passing `--scope=<value>` to `dep deploy` (or the `scope` input on the `actions/deploy`/`actions/run-deployer` GitHub Actions) derives an isolated alias, `deploy_path`, and database name for that value, so concurrent scopes deployed against the same host template never collide. The value is typically a branch name, but the recipe treats it as an opaque identifier — hence "scope", not "branch scope". This is wired up automatically once a pull request is ready for review: `.github/workflows/deploy.yml`'s `ready_for_review`/`synchronize` triggers pass the PR's head branch as the scope, so every PR gets its own preview subdomain (e.g. `taskadabra-alpha.perspikapps.fr` + branch `feature/foo-bar` → `taskadabra-alpha-feature-fo-c6c1d9.perspikapps.fr`) instead of sharing one "alpha" host.
 
 Requirements: the host's `alias` must be a subdomain (e.g. `app-alpha.example.com`, not a bare root domain) so a sibling subdomain label can be derived.
 
-Corresponding cleanup runs via `dep cpanel:teardown --branch-scope=<branch-name>` (the `actions/teardown` GitHub Action), triggered by `.github/workflows/deploy-teardown.yml` on `pull_request: closed`. It removes the subdomain, database + user, mail account, and deploy_path directory for that branch. Teardown refuses to run without `--branch-scope`, so it can never be pointed at a real (non-preview) host, and tolerates resources that are already missing.
+Applying a scope is guarded, not just documented as a convention: it's refused outright against any host whose `env` label isn't unstable, refused if the resulting DNS label would exceed 63 characters, and is idempotent (re-applying the same scope value is a no-op; a different value on top of an already-scoped host throws instead of silently compounding the suffix). A separate `deploy:scope_guard:up` task (run once `deploy_path` exists remotely) also detects the rare case of two different scope values hashing to the same slug, refusing to let the second one silently reuse the first's live preview; `deploy:scope_guard:down` releases that claim during teardown. None of this is cPanel-specific — it lives in `src/tasks/deploy/deploy_scope.php` and `deploy_scope_guard.php` alongside the other host-type-agnostic deploy lifecycle tasks, so any host type can opt in just by being labelled `env: unstable`.
+
+Corresponding cleanup runs via `dep deploy:teardown --scope=<value>` (the `actions/teardown` GitHub Action), triggered by `.github/workflows/deploy-teardown.yml` on `pull_request: closed`. `deploy:teardown` (`src/tasks/deploy/deploy_teardown.php`) is itself generic — it resolves the scope, removes the `deploy_path` directory tree and ownership marker, and refuses to run without `--scope` so it can never be pointed at a real (non-preview) host. Each cPanel resource's removal is a `:down` task that hooks itself onto `deploy:teardown` the same way its `:up` counterpart hooks onto `deploy:release` (`cpanel:domain:down`, `cpanel:database:down`, `cpanel:mail:down`), tolerant of resources that are already missing.
+
+Because teardown only knows a PR's *current* head branch, a branch renamed mid-PR (or a teardown run that itself failed) can leave a preview orphaned. `.github/workflows/deploy-reconcile.yml` runs daily as a safety net, using the `deploy/<host>-pr<N>` tags created on every successful preview deploy to find previews whose PR is closed or merged and tear them down using the PR's recorded head branch. Finding those tags is delegated to the generic [`tomgrv/actions/find-tags-by-pr-status`](../../tomgrv/actions/find-tags-by-pr-status) action (tag pattern and PR status are just its inputs — `deploy/*-pr*` / `closed`), not a klick-deploy-specific script.
 
 After a successful `dep deploy`, the `deploy:report_url` task prints the final `https://<alias>` URL for CI to pick up. `actions/run-deployer` exposes it as a `deploy-url` output (bubbled up through `actions/deploy`), and `.github/workflows/deploy.yml` uses it to create or update a PR comment (via the generic [`tomgrv/actions/create-pr-comment`](https://github.com/tomgrv/actions/tree/main/create-pr-comment) action, keyed per host) linking straight to the deployed preview — re-deploys of the same host update the same comment instead of piling up duplicates.
 
@@ -119,7 +123,7 @@ config:
 
 ### GitHub Actions Manual Dispatch
 
-`deploy.yml` also accepts `workflow_dispatch` with `environment`, `branch-scope`, and `selector` inputs, so a deployment for an arbitrary branch can be triggered on demand (including via the MCP server's `trigger_deploy` tool — see below) without needing to push to `main`/`release/*` or request a PR review.
+`deploy.yml` also accepts `workflow_dispatch` with `environment`, `scope`, and `selector` inputs, so a deployment for an arbitrary branch can be triggered on demand (including via the MCP server's `trigger_deploy` tool — see below) without needing to push to `main`/`release/*` or request a PR review.
 
 ### MCP Server & Skill
 

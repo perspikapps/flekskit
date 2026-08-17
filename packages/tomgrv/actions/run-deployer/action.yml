@@ -27,8 +27,8 @@ inputs:
     description: 'The environment to use for the deployer command. If not specified, the default is determined by git branch.'
     required: false
     default: ''
-  branch-scope:
-    description: 'Branch name identifying an isolated per-branch preview deployment. Forwarded as --branch-scope to Deployer. Leave empty for a normal (non-preview) deployment.'
+  scope:
+    description: 'Identifier for an isolated preview deployment (typically a branch name). Forwarded as --scope to Deployer. Leave empty for a normal (non-preview) deployment.'
     required: false
     default: ''
   ssh-private-key:
@@ -99,6 +99,6 @@ runs:
         TARGET_BRANCH: ${{ steps.target.outputs.branch }}
         TARGET_TAG: ${{ steps.target.outputs.tag }}
         TARGET_ENVIRONMENT: ${{ steps.target.outputs.environment }}
-        BRANCH_SCOPE: ${{ inputs.branch-scope }}
+        SCOPE: ${{ inputs.scope }}
         ENVIRONMENT: ${{ inputs.environment }}
       run: sh "${{ github.action_path }}/run.sh" >> "$GITHUB_OUTPUT"

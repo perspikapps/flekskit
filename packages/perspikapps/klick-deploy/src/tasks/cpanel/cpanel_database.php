@@ -9,7 +9,7 @@ namespace Deployer;
  * It also sets environment variables for database connection.
  */
 desc('Add database if not exists');
-task('cpanel:database', function () {
+task('cpanel:database:up', function () {
 
     $db_name = databaseScopeSlug();
 
@@ -54,4 +54,19 @@ task('cpanel:database', function () {
 })->select('type=cpanel&db=mysql');
 
 // Ensure the task runs after the release step
-after('deploy:release', 'cpanel:database');
+after('deploy:release', 'cpanel:database:up');
+
+desc('Remove database and its user (preview scope teardown only)');
+task('cpanel:database:down', function () {
+    $db_name = databaseScopeSlug();
+
+    // Tolerant: it may already be gone, or the preview may never have been
+    // deployed - teardown must stay idempotent.
+    info('Removing database <fg=bright-magenta>'.$db_name.'</>');
+    uapi('Mysql', 'delete_database', ['name' => $db_name], tolerant: true);
+
+    info('Removing database user <fg=bright-magenta>'.$db_name.'</>');
+    uapi('Mysql', 'delete_user', ['name' => $db_name], tolerant: true);
+})->select('type=cpanel&db=mysql');
+
+after('deploy:teardown', 'cpanel:database:down');

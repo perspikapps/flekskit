@@ -54,7 +54,7 @@ function sleep(ms) {
  * @param {string} params.repo
  * @param {string} params.ref Branch (or tag) to dispatch the workflow against.
  * @param {string} [params.environment] Forwarded as the `environment` workflow input.
- * @param {string} [params.branchScope] Forwarded as the `branch-scope` workflow input.
+ * @param {string} [params.scope] Forwarded as the `scope` workflow input.
  * @param {string} [params.selector] Forwarded as the `selector` workflow input.
  * @param {string} [params.workflowFile]
  * @param {string} [params.token]
@@ -64,7 +64,7 @@ export async function triggerDeploy({
     repo,
     ref,
     environment = '',
-    branchScope = '',
+    scope = '',
     selector = 'all',
     workflowFile = 'deploy.yml',
     token,
@@ -80,7 +80,7 @@ export async function triggerDeploy({
         ref,
         inputs: {
             environment,
-            'branch-scope': branchScope,
+            scope,
             selector,
         },
     });
@@ -102,7 +102,7 @@ export async function triggerDeploy({
                 dispatched: true,
                 ref,
                 environment,
-                branchScope,
+                scope,
                 run: {
                     id: match.id,
                     status: match.status,
@@ -117,7 +117,7 @@ export async function triggerDeploy({
         dispatched: true,
         ref,
         environment,
-        branchScope,
+        scope,
         run: null,
         note: 'Workflow dispatched, but the run could not be located yet. Call get_deploy_status shortly, or check the repository\'s Actions tab.',
     };

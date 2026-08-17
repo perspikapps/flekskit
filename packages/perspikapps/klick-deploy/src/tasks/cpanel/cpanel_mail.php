@@ -11,7 +11,7 @@ option('default-user-mail', null, InputOption::VALUE_OPTIONAL, 'Default user ema
 option('default-user-name', null, InputOption::VALUE_OPTIONAL, 'Default user name');
 
 // Define a task to configure mail server and ensure mailer account exists
-task('cpanel:mail', function () {
+task('cpanel:mail:up', function () {
 
     $appDomain = get('alias');
     $clientSettings = uapi('Email', 'get_client_settings', null);
@@ -102,4 +102,16 @@ task('cpanel:mail', function () {
 })->select('type=cpanel&mail=smtp');
 
 // Ensure the mail task runs after the release task
-after('deploy:release', 'cpanel:mail');
+after('deploy:release', 'cpanel:mail:up');
+
+desc('Remove mail account (preview scope teardown only)');
+task('cpanel:mail:down', function () {
+    $mailerEmail = 'no-reply@'.get('alias');
+
+    // Tolerant: it may already be gone, or the preview may never have been
+    // deployed - teardown must stay idempotent.
+    info('Removing mail account <fg=bright-magenta>'.$mailerEmail.'</>');
+    uapi('Email', 'delete_pop', ['email' => 'no-reply', 'domain' => get('alias')], tolerant: true);
+})->select('type=cpanel&mail=smtp');
+
+after('deploy:teardown', 'cpanel:mail:down');

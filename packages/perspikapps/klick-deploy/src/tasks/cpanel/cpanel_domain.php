@@ -7,7 +7,7 @@ use RuntimeException;
 desc('Add subdomain if not exists');
 
 // Define a task to add a subdomain if it doesn't already exist
-task('cpanel:subdomain', function () {
+task('cpanel:domain:up', function () {
 
     // Retrieve the alias (subdomain) and deployment path from the current host configuration
     $alias = get('alias');
@@ -97,4 +97,18 @@ task('cpanel:subdomain', function () {
 })->select('type=cpanel');
 
 // Ensure the subdomain task runs after the release task
-after('deploy:release', 'cpanel:subdomain');
+after('deploy:release', 'cpanel:domain:up');
+
+desc('Remove subdomain (preview scope teardown only)');
+task('cpanel:domain:down', function () {
+    $alias = get('alias');
+
+    // Via cPanel API 2 (not UAPI - SubDomain::delsubdomain is unreliable
+    // through UAPI on some cPanel builds). Tolerant: it may already be gone,
+    // or the preview may never have been deployed - teardown must stay
+    // idempotent.
+    info('Removing subdomain <fg=bright-magenta>'.$alias.'</>');
+    api2('SubDomain', 'delsubdomain', ['domain' => $alias], tolerant: true);
+})->select('type=cpanel');
+
+after('deploy:teardown', 'cpanel:domain:down');

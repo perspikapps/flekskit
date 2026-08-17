@@ -21,26 +21,27 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Reviewdog
-        uses: reviewdog/action-setup@v1
-        with:
-          reviewdog_version: v0.20.3
-
       - name: Set up PHP toolchain
         id: setup-php
         uses: tomgrv/actions/setup-php@v2
 
-      - name: Validate composer
+      - name: Validate Laravel code
         uses: tomgrv/actions/check-laravel@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          wip: true
+          phpmd: false
+          phpinsights: false
+          tests: false
+          paths: app, routes, database, tests, resources, config, lang, modules, packages
 
       - name: Run FilaCheck
         if: ${{ hashFiles('app/Filament/**') != '' }}
-        uses: tomgrv/actions/run-filacheck@v1
+        uses: tomgrv/actions/run-filacheck@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: app/Filament
+          wip: true
 
   run-php-tests:
     runs-on: ubuntu-latest
@@ -71,8 +72,8 @@ jobs:
 
       - name: Set up PHP toolchain
         id: setup-php
-        uses: tomgrv/actions/setup-php@v1
+        uses: tomgrv/actions/setup-php@v2
 
       - name: Run Pest/PHPUnit tests
         id: tests
-        uses: tomgrv/actions/run-phptests@v1
+        uses: tomgrv/actions/run-phptests@v2
