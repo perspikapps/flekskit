@@ -56,6 +56,11 @@ task('deploy:upload_assets', function () {
     $escapedTarget = escapeshellarg($target);
     $escapedBare = escapeshellarg($bare);
     $escapedGit = escapeshellarg($git);
+
+    // Sync the remote bare repository with latest commits before checking SHA alignment.
+    // This ensures the remote has all refs including newly pushed branches/tags.
+    run("$escapedGit --git-dir=$escapedBare fetch origin");
+
     $local = runLocally("git rev-parse $escapedTarget"); // Get the local SHA for the target
     $remote = run("$escapedGit --git-dir=$escapedBare rev-parse $escapedTarget"); // Get the remote SHA for the same target
 
