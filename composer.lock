@@ -5535,7 +5535,7 @@
             "version": "4.0.0",
             "dist": {
                 "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/klick-pages",
+                "url": "./packages/perspikapps/klick-pages",
                 "reference": "15e66a289cb614f18e1bf6ff2500221492ce2c6f"
             },
             "require": {
