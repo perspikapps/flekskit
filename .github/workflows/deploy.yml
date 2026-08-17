@@ -21,7 +21,7 @@ on:
         required: false
         default: 'unstable'
       branch-scope:
-        description: 'Optional branch name to create/update an isolated per-branch preview (only meaningful together with environment=unstable)'
+        description: '(DISABLED) Optional branch name to create/update an isolated per-branch preview. Per-branch deployments are currently disabled - see https://github.com/perspikapps/flekskit/issues/196'
         required: false
         default: ''
       selector:
@@ -89,7 +89,7 @@ jobs:
           known-hosts: ${{ secrets.KNOWN_HOSTS }}
           environment: ${{ vars.ENVIRONMENT || inputs.environment }}
           selector: alias=${{ matrix.hosts.host }}\&${{ vars.SELECTOR || 'all'}}
-          branch-scope: ${{ github.head_ref || inputs.branch-scope || '' }}
+          branch-scope: ''
           default-user-mail: ${{ steps.committer.outputs.email || secrets.DEFAULT_USER_MAIL }}
           default-user-name: ${{ secrets.DEFAULT_USER_NAME }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
