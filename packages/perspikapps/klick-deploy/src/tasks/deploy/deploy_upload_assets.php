@@ -68,8 +68,8 @@ task('deploy:upload_assets', function () {
     // Verify the local commit exists on the remote. The bare repo should have
     // this exact commit after fetching all refs from the repository.
     $escapedLocal = escapeshellarg($local);
-    $exists = trim(run("$escapedGit --git-dir=$escapedBare cat-file -t $escapedLocal 2>&1", ['verbosity' => VERBOSITY_QUIET]));
-    if ($exists !== 'commit') {
+    $objectType = trim(run("$escapedGit --git-dir=$escapedBare cat-file -t $escapedLocal"));
+    if ($objectType !== 'commit') {
         throw new Exception("Local commit $local not found on remote after sync. The bare repository may be out of date.");
     }
     $remote = $local;
