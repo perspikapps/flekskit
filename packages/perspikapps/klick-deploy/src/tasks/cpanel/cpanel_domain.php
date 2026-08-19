@@ -96,5 +96,5 @@ task('cpanel:subdomain', function () {
     ]);
 })->select('type=cpanel');
 
-// Ensure the subdomain task runs after the release task
-after('deploy:release', 'cpanel:subdomain');
+// Ensure the subdomain is created before the release, so the deploy path exists
+before('deploy:release', 'cpanel:subdomain');
