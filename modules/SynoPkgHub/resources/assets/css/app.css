@@ -5,6 +5,13 @@
  * @format
  */
 
+/* SynoPkgHub brand colors (from the product mark: deep orange to golden amber) */
+:root {
+    --spkh-brand: #e85d04;
+    --spkh-brand-light: #f2a91c;
+    --spkh-brand-soft: #fff1e0;
+}
+
 /* Core layout styling for fixed header and footer */
 html,
 body {
@@ -34,8 +41,8 @@ body {
 .hero-gradient {
     background: linear-gradient(
         135deg,
-        var(--primary-600) 0%,
-        var(--primary-800) 100%
+        var(--spkh-brand) 0%,
+        var(--spkh-brand-light) 100%
     );
 }
 
