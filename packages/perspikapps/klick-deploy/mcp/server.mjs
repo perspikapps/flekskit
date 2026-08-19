@@ -2,10 +2,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { listHosts, validateDeployConfig } from './lib/deployConfig.mjs';
+import { loadDeployConfig, listHosts, validateDeployConfig, parseSelector, hostMatchesSelector } from './lib/deployConfig.mjs';
 import { resolveEnvironment } from './lib/environment.mjs';
 import { previewBranchScope } from './lib/branchScope.mjs';
-import { triggerDeploy, getDeployStatus } from './lib/github.mjs';
+import { triggerDeploy, getDeployStatus, listDeployments } from './lib/github.mjs';
 
 const server = new McpServer({ name: 'klick-deploy', version: '1.0.0' });
 
@@ -137,6 +137,34 @@ server.registerTool(
     async ({ owner, repo, runId, token }) => {
         try {
             return textResult(await getDeployStatus({ owner, repo, runId, token }));
+        } catch (error) {
+            return errorResult(error);
+        }
+    }
+);
+
+server.registerTool(
+    'list_deployments',
+    {
+        title: 'List current deployment state across hosts',
+        description: "Shows what is actually deployed on each klick-deploy host right now, by reading back the refs/tags/deploy/<host> markers written after each successful deploy (and any deploy/<host>-pr<N> preview tags), including the deployed commit, when it was deployed, and whether it matches the current HEAD of that host's configured branch. Read-only — use this to confirm a deployment landed, or to see what would change before triggering one.",
+        inputSchema: {
+            owner: z.string().describe('Repository owner, e.g. "perspikapps".'),
+            repo: z.string().describe('Repository name, e.g. "flekskit".'),
+            deployFile: z.string().default('deploy.yml').describe('Path to the deploy.yml file, relative to the repository root.'),
+            selector: z.string().default('all').describe('Host selector, same syntax as list_hosts (e.g. "env=production").'),
+            token: z.string().optional().describe('GitHub token. Defaults to the GITHUB_TOKEN/GH_TOKEN environment variable.'),
+        },
+    },
+    async ({ owner, repo, deployFile, selector, token }) => {
+        try {
+            const { hosts: hostConfigs } = loadDeployConfig(deployFile);
+            const criteria = parseSelector(selector);
+            const hosts = Object.entries(hostConfigs)
+                .filter(([, hostConfig]) => hostMatchesSelector(hostConfig?.labels ?? {}, criteria))
+                .map(([alias, hostConfig]) => ({ host: alias, branch: hostConfig?.branch }));
+
+            return textResult(await listDeployments({ owner, repo, hosts, token }));
         } catch (error) {
             return errorResult(error);
         }
