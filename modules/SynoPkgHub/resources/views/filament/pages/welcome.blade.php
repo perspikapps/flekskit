@@ -2,10 +2,12 @@
     <x-synopkghub::master-layout>
         <div class="content-wrapper">
             <!-- Hero Section -->
-            <section id="hero" class="py-10 text-center text-white bg-primary-600 hero-gradient">
+            <section id="hero" class="py-10 text-center text-white hero-gradient">
                 <div class="container px-4 mx-auto">
                     <div class="flex justify-center mb-6">
-                        <x-synopkghub::icons.package-git class="w-24 h-24 md:w-32 md:h-32 text-white float-icon" />
+                        <div class="flex items-center justify-center bg-white rounded-full shadow-lg w-28 h-28 md:w-36 md:h-36 float-icon">
+                            <x-synopkghub::icons.mark class="w-20 h-20 md:w-24 md:h-24" />
+                        </div>
                     </div>
                     <h1 class="mb-4 text-4xl font-bold md:text-5xl">SynoPkgHub</h1>
                     <p class="mx-auto mb-6 text-xl md:max-w-3xl">The GitHub-powered marketplace for Synology packages
@@ -28,7 +30,7 @@
                         <!-- For Developers -->
                         <div class="p-6 transition-all bg-white rounded-lg shadow-md hover:shadow-lg hover-rise">
                             <div
-                                class="flex items-center justify-center w-16 h-16 mb-4 text-white bg-primary-500 rounded-full">
+                                class="flex items-center justify-center w-16 h-16 mb-4 text-white bg-[var(--spkh-brand)] rounded-full">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -43,7 +45,7 @@
                         <!-- For Users -->
                         <div class="p-6 transition-all bg-white rounded-lg shadow-md hover:shadow-lg hover-rise">
                             <div
-                                class="flex items-center justify-center w-16 h-16 mb-4 text-white bg-primary-500 rounded-full">
+                                class="flex items-center justify-center w-16 h-16 mb-4 text-white bg-[var(--spkh-brand)] rounded-full">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -58,7 +60,7 @@
                         <!-- API Access -->
                         <div class="p-6 transition-all bg-white rounded-lg shadow-md hover:shadow-lg hover-rise">
                             <div
-                                class="flex items-center justify-center w-16 h-16 mb-4 text-white bg-primary-500 rounded-full">
+                                class="flex items-center justify-center w-16 h-16 mb-4 text-white bg-[var(--spkh-brand)] rounded-full">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -77,7 +79,7 @@
                     <h2 class="mb-6 text-3xl font-bold text-center">Key Features</h2>
                     <div class="grid gap-6 md:grid-cols-2">
                         <div class="flex p-4 bg-gray-50 rounded-lg">
-                            <div class="mr-4 text-primary-500">
+                            <div class="mr-4 text-[var(--spkh-brand)]">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -91,7 +93,7 @@
                             </div>
                         </div>
                         <div class="flex p-4 bg-gray-50 rounded-lg">
-                            <div class="mr-4 text-primary-500">
+                            <div class="mr-4 text-[var(--spkh-brand)]">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -105,7 +107,7 @@
                             </div>
                         </div>
                         <div class="flex p-4 bg-gray-50 rounded-lg">
-                            <div class="mr-4 text-primary-500">
+                            <div class="mr-4 text-[var(--spkh-brand)]">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -119,7 +121,7 @@
                             </div>
                         </div>
                         <div class="flex p-4 bg-gray-50 rounded-lg">
-                            <div class="mr-4 text-primary-500">
+                            <div class="mr-4 text-[var(--spkh-brand)]">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -136,7 +138,7 @@
                 </section>
 
                 <!-- Call to Action -->
-                <section class="py-10 mt-8 text-center bg-primary-100 rounded-xl">
+                <section class="py-10 mt-8 text-center bg-[var(--spkh-brand-soft)] rounded-xl">
                     <h2 class="mb-4 text-2xl font-bold">Ready to get started?</h2>
                     <p class="mx-auto mb-6 md:max-w-2xl">Create an account today and start managing your Synology
                         packages with SynoPkgHub</p>
