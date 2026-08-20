@@ -4,6 +4,7 @@ namespace Modules\SynoPkgHub\Providers;
 
 use App\Models\Team;
 use Config;
+use Filament\Facades\Filament;
 use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentColor;
 use Illuminate\Support\Facades\Blade;
@@ -12,9 +13,11 @@ use Modules\SynoPkgHub\Console\AppVisibilityCommand;
 use Modules\SynoPkgHub\Console\GenerateTokenCommand;
 use Modules\SynoPkgHub\Console\ImportPackageCommand;
 use Modules\SynoPkgHub\Console\InstallCommand;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Nwidart\Modules\Facades\Module;
 use Nwidart\Modules\Traits\PathNamespace;
+use Perspikapps\LaravelGithubApp\Models\GithubRepository as GithubAppRepository;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -70,6 +73,37 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
         Team::resolveRelationUsing('githubRepositories', function (Team $team) {
             return $team->hasMany(PackageGitRepository::class);
         });
+
+        // Make each repository listed on the filament-github-app package's
+        // Connections page link into this module: to the existing
+        // PackageGitRepository if the current tenant already declared it,
+        // otherwise to the "declare it" create page, pre-filled. This keeps
+        // the package itself free of any dependency on this module.
+        if ($this->app->bound('filament-github-app')) {
+            $this->app->make('filament-github-app')->resolveRepositoryLinkUsing(
+                function (GithubAppRepository $repo): ?string {
+                    $tenant = Filament::getTenant();
+
+                    if (! $tenant) {
+                        return null;
+                    }
+
+                    try {
+                        $declared = PackageGitRepository::query()
+                            ->where('team_id', $tenant->id)
+                            ->where('github_repository_id', $repo->id)
+                            ->first();
+
+                        return $declared
+                            ? PackageGitRepositoryResource::getUrl('view', ['record' => $declared])
+                            : PackageGitRepositoryResource::getUrl('create', ['github_repository_id' => $repo->id]);
+                    } catch (\Throwable) {
+                        // The resource may not be registered on the current panel.
+                        return null;
+                    }
+                }
+            );
+        }
     }
 
     /**

@@ -19,6 +19,7 @@ namespace Perspikapps\FilamentGithubApp\Pages;
 
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
+use Perspikapps\LaravelGithubApp\Actions\RefreshAppInstallationRepositories;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
@@ -68,10 +69,40 @@ class GithubConnectionsPage extends Page
         $this->targets = GithubAppVisibility::query()
             ->where('tenant_id', $tenantId)
             ->where('enabled', true)
-            ->with('githubApp.targets')
+            ->with('githubApp.targets.installations')
             ->get()
             ->pluck('githubApp.targets')
             ->flatten();
+
+        $this->refreshAccessibleRepositories();
+    }
+
+    /**
+     * Pull the current repository list from the GitHub API for every
+     * installation behind this tenant's connected targets, so the page
+     * always reflects what is actually accessible rather than whatever was
+     * last synced by a webhook. Failures are handled (and logged) inside
+     * the action itself and never interrupt rendering the page.
+     */
+    protected function refreshAccessibleRepositories(): void
+    {
+        foreach ($this->targets as $target) {
+            foreach ($target->installations as $installation) {
+                app(RefreshAppInstallationRepositories::class)->handle($installation);
+            }
+        }
+    }
+
+    /**
+     * Resolve the internal URL a repository should link to (e.g. a
+     * module-level "view" or "create" page), if a consumer has registered
+     * one via FilamentGithubApp::resolveRepositoryLinkUsing(). Returns null
+     * when no internal destination applies, so callers fall back to the
+     * repository's external GitHub URL.
+     */
+    public function getInternalRepositoryLink(GithubRepository $repo): ?string
+    {
+        return app('filament-github-app')->getRepositoryLink($repo);
     }
 
     /**
