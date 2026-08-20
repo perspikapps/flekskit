@@ -6,7 +6,10 @@ All notable changes to `klick-deploy` will be documented in this file.
 
 ## [Unreleased]
 
-### Added
+### Changed
+
+- **Opt-in alpha deploys**: `deploy.yml` no longer deploys an alpha preview on every PR push. A collaborator now comments `/deploy` on the PR to trigger it (`issue_comment` event, gated to `OWNER`/`MEMBER`/`COLLABORATOR` commenters since it runs with deploy secrets). `actions/list-hosts` detects the `unstable` environment for this event the same way it did for `ready_for_review`/`synchronize`.
+- **`update_code_strategy` set to `local_archive`**: code is now archived on the CI runner (already checked out) and uploaded as a single tarball, instead of the remote host cloning/fetching a bare mirror of the repository from GitHub on every deploy. Removes the slowest, least reliable leg of a cPanel deploy. `deploy:upload_assets`'s local/remote alignment check now reads the `REVISION` file `deploy:update_code` writes on the remote instead of fetching the (no-longer-created) bare mirror repo — works the same under every strategy.
 
 - **Per-Branch Preview Deployments**: New `--branch-scope=<branch-name>` Deployer option (and `branch-scope` GitHub Action input) derives an isolated alias, `deploy_path`, and database name for a branch, so concurrent PRs no longer share a single "alpha" host/database. Pull request reviews now deploy each branch to its own preview subdomain automatically.
     - New task `cpanel:branch_scope` (`src/tasks/cpanel/cpanel_branch_scope.php`), hooked before `deploy:info` so every later task sees the scoped alias/deploy_path.

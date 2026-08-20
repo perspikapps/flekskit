@@ -23,6 +23,13 @@ if (function_exists('isUnstable') && isUnstable()) {
 // Define the source path for the deployment
 set('source_path', './');
 
+// Archive the already-checked-out working tree on the runner and upload a
+// single tarball, instead of the default 'archive' strategy which makes the
+// remote host clone/fetch a bare mirror of the repository from GitHub on
+// every deploy. cPanel hosts' outbound network to GitHub is the slowest,
+// least reliable leg of a deploy; local_archive removes it entirely.
+set('update_code_strategy', 'local_archive');
+
 // Enable SSH agent forwarding for secure connections
 set('forwardAgent', 'true');
 
