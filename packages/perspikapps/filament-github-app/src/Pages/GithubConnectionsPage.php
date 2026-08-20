@@ -57,6 +57,18 @@ class GithubConnectionsPage extends Page
 
     public function mount(): void
     {
+        $this->loadConnections();
+    }
+
+    /**
+     * Re-fetch the tenant's connected apps/targets and sync their accessible
+     * repositories. Called on initial mount, and again from the browser once
+     * the page regains focus (e.g. after the user completes the OAuth flow
+     * in the "Connect" popup and switches back to this tab), so a freshly
+     * authorised app's repositories show up without a manual page reload.
+     */
+    public function loadConnections(): void
+    {
         $tenantId = filament()->getTenant()?->id;
 
         $this->apps = GithubAppVisibility::query()
