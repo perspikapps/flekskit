@@ -23,12 +23,13 @@ if (function_exists('isUnstable') && isUnstable()) {
 // Define the source path for the deployment
 set('source_path', './');
 
-// Archive the already-checked-out working tree on the runner and upload a
-// single tarball, instead of the default 'archive' strategy which makes the
-// remote host clone/fetch a bare mirror of the repository from GitHub on
-// every deploy. cPanel hosts' outbound network to GitHub is the slowest,
-// least reliable leg of a deploy; local_archive removes it entirely.
-set('update_code_strategy', 'local_archive');
+// 'local_archive' (archive the already-checked-out runner working tree and
+// upload a single tarball, skipping the remote host's GitHub clone/fetch)
+// only exists in Deployer v8 — this package pins deployer/deployer ^7.0,
+// where deploy:update_code only knows 'archive' and 'clone' and throws
+// ConfigurationException on anything else. Stick with the default 'archive'
+// strategy until a dedicated, tested upgrade to Deployer v8 lands.
+set('update_code_strategy', 'archive');
 
 // Enable SSH agent forwarding for secure connections
 set('forwardAgent', 'true');
