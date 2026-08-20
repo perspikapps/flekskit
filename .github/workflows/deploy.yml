@@ -52,6 +52,12 @@ jobs:
       hosts: ${{ steps.parse.outputs.hosts }}
       pr-number: ${{ github.event.issue.number }}
     steps:
+      - name: Acknowledge /deploy comment
+        if: ${{ github.event_name == 'issue_comment' }}
+        uses: tomgrv/actions/confirm-comment@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          reaction: rocket
       - name: Checkout Repository
         uses: actions/checkout@v6
         with:
