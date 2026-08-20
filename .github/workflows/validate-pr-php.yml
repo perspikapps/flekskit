@@ -7,6 +7,14 @@ on:
     types:
       - ready_for_review
       - synchronize
+    paths-ignore:
+      - '**.md'
+      - '.agents/**'
+      - '.gemini/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 env:
   COMPOSER_CACHE_DIR: ~/.composer/cache

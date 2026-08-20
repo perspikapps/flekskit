@@ -29,8 +29,9 @@ outputs:
 runs:
   using: composite
   steps:
-    # PR ready for review, or a new commit on an already-ready PR → unstable (alpha URL, fresh DB)
-    - if: ${{ github.event_name == 'pull_request' && (github.event.action == 'ready_for_review' || github.event.action == 'synchronize') }}
+    # PR ready for review, or a new commit on an already-ready PR, or a manual
+    # `/deploy` PR comment → unstable (alpha URL, fresh DB)
+    - if: ${{ (github.event_name == 'pull_request' && (github.event.action == 'ready_for_review' || github.event.action == 'synchronize')) || github.event_name == 'issue_comment' }}
       id: unstable
       shell: sh
       run: |
