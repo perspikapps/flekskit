@@ -36,16 +36,11 @@ function assertTreeAligned(string $local, string $remote, string $target): void
 desc('Upload public assets');
 task('deploy:upload_assets', function () {
 
-    // Get the git binary path and deployment paths
-    $git = get('bin/git'); // Path to the git binary
-    $bare = parse('{{deploy_path}}/.dep/repo'); // Path to the bare repository on the remote server
-
-    // Resolve the target ref (branch, tag, or revision) being deployed.
-    // The bare repo HEAD always points to its default branch, so we must compare
-    // the specific target ref on both sides instead of HEAD. --branch/--tag/
-    // --revision are Deployer's own CLI options (not set() config values), so
-    // they must be read via input()->getOption(), same as this package's own
-    // --app-version option in set_version.php.
+    // Resolve the target ref (branch, tag, or revision) being deployed, for
+    // the error message only. --branch/--tag/--revision are Deployer's own
+    // CLI options (not set() config values), so they must be read via
+    // input()->getOption(), same as this package's own --app-version option
+    // in set_version.php.
     $target = 'HEAD';
     foreach (['branch', 'tag', 'revision'] as $option) {
         if (input()->hasOption($option) && ! empty(input()->getOption($option))) {
@@ -53,26 +48,15 @@ task('deploy:upload_assets', function () {
             break;
         }
     }
-    $escapedTarget = escapeshellarg($target);
-    $escapedBare = escapeshellarg($bare);
-    $escapedGit = escapeshellarg($git);
 
     // Get the local commit SHA—this is what we're about to deploy.
-    $local = runLocally("git rev-parse HEAD");
+    $local = runLocally('git rev-parse HEAD');
 
-    // Sync the remote bare repository with latest commits before checking SHA alignment.
-    // This ensures the remote has all refs including newly pushed branches/tags.
-    $repository = get('repository');
-    run("$escapedGit --git-dir=$escapedBare fetch '$repository' '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'", ['timeout' => 30]);
-
-    // Verify the local commit exists on the remote. The bare repo should have
-    // this exact commit after fetching all refs from the repository.
-    $escapedLocal = escapeshellarg($local);
-    $objectType = trim(run("$escapedGit --git-dir=$escapedBare cat-file -t $escapedLocal"));
-    if ($objectType !== 'commit') {
-        throw new Exception("Local commit $local not found on remote after sync. The bare repository may be out of date.");
-    }
-    $remote = $local;
+    // deploy:update_code writes {{release_path}}/REVISION under every
+    // update_code_strategy (local_archive, archive, clone), so reading it
+    // back tells us exactly what code landed on the remote, with no extra
+    // network round-trip to GitHub from the remote host.
+    $remote = trim(run('cat {{release_path}}/REVISION'));
 
     // Ensure the local and remote repositories are aligned before uploading mismatched assets.
     assertTreeAligned($local, $remote, $target);
