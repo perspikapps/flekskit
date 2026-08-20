@@ -64,9 +64,10 @@ class SPK
     }
 
     /**
-     * INFO description_<locale> values keyed by locale code, falling back to
-     * the unsuffixed "description" key under the "enu" locale when no
-     * locale-suffixed keys are present.
+     * INFO description_<locale> values keyed by locale code. The unsuffixed
+     * "description" key is the package's base/English text and is always
+     * included under the "enu" locale, unless an explicit description_enu
+     * key overrides it.
      *
      * @return array<string, string>
      */
@@ -77,7 +78,7 @@ class SPK
 
     /**
      * INFO displayname_<locale> values keyed by locale code, with the same
-     * unsuffixed fallback behaviour as descriptions().
+     * unsuffixed base/English handling as descriptions().
      *
      * @return array<string, string>
      */
@@ -192,11 +193,21 @@ class SPK
     }
 
     /**
+     * The unsuffixed key (e.g. "description") is the package's base/English
+     * text and is set as "enu" first, so an explicit locale-suffixed key
+     * (e.g. "description_enu") always takes precedence when both are
+     * present, instead of the base text being discarded outright whenever
+     * any other locale is declared.
+     *
      * @return array<string, string>
      */
     private function localisedInfoValues(string $prefix): array
     {
         $values = [];
+
+        if (isset($this->info[$prefix])) {
+            $values['enu'] = $this->info[$prefix];
+        }
 
         foreach ($this->info as $key => $value) {
             if ($key === $prefix) {
@@ -206,10 +217,6 @@ class SPK
             if (preg_match('/^'.$prefix.'_([a-z]+)$/i', $key, $matches)) {
                 $values[strtolower($matches[1])] = $value;
             }
-        }
-
-        if (empty($values) && isset($this->info[$prefix])) {
-            $values['enu'] = $this->info[$prefix];
         }
 
         return $values;
