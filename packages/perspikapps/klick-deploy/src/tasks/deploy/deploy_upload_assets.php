@@ -53,9 +53,9 @@ task('deploy:upload_assets', function () {
     $local = runLocally('git rev-parse HEAD');
 
     // deploy:update_code writes {{release_path}}/REVISION under every
-    // update_code_strategy (archive, clone), so reading it back tells us
-    // exactly what code landed on the remote, with no extra network
-    // round-trip to GitHub from the remote host.
+    // update_code_strategy (local_archive, archive, clone), so reading it
+    // back tells us exactly what code landed on the remote, with no extra
+    // network round-trip to GitHub from the remote host.
     $remote = trim(run('cat {{release_path}}/REVISION'));
 
     // Ensure the local and remote repositories are aligned before uploading mismatched assets.
