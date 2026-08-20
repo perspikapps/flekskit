@@ -62,12 +62,17 @@ it('extracts real spk metadata end to end', function () {
 
     $this->assertFileExists(storage_path('app/spk/'.$build->path));
 
-    expect($version->descriptions()->count())->toBe(1)
-        ->and($version->displayNames()->count())->toBe(1)
+    expect($version->descriptions()->count())->toBe(2)
+        ->and($version->displayNames()->count())->toBe(2)
         ->and($version->icons()->count())->toBe(2);
 
-    $description = $version->descriptions()->first();
-    expect($description->description)->toBe('Ein Testpaket');
+    $enuLanguage = Language::where('code', 'enu')->first();
+    $description = $version->descriptions()->where('language_id', $enuLanguage->id)->first();
+    expect($description->description)->toBe('A test package');
+
+    $gerLanguage = Language::where('code', 'ger')->first();
+    $gerDescription = $version->descriptions()->where('language_id', $gerLanguage->id)->first();
+    expect($gerDescription->description)->toBe('Ein Testpaket');
 
     $icon = $version->icons()->where('size', '256')->first();
     $this->assertFileExists(storage_path('app/icons/'.$icon->path));
@@ -103,8 +108,10 @@ it('creates a Language row on the fly for a locale the spk declares but the app 
         ->and($language->description)->toBeNull();
 
     $version = Version::where('version', 'v1.2.3')->first();
-    expect($version->descriptions()->count())->toBe(1)
-        ->and($version->descriptions()->first()->description)->toBe('Ein Testpaket')
-        ->and($version->displayNames()->count())->toBe(1)
-        ->and($version->displayNames()->first()->display_name)->toBe('Testpaket');
+    expect($version->descriptions()->count())->toBe(2)
+        ->and($version->displayNames()->count())->toBe(2);
+
+    $gerLanguage = Language::where('code', 'ger')->first();
+    expect($version->descriptions()->where('language_id', $gerLanguage->id)->first()->description)->toBe('Ein Testpaket')
+        ->and($version->displayNames()->where('language_id', $gerLanguage->id)->first()->display_name)->toBe('Testpaket');
 });

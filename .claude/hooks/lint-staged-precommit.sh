@@ -16,6 +16,11 @@ cd "$repo_root" || exit 0
 
 [ -f package.json ] || exit 0
 
+# Claude Code sessions run as root (no devcontainer user remapping), and
+# Composer refuses to run any command - including the "composer lint" script
+# below - as root/superuser unless explicitly told it's safe to.
+export COMPOSER_ALLOW_SUPERUSER=1
+
 if ! command -v normalize-json >/dev/null 2>&1; then
     npm install -g @tomgrv/devcontainer-features-common-utils >&2 || {
         echo "lint-staged-precommit.sh: npm install -g common-utils failed, skipping lint-staged" >&2
