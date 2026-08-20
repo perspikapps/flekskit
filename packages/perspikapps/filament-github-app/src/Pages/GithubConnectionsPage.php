@@ -106,18 +106,6 @@ class GithubConnectionsPage extends Page
     }
 
     /**
-     * Resolve the internal URL a repository should link to (e.g. a
-     * module-level "view" or "create" page), if a consumer has registered
-     * one via FilamentGithubApp::resolveRepositoryLinkUsing(). Returns null
-     * when no internal destination applies, so callers fall back to the
-     * repository's external GitHub URL.
-     */
-    public function getInternalRepositoryLink(GithubRepository $repo): ?string
-    {
-        return app('filament-github-app')->getRepositoryLink($repo);
-    }
-
-    /**
      * Build a safe, clickable GitHub URL for a repository record.
      * Encodes each path segment individually, preserving the literal slash.
      */

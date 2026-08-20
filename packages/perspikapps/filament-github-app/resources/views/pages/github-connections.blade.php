@@ -68,17 +68,9 @@
             @if($repos->count() > 0)
             <ul class="divide-y divide-gray-100 dark:divide-gray-700">
                 @foreach($repos->get() as $repo)
-                @php
-                // When a consumer (e.g. a module) has registered an internal
-                // destination for this repo (its "view" page if already
-                // declared, its "create" page otherwise), navigate there
-                // in-app instead of out to github.com.
-                $internalUrl = $this->getInternalRepositoryLink($repo);
-                @endphp
                 <li class="flex items-center gap-3 py-2 text-sm">
                     <x-filament::icon icon="heroicon-o-code-bracket-square" class="h-4 w-4 text-gray-400 shrink-0" />
-                    <a href="{{ $internalUrl ?? $this->getRepositoryUrl($repo) }}"
-                        @if(! $internalUrl) target="_blank" rel="noopener noreferrer" @endif
+                    <a href="{{ $this->getRepositoryUrl($repo) }}" target="_blank" rel="noopener noreferrer"
                         class="text-primary-600 hover:underline font-mono">
                         {{ $repo->full_name }}
                     </a>
