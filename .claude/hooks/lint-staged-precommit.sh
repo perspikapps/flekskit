@@ -28,6 +28,12 @@ if ! command -v normalize-json >/dev/null 2>&1; then
     }
 fi
 
+if ! command -v rg >/dev/null 2>&1; then
+    npm install -g ripgrep >&2 || {
+        echo "lint-staged-precommit.sh: npm install -g ripgrep failed, continuing" >&2
+    }
+fi
+
 npx --yes lint-staged >&2
 status=$?
 
