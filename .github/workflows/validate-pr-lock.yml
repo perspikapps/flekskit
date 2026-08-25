@@ -24,14 +24,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       # Deliberately not tomgrv/actions/setup-node and setup-php: both install
       # dependencies, and installing is exactly what a stale lock file makes fail.
       # Setting up the bare toolchains lets check-lock report the drift as a review
       # annotation instead of the job dying on a raw npm EUSAGE dump.
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
 
