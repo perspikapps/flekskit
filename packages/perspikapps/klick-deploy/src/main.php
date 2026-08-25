@@ -28,6 +28,7 @@ set('source_path', './');
 // remote host clone/fetch a bare mirror of the repository from GitHub on
 // every deploy. cPanel hosts' outbound network to GitHub is the slowest,
 // least reliable leg of a deploy; local_archive removes it entirely.
+// Requires deployer/deployer ^8.0 (this strategy doesn't exist in v7).
 set('update_code_strategy', 'local_archive');
 
 // Enable SSH agent forwarding for secure connections

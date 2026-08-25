@@ -54,4 +54,4 @@ runs:
         COMMENT_URL: ${{ inputs.comment-url }}
         COMMENT_ID: ${{ inputs.comment-id }}
         REACTION: ${{ inputs.reaction }}
-      run: sh -c "${{ github.action_path }}/run.sh" >> "$GITHUB_OUTPUT"
+      run: sh "${{ github.action_path }}/run.sh" >> "$GITHUB_OUTPUT"
