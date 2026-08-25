@@ -6,13 +6,13 @@ use Exception;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Modules\SynoPkgHub\Enums\ImportLogType;
+use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\Description;
 use Modules\SynoPkgHub\Models\DisplayName;
 use Modules\SynoPkgHub\Models\Firmware;
-use Modules\SynoPkgHub\Enums\ImportLogType;
-use Modules\SynoPkgHub\Enums\ImportStatus;
 use Modules\SynoPkgHub\Models\Icon;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Language;
@@ -405,8 +405,19 @@ class ImportPackage
 
             // The .spk's own INFO is the only source DSM trusts for package
             // identity/version (see Package/Version docblocks) - SPK::parseSPK
-            // already guarantees both keys are present.
-            $package->update(['spk_package' => $spk->info['package']]);
+            // already guarantees both keys are present. name/description are
+            // GitHub-release placeholders (set in importRelease()) until a
+            // build is actually parsed; once it is, the .spk's own enu
+            // displayname/description are what DSM itself shows, so they
+            // take over - falling back to the raw package identity when no
+            // displayname is declared, same as SSpkS (github.com/jdel/sspks).
+            $package->update([
+                'spk_package' => $spk->info['package'],
+                'name' => $spk->displayNames()['enu'] ?? $spk->info['package'],
+                'description' => $spk->descriptions()['enu'] ?? $package->description,
+            ]);
+
+            $this->syncArchitectures($build, $spk);
 
             $version->update([
                 'spk_version' => $spk->info['version'],
@@ -438,6 +449,33 @@ class ImportPackage
             if (file_exists($tmpFile)) {
                 unlink($tmpFile);
             }
+        }
+    }
+
+    /**
+     * Replace the build's architecture associations with the ones declared
+     * by the .spk's own INFO `arch` key - a space-separated list of DSM
+     * architecture codes, or "noarch" - which is the authoritative source
+     * SSpkS (github.com/jdel/sspks) itself reads rather than guessing from
+     * the asset filename. Left untouched when the key is absent or none of
+     * its codes match a known Architecture row, so the best-effort filename
+     * guess made earlier in the import isn't wiped out by an .spk this app
+     * can't fully interpret.
+     */
+    private function syncArchitectures(Build $build, SPK $spk): void
+    {
+        if (! isset($spk->info['arch'])) {
+            return;
+        }
+
+        $architectureIds = collect(preg_split('/\s+/', trim($spk->info['arch']), -1, PREG_SPLIT_NO_EMPTY))
+            ->map(fn (string $code) => Architecture::findByCode($code, true)?->id)
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($architectureIds->isNotEmpty()) {
+            $build->architectures()->sync($architectureIds);
         }
     }
 

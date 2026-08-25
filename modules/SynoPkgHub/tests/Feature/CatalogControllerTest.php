@@ -6,7 +6,6 @@ use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\CatalogGrant;
 use Modules\SynoPkgHub\Models\CatalogToken;
-use Modules\SynoPkgHub\Models\Download;
 use Modules\SynoPkgHub\Models\Firmware;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
@@ -127,6 +126,27 @@ it('falls back to the repo path/release tag when spk identity has not been extra
 
     expect($entry['package'])->toBe('owner/repo')
         ->and($entry['version'])->toBe('1.0.0');
+});
+
+it('matches a build declaring noarch against any requested DSM architecture', function () {
+    $team = Team::factory()->create();
+    $fixture = createCatalogFixture($team->id, 'owner/repo');
+
+    $noarch = Architecture::firstOrCreate(['code' => 'noarch'], ['family' => 'all platforms', 'patterns' => 'noarch']);
+    $fixture['build']->architectures()->sync([$noarch->id]);
+
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $team->id]);
+
+    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
+        'token' => $plainToken,
+        'arch' => 'apollolake',
+        'build' => $fixture['firmware']->build,
+        'language' => 'enu',
+    ]));
+
+    $response->assertOk();
+    expect($response->json('packages'))->toHaveCount(1);
 });
 
 it('also accepts the catalog request as POST', function () {
