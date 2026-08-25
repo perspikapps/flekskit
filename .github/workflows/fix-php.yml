@@ -36,7 +36,7 @@ jobs:
 
       - name: Apply PHPStan fixes
         id: fix-phpstan
-        uses: ./packages/tomgrv/actions/run-phpstan
+        uses: tomgrv/actions/run-phpstan@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           paths: ${{ github.event.inputs.paths }}
@@ -53,7 +53,7 @@ jobs:
 
       - name: Apply Pint fixes
         id: fix-pint
-        uses: ./packages/tomgrv/actions/run-pint
+        uses: tomgrv/actions/run-pint@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           paths: ${{ github.event.inputs.paths }}
