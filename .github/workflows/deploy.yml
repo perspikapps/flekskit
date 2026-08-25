@@ -117,17 +117,11 @@ jobs:
           default-user-name: ${{ secrets.DEFAULT_USER_NAME }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Tag Deployed Version
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REF: refs/tags/deploy/${{ matrix.hosts.host }}${{ needs.list-hosts.outputs.pr-number && format('-pr{0}', needs.list-hosts.outputs.pr-number) || '' }}
-          SHA: ${{ steps.committer.outputs.sha }}
-        run: |
-          SHORT_REF="${REF#refs/}"
-          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/${SHORT_REF}" >/dev/null 2>&1; then
-            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/${SHORT_REF}" -f sha="${SHA}" -F force=true >/dev/null
-          else
-            gh api --method POST "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="${REF}" -f sha="${SHA}" >/dev/null
-          fi
+        uses: tomgrv/actions/create-update-ref@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          ref: refs/tags/deploy/${{ matrix.hosts.host }}${{ needs.list-hosts.outputs.pr-number && format('-pr{0}', needs.list-hosts.outputs.pr-number) || '' }}
+          sha: ${{ steps.committer.outputs.sha }}
       - name: Comment Deployment URL on PR
         if: ${{ needs.list-hosts.outputs.pr-number != '' && steps.deploy.outputs.deploy-url != '' }}
         uses: tomgrv/actions/create-pr-comment@v2
