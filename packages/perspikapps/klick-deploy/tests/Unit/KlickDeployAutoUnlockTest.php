@@ -2,30 +2,39 @@
 
 namespace {
     require_once __DIR__.'/DeployerTaskStubs.php';
-    require_once __DIR__.'/../../src/tasks/helpers.php'; // Real isUnstable(), driven by the stubbed currentHost().
+    require_once __DIR__.'/../../src/tasks/helpers.php'; // Real isUnstable(), driven by the bootstrapped host.
+
+    // Stand-in for the real deploy:unlock task (defined in Deployer's own
+    // recipe/deploy/lock.php, not required here) so invoke('deploy:unlock')
+    // in deploy_auto_unlock.php has something registered to call.
+    \Deployer\task('deploy:unlock', function () {
+        $GLOBALS['__deployer_test_invoked'][] = 'deploy:unlock';
+    });
+
     require_once __DIR__.'/../../src/tasks/deploy/deploy_auto_unlock.php';
 
     beforeEach(function () {
-        $GLOBALS['__deployer_test_host_labels'] = [];
-        $GLOBALS['__deployer_test_warnings'] = [];
         $GLOBALS['__deployer_test_invoked'] = [];
+        \Deployer\deployerTestFetchOutput(); // drain any leftover buffered output
     });
 
     it('force-unlocks after a failed deploy on unstable environments', function () {
-        $GLOBALS['__deployer_test_host_labels'] = ['env' => 'unstable'];
+        \Deployer\deployerTestSetHostLabels(['env' => 'unstable']);
 
-        ($GLOBALS['__deployer_test_tasks']['deploy:auto_unlock'])();
+        \Deployer\invoke('deploy:auto_unlock');
 
         expect($GLOBALS['__deployer_test_invoked'])->toBe(['deploy:unlock']);
-        expect($GLOBALS['__deployer_test_warnings'])->toHaveCount(1);
+        expect(\Deployer\deployerTestFetchOutput())->toContain('forcing deploy:unlock');
     });
 
     it('does nothing on stable environments', function () {
-        $GLOBALS['__deployer_test_host_labels'] = ['env' => 'production'];
+        \Deployer\deployerTestSetHostLabels(['env' => 'production']);
 
-        ($GLOBALS['__deployer_test_tasks']['deploy:auto_unlock'])();
+        \Deployer\invoke('deploy:auto_unlock');
 
         expect($GLOBALS['__deployer_test_invoked'])->toBe([]);
-        expect($GLOBALS['__deployer_test_warnings'])->toBe([]);
+        // invoke() itself always logs a task start/end line, so assert the
+        // absence of the warning specifically rather than empty output.
+        expect(\Deployer\deployerTestFetchOutput())->not->toContain('warning');
     });
 }
