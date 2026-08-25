@@ -117,14 +117,14 @@ jobs:
           default-user-name: ${{ secrets.DEFAULT_USER_NAME }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Tag Deployed Version
-        uses: ./packages/tomgrv/actions/create-update-ref
+        uses: tomgrv/actions/create-update-ref@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           ref: refs/tags/deploy/${{ matrix.hosts.host }}${{ needs.list-hosts.outputs.pr-number && format('-pr{0}', needs.list-hosts.outputs.pr-number) || '' }}
           sha: ${{ steps.committer.outputs.sha }}
       - name: Comment Deployment URL on PR
         if: ${{ needs.list-hosts.outputs.pr-number != '' && steps.deploy.outputs.deploy-url != '' }}
-        uses: ./packages/tomgrv/actions/create-pr-comment
+        uses: tomgrv/actions/create-pr-comment@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           pr-number: ${{ needs.list-hosts.outputs.pr-number }}
