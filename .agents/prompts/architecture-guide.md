@@ -12,7 +12,7 @@ Stack: PHP 8.3, Laravel 12, Filament 4, Livewire 3 + Volt, Tailwind CSS 4, Vite,
 
 ## Two Kinds of Building Blocks
 
-| | Modules (`modules/{Name}/`) | Packages (`packages/perspikapps/{name}/`, `packages/tomgrv/`) |
+| | Modules (`modules/{Name}/`) | Packages (`packages/perspikapps/{name}/`) |
 | --- | --- | --- |
 | What | A business domain / product (e.g. `SynoPkgHub`, `Taskadabra`, `Skedulr`, `Workflow`) | Standalone technical functionality, reusable across modules |
 | Depends on | Packages (never on other modules directly) | Only other packages, never on modules |
@@ -21,7 +21,7 @@ Stack: PHP 8.3, Laravel 12, Filament 4, Livewire 3 + Volt, Tailwind CSS 4, Vite,
 | Creation prompt | [`module-creation.md`](./module-creation.md) | [`package-create.md`](./package-create.md) |
 | Update prompt | [`module-update.md`](./module-update.md) | [`package-update.md`](./package-update.md) |
 
-`packages/tomgrv/actions/*` is a separate family: reusable GitHub Actions (composite actions), not PHP packages — see the `feature-github-actions` skill.
+Reusable GitHub composite Actions live in the published [`tomgrv/actions`](https://github.com/tomgrv/actions) repo, referenced from workflows as `tomgrv/actions/{action-name}@v2` — not vendored locally as a package here — see the `feature-github-actions` skill.
 
 ## The Action Pattern (mandatory)
 
