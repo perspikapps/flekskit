@@ -7,6 +7,7 @@ use App\Filament\App\Resources\TaskResource\Pages\CreateTask;
 use App\Filament\App\Resources\TaskResource\Pages\EditTask;
 use App\Filament\App\Resources\TaskResource\Pages\ListTasks;
 use App\Filament\App\Resources\TaskResource\Pages\ViewTask;
+use App\Actions\Settings\GetTaskVisibilitySetting;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
@@ -87,6 +88,24 @@ class TaskResource extends Resource
      * Set to false to show tasks from all teams, not just the current tenant team.
      */
     protected static bool $isScopedToTenant = false;
+
+    /**
+     * Only show this resource when the admin-controlled task visibility setting is enabled.
+     */
+    public static function canViewAny(): bool
+    {
+        return app(GetTaskVisibilitySetting::class)->handle();
+    }
+
+    /**
+     * Only register in navigation when the admin-controlled task visibility setting is enabled.
+     *
+     * @param  array<string, mixed>  $parameters
+     */
+    public static function shouldRegisterNavigation(array $parameters = []): bool
+    {
+        return app(GetTaskVisibilitySetting::class)->handle();
+    }
 
     /**
      * Define the form schema for creating and editing tasks.
