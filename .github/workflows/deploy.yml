@@ -54,7 +54,7 @@ jobs:
     steps:
       - name: Acknowledge /deploy comment
         if: ${{ github.event_name == 'issue_comment' }}
-        uses: tomgrv/actions/confirm-comment@v2
+        uses: tomgrv/actions/confirm-pr-comment@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           reaction: rocket
