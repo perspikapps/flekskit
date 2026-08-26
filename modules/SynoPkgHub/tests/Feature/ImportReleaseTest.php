@@ -172,6 +172,11 @@ it('never regresses an already-Ready build to Failed on a transient re-import fa
     $repo = PackageGitRepository::factory()->create(['url' => 'https://github.com/owner/repo']);
     $spkBinary = file_get_contents(__DIR__.'/../Fixtures/test-package.spk');
 
+    // A second Http::fake() call does not override a pattern already
+    // registered by an earlier one within the same test - the
+    // first-registered stub for a given pattern keeps matching. Use a
+    // response sequence on one fake() call instead to simulate "succeeds,
+    // then fails" for repeated requests to the same download URL.
     Http::fake([
         'api.github.com/repos/*/releases/tags/*' => Http::response([
             'name' => 'v1.0.0',
@@ -180,7 +185,9 @@ it('never regresses an already-Ready build to Failed on a transient re-import fa
                 ['id' => 1, 'name' => 'test-package-x86_64.spk', 'browser_download_url' => 'https://example.test/pkg.spk'],
             ],
         ], 200),
-        'example.test/*' => Http::response($spkBinary, 200),
+        'example.test/*' => Http::sequence()
+            ->push($spkBinary, 200)
+            ->push('', 500),
     ]);
 
     (new ImportRelease)->handle($repo->id, 'v1.0.0');
@@ -190,18 +197,7 @@ it('never regresses an already-Ready build to Failed on a transient re-import fa
     expect($build->status)->toBe(BuildStatus::Ready);
 
     // A later re-import hits a transient network failure downloading the
-    // same already-imported asset.
-    Http::fake([
-        'api.github.com/repos/*/releases/tags/*' => Http::response([
-            'name' => 'v1.0.0',
-            'body' => 'notes',
-            'assets' => [
-                ['id' => 1, 'name' => 'test-package-x86_64.spk', 'browser_download_url' => 'https://example.test/pkg.spk'],
-            ],
-        ], 200),
-        'example.test/*' => Http::response('', 500),
-    ]);
-
+    // same already-imported asset (the sequence's second, failing response).
     $result = (new ImportRelease)->handle($repo->id, 'v1.0.0');
 
     expect($result['status'])->toBe(VersionStatus::Imported)
@@ -214,6 +210,8 @@ it('auto-activates a build the moment it first becomes Ready, even on a retry of
     $repo = PackageGitRepository::factory()->create(['url' => 'https://github.com/owner/repo']);
     $spkBinary = file_get_contents(__DIR__.'/../Fixtures/test-package.spk');
 
+    // See the comment in the previous test - use a response sequence on one
+    // fake() call to simulate "fails, then succeeds" for the same URL.
     Http::fake([
         'api.github.com/repos/*/releases/tags/*' => Http::response([
             'name' => 'v1.0.0',
@@ -222,7 +220,9 @@ it('auto-activates a build the moment it first becomes Ready, even on a retry of
                 ['id' => 1, 'name' => 'test-package-x86_64.spk', 'browser_download_url' => 'https://example.test/pkg.spk'],
             ],
         ], 200),
-        'example.test/*' => Http::response('', 200),
+        'example.test/*' => Http::sequence()
+            ->push('', 200)
+            ->push($spkBinary, 200),
     ]);
 
     (new ImportRelease)->handle($repo->id, 'v1.0.0');
@@ -230,17 +230,6 @@ it('auto-activates a build the moment it first becomes Ready, even on a retry of
     $build = Build::where('asset_id', '1')->first();
     expect($build->status)->toBe(BuildStatus::Failed)
         ->and($build->active)->toBeFalse();
-
-    Http::fake([
-        'api.github.com/repos/*/releases/tags/*' => Http::response([
-            'name' => 'v1.0.0',
-            'body' => 'notes',
-            'assets' => [
-                ['id' => 1, 'name' => 'test-package-x86_64.spk', 'browser_download_url' => 'https://example.test/pkg.spk'],
-            ],
-        ], 200),
-        'example.test/*' => Http::response($spkBinary, 200),
-    ]);
 
     (new ImportRelease)->handle($repo->id, 'v1.0.0');
 

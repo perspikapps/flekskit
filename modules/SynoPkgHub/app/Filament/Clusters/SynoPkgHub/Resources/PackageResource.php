@@ -170,14 +170,17 @@ class PackageResource extends Resource
                 TextColumn::make('latest_version_status')
                     ->label('Latest Status')
                     ->badge()
+                    // Eloquent's value() still hydrates a (partial) model,
+                    // so the `status` cast still applies - this is a
+                    // VersionStatus enum instance (or null), not a string.
                     ->getStateUsing(fn (Package $record) => $record->versions()
                         ->orderByDesc('upstream_version')
                         ->value('status'))
-                    ->formatStateUsing(fn (?string $state) => $state ? ucfirst($state) : 'No versions')
-                    ->color(fn (?string $state) => match ($state) {
-                        VersionStatus::Imported->value => 'success',
-                        VersionStatus::Failed->value => 'danger',
-                        VersionStatus::Missing->value => 'warning',
+                    ->formatStateUsing(fn (?VersionStatus $state) => $state ? ucfirst($state->value) : 'No versions')
+                    ->color(fn (?VersionStatus $state) => match ($state) {
+                        VersionStatus::Imported => 'success',
+                        VersionStatus::Failed => 'danger',
+                        VersionStatus::Missing => 'warning',
                         default => 'gray',
                     }),
 

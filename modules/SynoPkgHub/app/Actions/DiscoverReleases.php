@@ -68,9 +68,12 @@ class DiscoverReleases
                 continue;
             }
 
+            // Eloquent's value() still hydrates a (partial) model, so the
+            // `status` cast still applies here - this is a VersionStatus
+            // enum instance, not the raw string column value.
             $status = $package ? Version::where('package_id', $package->id)->where('version', $tag)->value('status') : null;
 
-            if ($status === VersionStatus::Imported->value) {
+            if ($status === VersionStatus::Imported) {
                 $this->logDiscovery($repository, $tag, $triggeredBy, ImportStatus::Skipped);
                 $skipped++;
 
