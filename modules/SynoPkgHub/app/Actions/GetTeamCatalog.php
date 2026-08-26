@@ -94,7 +94,10 @@ class GetTeamCatalog
             }
 
             foreach ($version->builds as $candidate) {
-                if (! $candidate->active) {
+                // servable = status is Ready (its .spk actually downloaded
+                // and parsed) AND active - a build whose extraction failed
+                // must never be advertised, even if `active` is still true.
+                if (! $candidate->servable) {
                     continue;
                 }
 

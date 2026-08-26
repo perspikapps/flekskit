@@ -107,12 +107,12 @@ class ImportLogResource extends Resource
                     ->badge()
                     ->formatStateUsing(fn (ImportLogType $state) => match ($state) {
                         ImportLogType::SyncRelease => 'Sync Releases',
-                        ImportLogType::ImportPackage => 'Import Packages',
+                        ImportLogType::ImportRelease => 'Import Releases',
                         ImportLogType::Synology => 'Synology Request',
                     })
                     ->color(fn (ImportLogType $state) => match ($state) {
                         ImportLogType::SyncRelease => 'gray',
-                        ImportLogType::ImportPackage => 'info',
+                        ImportLogType::ImportRelease => 'info',
                         ImportLogType::Synology => 'warning',
                     })
                     ->sortable(),
@@ -186,7 +186,7 @@ class ImportLogResource extends Resource
                     ->label('Phase')
                     ->options([
                         ImportLogType::SyncRelease->value => 'Sync Releases',
-                        ImportLogType::ImportPackage->value => 'Import Packages',
+                        ImportLogType::ImportRelease->value => 'Import Releases',
                         ImportLogType::Synology->value => 'Synology Request',
                     ]),
 

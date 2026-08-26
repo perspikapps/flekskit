@@ -2,7 +2,7 @@
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
-use Modules\SynoPkgHub\Actions\ImportPackage;
+use Modules\SynoPkgHub\Actions\ImportRelease;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Firmware;
 use Modules\SynoPkgHub\Models\Language;
@@ -55,7 +55,7 @@ it('extracts real spk metadata end to end', function () {
         ], 200),
     ]);
 
-    (new ImportPackage)->handle('owner/repo', 'v1.2.3', $repo->team_id);
+    (new ImportRelease)->handle($repo->id, 'v1.2.3');
 
     $version = Version::where('version', 'v1.2.3')->first();
 
@@ -122,7 +122,7 @@ it('creates a Language row on the fly for a locale the spk declares but the app 
         ], 200),
     ]);
 
-    (new ImportPackage)->handle('owner/repo', 'v1.2.3', $repo->team_id);
+    (new ImportRelease)->handle($repo->id, 'v1.2.3');
 
     $language = Language::where('code', 'ger')->first();
     expect($language)->not->toBeNull()
@@ -163,7 +163,7 @@ it('overrides the GitHub release placeholder name/description with the .spk INFO
         ], 200),
     ]);
 
-    (new ImportPackage)->handle('owner/repo', 'v2.0.0', $repo->team_id);
+    (new ImportRelease)->handle($repo->id, 'v2.0.0');
 
     $package = Package::where('package', 'owner/repo')->first();
 
@@ -192,7 +192,7 @@ it('falls back to the .spk INFO package identity for name when no displayname is
         ], 200),
     ]);
 
-    (new ImportPackage)->handle('owner/repo', 'v1.0.0', $repo->team_id);
+    (new ImportRelease)->handle($repo->id, 'v1.0.0');
 
     $package = Package::where('package', 'owner/repo')->first();
 
@@ -227,7 +227,7 @@ it('associates a build with every architecture declared in the .spk INFO arch ke
         ], 200),
     ]);
 
-    (new ImportPackage)->handle('owner/repo', 'v1.0.0', $repo->team_id);
+    (new ImportRelease)->handle($repo->id, 'v1.0.0');
 
     $version = Version::where('version', 'v1.0.0')->first();
     $build = $version->builds->first();

@@ -59,12 +59,12 @@ class ImportLogsRelationManager extends RelationManager
                     ->badge()
                     ->formatStateUsing(fn (ImportLogType $state) => match ($state) {
                         ImportLogType::SyncRelease => 'Sync Releases',
-                        ImportLogType::ImportPackage => 'Import Packages',
+                        ImportLogType::ImportRelease => 'Import Releases',
                         ImportLogType::Synology => 'Synology Request',
                     })
                     ->color(fn (ImportLogType $state) => match ($state) {
                         ImportLogType::SyncRelease => 'gray',
-                        ImportLogType::ImportPackage => 'info',
+                        ImportLogType::ImportRelease => 'info',
                         ImportLogType::Synology => 'warning',
                     })
                     ->sortable(),

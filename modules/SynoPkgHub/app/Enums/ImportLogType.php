@@ -17,7 +17,7 @@ enum ImportLogType: string
      * Downloads a release's .spk asset(s), extracts their INFO manifest,
      * and populates Build/Architecture/etc rows for the catalog.
      */
-    case ImportPackage = 'import_package';
+    case ImportRelease = 'import_release';
 
     /**
      * An inbound DSM Package Center catalog request against a CatalogToken -

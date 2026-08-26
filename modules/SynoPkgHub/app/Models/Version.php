@@ -5,6 +5,7 @@ namespace Modules\SynoPkgHub\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\SynoPkgHub\Enums\VersionStatus;
 
 /**
  * Class Version
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Represents a version of a package in the SynoPkgHub module.
  *
  * `version` is this app's own identity key for the row (the git release
- * tag it was declared from - see ImportPackage's updateOrCreate match).
+ * tag it was declared from - see ImportRelease's updateOrCreate match).
  * `spk_version` is the DSM package version - the `version=` key from the
  * .spk's own INFO manifest, which DSM compares to decide whether an
  * upgrade is available. They are unrelated strings that can differ; only
@@ -55,8 +56,20 @@ class Version extends Model
         'startable',
         'license',
         'insert_date',
-        'missing',
+        'status',
     ];
+
+    /**
+     * Get the attribute casts.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => VersionStatus::class,
+        ];
+    }
 
     /**
      * Get the package associated with the version.
@@ -137,5 +150,4 @@ class Version extends Model
     {
         return "{$this->package->name}/{$this->version}";
     }
-
 }
