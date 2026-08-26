@@ -38,7 +38,7 @@ class ImportLogFactory extends Factory
             'team_id' => Team::factory(),
             'release_tag' => 'v'.$this->faker->semver(),
             'triggered_by' => $this->faker->randomElement(TriggeredBy::cases())->value,
-            'type' => ImportLogType::ImportPackage->value,
+            'type' => ImportLogType::ImportRelease->value,
             'status' => ImportStatus::Successful->value,
             'packages_found' => $this->faker->numberBetween(0, 10),
             'builds_created' => $this->faker->numberBetween(0, 5),

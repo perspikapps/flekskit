@@ -2,6 +2,7 @@
 
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\SynoPkgHub\Enums\BuildStatus;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\CatalogGrant;
@@ -43,6 +44,7 @@ function createCatalogFixture(int $teamId, string $packageName = 'owner/repo'): 
         'path' => 'owner-repo.spk',
         'url' => 'https://example.com/owner-repo.spk',
         'checksum' => 'abc123',
+        'status' => BuildStatus::Ready->value,
         'active' => true,
     ]);
 

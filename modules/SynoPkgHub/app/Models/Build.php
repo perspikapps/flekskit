@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\UploadedFile;
+use Modules\SynoPkgHub\Enums\BuildStatus;
 
 /**
  * Class Build
@@ -38,9 +39,33 @@ class Build extends Model
         'path',
         'url',
         'checksum',
+        'status',
         'insert_date',
         'active',
     ];
+
+    /**
+     * Get the attribute casts.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => BuildStatus::class,
+            'active' => 'boolean',
+        ];
+    }
+
+    /**
+     * Whether this build is actually eligible to be advertised to DSM: its
+     * .spk was successfully downloaded/parsed (status=Ready) and it hasn't
+     * been manually taken offline (active).
+     */
+    public function getServableAttribute(): bool
+    {
+        return $this->status === BuildStatus::Ready && $this->active;
+    }
 
     /**
      * Get the version associated with the build.

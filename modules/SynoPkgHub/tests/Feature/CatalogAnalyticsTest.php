@@ -2,6 +2,7 @@
 
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\SynoPkgHub\Enums\BuildStatus;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\Download;
@@ -41,6 +42,7 @@ function createDownloadFixture(int $teamId, string $packageName): Download
         'path' => "{$packageName}.spk",
         'url' => "https://example.com/{$packageName}.spk",
         'checksum' => 'abc123',
+        'status' => BuildStatus::Ready->value,
         'active' => true,
     ]);
 
