@@ -22,6 +22,22 @@ The Laravel GitHub App package provides:
 
 ## Step 1: Create a GitHub App
 
+### Option A — Automatic (recommended)
+
+From the Filament admin panel, go to **GitHub Integration → Applications** and click
+**Create GitHub App**. This uses [GitHub's manifest flow](https://docs.github.com/en/apps/sharing-github-apps/registering-a-github-app-from-a-manifest):
+you provide only a name, GitHub is opened in the same tab with the app's permissions,
+events, webhook URL and callback URLs pre-filled from `config('github-app.manifest')`,
+and once you confirm creation on github.com you're redirected back with a fully
+populated `GithubApp` record — App ID, Client ID/Secret, Webhook Secret and private
+key are all stored automatically, no copy/paste required.
+
+Adjust the requested permissions/events before creating an app by editing the
+`manifest.default_permissions` / `manifest.default_events` keys in
+`config/github-app.php`.
+
+### Option B — Manual
+
 1. Go to [GitHub Developer Settings](https://github.com/settings/developers)
 2. Click "New GitHub App"
 3. Fill in the required fields:

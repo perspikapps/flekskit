@@ -4,6 +4,7 @@ namespace Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages;
 
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource;
@@ -12,6 +13,15 @@ use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
 class EditGithubApp extends EditRecord
 {
     protected static string $resource = GithubAppResource::class;
+
+    public function mount(int|string $record): void
+    {
+        parent::mount($record);
+
+        if ($message = session('success')) {
+            Notification::make()->title($message)->success()->send();
+        }
+    }
 
     public function getHeading(): string
     {

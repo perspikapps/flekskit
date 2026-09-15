@@ -4,6 +4,7 @@ namespace Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages;
 
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
@@ -13,9 +14,38 @@ class ListGithubApps extends ListRecords
 {
     protected static string $resource = GithubAppResource::class;
 
+    public function mount(): void
+    {
+        parent::mount();
+
+        if ($message = session('success')) {
+            Notification::make()->title($message)->success()->send();
+        }
+
+        if ($message = session('danger')) {
+            Notification::make()->title($message)->danger()->send();
+        }
+    }
+
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('createGithubApp')
+                ->label('Create GitHub App')
+                ->icon('heroicon-o-sparkles')
+                ->color('success')
+                ->tooltip('Automatically create a new GitHub App via GitHub\'s manifest flow — no manual copy/paste required.')
+                ->form([
+                    TextInput::make('name')
+                        ->label('App Name')
+                        ->helperText('The name GitHub will register the App under. Must be unique across GitHub.')
+                        ->required()
+                        ->maxLength(34)
+                        ->default(config('app.name')),
+                ])
+                ->action(function (array $data): void {
+                    $this->redirect(route('github-app.manifest.new', ['name' => $data['name']]));
+                }),
             Action::make('registerApp')
                 ->label('Register App')
                 ->icon('heroicon-o-plus')
