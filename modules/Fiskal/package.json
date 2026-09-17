@@ -1,0 +1,16 @@
+{
+    "name": "@perspikapps/fiskal",
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite"
+    },
+    "devDependencies": {
+        "axios": "^1.1.2",
+        "laravel-vite-plugin": "^3.1.0",
+        "postcss": "^8.3.7",
+        "sass": "^1.69.5",
+        "vite": "^8.0.10"
+    },
+    "private": true
+}

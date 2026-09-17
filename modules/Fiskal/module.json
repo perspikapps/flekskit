@@ -1,0 +1,9 @@
+{
+    "name": "Fiskal",
+    "description": "Day-by-day country presence tracking for multi-country tax residency",
+    "alias": "fiskal",
+    "files": [],
+    "keywords": ["tax", "residency", "presence", "calendar"],
+    "priority": 0,
+    "providers": ["Modules\\Fiskal\\Providers\\FiskalServiceProvider"]
+}
