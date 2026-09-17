@@ -1,0 +1,90 @@
+/** @format */
+
+/**
+ * GitKlue palette and component tokens.
+ *
+ * Every colour the module paints with is declared here as a custom property.
+ * Blade templates and the SVG graph reference the tokens, never the hex values,
+ * so the palette can be re-themed in one place.
+ */
+
+:root {
+    --gitklue-blue-deep: #1c77c3;
+    --gitklue-blue: #39a9db;
+    --gitklue-cyan: #40bcd8;
+    --gitklue-orange: #f39237;
+    --gitklue-red: #d63230;
+
+    /* Semantic roles */
+    --gitklue-primary: var(--gitklue-blue-deep);
+    --gitklue-surface-accent: var(--gitklue-cyan);
+    --gitklue-highlight: var(--gitklue-orange);
+    --gitklue-danger: var(--gitklue-red);
+
+    --gitklue-bg: #f7fafc;
+    --gitklue-surface: #ffffff;
+    --gitklue-border: #dbe4ec;
+    --gitklue-text: #10212f;
+    --gitklue-text-muted: #55697a;
+
+    /* Graph branch lanes cycle through the blues, then orange, then red. */
+    --gitklue-lane-1: var(--gitklue-blue-deep);
+    --gitklue-lane-2: var(--gitklue-blue);
+    --gitklue-lane-3: var(--gitklue-cyan);
+    --gitklue-lane-4: var(--gitklue-orange);
+    --gitklue-lane-5: var(--gitklue-red);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --gitklue-bg: #0c1720;
+        --gitklue-surface: #132433;
+        --gitklue-border: #23394c;
+        --gitklue-text: #eaf2f8;
+        --gitklue-text-muted: #9bb1c4;
+    }
+}
+
+body.gitklue {
+    background-color: var(--gitklue-bg);
+    color: var(--gitklue-text);
+    font-family:
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
+}
+
+/* File status dots on the commit detail screen. */
+.gitklue-status-added {
+    color: var(--gitklue-cyan);
+}
+.gitklue-status-modified {
+    color: var(--gitklue-orange);
+}
+.gitklue-status-removed {
+    color: var(--gitklue-red);
+}
+.gitklue-status-renamed {
+    color: var(--gitklue-blue);
+}
+
+/*
+ * The graph scrolls in both directions on a phone. Momentum scrolling keeps the
+ * pan gesture feeling native, and the SVG keeps its intrinsic size so the lanes
+ * never squash together.
+ */
+.gitklue-graph-scroll {
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+}
+
+.gitklue-graph-svg {
+    display: block;
+    flex: none;
+}

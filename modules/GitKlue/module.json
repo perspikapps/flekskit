@@ -1,0 +1,16 @@
+{
+    "name": "GitKlue",
+    "description": "Mobile-first Git graph renderer and navigator for a user's GitHub repositories.",
+    "alias": "gitklue",
+    "files": [],
+    "keywords": [
+        "github",
+        "git",
+        "graph",
+        "commits"
+    ],
+    "priority": 0,
+    "providers": [
+        "Modules\\GitKlue\\Providers\\GitKlueServiceProvider"
+    ]
+}
