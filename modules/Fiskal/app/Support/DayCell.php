@@ -91,12 +91,20 @@ final readonly class DayCell
     }
 
     /**
-     * Black or white, whichever the fill can actually carry — pastel fills are
-     * light, so the day number has to follow the background, not the theme.
+     * Black or white, whichever actually contrasts with the fill.
+     *
+     * Chosen by WCAG contrast ratio rather than by a lightness guess: the
+     * pastel of a dark country colour lands in the middle of the range, where
+     * guessing gets it wrong and the day number becomes unreadable.
      */
     public function textColor(): string
     {
-        return self::luminance($this->fillColor()) > 0.55 ? '#111827' : '#FFFFFF';
+        $luminance = self::luminance($this->fillColor());
+
+        $againstBlack = ($luminance + 0.05) / 0.05;
+        $againstWhite = 1.05 / ($luminance + 0.05);
+
+        return $againstBlack >= $againstWhite ? '#111827' : '#FFFFFF';
     }
 
     public function style(): string

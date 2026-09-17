@@ -6,6 +6,49 @@
         $cappedCountries = $countries->whereNotNull('max_days_per_fiscal_year');
     @endphp
 
+    @if ($countries->count() < 2)
+        {{-- First run: a calendar of one country has nothing to split. --}}
+        <div class="mx-auto w-full max-w-xl space-y-4 rounded-xl border border-gray-200 p-6 text-center dark:border-white/10">
+            <h2 class="text-lg font-semibold">Set up Fiskal</h2>
+
+            <p class="text-sm text-gray-600 dark:text-gray-300">
+                Add at least two countries — their colour, when their fiscal year starts, and a maximum
+                number of days if they have one. The order you put them in becomes the order a day cycles
+                through when you tap it.
+            </p>
+
+            <ol class="mx-auto max-w-sm space-y-2 text-left text-sm">
+                <li class="flex items-start gap-2">
+                    <span class="mt-0.5">{{ $countries->count() >= 2 ? '✓' : '1.' }}</span>
+                    <span>Add your countries ({{ $countries->count() }} of 2 so far)</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="mt-0.5">2.</span>
+                    <span>Confirm how a day is attributed: the country you are in at midnight</span>
+                </li>
+            </ol>
+
+            <div class="flex flex-wrap justify-center gap-2">
+                <x-filament::button
+                    tag="a"
+                    :href="\Modules\Fiskal\Filament\Clusters\Fiskal\Resources\CountryResource::getUrl('create')"
+                    class="min-h-11"
+                >
+                    Add a country
+                </x-filament::button>
+
+                <x-filament::button
+                    tag="a"
+                    color="gray"
+                    :href="\Modules\Fiskal\Filament\Clusters\Fiskal\Pages\Settings::getUrl()"
+                    class="min-h-11"
+                >
+                    Presence rule
+                </x-filament::button>
+            </div>
+        </div>
+    @else
+
     <div
         class="mx-auto w-full max-w-3xl space-y-4"
         x-data="fiskalCalendar()"
@@ -227,6 +270,7 @@
             </div>
         @endif
     </div>
+    @endif
 
     <style>
         @keyframes fiskal-shake {
