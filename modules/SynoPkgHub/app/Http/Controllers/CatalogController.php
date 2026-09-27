@@ -82,7 +82,8 @@ class CatalogController extends Controller
 
     /**
      * Resolve a catalog token by its plaintext value, or abort with 404.
-     * Also records the token's last-used timestamp on a successful lookup.
+     * Also records the token's last-used timestamp on a successful lookup,
+     * at most once every few minutes to avoid a write on every request.
      */
     private function resolveCatalogToken(string $token): CatalogToken
     {
@@ -92,7 +93,9 @@ class CatalogController extends Controller
             abort(404);
         }
 
-        $catalogToken->update(['last_used_at' => now()]);
+        if (! $catalogToken->last_used_at || $catalogToken->last_used_at->lt(now()->subMinutes(5))) {
+            $catalogToken->update(['last_used_at' => now()]);
+        }
 
         return $catalogToken;
     }
