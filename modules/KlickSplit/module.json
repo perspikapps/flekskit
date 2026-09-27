@@ -1,0 +1,9 @@
+{
+    "name": "KlickSplit",
+    "description": "Monorepo automation: split sub-directories to their own repositories and merge them back, through a GitHub App.",
+    "alias": "klicksplit",
+    "files": [],
+    "keywords": ["monorepo", "split", "subtree", "github-app"],
+    "priority": 0,
+    "providers": ["Modules\\KlickSplit\\Providers\\KlickSplitServiceProvider"]
+}

@@ -1,0 +1,27 @@
+{
+    "name": "perspikapps/klick-split",
+    "description": "Monorepo automation: split sub-directories to their own repositories and merge them back, through a GitHub App.",
+    "authors": [
+        {
+            "name": "github.com/tomgrv",
+            "email": "1809566+tomgrv@users.noreply.github.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Modules\\KlickSplit\\": "app/",
+            "Modules\\KlickSplit\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\KlickSplit\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    }
+}
