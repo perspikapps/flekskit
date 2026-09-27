@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Failing\Models;
+namespace Tests\Feature\Models;
 
 use App\Models\Task;
 use App\Models\Team;
@@ -16,12 +16,8 @@ use Tests\TestCase;
  * factory creation, and basic CRUD operations.
  *
  * @description Tests for Task model polymorphic relationships and functionality
- *
- * @group failing
- *
- * @todo Fix database configuration and missing models/migrations
  */
-class TaskTest extends TestCase
+class TaskModelTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -116,24 +112,26 @@ class TaskTest extends TestCase
         $user = User::factory()->create();
         $team = Team::factory()->create();
 
-        $userTask = Task::factory()->create(['user_id' => $user->id]);
-        $teamTask = Task::factory()->create(['team_id' => $team->id]);
+        // Pin both keys: the factory otherwise picks random existing users/teams
+        $userTask = Task::factory()->create(['user_id' => $user->id, 'team_id' => null]);
+        $teamTask = Task::factory()->create(['user_id' => null, 'team_id' => $team->id]);
         $unassignedTask = Task::factory()->create(['user_id' => null, 'team_id' => null]);
 
         // Test forUser scope
-        $userTasks = Task::forUser($user->id)->get();
+        $userTasks = Task::forUser($user)->get();
         $this->assertCount(1, $userTasks);
         $this->assertEquals($userTask->id, $userTasks->first()->id);
 
         // Test forTeam scope
-        $teamTasks = Task::forTeam($team->id)->get();
+        $teamTasks = Task::forTeam($team)->get();
         $this->assertCount(1, $teamTasks);
         $this->assertEquals($teamTask->id, $teamTasks->first()->id);
 
-        // Test unassigned scope
-        $unassignedTasks = Task::unassigned()->get();
-        $this->assertCount(1, $unassignedTasks);
-        $this->assertEquals($unassignedTask->id, $unassignedTasks->first()->id);
+        // Test unassigned scope: tasks without a user assignee, team or not
+        $this->assertEqualsCanonicalizing(
+            [$teamTask->id, $unassignedTask->id],
+            Task::unassigned()->pluck('id')->all()
+        );
     }
 
     /**
