@@ -59,15 +59,6 @@ class TaskDashboard extends Page
                 ->url(TaskResource::getUrl('create'));
         }
 
-        // Add create Skedulr task action if available
-        if (class_exists('Modules\Skedulr\Filament\Resources\TaskResource')) {
-            $actions[] = Action::make('create_skedulr_task')
-                ->label('New Skedulr Task')
-                ->icon('heroicon-o-calendar-days')
-                ->color('info')
-                ->url(\Modules\Skedulr\Filament\Resources\TaskResource::getUrl('create'));
-        }
-
         return $actions;
     }
 }

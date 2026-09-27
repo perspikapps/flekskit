@@ -7,8 +7,6 @@ use App\Models\Task;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * All Tasks Overview Widget
@@ -27,36 +25,15 @@ class AllTasksOverviewWidget extends BaseWidget
             return [];
         }
 
-        // Use the same query logic as TaskResource to count visible tasks (excluding Skedulr tasks)
-        $visibleTasksQuery = Task::accessibleToUser($user);
-
-        // Exclude Skedulr tasks by checking if their ID exists in skedulr_tasks table
-        if (Schema::hasTable('skedulr_tasks')) {
-            $visibleTasksQuery->whereNotExists(
-                function ($subQuery) {
-                    $subQuery->select(DB::raw(1))
-                        ->from('skedulr_tasks')
-                        ->whereColumn('skedulr_tasks.id', 'tasks.id');
-                }
-            );
-        }
+        // Same scoping as TaskResource: base tasks visible to the user
+        $visibleTasksQuery = Task::base()->accessibleToUser($user);
 
         $totalTasks = $visibleTasksQuery->count();
 
-        // For individual stats, also exclude Skedulr tasks
-        $myTasksQuery = Task::where('user_id', $user->id);
-        if (Schema::hasTable('skedulr_tasks')) {
-            $myTasksQuery->whereNotExists(
-                function ($subQuery) {
-                    $subQuery->select(DB::raw(1))
-                        ->from('skedulr_tasks')
-                        ->whereColumn('skedulr_tasks.id', 'tasks.id');
-                }
-            );
-        }
+        $myTasksQuery = Task::base()->where('user_id', $user->id);
         $myTasks = $myTasksQuery->count();
 
-        $teamTasksQuery = Task::whereHas(
+        $teamTasksQuery = Task::base()->whereHas(
             'team', function ($query) use ($user) {
                 $query->whereHas(
                     'users', function ($query) use ($user) {
@@ -65,15 +42,6 @@ class AllTasksOverviewWidget extends BaseWidget
                 );
             }
         );
-        if (Schema::hasTable('skedulr_tasks')) {
-            $teamTasksQuery->whereNotExists(
-                function ($subQuery) {
-                    $subQuery->select(DB::raw(1))
-                        ->from('skedulr_tasks')
-                        ->whereColumn('skedulr_tasks.id', 'tasks.id');
-                }
-            );
-        }
         $teamTasks = $teamTasksQuery->count();
 
         $unassignedTasksQuery = $visibleTasksQuery->whereNull('user_id');

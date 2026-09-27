@@ -23,14 +23,13 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Task Resource for Filament Admin Panel
@@ -94,7 +93,7 @@ class TaskResource extends Resource
      * This form follows Laravel and Filament best practices by providing
      * clear field definitions, validation rules, and proper relationships.
      */
-    public static function form(\Filament\Schemas\Schema $schema): \Filament\Schemas\Schema
+    public static function form(Schema $schema): Schema
     {
         return $schema
             ->components(
@@ -173,7 +172,7 @@ class TaskResource extends Resource
     /**
      * Filter the query to show tasks visible to the current user.
      *
-     * Shows only base tasks (excludes Skedulr tasks) accessible to the user.
+     * Shows only base tasks (not extended by a module) accessible to the user.
      */
     public static function getEloquentQuery(): Builder
     {
@@ -182,21 +181,10 @@ class TaskResource extends Resource
             return parent::getEloquentQuery()->whereRaw('1 = 0'); // Return empty query
         }
 
-        $query = parent::getEloquentQuery()
+        // Tasks extended by a module (e.g. Skedulr) are managed by that module's own resource
+        return parent::getEloquentQuery()
+            ->base()
             ->accessibleToUser($user);
-
-        // Exclude Skedulr tasks by checking if their ID exists in skedulr_tasks table
-        if (Schema::hasTable('skedulr_tasks')) {
-            $query->whereNotExists(
-                function ($subQuery) {
-                    $subQuery->select(DB::raw(1))
-                        ->from('skedulr_tasks')
-                        ->whereColumn('skedulr_tasks.id', 'tasks.id');
-                }
-            );
-        }
-
-        return $query;
     }
 
     /**
