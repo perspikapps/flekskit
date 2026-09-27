@@ -268,6 +268,7 @@ app(HandleInstallation::class)->handle($app, $payload, $action);
 | Action                            | Description                                                     |
 | --------------------------------- | --------------------------------------------------------------- |
 | `AuthorizeApp`                    | Generates OAuth URL; handles callback and stores `GithubTarget` |
+| `CreateInstallationToken`         | Mints a cached, optionally repo-scoped installation access token |
 | `GetAuthorizationUrl`             | Returns the GitHub OAuth authorization URL                      |
 | `HandleInstallation`              | Processes `installation.*` webhook events                       |
 | `LogWebhook`                      | Persists an incoming webhook to `GithubWebhookLog`              |
