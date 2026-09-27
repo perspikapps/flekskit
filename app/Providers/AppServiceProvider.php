@@ -5,7 +5,7 @@ namespace App\Providers;
 use App\Macros\ModuleMacros;
 use App\Models\Permission;
 use App\Models\Role;
-use Gate;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Permission\PermissionRegistrar;
 
