@@ -9,6 +9,7 @@ use Modules\KlickSplit\Models\Monorepo;
 use Perspikapps\LaravelGithubApp\Actions\CreateInstallationToken;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
+use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 use Symfony\Component\Process\Process;
@@ -84,6 +85,21 @@ class Fixtures
             'name' => explode('/', $fullName)[1],
             'url' => "https://github.com/{$fullName}",
         ]);
+    }
+
+    /**
+     * Make a repository's GitHub App visible to a team.
+     */
+    public static function visibleTo(GithubRepository $repository, Team $team): GithubRepository
+    {
+        GithubAppVisibility::create([
+            'github_app_id' => $repository->installation->target->app_id,
+            'tenant_type' => $team->getMorphClass(),
+            'tenant_id' => $team->id,
+            'enabled' => true,
+        ]);
+
+        return $repository;
     }
 
     /**
