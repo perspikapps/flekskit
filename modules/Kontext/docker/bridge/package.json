@@ -1,0 +1,17 @@
+{
+    "name": "kontext-bridge",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Exposes a stdio MCP server over Streamable HTTP, one child process per MCP session, behind a bearer token.",
+    "type": "module",
+    "main": "kontext-bridge.mjs",
+    "bin": {
+        "kontext-bridge": "kontext-bridge.mjs"
+    },
+    "engines": {
+        "node": ">=20"
+    },
+    "dependencies": {
+        "@modelcontextprotocol/sdk": "^1.29.0"
+    }
+}
