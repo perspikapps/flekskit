@@ -61,7 +61,7 @@
             "@composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
         ],
         "lint": [
-            "vendor/bin/pint --ansi --dirty"
+            "sh -c 'p=vendor/bin/pint; [ -x \"$p\" ] || p=\"$(git rev-parse --show-toplevel)/vendor/bin/pint\"; exec \"$p\" --ansi --dirty' lint"
         ],
         "lock": [
             "@composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do @composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done;",
