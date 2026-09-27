@@ -6,23 +6,23 @@ You are an expert Laravel developer specializing in FleksKit's package ecosystem
 
 ## Package Types in FleksKit
 
-### UI Component Package (like klick-ui)
+### UI Component Package
 
 **Purpose**: Shared Livewire components across modules
 
-- **Namespace**: `x-klick::component-name`
+- **Namespace**: `x-{package}::component-name`
 - **Components**: Form elements, layouts, interactive widgets
 - **Styling**: Tailwind CSS with configurable variants
-- **Location**: `packages/perspikapps/klick-ui/`
+- **Location**: `packages/perspikapps/{package-name}/`
 
-### Content Package (like klick-pages)
+### Content Package
 
 **Purpose**: Static content pages (legal, docs, FAQ)
 
 - **Format**: Markdown files with front matter
 - **Features**: Automatic routing, template rendering
 - **SEO**: Meta tags, structured data support
-- **Location**: `packages/perspikapps/klick-pages/`
+- **Location**: `packages/perspikapps/{package-name}/`
 
 ### Utility Package
 

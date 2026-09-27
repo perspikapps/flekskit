@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b136cf3933fb63a58541fb226333a236",
+    "content-hash": "0a731793254f9b2ad9dda0d0945127d9",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -5447,7 +5447,7 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/filament-github-app",
+                "url": "./packages/perspikapps/filament-github-app",
                 "reference": "b1e1a91f54a6ea48888932f64d1d7c59b63c3aab"
             },
             "require": {
@@ -5495,7 +5495,7 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/klick-deploy",
+                "url": "./packages/perspikapps/klick-deploy",
                 "reference": "80e974d8e3ca47622d0865689efe0c5f56b92699"
             },
             "require": {
@@ -5601,264 +5601,11 @@
             }
         },
         {
-            "name": "perspikapps/klick-pages",
-            "version": "4.0.0",
-            "dist": {
-                "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/klick-pages",
-                "reference": "15e66a289cb614f18e1bf6ff2500221492ce2c6f"
-            },
-            "require": {
-                "filament/filament": "^4.0",
-                "illuminate/routing": "^10.0 || ^11.0 || ^12.0",
-                "illuminate/support": "^10.0 || ^11.0 || ^12.0",
-                "php": "^8.1",
-                "ryangjchandler/orbit": "^1.3",
-                "spatie/laravel-package-tools": "^1.18"
-            },
-            "require-dev": {
-                "laravel/pint": "^1.0",
-                "nunomaduro/collision": "^8.0",
-                "nunomaduro/phpinsights": "^2.12",
-                "pestphp/pest": "^4.1",
-                "pestphp/pest-plugin-arch": "^4.0",
-                "pestphp/pest-plugin-laravel": "^4.0"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "aliases": {
-                        "KlickPages": "Perspikapps\\KlickPages\\Facades\\KlickPages"
-                    },
-                    "providers": [
-                        "Perspikapps\\KlickPages\\KlickPagesServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Perspikapps\\KlickPages\\": "src/",
-                    "Perspikapps\\KlickPages\\Database\\Factories\\": "database/factories/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Perspikapps\\KlickPages\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "base": [
-                    "composer @additional_args --ignore-platform-reqs --with-all-dependencies --minimal-changes --ansi"
-                ],
-                "helpers": [
-                    "@php artisan ide-helper:generate --ansi",
-                    "@php artisan ide-helper:meta --ansi"
-                ],
-                "inst": [
-                    "composer install --ignore-platform-reqs"
-                ],
-                "link": [
-                    "composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
-                ],
-                "lint": [
-                    "vendor/bin/pint --ansi --dirty"
-                ],
-                "lock": [
-                    "composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done; composer update --lock --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install"
-                ],
-                "post-autoload-dump": [
-                    "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump"
-                ],
-                "post-create-project-cmd": [
-                    "@php artisan key:generate --ansi",
-                    "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
-                    "@php artisan migrate --graceful --ansi"
-                ],
-                "post-root-package-install": [
-                    "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
-                ],
-                "post-update-cmd": [
-                    "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
-                ],
-                "req": [
-                    "composer require --ignore-platform-reqs --with-all-dependencies"
-                ],
-                "reqdev": [
-                    "composer require --ignore-platform-reqs --with-all-dependencies --dev"
-                ],
-                "rmv": [
-                    "@composer remove --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ],
-                "test": [
-                    "vendor/bin/pest"
-                ],
-                "test-coverage": [
-                    "vendor/bin/pest --coverage"
-                ],
-                "upg": [
-                    "@composer update --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "github.com/tomgrv",
-                    "email": "1809566+tomgrv@users.noreply.github.com"
-                }
-            ],
-            "description": "This is my package klick-pages",
-            "homepage": "https://github.com/perspikapps/klick-pages",
-            "keywords": [
-                "klick-pages",
-                "laravel",
-                "perspikapps"
-            ],
-            "abandoned": true,
-            "transport-options": {
-                "relative": true
-            }
-        },
-        {
-            "name": "perspikapps/klick-ui",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/klick-ui",
-                "reference": "efcc598f62bfa289b7d8efbfdbd1cd800af05777"
-            },
-            "require": {
-                "blade-ui-kit/blade-heroicons": "^2.0",
-                "illuminate/support": "^8.0|^9.0|^10.0|^11.0|^12.0",
-                "laravel/framework": "^10.0|^11.0|^12.0",
-                "livewire/volt": "^1.3",
-                "outhebox/blade-flags": "^1.2",
-                "php": "^8.0",
-                "spatie/laravel-package-tools": "^1.18"
-            },
-            "require-dev": {
-                "laravel/pint": "^1.0",
-                "nunomaduro/collision": "^8.0",
-                "nunomaduro/phpinsights": "^2.12",
-                "pestphp/pest": "^4.1",
-                "pestphp/pest-plugin-arch": "^4.0",
-                "pestphp/pest-plugin-laravel": "^4.0"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "aliases": {
-                        "KlickUi": "KlickUi\\Facades\\KlickUi"
-                    },
-                    "providers": [
-                        "KlickUi\\KlickUiServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "KlickUi\\": "src/",
-                    "Perspikapps\\KlickUi\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "KlickUi\\Tests\\": "tests"
-                }
-            },
-            "scripts": {
-                "base": [
-                    "composer @additional_args --ignore-platform-reqs --with-all-dependencies --minimal-changes --ansi"
-                ],
-                "helpers": [
-                    "@php artisan ide-helper:generate --ansi",
-                    "@php artisan ide-helper:meta --ansi"
-                ],
-                "inst": [
-                    "@composer install --ignore-platform-reqs",
-                    "@composer helpers"
-                ],
-                "link": [
-                    "@composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
-                ],
-                "lint": [
-                    "vendor/bin/pint --ansi --dirty"
-                ],
-                "lock": [
-                    "@composer validate --no-check-all --strict 2>&1 | grep -oP 'Required package \"\\K[^\"]+' | while read -r package; do @composer require --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install \"$package\"; done;",
-                    "@composer update --lock --minimal-changes --ignore-platform-reqs --no-scripts --no-interaction --no-progress --no-install"
-                ],
-                "post-autoload-dump": [
-                    "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-                    "@php artisan package:discover --ansi",
-                    "@php artisan filament:upgrade --ansi",
-                    "@php artisan optimize --ansi"
-                ],
-                "post-create-project-cmd": [
-                    "@php artisan key:generate --ansi",
-                    "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
-                    "@php artisan migrate --graceful --ansi"
-                ],
-                "post-root-package-install": [
-                    "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
-                ],
-                "post-update-cmd": [
-                    "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
-                ],
-                "req": [
-                    "@composer require --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ],
-                "reqdev": [
-                    "@composer require --ignore-platform-reqs --with-all-dependencies --dev ",
-                    "@composer helpers"
-                ],
-                "rmv": [
-                    "@composer remove --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ],
-                "test": [
-                    "vendor/bin/pest"
-                ],
-                "test-coverage": [
-                    "vendor/bin/pest --coverage"
-                ],
-                "upg": [
-                    "@composer update --ignore-platform-reqs --with-all-dependencies",
-                    "@composer helpers"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Your Name",
-                    "email": "your.email@example.com"
-                }
-            ],
-            "description": "A UI package for the Klick application.",
-            "homepage": "https://github.com/perspikapps/klick-ui",
-            "keywords": [
-                "Laravel",
-                "Livewire",
-                "UI",
-                "Volt"
-            ],
-            "abandoned": true,
-            "transport-options": {
-                "relative": true
-            }
-        },
-        {
             "name": "perspikapps/laravel-envribbon",
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/laravel-envribbon",
+                "url": "./packages/perspikapps/laravel-envribbon",
                 "reference": "68a4e8c84ea8c10482f1f84b8bee483753c9e74a"
             },
             "require": {
@@ -5999,7 +5746,7 @@
             "version": "0.1.1",
             "dist": {
                 "type": "path",
-                "url": "modules/Taskadabra/../../packages/perspikapps/laravel-github-app",
+                "url": "./packages/perspikapps/laravel-github-app",
                 "reference": "4b6b9808f07c9748f1ea8ea29e84d19635681d7a"
             },
             "require": {
@@ -7366,77 +7113,6 @@
             "time": "2026-03-19T10:36:26+00:00"
         },
         {
-            "name": "ryangjchandler/orbit",
-            "version": "v1.4.3",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/ryangjchandler/orbit.git",
-                "reference": "f115a372f554e06ed78d043653ec8bfa8fed0b31"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/ryangjchandler/orbit/zipball/f115a372f554e06ed78d043653ec8bfa8fed0b31",
-                "reference": "f115a372f554e06ed78d043653ec8bfa8fed0b31",
-                "shasum": ""
-            },
-            "require": {
-                "ext-json": "*",
-                "illuminate/console": "^12.0 | ^13.0",
-                "illuminate/database": "^12.0 | ^13.0",
-                "illuminate/events": "^12.0 | ^13.0",
-                "illuminate/support": "^12.0 | ^13.0",
-                "php": "^8.2",
-                "spatie/yaml-front-matter": "^2.0",
-                "symfony/yaml": "^6.0 | ^7.0 | ^8.0"
-            },
-            "require-dev": {
-                "laravel/scout": "^10.0 | ^11.0",
-                "nunomaduro/larastan": "^3.0",
-                "orchestra/testbench": "^10.0 | ^11.0",
-                "phpstan/extension-installer": "^1.1",
-                "phpstan/phpstan-deprecation-rules": "^1.0 | ^2.0",
-                "phpstan/phpstan-phpunit": "^1.0 | ^2.0",
-                "phpunit/phpunit": "^11.5.3"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "Orbit\\OrbitServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Orbit\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Ryan Chandler",
-                    "email": "support@ryangjchandler.co.uk",
-                    "homepage": "https://ryangjchandler.co.uk",
-                    "role": "Developer"
-                }
-            ],
-            "description": "A flat-file database driver for Eloquent.",
-            "support": {
-                "issues": "https://github.com/ryangjchandler/orbit/issues",
-                "source": "https://github.com/ryangjchandler/orbit/tree/v1.4.3"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/ryangjchandler",
-                    "type": "github"
-                }
-            ],
-            "time": "2026-03-19T19:11:49+00:00"
-        },
-        {
             "name": "scrivo/highlight.php",
             "version": "v9.18.1.10",
             "source": {
@@ -7864,68 +7540,6 @@
                 }
             ],
             "time": "2026-04-27T14:27:52+00:00"
-        },
-        {
-            "name": "spatie/yaml-front-matter",
-            "version": "2.1.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/spatie/yaml-front-matter.git",
-                "reference": "3066996d0e4ed74bcc22c261084a9df727bf7e36"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/spatie/yaml-front-matter/zipball/3066996d0e4ed74bcc22c261084a9df727bf7e36",
-                "reference": "3066996d0e4ed74bcc22c261084a9df727bf7e36",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^8.0",
-                "symfony/yaml": "^6.0|^7.0|^8.0"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^9.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Spatie\\YamlFrontMatter\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Sebastian De Deyne",
-                    "email": "sebastian@spatie.be",
-                    "homepage": "https://spatie.be",
-                    "role": "Developer"
-                }
-            ],
-            "description": "A to the point yaml front matter parser",
-            "homepage": "https://github.com/sebastiandedeyne/yaml-front-matter",
-            "keywords": [
-                "front matter",
-                "jekyll",
-                "spatie",
-                "yaml"
-            ],
-            "support": {
-                "source": "https://github.com/spatie/yaml-front-matter/tree/2.1.1"
-            },
-            "funding": [
-                {
-                    "url": "https://spatie.be/open-source/support-us",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/spatie",
-                    "type": "github"
-                }
-            ],
-            "time": "2025-11-24T16:17:28+00:00"
         },
         {
             "name": "spomky-labs/cbor-php",
@@ -19704,5 +19318,5 @@
     "platform-overrides": {
         "php": "8.4.99"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }

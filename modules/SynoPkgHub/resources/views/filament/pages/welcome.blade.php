@@ -11,10 +11,10 @@
                     <p class="mx-auto mb-6 text-xl md:max-w-3xl">The GitHub-powered marketplace for Synology packages
                     </p>
                     <div class="flex flex-wrap justify-center gap-4">
-                        <x-klick::button size="lg" href="{{ route('register') }}" color="light"
-                            class="font-semibold rounded-lg">Get Started</x-klick::button>
-                        <x-klick::button size="lg" href="#how-it-works" color="light-outline"
-                            class="font-semibold rounded-lg">Learn More</x-klick::button>
+                        <a href="{{ route('register') }}"
+                            class="inline-flex min-h-11 items-center rounded-lg bg-white px-7 py-4 text-lg font-semibold text-gray-900 transition hover:bg-gray-100">Get Started</a>
+                        <a href="#how-it-works"
+                            class="inline-flex min-h-11 items-center rounded-lg border border-white px-7 py-4 text-lg font-semibold text-white transition hover:bg-white/10">Learn More</a>
                     </div>
                 </div>
             </section>
@@ -140,8 +140,8 @@
                     <h2 class="mb-4 text-2xl font-bold">Ready to get started?</h2>
                     <p class="mx-auto mb-6 md:max-w-2xl">Create an account today and start managing your Synology
                         packages with SynoPkgHub</p>
-                    <x-klick::button size="lg" href="{{ route('register') }}" color="primary"
-                        class="font-semibold rounded-lg">Create Your Account</x-klick::button>
+                    <a href="{{ route('register') }}"
+                        class="inline-flex min-h-11 items-center rounded-lg bg-primary-500 px-7 py-4 text-lg font-semibold text-white transition hover:bg-primary-600">Create Your Account</a>
                 </section>
             </div>
         </div>

@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Taskadabra\Filament\Pages\Welcome;
-use Modules\Taskadabra\Filament\TaskadabraPages;
 
 /*
 |--------------------------------------------------------------------------
@@ -16,4 +15,3 @@ use Modules\Taskadabra\Filament\TaskadabraPages;
 */
 
 Route::get('/', Welcome::class)->name('welcome');
-TaskadabraPages::routes();

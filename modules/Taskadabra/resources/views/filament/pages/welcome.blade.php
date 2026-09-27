@@ -3,9 +3,7 @@
     <!-- Hero Section -->
     <section id="hero" class="py-16 bg-primary-100">
         <div class="container mx-auto text-center h-96">
-            <h1 class="mb-4 text-4xl font-bold md:text-6xl">Your <x-klick::typewriter
-                    text="personal assistant|dedicated coach|awsome consultant|program manager|effortless trainer|exclusive guide"
-                    reactive='lg' /> </h1>
+            <h1 class="mb-4 text-4xl font-bold md:text-6xl">Your personal assistant</h1>
             <h2 class="w-5/6 mx-auto mb-8 text-xl md:text-2xl lg:w-2/3">Taskadabra is your personnal automation platform
                 to acheive all your goals without reinventing the wheel — and so much more.</h2>
             <div class="w-5/6 mx-auto text-center lg:w-1/2">
@@ -13,21 +11,6 @@
                 <p>
                     Sign up free. No credit card required.
                 </p>
-                <div class="flex flex-row justify-center mt-8 space-x-4 text-white">
-                    <x-klick::button
-                        class="px-4 py-2 text-xs bg-gray-900 rounded hover:bg-google hover:text-white md:text-base"
-                        icon="fab-google">Sign up with Google</x-klick::button>
-
-                    <x-klick::button
-                        class="px-4 py-2 text-xs bg-gray-900 rounded hover:bg-white hover:text-microsoft md:text-base"
-                        icon="fab-microsoft">Sign up with Microsoft</x-klick::button>
-
-                    <x-klick::button
-                        class="px-4 py-2 text-xs bg-gray-900 rounded hover:bg-facebook hover:text-white md:text-base"
-                        icon="fab-facebook">Sign up with Facebook</x-klick::button>
-                </div>
-                <x-klick::divider
-                    class="py-1 text-dark-600 before:border-dark-600 after:border-dark-600 lg:py-4">OR</x-klick::divider>
 
                 <p>
                     <a href="/register">Sign up with your email address.</a>

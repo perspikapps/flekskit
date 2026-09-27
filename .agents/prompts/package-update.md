@@ -90,14 +90,14 @@ private function getLivewireComponents(): array
 // New Component Class
 <?php
 
-namespace Packages\Perspikapps\KlickUi\Components;
+namespace Packages\Perspikapps\ExampleUi\Components;
 
 use Livewire\Component;
 
 /**
  * Dropdown component with multi-select support
  *
- * @package Packages\Perspikapps\KlickUi\Components
+ * @package Packages\Perspikapps\ExampleUi\Components
  * @description Interactive dropdown with search and multi-select capabilities
  * @props array $options - Available options
  * @props array $selected - Pre-selected values
@@ -145,7 +145,7 @@ class Dropdown extends Component
 
     public function render()
     {
-        return view('klick::klick-ui.components.dropdown');
+        return view('example-ui::example-ui.components.dropdown');
     }
 }
 ```
@@ -198,7 +198,7 @@ class Button extends Component
 ### Configuration Updates
 
 ```php
-// config/klick-ui.php - Enhanced configuration
+// config/example-ui.php - Enhanced configuration
 <?php
 
 return [
@@ -309,11 +309,11 @@ return new class extends Migration
 ```php
 <?php
 
-namespace Packages\Perspikapps\KlickUi\Tests\Feature\Components;
+namespace Packages\Perspikapps\ExampleUi\Tests\Feature\Components;
 
 use Livewire\Livewire;
-use Packages\Perspikapps\KlickUi\Components\Dropdown;
-use Packages\Perspikapps\KlickUi\Tests\TestCase;
+use Packages\Perspikapps\ExampleUi\Components\Dropdown;
+use Packages\Perspikapps\ExampleUi\Tests\TestCase;
 
 class DropdownTest extends TestCase
 {
@@ -372,7 +372,7 @@ public function it_integrates_with_existing_forms()
     // Test new component works in existing form contexts
     $this->actingAs(User::factory()->create())
         ->get('/admin/users/create')
-        ->assertSeeLivewire('klick::dropdown')
+        ->assertSeeLivewire('example-ui::dropdown')
         ->assertSee('Select role...');
 }
 
@@ -424,14 +424,14 @@ Enhanced dropdown component with search and multi-select capabilities.
 Basic usage:
 
 ```blade
-<x-klick::dropdown :options="['key' => 'value']" />
+<x-example-ui::dropdown :options="['key' => 'value']" />
 ```
 ````
 
 Multi-select:
 
 ```blade
-<x-klick::dropdown :options="$options" multiple />
+<x-example-ui::dropdown :options="$options" multiple />
 ```
 
 ```

@@ -42,20 +42,14 @@
         <div class="flex space-x-4 justify-content-end">
 
             @auth
-                <x-klick::button size="sm" color='light' href="{{ url('/dashboard') }}" class="rounded text-muted">My
-                    Dashboard
-                </x-klick::button>
+                <a href="{{ url('/dashboard') }}" class="inline-flex min-h-11 items-center justify-center rounded px-4 py-2 font-medium transition text-gray-600 hover:bg-gray-100">My Dashboard</a>
             @else
                 @if (Route::has('login') && !request()->is('login'))
-                    <x-klick::button size="sm" href="{{ route('login') }}" color="primary"
-                        class="$content $hover $focus $white-flat $base rounded">Log in
-                    </x-klick::button>
+                    <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center justify-center rounded px-4 py-2 font-medium transition bg-primary-500 text-white hover:bg-primary-600">Log in</a>
                 @endif
 
                 @if (Route::has('register') && !request()->is('register'))
-                    <x-klick::button size="sm" href="{{ route('register') }}" color="primary-outline"
-                        class="$content $hover $focus $white-solid $base rounded" content hover white-solid>Register
-                    </x-klick::button>
+                    <a href="{{ route('register') }}" class="inline-flex min-h-11 items-center justify-center rounded px-4 py-2 font-medium transition border border-primary-500 text-primary-500 hover:bg-primary-50">Register</a>
                 @endif
             @endauth
 
