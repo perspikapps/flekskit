@@ -2,7 +2,6 @@
 
 namespace Perspikapps\LaravelGithubApp\Tests;
 
-use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Session;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
@@ -10,34 +9,11 @@ use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class GithubAppTest extends TestCase
 {
     use RefreshDatabase;
-
-    /**
-     * Setup the test environment.
-     */
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
-    }
-
-    /**
-     * Get package providers.
-     *
-     * @param  Application  $app
-     * @return array<int, string>
-     */
-    protected function getPackageProviders($app)
-    {
-        return [
-            'Perspikapps\LaravelGithubApp\GithubAppServiceProvider',
-        ];
-    }
 
     /**
      * Test registering a GitHub app.
