@@ -1,0 +1,166 @@
+<?php
+
+namespace Modules\Kontext\Runtime\Fly;
+
+use Modules\Kontext\Contracts\ContainerDriver;
+use Modules\Kontext\Exceptions\DeploymentException;
+use Modules\Kontext\Models\Deployment;
+use Modules\Kontext\Models\RuntimeHost;
+use Modules\Kontext\Runtime\Data\ContainerState;
+use Modules\Kontext\Runtime\Data\DeployedContainer;
+use Modules\Kontext\Runtime\Data\DeploymentSpec;
+use Modules\Kontext\Runtime\Data\RegistryTarget;
+
+/**
+ * Runs MCP servers as Fly Machines: one Fly app per server (`kontext-{slug}`),
+ * one machine per deployment, with autostop / autostart for scale-to-zero.
+ *
+ * Hosts with `network = flycast` keep apps on a private network reached at
+ * `http://{app}.flycast` (Kontext must run inside that Fly organisation or be
+ * WireGuard-peered to it); otherwise apps are public at `https://{app}.fly.dev`.
+ */
+class FlyMachinesDriver implements ContainerDriver
+{
+    public function __construct(
+        protected RuntimeHost $host,
+        protected FlyClient $client,
+    ) {}
+
+    public static function appName(Deployment $deployment): string
+    {
+        return 'kontext-'.$deployment->server->slug;
+    }
+
+    public function ping(): bool
+    {
+        return $this->client->listApps()->successful();
+    }
+
+    public function registryFor(Deployment $deployment): ?RegistryTarget
+    {
+        $this->ensureApp(self::appName($deployment));
+
+        return new RegistryTarget('registry.fly.io/'.self::appName($deployment), 'x', $this->client->token());
+    }
+
+    public function deploy(DeploymentSpec $spec): DeployedContainer
+    {
+        $app = self::appName($spec->deployment);
+        $this->ensureApp($app);
+
+        $machine = $this->client->createMachine($app, [
+            'name' => "{$app}-{$spec->deployment->id}",
+            'region' => $spec->region ?? $this->host->region,
+            'config' => [
+                'image' => $spec->image,
+                'env' => $spec->env,
+                'guest' => [
+                    'cpu_kind' => 'shared',
+                    'cpus' => max(1, (int) ceil($spec->cpus)),
+                    'memory_mb' => max(256, $spec->memoryMb),
+                ],
+                'services' => [[
+                    'protocol' => 'tcp',
+                    'internal_port' => $spec->port,
+                    'autostop' => 'stop',
+                    'autostart' => true,
+                    'min_machines_running' => 0,
+                    'ports' => $this->isPrivate()
+                        ? [['port' => 80, 'handlers' => ['http']]]
+                        : [['port' => 443, 'handlers' => ['tls', 'http']], ['port' => 80, 'handlers' => ['http'], 'force_https' => true]],
+                ]],
+                'restart' => ['policy' => 'on-failure', 'max_retries' => (int) config('kontext.runtime.max_restarts', 3)],
+                'metadata' => [
+                    'kontext_server' => (string) $spec->deployment->server_id,
+                    'kontext_deployment' => (string) $spec->deployment->id,
+                ],
+            ],
+        ]);
+
+        $id = (string) ($machine['id'] ?? throw new DeploymentException('Fly did not return a machine id.'));
+        $this->client->waitForState($app, $id);
+
+        return new DeployedContainer($id, $this->baseUrl($app).'/mcp', $app);
+    }
+
+    public function start(Deployment $deployment): void
+    {
+        $this->client->startMachine($this->app($deployment), $this->machineId($deployment));
+    }
+
+    public function stop(Deployment $deployment): void
+    {
+        $this->client->stopMachine($this->app($deployment), $this->machineId($deployment));
+    }
+
+    public function destroy(Deployment $deployment): void
+    {
+        if ($deployment->external_id) {
+            $this->client->destroyMachine($this->app($deployment), $deployment->external_id);
+        }
+    }
+
+    public function inspect(Deployment $deployment): ContainerState
+    {
+        $machine = $deployment->external_id ? $this->client->getMachine($this->app($deployment), $deployment->external_id) : null;
+
+        if ($machine === null) {
+            return ContainerState::missing();
+        }
+
+        $state = (string) ($machine['state'] ?? 'unknown');
+
+        return new ContainerState(
+            exists: ! in_array($state, ['destroyed', 'destroying'], true),
+            // Stopped / suspended machines are woken by the Fly proxy (autostart).
+            serviceable: in_array($state, ['started', 'starting', 'stopped', 'stopping', 'suspended', 'replacing'], true),
+            status: $state,
+        );
+    }
+
+    public function logs(Deployment $deployment, int $tail = 200): string
+    {
+        if (! $deployment->external_id) {
+            return '';
+        }
+
+        $lines = explode("\n", $this->client->logs($this->app($deployment), $deployment->external_id));
+
+        return implode("\n", array_slice($lines, -$tail));
+    }
+
+    /**
+     * Delete the whole Fly app of a server (all its machines and IPs).
+     */
+    public function destroyApp(string $app): void
+    {
+        $this->client->deleteApp($app);
+    }
+
+    protected function ensureApp(string $app): void
+    {
+        if (! $this->client->appExists($app)) {
+            $this->client->createApp($app, $this->isPrivate());
+        }
+    }
+
+    protected function isPrivate(): bool
+    {
+        return $this->host->network === 'flycast';
+    }
+
+    protected function baseUrl(string $app): string
+    {
+        return $this->isPrivate() ? "http://{$app}.flycast" : "https://{$app}.fly.dev";
+    }
+
+    protected function app(Deployment $deployment): string
+    {
+        return $deployment->fly_app ?: self::appName($deployment);
+    }
+
+    protected function machineId(Deployment $deployment): string
+    {
+        return $deployment->external_id ?? throw new DeploymentException('Deployment has no machine.');
+    }
+}
