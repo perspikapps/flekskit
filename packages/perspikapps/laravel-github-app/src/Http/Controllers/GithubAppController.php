@@ -79,19 +79,13 @@ class GithubAppController extends Controller
 
         unset($metadata['tenant_id']);
 
-        $tenantId = $request->input('tenant_id')
-            ?? data_get(auth()->user(), 'current_team_id');
-
-        $tenantId = filled($tenantId) ? (int) $tenantId : null;
-
         try {
             // Delegate to business logic (GithubApp facade)
             $authorizeApp->handle(
                 $code,
                 $state,
                 auth()->user(), // Retrieve the authenticated user
-                $metadata,
-                $tenantId
+                $metadata
             );
 
             // Return HTML that closes the window (for OAuth popup flows)
