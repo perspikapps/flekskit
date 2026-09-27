@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Failing\Models;
+namespace Tests\Feature\Models;
 
 use App\Models\User;
 use Filament\Models\Contracts\FilamentUser;
@@ -18,12 +18,8 @@ use Tests\TestCase;
  * factory creation, and basic operations.
  *
  * @description Tests for User model polymorphic relationships and functionality
- *
- * @group failing
- *
- * @todo Fix database configuration and missing models/migrations
  */
-class UserTest extends TestCase
+class UserModelTest extends TestCase
 {
     use RefreshDatabase;
 

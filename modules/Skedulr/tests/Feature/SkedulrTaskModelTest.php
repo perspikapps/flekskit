@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Failing\Modules\Skedulr\Models;
+namespace Modules\Skedulr\Tests\Feature;
 
 use App\Models\Task as BaseTask;
 use App\Models\User;
@@ -16,12 +16,8 @@ use Tests\TestCase;
  * factory creation, and module-specific functionality.
  *
  * @description Tests for Skedulr Task model polymorphic relationships and functionality
- *
- * @group failing
- *
- * @todo Fix model factory and database dependencies
  */
-class TaskTest extends TestCase
+class SkedulrTaskModelTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -62,7 +58,6 @@ class TaskTest extends TestCase
         $task = new Task;
         $expectedFillable = [
             'title',
-            'description',
             'notes',
             'owner_id',
             'assigned_to',

@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Failing\Integration;
+namespace Tests\Feature\Integration;
 
 use App\Models\Task as BaseTask;
 use App\Models\User as BaseUser;
@@ -16,10 +16,6 @@ use Tests\TestCase;
  * and their modular extensions.
  *
  * @description Integration tests for polymorphic relationships replacing STI
- *
- * @group failing
- *
- * @todo Fix database configuration and missing models/migrations
  */
 class PolymorphicRelationshipsIntegrationTest extends TestCase
 {
@@ -38,14 +34,14 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
     {
         // 1. Create a SynoPkgHub user
         $synoPkgUser = User::factory()->create([
-            'name' => 'John Doe',
-            'email' => 'john@synopkg.com',
+            'display_name' => 'John Doe',
+            'github_email' => 'john@synopkg.com',
         ]);
 
         // 2. Create a base user linked to the SynoPkg user
         $baseUser = BaseUser::factory()->create([
-            'name' => $synoPkgUser->name,
-            'email' => $synoPkgUser->email,
+            'name' => $synoPkgUser->display_name,
+            'email' => $synoPkgUser->github_email,
             'userable_id' => $synoPkgUser->id,
             'userable_type' => User::class,
         ]);
@@ -58,8 +54,8 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
         $this->assertEquals($baseUser->id, $synoPkgUser->baseUser->id);
 
         // 4. Verify data consistency
-        $this->assertEquals($synoPkgUser->name, $baseUser->userable->name);
-        $this->assertEquals($synoPkgUser->email, $baseUser->userable->email);
+        $this->assertEquals($baseUser->name, $baseUser->userable->display_name);
+        $this->assertEquals($baseUser->email, $baseUser->userable->github_email);
     }
 
     /**
@@ -70,13 +66,13 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
         // 1. Create a Skedulr task
         $skedulrTask = SkedulrTask::factory()->create([
             'title' => 'Complete Project Planning',
-            'description' => 'Finish the project planning phase',
+            'notes' => 'Finish the project planning phase',
         ]);
 
         // 2. Create a base task linked to the Skedulr task
         $baseTask = BaseTask::factory()->create([
             'name' => $skedulrTask->title,
-            'description' => $skedulrTask->description,
+            'description' => $skedulrTask->notes,
             'taskable_id' => $skedulrTask->id,
             'taskable_type' => SkedulrTask::class,
         ]);
@@ -90,7 +86,7 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
 
         // 4. Verify data consistency
         $this->assertEquals($skedulrTask->title, $baseTask->name);
-        $this->assertEquals($skedulrTask->description, $baseTask->description);
+        $this->assertEquals($skedulrTask->notes, $baseTask->description);
     }
 
     /**
@@ -132,8 +128,8 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
     public function test_multiple_extended_models_of_same_type(): void
     {
         // Create multiple SynoPkg users
-        $synoPkgUser1 = User::factory()->create(['name' => 'User 1']);
-        $synoPkgUser2 = User::factory()->create(['name' => 'User 2']);
+        $synoPkgUser1 = User::factory()->create(['display_name' => 'User 1']);
+        $synoPkgUser2 = User::factory()->create(['display_name' => 'User 2']);
 
         // Create base users for each
         $baseUser1 = BaseUser::factory()->create([
@@ -264,23 +260,25 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
             'taskable_type' => null,
         ]);
 
-        // Query users by polymorphic type
-        $synoPkgUsers = BaseUser::where('userable_type', User::class)->get();
-        $this->assertCount(1, $synoPkgUsers);
-        $this->assertEquals($baseUserWithSynoPkg->id, $synoPkgUsers->first()->id);
+        // Query users by polymorphic type (the seeder also creates plain users)
+        $this->assertEquals(
+            [$baseUserWithSynoPkg->id],
+            BaseUser::where('userable_type', User::class)->pluck('id')->all()
+        );
 
-        $orphanedUsers = BaseUser::whereNull('userable_type')->get();
-        $this->assertCount(1, $orphanedUsers);
-        $this->assertEquals($orphanedUser->id, $orphanedUsers->first()->id);
+        $orphanedUserIds = BaseUser::whereNull('userable_type')->pluck('id');
+        $this->assertTrue($orphanedUserIds->contains($orphanedUser->id));
+        $this->assertFalse($orphanedUserIds->contains($baseUserWithSynoPkg->id));
 
         // Query tasks by polymorphic type
-        $skedulrTasks = BaseTask::where('taskable_type', SkedulrTask::class)->get();
-        $this->assertCount(1, $skedulrTasks);
-        $this->assertEquals($baseTaskWithSkedulr->id, $skedulrTasks->first()->id);
+        $this->assertEquals(
+            [$baseTaskWithSkedulr->id],
+            BaseTask::where('taskable_type', SkedulrTask::class)->pluck('id')->all()
+        );
 
-        $orphanedTasks = BaseTask::whereNull('taskable_type')->get();
-        $this->assertCount(1, $orphanedTasks);
-        $this->assertEquals($orphanedTask->id, $orphanedTasks->first()->id);
+        $baseTaskIds = BaseTask::base()->pluck('id');
+        $this->assertTrue($baseTaskIds->contains($orphanedTask->id));
+        $this->assertFalse($baseTaskIds->contains($baseTaskWithSkedulr->id));
     }
 
     /**
@@ -308,11 +306,11 @@ class PolymorphicRelationshipsIntegrationTest extends TestCase
         $this->assertInstanceOf(User::class, $baseUser->userable);
         $this->assertInstanceOf(SkedulrTask::class, $baseTask->taskable);
 
-        // Test that mismatched polymorphic type returns null
-        $baseUser->update(['userable_type' => 'NonExistentClass']);
+        // A dangling polymorphic id resolves to null rather than a wrong record
+        $baseUser->update(['userable_id' => $synoPkgUser->id + 1000]);
         $this->assertNull($baseUser->fresh()->userable);
 
-        $baseTask->update(['taskable_type' => 'NonExistentClass']);
+        $baseTask->update(['taskable_id' => $skedulrTask->id + 1000]);
         $this->assertNull($baseTask->fresh()->taskable);
     }
 }
