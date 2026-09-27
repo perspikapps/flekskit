@@ -4,6 +4,7 @@ use App\Livewire\Profile\TransferSuperAdminForm;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Laravel\Fortify\Features as FortifyFeatures;
 use Laravel\Jetstream\Features as JetstreamFeatures;
 use Laravel\Jetstream\Http\Livewire\DeleteUserForm;
@@ -37,21 +38,46 @@ function assignSuperAdminRole(User $user): void
 
 // ─── First-user registration ────────────────────────────────────────────────
 
+function registerUser(string $email): User
+{
+    return app(CreatesNewUsers::class)->create([
+        'name' => 'Test User',
+        'email' => $email,
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'terms' => true,
+    ]);
+}
+
+function isSuperAdmin(User $user): bool
+{
+    setPermissionsTeamId($user->personalTeam()->id);
+
+    return $user->fresh()->hasRole(superAdminRoleName());
+}
+
 it('assigns super-admin role to the first registered user', function () {
     if (! FortifyFeatures::enabled(FortifyFeatures::registration())) {
         $this->markTestSkipped('Registration support is not enabled.');
     }
 
-    // Bug: CreateNewUser::assignSuperAdminIfFirstUser() calls $user->assignRole() without
-    // setting the Spatie Permission team context first. With 'teams' enabled in
-    // config/permission.php the model_has_roles table requires a non-null team_id,
-    // so this fails in strict SQL (SQLite and MySQL strict mode). See dedicated bug issue.
-    $this->markTestSkipped(
-        'CreateNewUser::assignSuperAdminIfFirstUser() does not set the Spatie Permission '.
-        'team context before calling assignRole(). This causes a NOT NULL constraint '.
-        'failure on model_has_roles.team_id in strict SQL environments. '.
-        'See dedicated bug issue for this functional defect.'
-    );
+    config(['filament-shield.super_admin.assign_to_first_user' => true]);
+
+    $first = registerUser('first@example.com');
+    $second = registerUser('second@example.com');
+
+    expect(isSuperAdmin($first))->toBeTrue()
+        ->and(isSuperAdmin($second))->toBeFalse();
+});
+
+it('never assigns super-admin on registration when first-user assignment is disabled', function () {
+    if (! FortifyFeatures::enabled(FortifyFeatures::registration())) {
+        $this->markTestSkipped('Registration support is not enabled.');
+    }
+
+    config(['filament-shield.super_admin.assign_to_first_user' => false]);
+
+    expect(isSuperAdmin(registerUser('first@example.com')))->toBeFalse();
 });
 
 it('does not assign super-admin role to subsequent registered users', function () {
