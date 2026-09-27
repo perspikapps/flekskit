@@ -6,7 +6,6 @@ use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\CatalogGrant;
 use Modules\SynoPkgHub\Models\CatalogToken;
-use Modules\SynoPkgHub\Models\Download;
 use Modules\SynoPkgHub\Models\Firmware;
 use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\Package;
@@ -362,4 +361,34 @@ it('returns 404 for a revoked grant', function () {
     ]));
 
     $response->assertNotFound();
+});
+
+it('does not rewrite last_used_at on every request', function () {
+    $team = Team::factory()->create();
+    $fixture = createCatalogFixture($team->id);
+
+    $plainToken = CatalogToken::generateToken();
+    $recentlyUsed = now()->subMinute()->startOfSecond();
+    $catalogToken = CatalogToken::factory()
+        ->withPlainToken($plainToken)
+        ->create(['team_id' => $team->id, 'last_used_at' => $recentlyUsed]);
+
+    $this->getJson(route('synopkghub.synopkg.catalog', [
+        'token' => $plainToken,
+        'arch' => 'x86_64',
+        'build' => $fixture['firmware']->build,
+        'language' => 'enu',
+    ]))->assertOk();
+
+    expect($catalogToken->fresh()->last_used_at->equalTo($recentlyUsed))->toBeTrue();
+});
+
+it('rate limits catalog requests per client', function () {
+    $url = route('synopkghub.synopkg.catalog', ['token' => 'invalid', 'arch' => 'x86_64', 'build' => 42818, 'language' => 'enu']);
+
+    foreach (range(1, 60) as $attempt) {
+        $this->getJson($url)->assertNotFound();
+    }
+
+    $this->getJson($url)->assertTooManyRequests();
 });
