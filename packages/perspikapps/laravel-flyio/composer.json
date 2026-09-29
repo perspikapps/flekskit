@@ -1,0 +1,47 @@
+{
+    "name": "perspikapps/laravel-flyio",
+    "description": "Fly.io for Laravel: encrypted Fly accounts, a Machines / GraphQL API client, a machine config builder and a BuildKit remote builder.",
+    "version": "0.1.0",
+    "keywords": ["laravel", "fly.io", "flyio", "machines", "buildkit"],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "github.com/tomgrv",
+            "email": "1809566+tomgrv@users.noreply.github.com"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "illuminate/database": "^11.0|^12.0",
+        "illuminate/http": "^11.0|^12.0",
+        "illuminate/support": "^11.0|^12.0",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "require-dev": {
+        "pestphp/pest": "^4.1",
+        "pestphp/pest-plugin-laravel": "^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Perspikapps\\LaravelFlyio\\": "src/",
+            "Perspikapps\\LaravelFlyio\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Perspikapps\\LaravelFlyio\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Perspikapps\\LaravelFlyio\\FlyioServiceProvider"
+            ],
+            "aliases": {
+                "Flyio": "Perspikapps\\LaravelFlyio\\Facades\\Flyio"
+            }
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
