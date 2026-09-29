@@ -17,7 +17,9 @@ MCP client ──► /mcp/{slug} ──► auth · rate limit · quota · log �
 
 ### How GitHub sources are fetched
 
-- Kontext downloads the repository tarball itself, using a short-lived, read-only GitHub App installation token from `laravel-github-app`. The token therefore never reaches the build context, the image layers or the Docker daemon.
+- Both paths use a short-lived, read-only GitHub App installation token from `laravel-github-app`. It never ends up in an image layer.
+- **Docker targets:** Kontext downloads the repository tarball itself and sends it to a Docker builder host as the build context, so the token never reaches the Docker daemon either.
+- **Fly targets:** the build runs on Fly itself (see *GitHub builds on Fly* below), so no Docker builder host is needed.
 - With **auto-deploy on release** enabled, every published, non-prerelease GitHub release deploys the release tag.
 
 ## The bridge (`docker/bridge`)
@@ -87,14 +89,34 @@ Containers run hardened:
 | Setting | Value |
 |---|---|
 | Endpoint | `https://api.machines.dev/v1` |
-| Credentials | A Fly API token (organisation-scoped deploy token) and the organisation slug |
+| Credentials | An org-scoped token (`fly tokens create org <org>`; `FlyV1 …` macaroon tokens and classic tokens both work) and the organisation slug |
 | Region | Default region (servers may override it) |
 | Network | Empty: apps are public at `https://kontext-{slug}.fly.dev` behind the bridge token.<br>`flycast`: apps get a private Flycast IP and are reached at `http://kontext-{slug}.flycast`. Kontext must then run inside the organisation or be WireGuard-peered to it. |
 
-- **One app per server:** each server gets a Fly app named `kontext-{slug}`, created on the first deploy together with its IP allocation.
-- **One Machine per deployment:** each deployment is a Machine with `autostop` / `autostart` (scale-to-zero).
-- **Image registry:** built images are pushed to `registry.fly.io/kontext-{slug}` using the host's token.
-- **Builder:** Fly hosts do not build. Keep a Docker builder host for GitHub sources.
+How servers map onto Fly:
+
+- **One app per server:** `kontext-{slug}`, created on the first deploy with its IP allocation.
+- **One Machine per deployment:** the previous machine is destroyed after the new one passes its health probe. The probe sends `fly-force-instance-id`, so it checks the new machine and not whichever one the Fly proxy would pick.
+- **Scale to zero:** services use `autostop` / `autostart`. **Always on** (server Source section) keeps one machine running instead (`autostop: off`, `min_machines_running: 1`).
+- **Health and load:** bridge images get an HTTP check on `/healthz`. Every service gets a request concurrency limit (`kontext.runtime.fly.concurrency`).
+- **Secrets:** env vars marked *secret* are stored as **Fly app secrets** (synced on every deploy; removed keys are unset) and never appear in machine config. Plain env vars and the per-deployment `KONTEXT_UPSTREAM_TOKEN` go in the machine config.
+
+**GitHub builds on Fly (no Docker builder needed).** For a Fly target, Kontext starts a one-shot [BuildKit](https://github.com/moby/buildkit) machine (`kontext.runtime.fly.builder_image`) in the server's app:
+
+1. The machine runs `buildctl-daemonless.sh`, fetching the repository as a remote git context. A short-lived, read-only GitHub App installation token is passed as the BuildKit secret `GIT_AUTH_TOKEN.github.com`, so it never lands in an image layer.
+2. For the `node` / `python` strategies the generated Dockerfile is written to the machine as a file; the `dockerfile` strategy uses the repository's own Dockerfile.
+3. The image is pushed to `registry.fly.io/kontext-{slug}:{deployment}`.
+4. Kontext waits for the machine to stop (up to `kontext.runtime.fly.build_timeout`), checks its exit code, appends its logs to the build log with secrets redacted, and destroys it.
+
+### Bring your own Fly.io account
+
+Team owners can connect their own Fly organisation under **MCP Hosting → Fly.io accounts**. Their container servers are then deployed, and billed, in that organisation.
+
+- **Placement order:** the server's preferred host (platform or the team's own), then the team's own accounts (least loaded first), then platform hosts.
+- **Platform hosts are optional:** set `KONTEXT_ALLOW_PLATFORM_HOSTS=false` to require every team to bring its own account.
+- **Isolation:** a team's account is never visible to, or used for, another team. Only the team owner can see or manage it. Tokens are encrypted and never shown again; leaving the token blank on edit keeps it.
+- **Operators** see every account in the admin panel (Owner column and filter).
+- **Deleting** an account (or any host) is refused while it still runs deployments.
 
 ## Registry
 

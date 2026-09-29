@@ -11,7 +11,7 @@ https://your-app.test/mcp/{slug}
 | Area | What you get |
 |---|---|
 | **Built-in servers** | Define tools, resources and prompts in Filament. Tools can return rendered text (`static`) or call an HTTP API (`http`), with `{{argument}}` templating, argument validation against the JSON Schema, and an SSRF guard. |
-| **Container servers** | Run any npm or PyPI stdio MCP server, or build one from a GitHub repository. Kontext orchestrates containers on **Docker** hosts or **Fly.io Machines**, then health-checks, cuts over with zero downtime, reconciles and rolls back. See [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md). |
+| **Container servers** | Run any npm or PyPI stdio MCP server, or build one from a GitHub repository. Kontext orchestrates containers on **Docker** hosts or **Fly.io Machines** (including Fly-native builds and each team's **own Fly.io account**), then health-checks, cuts over with zero downtime, reconciles and rolls back. See [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md). |
 | **One gateway** | Every server goes through `/mcp/{slug}`. Authentication, rate limits, quotas and metering are applied once, whichever runtime serves the server. |
 | **Auth** | Per-server or team-wide API keys (`kx_…`, stored hashed), and an **OAuth 2.1** authorization server for MCP clients: RFC 8414/9728 discovery, RFC 7591 dynamic client registration, PKCE S256, RFC 8707 resource binding, refresh-token rotation and RFC 7009 revocation. |
 | **Metering** | A request log per JSON-RPC message, per-minute rate limits, monthly quotas per key, and usage widgets (volume, error rate, p95 latency, top tool). |
@@ -21,7 +21,7 @@ https://your-app.test/mcp/{slug}
 
 | Surface | Location |
 |---|---|
-| Tenant UI | `app` panel → **MCP Hosting** cluster (servers, tools, API keys, deployments, request log) |
+| Tenant UI | `app` panel → **MCP Hosting** cluster (servers, tools, API keys, deployments, request log, Fly.io accounts) |
 | Operator UI | `admin` panel → **Kontext** group (runtime hosts, all servers, deployments, OAuth clients) |
 | MCP endpoint | `POST / GET / DELETE /mcp/{slug}` |
 | OAuth | `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource/mcp/{slug}`, `/oauth/register`, `/oauth/token`, `/oauth/revoke`, `/kontext/oauth/authorize` |
@@ -54,6 +54,8 @@ Settings live in `config/kontext.php`. The main environment variables are:
 | `KONTEXT_LOG_RETENTION_DAYS` | `35` | Request-log retention (keep it ≥ 31 for monthly quotas) |
 | `KONTEXT_RUNTIME_DRIVER` | `docker` | Default driver for new deployments (`docker`, `fly` or `fake`) |
 | `KONTEXT_RUNTIME_QUEUE` | `default` | Queue used for deployment jobs |
+| `KONTEXT_ALLOW_PLATFORM_HOSTS` | `true` | Let teams without their own Fly.io account use platform hosts |
+| `KONTEXT_FLY_BUILDER_IMAGE` / `KONTEXT_FLY_BUILD_TIMEOUT` | `moby/buildkit:v0.16.0` / `1200` | BuildKit image and timeout for GitHub builds on Fly |
 | `KONTEXT_RUNTIME_NODE_IMAGE` / `KONTEXT_RUNTIME_PYTHON_IMAGE` | `ghcr.io/perspikapps/kontext-runtime-*` | Runtime images |
 | `KONTEXT_REGISTRY_URL` / `_USERNAME` / `_PASSWORD` | — | Registry that built images are pushed to |
 
