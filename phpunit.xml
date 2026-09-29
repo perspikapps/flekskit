@@ -23,6 +23,12 @@
         <testsuite name="KlickDeploy">
             <directory>packages/perspikapps/klick-deploy/tests</directory>
         </testsuite>
+        <testsuite name="LaravelFlyio">
+            <directory>packages/perspikapps/laravel-flyio/tests</directory>
+        </testsuite>
+        <testsuite name="FilamentFlyio">
+            <directory>packages/perspikapps/filament-flyio/tests</directory>
+        </testsuite>
         <testsuite name="LaravelEnvRibbon">
             <directory>packages/perspikapps/laravel-envribbon/tests</directory>
         </testsuite>

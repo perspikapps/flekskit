@@ -21,8 +21,8 @@ https://your-app.test/mcp/{slug}
 
 | Surface | Location |
 |---|---|
-| Tenant UI | `app` panel → **MCP Hosting** cluster (servers, tools, API keys, deployments, request log, Fly.io accounts) |
-| Operator UI | `admin` panel → **Kontext** group (runtime hosts, all servers, deployments, OAuth clients) |
+| Tenant UI | `app` panel → **MCP Hosting** cluster (servers, tools, API keys, deployments, request log), plus **Fly.io → Fly.io token** (from `filament-flyio`) |
+| Operator UI | `admin` panel → **Kontext** group (runtime hosts, all servers, deployments, OAuth clients), plus the **Fly.io** control panel (from `filament-flyio`) |
 | MCP endpoint | `POST / GET / DELETE /mcp/{slug}` |
 | OAuth | `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource/mcp/{slug}`, `/oauth/register`, `/oauth/token`, `/oauth/revoke`, `/kontext/oauth/authorize` |
 | Catalog | `/kontext`, `/kontext/servers/{slug}` |
@@ -35,7 +35,7 @@ https://your-app.test/mcp/{slug}
   - `Runtime/`: orchestration
 - **Infrastructure adapters** live in `app/Runtime`:
   - Docker Engine API client and driver
-  - Fly Machines client and driver
+  - Fly Machines driver adapter (the Fly client, accounts and builder come from `laravel-flyio`)
   - a fake driver for tests and local development
 - **Tables** are prefixed `kontext_`. Secrets are stored hashed (tokens) or encrypted (tool handler configs, env vars, host credentials).
 - **Scheduled tasks** are registered by the service provider, so the app's scheduler must be running:
@@ -55,7 +55,8 @@ Settings live in `config/kontext.php`. The main environment variables are:
 | `KONTEXT_RUNTIME_DRIVER` | `docker` | Default driver for new deployments (`docker`, `fly` or `fake`) |
 | `KONTEXT_RUNTIME_QUEUE` | `default` | Queue used for deployment jobs |
 | `KONTEXT_ALLOW_PLATFORM_HOSTS` | `true` | Let teams without their own Fly.io account use platform hosts |
-| `KONTEXT_FLY_BUILDER_IMAGE` / `KONTEXT_FLY_BUILD_TIMEOUT` | `moby/buildkit:v0.16.0` / `1200` | BuildKit image and timeout for GitHub builds on Fly |
+| `KONTEXT_FLY_MAX_MACHINES` | `20` | Capacity of the runtime host created for each connected Fly.io account |
+| `FLYIO_BUILDER_IMAGE` / `FLYIO_BUILD_TIMEOUT` | `moby/buildkit:v0.16.0` / `1200` | BuildKit image and timeout for GitHub builds on Fly (laravel-flyio) |
 | `KONTEXT_RUNTIME_NODE_IMAGE` / `KONTEXT_RUNTIME_PYTHON_IMAGE` | `ghcr.io/perspikapps/kontext-runtime-*` | Runtime images |
 | `KONTEXT_REGISTRY_URL` / `_USERNAME` / `_PASSWORD` | — | Registry that built images are pushed to |
 

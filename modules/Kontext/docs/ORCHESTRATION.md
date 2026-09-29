@@ -86,37 +86,43 @@ Containers run hardened:
 
 ### Fly.io
 
-| Setting | Value |
-|---|---|
-| Endpoint | `https://api.machines.dev/v1` |
-| Credentials | An org-scoped token (`fly tokens create org <org>`; `FlyV1 …` macaroon tokens and classic tokens both work) and the organisation slug |
-| Region | Default region (servers may override it) |
-| Network | Empty: apps are public at `https://kontext-{slug}.fly.dev` behind the bridge token.<br>`flycast`: apps get a private Flycast IP and are reached at `http://kontext-{slug}.flycast`. Kontext must then run inside the organisation or be WireGuard-peered to it. |
+Fly support is built on two local packages:
+
+- [`laravel-flyio`](../../../packages/perspikapps/laravel-flyio): Fly accounts, the API client, `MachineConfig` and the BuildKit builder.
+- [`filament-flyio`](../../../packages/perspikapps/filament-flyio): the Fly UI.
+
+Kontext keeps only its `ContainerDriver` adapter (`Runtime/Fly/FlyMachinesDriver`) and its image-builder adapter (`Runtime/Fly/FlyBuildKitImageBuilder`).
+
+**Accounts and runtime hosts.** Credentials live on a laravel-flyio `FlyAccount` (organisation + encrypted token). A `fly` runtime host only references it through `fly_account_id`. The observer `Observers/SyncRuntimeHostWithFlyAccount` keeps the two in step:
+
+- Connecting a platform or team account creates its `fly` runtime host (capacity `KONTEXT_FLY_MAX_MACHINES`, default 20).
+- Name, region, network and the active flag are mirrored onto the host.
+- Deleting an account is refused while its host still runs deployments; otherwise the host is removed with it.
+
+Who manages what:
+
+| Audience | Where | What |
+|---|---|---|
+| Tenant owner | App panel → Fly.io → *Fly.io token* | Connect, update, test or remove the team's own Fly organisation. Nothing else. |
+| Superadmin | Admin panel → Fly.io → *Accounts* | Every account, platform accounts, and the control panel: apps, machines, secrets, IPs, volumes and certificates |
+| Superadmin | Admin panel → Kontext → *Runtime hosts* | Capacity and activation of each host. A `fly` host picks a platform account. |
+
+**Placement.** The server's preferred host (platform or the team's own), then the team's own accounts (least loaded first), then platform hosts. Set `KONTEXT_ALLOW_PLATFORM_HOSTS=false` to require every team to bring its own account. Another team's account is never used.
 
 How servers map onto Fly:
 
-- **One app per server:** `kontext-{slug}`, created on the first deploy with its IP allocation.
-- **One Machine per deployment:** the previous machine is destroyed after the new one passes its health probe. The probe sends `fly-force-instance-id`, so it checks the new machine and not whichever one the Fly proxy would pick.
-- **Scale to zero:** services use `autostop` / `autostart`. **Always on** (server Source section) keeps one machine running instead (`autostop: off`, `min_machines_running: 1`).
-- **Health and load:** bridge images get an HTTP check on `/healthz`. Every service gets a request concurrency limit (`kontext.runtime.fly.concurrency`).
-- **Secrets:** env vars marked *secret* are stored as **Fly app secrets** (synced on every deploy; removed keys are unset) and never appear in machine config. Plain env vars and the per-deployment `KONTEXT_UPSTREAM_TOKEN` go in the machine config.
+- **One app per server:** `kontext-{slug}`, created with its IP (public `shared_v4`, or Flycast `private_v6` for private accounts).
+- **One Machine per deployment:** the previous machine is destroyed after the new one passes its health probe. The probe is pinned to the new machine with `fly-force-instance-id`.
+- **Machine config:** built with `MachineConfig`. It uses autostop / autostart (scale-to-zero) or **Always on**, a `/healthz` check for bridge images, and request concurrency limits (`flyio.defaults.concurrency`).
+- **Secrets:** env vars marked *secret* are Fly app secrets, synced on every deploy with removed keys unset. Plain env vars and the per-deployment `KONTEXT_UPSTREAM_TOKEN` go in the machine config.
 
-**GitHub builds on Fly (no Docker builder needed).** For a Fly target, Kontext starts a one-shot [BuildKit](https://github.com/moby/buildkit) machine (`kontext.runtime.fly.builder_image`) in the server's app:
+**GitHub builds on Fly** use laravel-flyio's `BuildKitBuilder`, so no Docker builder host is needed:
 
-1. The machine runs `buildctl-daemonless.sh`, fetching the repository as a remote git context. A short-lived, read-only GitHub App installation token is passed as the BuildKit secret `GIT_AUTH_TOKEN.github.com`, so it never lands in an image layer.
-2. For the `node` / `python` strategies the generated Dockerfile is written to the machine as a file; the `dockerfile` strategy uses the repository's own Dockerfile.
-3. The image is pushed to `registry.fly.io/kontext-{slug}:{deployment}`.
-4. Kontext waits for the machine to stop (up to `kontext.runtime.fly.build_timeout`), checks its exit code, appends its logs to the build log with secrets redacted, and destroys it.
+1. A one-shot BuildKit machine in the server's app fetches the repository as a remote git context. The short-lived GitHub App token is passed as a BuildKit secret, so it never lands in a layer.
+2. The machine builds the generated Dockerfile (`node` / `python`) or the repository's own (`dockerfile`), and pushes to `registry.fly.io/kontext-{slug}:{deployment}`.
+3. Kontext streams the builder logs into the build log (with secrets redacted), then destroys the machine.
 
-### Bring your own Fly.io account
-
-Team owners can connect their own Fly organisation under **MCP Hosting → Fly.io accounts**. Their container servers are then deployed, and billed, in that organisation.
-
-- **Placement order:** the server's preferred host (platform or the team's own), then the team's own accounts (least loaded first), then platform hosts.
-- **Platform hosts are optional:** set `KONTEXT_ALLOW_PLATFORM_HOSTS=false` to require every team to bring its own account.
-- **Isolation:** a team's account is never visible to, or used for, another team. Only the team owner can see or manage it. Tokens are encrypted and never shown again; leaving the token blank on edit keeps it.
-- **Operators** see every account in the admin panel (Owner column and filter).
-- **Deleting** an account (or any host) is refused while it still runs deployments.
+The builder image, size and timeout live in `config/flyio.php`.
 
 ## Registry
 

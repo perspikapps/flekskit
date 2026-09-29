@@ -38,7 +38,7 @@ class SelectRuntimeHost
 
         return $host ?? throw new DeploymentException(config('kontext.runtime.allow_platform_hosts', true)
             ? 'No runtime host with free capacity is available.'
-            : 'Connect a Fly.io account (MCP Hosting → Fly.io accounts) to deploy container servers.');
+            : 'Connect a Fly.io account (Fly.io → Fly.io token) to deploy container servers.');
     }
 
     /**

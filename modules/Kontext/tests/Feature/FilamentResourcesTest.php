@@ -28,6 +28,7 @@ use Modules\Kontext\Models\ServerEnv;
 use Modules\Kontext\Models\ServerSource;
 use Modules\Kontext\Models\Tool;
 use Modules\Kontext\Runtime\Fake\FakeDriver;
+use Perspikapps\LaravelFlyio\Models\FlyAccount;
 use Tests\TestCase;
 
 use function Modules\Kontext\Tests\teamMember;
@@ -183,7 +184,7 @@ it('lists request logs of the tenant only', function () {
         ->assertCanNotSeeTableRecords([$theirs]);
 });
 
-it('lets admins manage runtime hosts without exposing secrets', function () {
+it('lets admins manage docker hosts without exposing secrets', function () {
     $admin = User::factory()->create(['is_admin' => true]);
     $this->actingAs($admin);
     Filament::setCurrentPanel(Filament::getPanel('admin'));
@@ -191,27 +192,42 @@ it('lets admins manage runtime hosts without exposing secrets', function () {
 
     Livewire::test(CreateRuntimeHost::class)
         ->fillForm([
-            'name' => 'fly-cdg',
-            'driver' => 'fly',
-            'endpoint' => 'https://api.machines.dev/v1',
+            'name' => 'docker-1',
+            'driver' => 'docker',
+            'endpoint' => 'https://docker-1:2376',
             'max_containers' => 20,
             'is_active' => true,
-            'credentials' => ['api_token' => 'fly-secret', 'org_slug' => 'acme'],
+            'credentials' => ['ca_cert' => 'CA', 'client_cert' => 'CERT', 'client_key' => 'KEY'],
         ])
         ->call('create')
         ->assertHasNoFormErrors();
 
     $host = RuntimeHost::sole();
-    expect($host->credentials)->toBe(['api_token' => 'fly-secret', 'org_slug' => 'acme']);
+    expect($host->credentials)->toBe(['ca_cert' => 'CA', 'client_cert' => 'CERT', 'client_key' => 'KEY']);
 
     Livewire::test(EditRuntimeHost::class, ['record' => $host->getRouteKey()])
-        ->assertFormSet(['credentials.org_slug' => 'acme', 'credentials.api_token' => null])
-        ->fillForm(['name' => 'fly-paris'])
+        ->assertFormSet(['credentials.ca_cert' => 'CA', 'credentials.client_key' => null])
+        ->fillForm(['name' => 'docker-paris'])
         ->call('save')
         ->assertHasNoFormErrors();
 
-    expect($host->fresh())->name->toBe('fly-paris')
-        ->credentials->toBe(['api_token' => 'fly-secret', 'org_slug' => 'acme']);
+    expect($host->fresh())->name->toBe('docker-paris')
+        ->credentials->toBe(['ca_cert' => 'CA', 'client_cert' => 'CERT', 'client_key' => 'KEY']);
 
     Livewire::test(ListRuntimeHosts::class)->assertCanSeeTableRecords([$host]);
+});
+
+it('links fly hosts to a platform Fly.io account instead of storing a token', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $this->actingAs($admin);
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    Filament::setTenant(null);
+    $account = FlyAccount::withoutEvents(fn () => FlyAccount::factory()->create());
+
+    Livewire::test(CreateRuntimeHost::class)
+        ->fillForm(['name' => 'fly-cdg', 'driver' => 'fly', 'fly_account_id' => $account->id, 'region' => 'cdg', 'max_containers' => 20, 'is_active' => true])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(RuntimeHost::sole())->fly_account_id->toBe($account->id)->credentials->toBe([]);
 });

@@ -58,6 +58,12 @@ class RuntimeHostResource extends Resource
                     TextInput::make('public_host')
                         ->helperText('Remote Docker only: address Kontext reaches published ports on. Leave empty for a local daemon.')
                         ->visible(fn (Get $get) => $driver($get) === DriverType::Docker->value),
+                    Select::make('fly_account_id')
+                        ->label('Fly.io account')
+                        ->relationship('flyAccount', 'name', fn ($query) => $query->whereNull('owner_type'))
+                        ->helperText('Platform accounts are managed under Fly.io → Accounts. Tenant accounts get their host automatically.')
+                        ->required(fn (Get $get) => $driver($get) === DriverType::Fly->value)
+                        ->visible(fn (Get $get) => $driver($get) === DriverType::Fly->value),
                     TextInput::make('region')->visible(fn (Get $get) => $driver($get) === DriverType::Fly->value),
                     TextInput::make('max_containers')->numeric()->minValue(1)->default(50)->required(),
                     Toggle::make('is_builder')->label('Can build images')->inline(false),
@@ -65,13 +71,10 @@ class RuntimeHostResource extends Resource
                 ]),
             Section::make('Credentials')
                 ->description('Stored encrypted. Leave secret fields empty to keep the current value.')
+                ->visible(fn (Get $get) => $get('driver') === DriverType::Docker->value)
                 ->statePath('credentials')
                 ->columns(['default' => 1, 'md' => 2])
                 ->schema([
-                    TextInput::make('api_token')->label('Fly API token')->password()->revealable()
-                        ->visible(fn (Get $get) => $get('../driver') === DriverType::Fly->value),
-                    TextInput::make('org_slug')->label('Fly organisation')->placeholder('personal')
-                        ->visible(fn (Get $get) => $get('../driver') === DriverType::Fly->value),
                     Textarea::make('ca_cert')->label('CA certificate (PEM)')->rows(3)
                         ->visible(fn (Get $get) => $get('../driver') === DriverType::Docker->value),
                     Textarea::make('client_cert')->label('Client certificate (PEM)')->rows(3)
@@ -88,7 +91,8 @@ class RuntimeHostResource extends Resource
             ->columns([
                 TextColumn::make('name')->searchable(),
                 TextColumn::make('team.name')->label('Owner')->placeholder('Platform')->searchable(),
-                TextColumn::make('driver')->badge(),
+                TextColumn::make('driver')->badge()
+                    ->description(fn (RuntimeHost $record) => $record->flyAccount?->org_slug),
                 TextColumn::make('endpoint')->limit(40)->toggleable(),
                 TextColumn::make('active_deployments_count')->label('Containers')
                     ->counts(['deployments as active_deployments_count' => fn ($query) => $query->whereIn('status', [

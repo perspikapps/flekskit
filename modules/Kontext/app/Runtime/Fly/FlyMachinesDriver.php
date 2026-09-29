@@ -10,14 +10,17 @@ use Modules\Kontext\Runtime\Data\ContainerState;
 use Modules\Kontext\Runtime\Data\DeployedContainer;
 use Modules\Kontext\Runtime\Data\DeploymentSpec;
 use Modules\Kontext\Runtime\Data\RegistryTarget;
+use Perspikapps\LaravelFlyio\Client\FlyClient;
+use Perspikapps\LaravelFlyio\Support\FlyRegistry;
+use Perspikapps\LaravelFlyio\Support\MachineConfig;
 
 /**
- * Runs MCP servers as Fly Machines: one Fly app per server (`kontext-{slug}`),
- * one machine per deployment, with autostop / autostart for scale-to-zero.
+ * Kontext's container driver for Fly.io Machines, on top of laravel-flyio.
  *
- * Hosts with `network = flycast` keep apps on a private network reached at
- * `http://{app}.flycast` (Kontext must run inside that Fly organisation or be
- * WireGuard-peered to it); otherwise apps are public at `https://{app}.fly.dev`.
+ * One Fly app per server (`kontext-{slug}`), one machine per deployment,
+ * autostop / autostart for scale-to-zero (or always-on). Hosts on a Flycast
+ * account keep apps on a private network reached at `http://{app}.flycast`;
+ * otherwise apps are public at `https://{app}.fly.dev`.
  */
 class FlyMachinesDriver implements ContainerDriver
 {
@@ -33,14 +36,24 @@ class FlyMachinesDriver implements ContainerDriver
 
     public function ping(): bool
     {
-        return $this->client->listApps()->successful();
+        return $this->client->ping();
     }
 
     public function registryFor(Deployment $deployment): ?RegistryTarget
     {
-        $this->ensureApp(self::appName($deployment));
+        $registry = $this->registry(self::appName($deployment));
 
-        return new RegistryTarget('registry.fly.io/'.self::appName($deployment), 'x', $this->client->token());
+        return new RegistryTarget($registry->repository, $registry->username, $registry->password);
+    }
+
+    /**
+     * The Fly registry repository of an app, creating the app when needed.
+     */
+    public function registry(string $app): FlyRegistry
+    {
+        $this->ensureApp($app);
+
+        return FlyRegistry::forApp($this->client, $app);
     }
 
     public function deploy(DeploymentSpec $spec): DeployedContainer
@@ -49,52 +62,21 @@ class FlyMachinesDriver implements ContainerDriver
         $this->ensureApp($app);
         $this->syncSecrets($app, $spec->secretEnv);
 
-        $concurrency = (array) config('kontext.runtime.fly.concurrency');
-
-        $service = array_filter([
-            'protocol' => 'tcp',
-            'internal_port' => $spec->port,
-            'autostop' => $spec->alwaysOn ? 'off' : 'stop',
-            'autostart' => true,
-            'min_machines_running' => $spec->alwaysOn ? 1 : 0,
-            'concurrency' => [
-                'type' => 'requests',
-                'soft_limit' => (int) ($concurrency['soft_limit'] ?? 50),
-                'hard_limit' => (int) ($concurrency['hard_limit'] ?? 100),
-            ],
-            'ports' => $this->isPrivate()
-                ? [['port' => 80, 'handlers' => ['http']]]
-                : [['port' => 443, 'handlers' => ['tls', 'http']], ['port' => 80, 'handlers' => ['http'], 'force_https' => true]],
+        $config = MachineConfig::make($spec->image)
+            ->env($spec->env)
+            ->guest((int) ceil($spec->cpus), $spec->memoryMb)
             // The bridge exposes an unauthenticated /healthz; images serving HTTP themselves may not.
-            'checks' => $spec->hardened ? [[
-                'type' => 'http',
-                'protocol' => 'http',
-                'method' => 'get',
-                'path' => '/healthz',
-                'interval' => '15s',
-                'timeout' => '5s',
-                'grace_period' => '20s',
-            ]] : null,
-        ], fn ($value) => $value !== null);
+            ->httpService($spec->port, private: $this->isPrivate(), alwaysOn: $spec->alwaysOn, healthCheckPath: $spec->hardened ? '/healthz' : null)
+            ->restart('on-failure', (int) config('kontext.runtime.max_restarts', 3))
+            ->metadata([
+                'kontext_server' => (string) $spec->deployment->server_id,
+                'kontext_deployment' => (string) $spec->deployment->id,
+            ]);
 
         $machine = $this->client->createMachine($app, [
             'name' => "{$app}-{$spec->deployment->id}",
             'region' => $spec->region ?? $this->host->region,
-            'config' => [
-                'image' => $spec->image,
-                'env' => $spec->env,
-                'guest' => [
-                    'cpu_kind' => 'shared',
-                    'cpus' => max(1, (int) ceil($spec->cpus)),
-                    'memory_mb' => max(256, $spec->memoryMb),
-                ],
-                'services' => [$service],
-                'restart' => ['policy' => 'on-failure', 'max_retries' => (int) config('kontext.runtime.max_restarts', 3)],
-                'metadata' => [
-                    'kontext_server' => (string) $spec->deployment->server_id,
-                    'kontext_deployment' => (string) $spec->deployment->id,
-                ],
-            ],
+            'config' => $config->toArray(),
         ]);
 
         $id = (string) ($machine['id'] ?? throw new DeploymentException('Fly did not return a machine id.'));
@@ -185,11 +167,19 @@ class FlyMachinesDriver implements ContainerDriver
         $this->client->deleteApp($app);
     }
 
+    public function client(): FlyClient
+    {
+        return $this->client;
+    }
+
     protected function ensureApp(string $app): void
     {
-        if (! $this->client->appExists($app)) {
-            $this->client->createApp($app, $this->isPrivate());
+        if ($this->client->appExists($app)) {
+            return;
         }
+
+        $this->client->createApp($app, $this->isPrivate() ? 'kontext' : null);
+        $this->client->allocateIp($app, $this->isPrivate() ? 'private_v6' : 'shared_v4');
     }
 
     protected function isPrivate(): bool

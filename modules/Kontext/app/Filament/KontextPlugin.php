@@ -9,10 +9,12 @@ use Modules\Kontext\Filament\Admin\Resources\AllServersResource;
 use Modules\Kontext\Filament\Admin\Resources\DeploymentResource;
 use Modules\Kontext\Filament\Admin\Resources\OAuthClientResource;
 use Modules\Kontext\Filament\Admin\Resources\RuntimeHostResource;
+use Perspikapps\FilamentFlyio\FilamentFlyioPlugin;
 
 /**
  * Registers Kontext in Filament: the tenant-scoped Kontext cluster on the
- * `app` panel, and platform-operator resources on the `admin` panel.
+ * `app` panel, platform-operator resources on the `admin` panel, and the
+ * filament-flyio plugin (Fly.io token page / superadmin control panel).
  */
 class KontextPlugin implements Plugin
 {
@@ -41,6 +43,18 @@ class KontextPlugin implements Plugin
 
             return;
         }
+
+        $this->afterRegister($panel);
+    }
+
+    /**
+     * Runs for every panel (after cluster discovery on `app`), like
+     * SynoPkgHubPlugin: the Fly.io plugin picks what fits each panel itself
+     * (tenant token page, or the superadmin control panel on `admin`).
+     */
+    public function afterRegister(Panel $panel): void
+    {
+        $panel->plugins([FilamentFlyioPlugin::make()]);
 
         if ($panel->getId() === 'admin') {
             $panel->resources([

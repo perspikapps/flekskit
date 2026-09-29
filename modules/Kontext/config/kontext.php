@@ -91,13 +91,10 @@ return [
         // account) deploy on platform hosts.
         'allow_platform_hosts' => (bool) env('KONTEXT_ALLOW_PLATFORM_HOSTS', true),
 
+        // Fly API, builder and machine defaults live in laravel-flyio (config/flyio.php).
         'fly' => [
-            // One-shot BuildKit machine used to build GitHub sources on Fly.
-            'builder_image' => env('KONTEXT_FLY_BUILDER_IMAGE', 'moby/buildkit:v0.16.0'),
-            'builder_guest' => ['cpu_kind' => 'performance', 'cpus' => 2, 'memory_mb' => 4096],
-            'build_timeout' => (int) env('KONTEXT_FLY_BUILD_TIMEOUT', 1200),
-            // Fly proxy per-machine request concurrency.
-            'concurrency' => ['soft_limit' => 50, 'hard_limit' => 100],
+            // Capacity of the runtime host created for each connected Fly.io account.
+            'max_machines' => (int) env('KONTEXT_FLY_MAX_MACHINES', 20),
         ],
     ],
 ];

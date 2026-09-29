@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Config;
 use Modules\Kontext\Actions\Gateway\PruneRequestLogs;
 use Modules\Kontext\Actions\Runtime\ReconcileDeployments;
 use Modules\Kontext\Models\McpServer;
+use Modules\Kontext\Observers\SyncRuntimeHostWithFlyAccount;
 use Nwidart\Modules\Facades\Module;
 use Nwidart\Modules\Traits\PathNamespace;
+use Perspikapps\LaravelFlyio\Models\FlyAccount;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -49,6 +51,8 @@ class KontextServiceProvider extends PackageServiceProvider
         Team::resolveRelationUsing('mcpServers', function (Team $team) {
             return $team->hasMany(McpServer::class);
         });
+
+        FlyAccount::observe(SyncRuntimeHostWithFlyAccount::class);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
             $schedule->call(fn () => (new ReconcileDeployments)->handle())

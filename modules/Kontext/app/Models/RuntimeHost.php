@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Modules\Kontext\Database\Factories\RuntimeHostFactory;
 use Modules\Kontext\Enums\DriverType;
+use Perspikapps\LaravelFlyio\Models\FlyAccount;
 
 /**
  * A place containers are scheduled on: a Docker daemon (unix socket or TCP+TLS)
@@ -19,10 +20,11 @@ use Modules\Kontext\Enums\DriverType;
  *
  * `credentials` (encrypted) holds, per driver:
  *  - docker: `ca_cert`, `client_cert`, `client_key` (PEM) for TCP+TLS endpoints
- *  - fly: `api_token`, `org_slug`
+ *  - fly: none; credentials live on the linked laravel-flyio FlyAccount
  *
  * @property int $id
  * @property int|null $team_id
+ * @property int|null $fly_account_id
  * @property string $name
  * @property DriverType $driver
  * @property string|null $endpoint
@@ -44,6 +46,7 @@ class RuntimeHost extends Model
 
     protected $fillable = [
         'team_id',
+        'fly_account_id',
         'name',
         'driver',
         'endpoint',
@@ -64,6 +67,7 @@ class RuntimeHost extends Model
     {
         return [
             'team_id' => 'integer',
+            'fly_account_id' => 'integer',
             'driver' => DriverType::class,
             'credentials' => 'encrypted:array',
             'max_containers' => 'integer',
@@ -76,6 +80,14 @@ class RuntimeHost extends Model
     protected static function newFactory(): RuntimeHostFactory
     {
         return RuntimeHostFactory::new();
+    }
+
+    /**
+     * Fly.io account (laravel-flyio) holding the credentials of a `fly` host.
+     */
+    public function flyAccount(): BelongsTo
+    {
+        return $this->belongsTo(FlyAccount::class);
     }
 
     public function team(): BelongsTo

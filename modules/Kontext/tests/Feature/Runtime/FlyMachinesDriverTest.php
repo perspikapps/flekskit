@@ -8,7 +8,7 @@ use Modules\Kontext\Models\Deployment;
 use Modules\Kontext\Models\McpServer;
 use Modules\Kontext\Models\RuntimeHost;
 use Modules\Kontext\Runtime\Data\DeploymentSpec;
-use Modules\Kontext\Runtime\Fly\FlyClient;
+use Perspikapps\LaravelFlyio\Client\FlyClient;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
@@ -20,7 +20,7 @@ uses(TestCase::class, RefreshDatabase::class);
  */
 function fakeFlyGraphql(array $secrets = []): Closure
 {
-    return fn (Request $request) => Http::response(['data' => str_contains($request['query'], 'secrets { name }')
+    return fn (Request $request) => Http::response(['data' => str_contains($request['query'], 'secrets { name')
         ? ['app' => ['secrets' => array_map(fn ($name) => ['name' => $name], $secrets)]]
         : []]);
 }
@@ -168,20 +168,6 @@ it('keeps always-on servers warm and skips health checks for non-bridge images',
 
         return $service['autostop'] === 'off' && $service['min_machines_running'] === 1 && ! isset($service['checks']);
     });
-});
-
-it('sends macaroon tokens with their own FlyV1 scheme', function () {
-    $host = RuntimeHost::factory()->fly()->create(['credentials' => ['api_token' => 'FlyV1 fm2_abc,fm2_def', 'org_slug' => 'acme']]);
-    Http::fake(['api.machines.dev/*' => Http::response([]), FlyClient::GRAPHQL_URL => fakeFlyGraphql()]);
-
-    $client = new FlyClient($host);
-    $client->listApps();
-    $client->listSecrets('kontext-x');
-
-    Http::assertSent(fn (Request $request) => str_contains($request->url(), 'api.machines.dev')
-        && $request->header('Authorization') === ['FlyV1 fm2_abc,fm2_def']);
-    Http::assertSent(fn (Request $request) => $request->url() === FlyClient::GRAPHQL_URL
-        && $request->header('Authorization') === ['FlyV1 fm2_abc,fm2_def']);
 });
 
 it('treats autostopped machines as serviceable and destroyed ones as missing', function () {

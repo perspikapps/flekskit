@@ -10,9 +10,9 @@ use Modules\Kontext\Enums\SourceType;
 use Modules\Kontext\Exceptions\DeploymentException;
 use Modules\Kontext\Models\Deployment;
 use Modules\Kontext\Runtime\Data\BuildSpec;
-use Modules\Kontext\Runtime\Fly\FlyClient;
-use Modules\Kontext\Runtime\Fly\FlyImageBuilder;
+use Modules\Kontext\Runtime\Fly\FlyBuildKitImageBuilder;
 use Modules\Kontext\Runtime\Fly\FlyMachinesDriver;
+use Perspikapps\LaravelFlyio\Builds\BuildKitBuilder;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
 /**
@@ -80,8 +80,10 @@ class BuildDeploymentImage
      */
     protected function buildOnFly(Deployment $deployment, GithubRepository $repository, array $source): string
     {
-        $client = new FlyClient($deployment->host);
-        $registry = (new FlyMachinesDriver($deployment->host, $client))->registryFor($deployment);
+        /** @var FlyMachinesDriver $driver */
+        $driver = (new ResolveContainerDriver)->handle($deployment->host);
+        $app = FlyMachinesDriver::appName($deployment);
+        $registry = $driver->registryFor($deployment);
         $token = (new MintGithubInstallationToken)->handle($repository);
         $strategy = BuildStrategy::from($source['build_strategy'] ?? BuildStrategy::Dockerfile->value);
 
@@ -98,7 +100,7 @@ class BuildDeploymentImage
 
         $secrets = [$token, (string) $registry->password];
 
-        return (new FlyImageBuilder($deployment->host, $client, FlyMachinesDriver::appName($deployment)))
+        return (new FlyBuildKitImageBuilder(new BuildKitBuilder($driver->client(), $app, $deployment->host->region)))
             ->build($spec, fn (string $line) => $deployment->appendLog($line, $secrets));
     }
 
