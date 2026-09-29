@@ -2,31 +2,30 @@
 
 namespace Modules\Kontext\Filament\Admin\Resources;
 
-use Filament\Actions\Action;
-use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use Modules\Kontext\Actions\Runtime\CheckRuntimeHost;
 use Modules\Kontext\Enums\DeploymentStatus;
 use Modules\Kontext\Enums\DriverType;
 use Modules\Kontext\Filament\Admin\Resources\RuntimeHostResource\Pages\CreateRuntimeHost;
 use Modules\Kontext\Filament\Admin\Resources\RuntimeHostResource\Pages\EditRuntimeHost;
 use Modules\Kontext\Filament\Admin\Resources\RuntimeHostResource\Pages\ListRuntimeHosts;
+use Modules\Kontext\Filament\Support\RuntimeHostActions;
 use Modules\Kontext\Models\RuntimeHost;
 
 /**
- * Platform-operator management of container runtime hosts.
+ * Platform-operator management of container runtime hosts: platform hosts
+ * (created here) and, read-mostly, the Fly.io accounts teams connected.
  */
 class RuntimeHostResource extends Resource
 {
@@ -39,13 +38,6 @@ class RuntimeHostResource extends Resource
     protected static ?string $navigationLabel = 'Runtime hosts';
 
     protected static bool $isScopedToTenant = false;
-
-    /**
-     * Secret credential fields: left blank on edit keeps the stored value.
-     *
-     * @var array<int, string>
-     */
-    public const SECRET_FIELDS = ['api_token', 'client_key'];
 
     public static function form(Schema $schema): Schema
     {
@@ -95,6 +87,7 @@ class RuntimeHostResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')->searchable(),
+                TextColumn::make('team.name')->label('Owner')->placeholder('Platform')->searchable(),
                 TextColumn::make('driver')->badge(),
                 TextColumn::make('endpoint')->limit(40)->toggleable(),
                 TextColumn::make('active_deployments_count')->label('Containers')
@@ -107,17 +100,17 @@ class RuntimeHostResource extends Resource
                 TextColumn::make('last_seen_at')->since()->placeholder('Never')
                     ->description(fn (RuntimeHost $record) => $record->last_error),
             ])
+            ->filters([
+                TernaryFilter::make('team_id')
+                    ->label('Owner')
+                    ->nullable()
+                    ->trueLabel('Team accounts')
+                    ->falseLabel('Platform hosts'),
+            ])
             ->recordActions([
-                Action::make('check')
-                    ->label('Test connection')
-                    ->icon('heroicon-o-signal')
-                    ->action(function (RuntimeHost $record) {
-                        $ok = (new CheckRuntimeHost)->handle($record);
-                        $notification = Notification::make()->title($ok ? 'Host reachable' : 'Host unreachable')->body($record->last_error);
-                        $ok ? $notification->success()->send() : $notification->danger()->send();
-                    }),
+                RuntimeHostActions::testConnection(),
                 EditAction::make(),
-                DeleteAction::make(),
+                RuntimeHostActions::remove(),
             ]);
     }
 

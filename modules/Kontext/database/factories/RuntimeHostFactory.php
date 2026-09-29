@@ -32,6 +32,11 @@ class RuntimeHostFactory extends Factory
         ];
     }
 
+    public function forTeam(int $teamId): static
+    {
+        return $this->state(['team_id' => $teamId]);
+    }
+
     public function docker(string $endpoint = 'unix:///var/run/docker.sock'): static
     {
         return $this->state(['driver' => DriverType::Docker, 'endpoint' => $endpoint, 'network' => 'kontext']);

@@ -32,6 +32,7 @@ use Perspikapps\LaravelGithubApp\Models\GithubRepository;
  * @property Transport $transport
  * @property int|null $container_port
  * @property bool $auto_deploy_on_release
+ * @property bool $always_on
  * @property string $size
  * @property int|null $preferred_host_id
  * @property string|null $region
@@ -58,6 +59,7 @@ class ServerSource extends Model
         'transport',
         'container_port',
         'auto_deploy_on_release',
+        'always_on',
         'size',
         'preferred_host_id',
         'region',
@@ -72,6 +74,7 @@ class ServerSource extends Model
             'transport' => Transport::class,
             'container_port' => 'integer',
             'auto_deploy_on_release' => 'boolean',
+            'always_on' => 'boolean',
         ];
     }
 

@@ -96,13 +96,13 @@ it('selects the preferred host, else the least loaded one with capacity', functi
     $idle = RuntimeHost::factory()->create();
     $source = ServerSource::factory()->create();
 
-    expect((new SelectRuntimeHost)->handle($source)->is($idle))->toBeTrue();
+    expect((new SelectRuntimeHost)->handle($source->server)->is($idle))->toBeTrue();
 
     $source->update(['preferred_host_id' => $busy->id]);
-    expect((new SelectRuntimeHost)->handle($source->fresh())->is($busy))->toBeTrue();
+    expect((new SelectRuntimeHost)->handle($source->server->fresh())->is($busy))->toBeTrue();
 
     RuntimeHost::query()->update(['is_active' => false]);
-    expect(fn () => (new SelectRuntimeHost)->handle($source->fresh()))->toThrow(DeploymentException::class);
+    expect(fn () => (new SelectRuntimeHost)->handle($source->server->fresh()))->toThrow(DeploymentException::class);
 });
 
 it('deploys an npm server end to end: start, probe, promote, introspect', function () {
@@ -110,6 +110,7 @@ it('deploys an npm server end to end: start, probe, promote, introspect', functi
     $source = ServerSource::factory()->create(['args' => ['--verbose']]);
     $server = $source->server;
     ServerEnv::create(['server_id' => $server->id, 'key' => 'API_TOKEN', 'value' => 's3cret']);
+    ServerEnv::create(['server_id' => $server->id, 'key' => 'LOG_LEVEL', 'value' => 'debug', 'is_secret' => false]);
 
     $deployment = (new CreateDeployment)->handle($server, userId: null);
 
@@ -121,8 +122,10 @@ it('deploys an npm server end to end: start, probe, promote, introspect', functi
         ->and($deployment->build_log)->toContain('Discovered 1 tools');
 
     $spec = FakeDriver::$deployed[0];
+    expect($spec->secretEnv)->toBe(['API_TOKEN' => 's3cret'])
+        ->and($spec->env)->not->toHaveKey('API_TOKEN');
     expect($spec->env)->toMatchArray([
-        'API_TOKEN' => 's3cret',
+        'LOG_LEVEL' => 'debug',
         'KONTEXT_COMMAND' => "npx -y '@modelcontextprotocol/server-everything@latest' '--verbose'",
         'KONTEXT_UPSTREAM_TOKEN' => $deployment->upstream_token,
         'PORT' => '8080',

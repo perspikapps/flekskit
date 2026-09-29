@@ -4,7 +4,10 @@ namespace Modules\Kontext\Support;
 
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use Modules\Kontext\Enums\DriverType;
 use Modules\Kontext\Exceptions\JsonRpcException;
+use Modules\Kontext\Models\Deployment;
+use Modules\Kontext\Runtime\Fly\FlyMachinesDriver;
 
 /**
  * Minimal Streamable-HTTP MCP client used by Kontext itself to talk to a
@@ -16,11 +19,27 @@ class UpstreamClient
 
     protected int $nextId = 1;
 
+    /**
+     * @param  array<string, string>  $headers  Extra headers sent with every request
+     */
     public function __construct(
         protected string $url,
         protected string $token,
         protected int $timeout = 10,
+        protected array $headers = [],
     ) {}
+
+    /**
+     * Client for a deployment's upstream, pinned to its own container.
+     */
+    public static function forDeployment(Deployment $deployment): self
+    {
+        return new self(
+            (string) $deployment->internal_url,
+            (string) $deployment->upstream_token,
+            headers: $deployment->host?->driver === DriverType::Fly ? FlyMachinesDriver::targetMachineHeaders($deployment) : [],
+        );
+    }
 
     /**
      * Run the initialize handshake and return the server's InitializeResult.
@@ -76,7 +95,7 @@ class UpstreamClient
         }
 
         try {
-            Http::timeout(5)->withToken($this->token)->withHeaders(['Mcp-Session-Id' => $this->sessionId])->delete($this->url);
+            Http::timeout(5)->withToken($this->token)->withHeaders($this->headers + ['Mcp-Session-Id' => $this->sessionId])->delete($this->url);
         } catch (\Throwable) {
             // Best effort: the bridge reaps idle sessions anyway.
         }
@@ -96,7 +115,7 @@ class UpstreamClient
     {
         return Http::timeout($this->timeout)
             ->withToken($this->token)
-            ->withHeaders(array_filter([
+            ->withHeaders($this->headers + array_filter([
                 'Accept' => 'application/json, text/event-stream',
                 'MCP-Protocol-Version' => config('kontext.protocol_versions.0'),
                 'Mcp-Session-Id' => $this->sessionId,

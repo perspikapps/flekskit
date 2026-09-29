@@ -3,6 +3,7 @@
 namespace Modules\Kontext\Runtime\Docker;
 
 use Modules\Kontext\Contracts\ImageBuilder;
+use Modules\Kontext\Exceptions\DeploymentException;
 use Modules\Kontext\Runtime\Data\BuildSpec;
 
 /**
@@ -15,6 +16,10 @@ class DockerImageBuilder implements ImageBuilder
 
     public function build(BuildSpec $spec, callable $log): string
     {
+        if ($spec->contextPath === null) {
+            throw new DeploymentException('Docker builds need a local build context.');
+        }
+
         $log("Building {$spec->tag}");
 
         foreach (DockerClient::streamLines($this->client->build($spec->contextPath, $spec->dockerfile, $spec->tag)) as $line) {

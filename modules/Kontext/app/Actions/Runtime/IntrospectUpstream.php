@@ -19,7 +19,7 @@ class IntrospectUpstream
     public function handle(Deployment $deployment): array
     {
         $server = $deployment->server;
-        $client = new UpstreamClient((string) $deployment->internal_url, (string) $deployment->upstream_token);
+        $client = UpstreamClient::forDeployment($deployment);
         $capabilities = (array) ($client->initialize()['capabilities'] ?? []);
 
         try {

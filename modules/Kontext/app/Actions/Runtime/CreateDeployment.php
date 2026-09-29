@@ -37,7 +37,7 @@ class CreateDeployment
             throw new DeploymentException('A deployment is already in progress for this server.');
         }
 
-        $host = (new SelectRuntimeHost)->handle($source);
+        $host = (new SelectRuntimeHost)->handle($server);
 
         if (! $source->usesBridge() && ! $this->isPrivateNetwork($host)) {
             throw new DeploymentException(
@@ -48,7 +48,7 @@ class CreateDeployment
 
         $snapshot = $source->only([
             'type', 'package', 'version', 'args', 'github_repository_id', 'ref', 'build_strategy',
-            'dockerfile_path', 'command', 'transport', 'container_port', 'size', 'region',
+            'dockerfile_path', 'command', 'transport', 'container_port', 'size', 'region', 'always_on',
         ]);
         $snapshot = array_map(fn ($value) => $value instanceof \BackedEnum ? $value->value : $value, $snapshot);
 

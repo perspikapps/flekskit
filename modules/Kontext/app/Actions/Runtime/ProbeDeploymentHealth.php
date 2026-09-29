@@ -25,7 +25,7 @@ class ProbeDeploymentHealth
         $lastError = null;
 
         for ($attempt = 1; $attempt <= max(1, $attempts); $attempt++) {
-            $client = new UpstreamClient((string) $deployment->internal_url, (string) $deployment->upstream_token);
+            $client = UpstreamClient::forDeployment($deployment);
 
             try {
                 $result = $client->initialize();

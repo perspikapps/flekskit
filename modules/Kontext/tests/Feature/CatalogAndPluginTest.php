@@ -4,6 +4,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Kontext\Filament\Admin\Resources\RuntimeHostResource;
 use Modules\Kontext\Filament\Clusters\Kontext;
+use Modules\Kontext\Filament\Clusters\Kontext\Resources\FlyAccountResource;
 use Modules\Kontext\Filament\Clusters\Kontext\Resources\McpServerResource;
 use Modules\Kontext\Models\McpServer;
 use Modules\Kontext\Models\Tool;
@@ -42,7 +43,8 @@ it('404s private and inactive servers in the catalog', function () {
 
 it('registers the tenant cluster on the app panel only', function () {
     expect(Filament::getPanel('app')->getClusters())->toContain(Kontext::class)
-        ->and(Filament::getPanel('app')->getResources())->toContain(McpServerResource::class)
+        ->and(Filament::getPanel('app')->getResources())->toContain(McpServerResource::class, FlyAccountResource::class)
+        ->and(Filament::getPanel('admin')->getResources())->not->toContain(FlyAccountResource::class)
         ->and(Filament::getPanel('admin')->getClusters())->not->toContain(Kontext::class)
         ->and(Filament::getPanel('admin')->getResources())->not->toContain(McpServerResource::class);
 });

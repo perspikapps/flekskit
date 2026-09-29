@@ -86,5 +86,18 @@ return [
         'proxy_timeout' => (int) env('KONTEXT_PROXY_TIMEOUT', 60),
 
         'max_restarts' => 3,
+
+        // Let teams without their own runtime host (bring-your-own Fly.io
+        // account) deploy on platform hosts.
+        'allow_platform_hosts' => (bool) env('KONTEXT_ALLOW_PLATFORM_HOSTS', true),
+
+        'fly' => [
+            // One-shot BuildKit machine used to build GitHub sources on Fly.
+            'builder_image' => env('KONTEXT_FLY_BUILDER_IMAGE', 'moby/buildkit:v0.16.0'),
+            'builder_guest' => ['cpu_kind' => 'performance', 'cpus' => 2, 'memory_mb' => 4096],
+            'build_timeout' => (int) env('KONTEXT_FLY_BUILD_TIMEOUT', 1200),
+            // Fly proxy per-machine request concurrency.
+            'concurrency' => ['soft_limit' => 50, 'hard_limit' => 100],
+        ],
     ],
 ];

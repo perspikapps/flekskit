@@ -47,6 +47,35 @@ class FlyMachinesDriver implements ContainerDriver
     {
         $app = self::appName($spec->deployment);
         $this->ensureApp($app);
+        $this->syncSecrets($app, $spec->secretEnv);
+
+        $concurrency = (array) config('kontext.runtime.fly.concurrency');
+
+        $service = array_filter([
+            'protocol' => 'tcp',
+            'internal_port' => $spec->port,
+            'autostop' => $spec->alwaysOn ? 'off' : 'stop',
+            'autostart' => true,
+            'min_machines_running' => $spec->alwaysOn ? 1 : 0,
+            'concurrency' => [
+                'type' => 'requests',
+                'soft_limit' => (int) ($concurrency['soft_limit'] ?? 50),
+                'hard_limit' => (int) ($concurrency['hard_limit'] ?? 100),
+            ],
+            'ports' => $this->isPrivate()
+                ? [['port' => 80, 'handlers' => ['http']]]
+                : [['port' => 443, 'handlers' => ['tls', 'http']], ['port' => 80, 'handlers' => ['http'], 'force_https' => true]],
+            // The bridge exposes an unauthenticated /healthz; images serving HTTP themselves may not.
+            'checks' => $spec->hardened ? [[
+                'type' => 'http',
+                'protocol' => 'http',
+                'method' => 'get',
+                'path' => '/healthz',
+                'interval' => '15s',
+                'timeout' => '5s',
+                'grace_period' => '20s',
+            ]] : null,
+        ], fn ($value) => $value !== null);
 
         $machine = $this->client->createMachine($app, [
             'name' => "{$app}-{$spec->deployment->id}",
@@ -59,16 +88,7 @@ class FlyMachinesDriver implements ContainerDriver
                     'cpus' => max(1, (int) ceil($spec->cpus)),
                     'memory_mb' => max(256, $spec->memoryMb),
                 ],
-                'services' => [[
-                    'protocol' => 'tcp',
-                    'internal_port' => $spec->port,
-                    'autostop' => 'stop',
-                    'autostart' => true,
-                    'min_machines_running' => 0,
-                    'ports' => $this->isPrivate()
-                        ? [['port' => 80, 'handlers' => ['http']]]
-                        : [['port' => 443, 'handlers' => ['tls', 'http']], ['port' => 80, 'handlers' => ['http'], 'force_https' => true]],
-                ]],
+                'services' => [$service],
                 'restart' => ['policy' => 'on-failure', 'max_retries' => (int) config('kontext.runtime.max_restarts', 3)],
                 'metadata' => [
                     'kontext_server' => (string) $spec->deployment->server_id,
@@ -81,6 +101,34 @@ class FlyMachinesDriver implements ContainerDriver
         $this->client->waitForState($app, $id);
 
         return new DeployedContainer($id, $this->baseUrl($app).'/mcp', $app);
+    }
+
+    /**
+     * Make the app's secrets match the team's secret env vars. Secrets are
+     * injected into machines at boot, so they never appear in machine config.
+     *
+     * @param  array<string, string>  $secrets
+     */
+    public function syncSecrets(string $app, array $secrets): void
+    {
+        $stale = array_values(array_filter(
+            array_diff($this->client->listSecrets($app), array_keys($secrets)),
+            fn (string $key) => ! str_starts_with($key, 'KONTEXT_'),
+        ));
+
+        $this->client->unsetSecrets($app, $stale);
+        $this->client->setSecrets($app, $secrets);
+    }
+
+    /**
+     * Header routing a request to one specific machine through the Fly proxy,
+     * so a health probe hits the new machine rather than the one being replaced.
+     *
+     * @return array<string, string>
+     */
+    public static function targetMachineHeaders(Deployment $deployment): array
+    {
+        return $deployment->external_id ? ['fly-force-instance-id' => $deployment->external_id] : [];
     }
 
     public function start(Deployment $deployment): void

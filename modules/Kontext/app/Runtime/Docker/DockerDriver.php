@@ -87,7 +87,7 @@ class DockerDriver implements ContainerDriver
 
         $id = $this->client->createContainer($spec->name, [
             'Image' => $spec->image,
-            'Env' => collect($spec->env)->map(fn ($value, $key) => "{$key}={$value}")->values()->all(),
+            'Env' => collect($spec->allEnv())->map(fn ($value, $key) => "{$key}={$value}")->values()->all(),
             'ExposedPorts' => [$portKey => new \stdClass],
             'Labels' => [
                 'kontext.managed' => 'true',

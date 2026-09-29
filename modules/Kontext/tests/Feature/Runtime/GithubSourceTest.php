@@ -141,6 +141,46 @@ it('builds GitHub sources on the builder host and records the image', function (
         ->and(file_exists(FakeImageBuilder::$built[0]->contextPath))->toBeFalse();
 });
 
+it('builds GitHub sources for Fly targets on Fly, without a Docker builder or tarball', function () {
+    RuntimeHost::query()->delete();
+    $host = RuntimeHost::factory()->fly()->create();
+    $repository = githubRepository();
+    $source = ServerSource::factory()->create([
+        'type' => SourceType::GitHub,
+        'github_repository_id' => $repository->id,
+        'build_strategy' => BuildStrategy::Python,
+        'ref' => 'v3.0.0',
+    ]);
+    $app = 'kontext-'.$source->server->slug;
+    $deployment = Deployment::factory()->create([
+        'server_id' => $source->server_id,
+        'host_id' => $host->id,
+        'image_ref' => null,
+        'source_snapshot' => ['type' => 'github', 'github_repository_id' => $repository->id, 'build_strategy' => 'python', 'ref' => 'v3.0.0', 'dockerfile_path' => null],
+    ]);
+
+    Http::fake([
+        'api.github.com/app/installations/303/access_tokens' => Http::response(['token' => 'ghs_fly'], 201),
+        "api.machines.dev/v1/apps/{$app}" => Http::response(['name' => $app]),
+        "api.machines.dev/v1/apps/{$app}/machines" => Http::response(['id' => 'b-9']),
+        "api.machines.dev/v1/apps/{$app}/machines/b-9/wait*" => Http::response([]),
+        "api.machines.dev/v1/apps/{$app}/machines/b-9" => Http::response(['events' => [['type' => 'exit', 'request' => ['exit_event' => ['exit_code' => 0]]]]]),
+        'api.fly.io/api/v1/apps/*' => Http::response(['data' => [['attributes' => ['timestamp' => 't', 'message' => 'using token ghs_fly']]]]),
+    ]);
+
+    $image = (new BuildDeploymentImage)->handle($deployment);
+
+    expect($image)->toBe("registry.fly.io/{$app}:{$deployment->id}")
+        ->and($deployment->fresh()->image_ref)->toBe($image)
+        ->and($deployment->fresh()->build_log)->toContain('using token ********')
+        ->and($deployment->fresh()->build_log)->not->toContain('ghs_fly');
+
+    Http::assertSent(fn (Request $request) => $request->url() === "https://api.machines.dev/v1/apps/{$app}/machines"
+        && str_contains(implode(' ', $request['config']['init']['cmd']), 'context=https://github.com/acme/weather-mcp.git#v3.0.0')
+        && str_contains(base64_decode(collect($request['config']['files'])->firstWhere('guest_path', '/workspace/Dockerfile')['raw_value']), 'uv pip install'));
+    Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/tarball/'));
+});
+
 it('uses the stock runtime image for npm and PyPI sources', function () {
     $npm = Deployment::factory()->create(['image_ref' => null, 'source_snapshot' => ['type' => 'npm']]);
     $pypi = Deployment::factory()->create(['image_ref' => null, 'source_snapshot' => ['type' => 'pypi']]);

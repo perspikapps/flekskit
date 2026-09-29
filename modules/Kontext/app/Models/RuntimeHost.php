@@ -2,8 +2,11 @@
 
 namespace Modules\Kontext\Models;
 
+use App\Models\Team;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Modules\Kontext\Database\Factories\RuntimeHostFactory;
@@ -11,13 +14,15 @@ use Modules\Kontext\Enums\DriverType;
 
 /**
  * A place containers are scheduled on: a Docker daemon (unix socket or TCP+TLS)
- * or a Fly.io organisation. Managed by platform admins.
+ * or a Fly.io organisation. Platform hosts (`team_id` null) are managed by
+ * admins; team hosts are a team's own Fly.io account (bring your own).
  *
  * `credentials` (encrypted) holds, per driver:
  *  - docker: `ca_cert`, `client_cert`, `client_key` (PEM) for TCP+TLS endpoints
  *  - fly: `api_token`, `org_slug`
  *
  * @property int $id
+ * @property int|null $team_id
  * @property string $name
  * @property DriverType $driver
  * @property string|null $endpoint
@@ -38,6 +43,7 @@ class RuntimeHost extends Model
     protected $table = 'kontext_runtime_hosts';
 
     protected $fillable = [
+        'team_id',
         'name',
         'driver',
         'endpoint',
@@ -57,6 +63,7 @@ class RuntimeHost extends Model
     protected function casts(): array
     {
         return [
+            'team_id' => 'integer',
             'driver' => DriverType::class,
             'credentials' => 'encrypted:array',
             'max_containers' => 'integer',
@@ -69,6 +76,26 @@ class RuntimeHost extends Model
     protected static function newFactory(): RuntimeHostFactory
     {
         return RuntimeHostFactory::new();
+    }
+
+    public function team(): BelongsTo
+    {
+        return $this->belongsTo(Team::class);
+    }
+
+    /**
+     * Hosts a team may deploy to: platform hosts and its own.
+     *
+     * @param  Builder<RuntimeHost>  $query
+     */
+    public function scopeAvailableTo(Builder $query, int $teamId): void
+    {
+        $query->where(fn (Builder $query) => $query->whereNull('team_id')->orWhere('team_id', $teamId));
+    }
+
+    public function isAvailableTo(int $teamId): bool
+    {
+        return $this->team_id === null || $this->team_id === $teamId;
     }
 
     public function deployments(): HasMany

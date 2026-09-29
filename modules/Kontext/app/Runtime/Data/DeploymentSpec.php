@@ -10,7 +10,8 @@ use Modules\Kontext\Models\Deployment;
 final class DeploymentSpec
 {
     /**
-     * @param  array<string, string>  $env
+     * @param  array<string, string>  $env  Plain environment (includes the per-deployment upstream token)
+     * @param  array<string, string>  $secretEnv  Values marked secret by the team (Fly: app secrets)
      */
     public function __construct(
         public readonly Deployment $deployment,
@@ -23,5 +24,17 @@ final class DeploymentSpec
         public readonly bool $hardened,
         public readonly ?string $region = null,
         public readonly ?RegistryTarget $registry = null,
+        public readonly array $secretEnv = [],
+        public readonly bool $alwaysOn = false,
     ) {}
+
+    /**
+     * Plain and secret environment merged, for backends without a secret store.
+     *
+     * @return array<string, string>
+     */
+    public function allEnv(): array
+    {
+        return array_merge($this->secretEnv, $this->env);
+    }
 }

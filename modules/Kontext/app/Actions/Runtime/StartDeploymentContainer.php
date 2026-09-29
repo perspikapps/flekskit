@@ -21,7 +21,10 @@ class StartDeploymentContainer
         $command = (new BuildRuntimeCommand)->handle($source);
         $driver = (new ResolveContainerDriver)->handle($deployment->host);
 
-        $env = $server->envVars()->get()->toBase()
+        $variables = $server->envVars()->get()->toBase();
+
+        // Reserved KONTEXT_* / PORT values always win over team-defined ones.
+        $env = $variables->where('is_secret', false)
             ->mapWithKeys(fn ($env) => [$env->key => (string) $env->value])
             ->merge(array_filter([
                 'PORT' => (string) $port,
@@ -30,6 +33,11 @@ class StartDeploymentContainer
                 'KONTEXT_COMMAND' => $command,
                 'KONTEXT_SERVER' => $server->slug,
             ]))
+            ->all();
+
+        $secretEnv = $variables->where('is_secret', true)
+            ->mapWithKeys(fn ($env) => [$env->key => (string) $env->value])
+            ->except(array_keys($env))
             ->all();
 
         $deployment->transitionTo(DeploymentStatus::Starting);
@@ -46,6 +54,8 @@ class StartDeploymentContainer
             hardened: $command !== null,
             region: $source['region'] ?? null,
             registry: $driver->registryFor($deployment),
+            secretEnv: $secretEnv,
+            alwaysOn: (bool) ($source['always_on'] ?? false),
         ));
 
         $deployment->forceFill([

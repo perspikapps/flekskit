@@ -197,9 +197,17 @@ class McpServerResource extends Resource
                 ))->default('small')->required(),
                 TextInput::make('region')->placeholder('Fly region, e.g. cdg'),
                 Select::make('preferred_host_id')->label('Runtime host')
-                    ->options(fn () => RuntimeHost::where('is_active', true)->pluck('name', 'id'))
-                    ->placeholder('Automatic'),
+                    ->options(fn () => RuntimeHost::query()
+                        ->availableTo((int) Filament::getTenant()?->getKey())
+                        ->where('is_active', true)
+                        ->orderByRaw('team_id is null')
+                        ->get()
+                        ->mapWithKeys(fn (RuntimeHost $host) => [$host->id => $host->team_id ? "{$host->name} (your Fly.io account)" : $host->name]))
+                    ->placeholder('Automatic (your Fly.io account first)'),
             ]),
+            Toggle::make('always_on')
+                ->label('Always on')
+                ->helperText('Keep one machine running instead of scaling to zero (no cold starts, higher cost).'),
             Toggle::make('auto_deploy_on_release')->label('Deploy automatically when a release is published')->visible($isGithub),
         ];
     }
