@@ -72,7 +72,7 @@ packages/perspikapps/{PackageName}/
 
 ### Packages
 
-- **Package name**: kebab-case with 'k' letter (e.g., `klick-deploy`, `laravel-github-app`)
+- **Package name**: kebab-case with 'k' letter (e.g., `klick-ui`, `klick-deploy`, `laravel-github-app`)
 - **Namespace**: `Packages\Perspikapps\{PackageName}\`
 - **Composer name**: `perspikapps/{package-name}`
 - **Naming requirement**: If not specified, create a compelling name containing the letter 'k' (following FleksKit branding pattern)
@@ -80,7 +80,7 @@ packages/perspikapps/{PackageName}/
 ### Classes and Files
 
 - **Main Service Provider**: `{PackageName}ServiceProvider`
-- **Facades**: `{PackageName}` (e.g., `GithubApp`, `EnvRibbon`)
+- **Facades**: `{PackageName}` (e.g., `GithubApp`, `KlickUi`)
 - **Services**: `{Service}Service` (e.g., `VisibilityManagerService`)
 - **Commands**: `{Action}{Subject}Command` (e.g., `SetupGithubAppCommand`)
 

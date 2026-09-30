@@ -9,6 +9,7 @@
     ],
     "require": {
         "owenvoke/blade-fontawesome": "^2.8",
+        "perspikapps/klick-ui": "*",
         "php": "^8.4",
         "spatie/laravel-package-tools": "^1.18"
     },
