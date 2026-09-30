@@ -10,6 +10,7 @@
     "require": {
         "owenvoke/blade-fontawesome": "^2.8",
         "perspikapps/filament-github-app": "*",
+        "perspikapps/klick-ui": "*",
         "php": "^8.3",
         "spatie/laravel-package-tools": "^1.18",
         "tightenco/parental": "^1.4"

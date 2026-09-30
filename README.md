@@ -18,23 +18,24 @@ PHP 8.3 · Laravel 12 · Filament 4 · Livewire 3 + Volt · Tailwind CSS 4 · Vi
 
 ## Modules (`modules/`)
 
-| Module     | Status   | Purpose                                                                                                            |
-| ---------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| Module     | Status   | Purpose                                                                                                           |
+| ---------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
 | SynoPkgHub | enabled  | Private Synology package catalog: GitHub release webhooks import `.spk` builds, served to DSM via per-team tokens |
-| Skedulr    | enabled  | Task scheduling built on the core `Task` model                                                                     |
-| Taskadabra | disabled | Placeholder                                                                                                        |
-| Workflow   | disabled | Placeholder                                                                                                        |
+| Skedulr    | enabled  | Task scheduling built on the core `Task` model                                                                    |
+| Taskadabra | disabled | Placeholder                                                                                                       |
+| Workflow   | disabled | Placeholder                                                                                                       |
 
 Modules are enabled in `modules_statuses.json`. A module never depends on another module, only on packages.
 
 ## Packages (`packages/perspikapps/`)
 
-| Package               | Purpose                                                                  |
-| --------------------- | ------------------------------------------------------------------------ |
+| Package               | Purpose                                                                 |
+| --------------------- | ----------------------------------------------------------------------- |
 | `laravel-github-app`  | GitHub App registration, OAuth, installations, signed webhooks → events |
-| `filament-github-app` | Filament UI for `laravel-github-app`                                     |
-| `klick-deploy`        | Deployer recipe, per-branch preview deployments, GitHub Actions, MCP     |
-| `laravel-envribbon`   | Environment ribbon for non-production environments                       |
+| `filament-github-app` | Filament UI for `laravel-github-app`                                    |
+| `klick-deploy`        | Deployer recipe, per-branch preview deployments, GitHub Actions, MCP    |
+| `klick-ui`            | Blade/Volt UI components (`x-klick::*`) used by module landing pages    |
+| `laravel-envribbon`   | Environment ribbon for non-production environments                      |
 
 Packages are split to their own repositories by the monorepo workflows.
 

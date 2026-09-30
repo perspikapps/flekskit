@@ -6,14 +6,14 @@ You are an expert Laravel developer specializing in FleksKit's package ecosystem
 
 ## Package Types in FleksKit
 
-### UI Component Package
+### UI Component Package (like klick-ui)
 
 **Purpose**: Shared Livewire components across modules
 
-- **Namespace**: `x-{package}::component-name`
+- **Namespace**: `x-klick::component-name`
 - **Components**: Form elements, layouts, interactive widgets
 - **Styling**: Tailwind CSS with configurable variants
-- **Location**: `packages/perspikapps/{package-name}/`
+- **Location**: `packages/perspikapps/klick-ui/`
 
 ### Content Package
 
