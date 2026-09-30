@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Route;
 use Laravel\Jetstream\Http\Controllers\TeamInvitationController;
 use Nwidart\Modules\Facades\Module;
+use Perspikapps\KlickNative\Surface;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,6 +18,14 @@ use Nwidart\Modules\Facades\Module;
 | be assigned to the "web" middleware group. Make something great!
 |
 */
+
+// On a phone (klick-native mobile surface) the app shell is the entry point:
+// there is no panel, no web sign-in and no team invitation flow.
+if (Surface::isMobile()) {
+    Route::redirect('/', '/klick-native')->name('welcome');
+
+    return;
+}
 
 // Delegate to the welcome route of the highest-priority module that has one,
 // falling back to the default view (e.g. when a cached module was disabled).

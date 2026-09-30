@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Macros\ModuleMacros;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Permission\PermissionRegistrar;
@@ -31,10 +32,11 @@ class AppServiceProvider extends ServiceProvider
         // Register Module macros
         ModuleMacros::register();
 
-        // Register a global gate for super admin access
+        // Register a global gate for super admin access. Only users carry roles:
+        // other authenticatables (e.g. klick-native devices) fall through.
         Gate::before(
             function ($user, $ability) {
-                return $user->hasRole(config('filament-shield.super_admin.name', 'super-admin')) ? true : null;
+                return $user instanceof User && $user->hasRole(config('filament-shield.super_admin.name', 'super-admin')) ? true : null;
             }
         );
     }

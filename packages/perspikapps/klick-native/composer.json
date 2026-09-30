@@ -1,0 +1,77 @@
+{
+    "name": "perspikapps/klick-native",
+    "description": "FleksKit mobile surface: ship module parts to phones with NativePHP, with device identity, signed offline-first sync and a safe bundle pipeline",
+    "license": "MIT",
+    "type": "library",
+    "version": "1.0.0",
+    "keywords": [
+        "laravel",
+        "nativephp",
+        "mobile",
+        "offline",
+        "modules"
+    ],
+    "authors": [
+        {
+            "name": "@tomgrv",
+            "email": "tomgrv@users.perpikapps.fr"
+        }
+    ],
+    "homepage": "https://github.com/perspikapps/klick-native",
+    "support": {
+        "issues": "https://github.com/perspikapps/klick-native/issues",
+        "source": "https://github.com/perspikapps/klick-native"
+    },
+    "require": {
+        "php": "^8.3",
+        "laravel/sanctum": "^4.1",
+        "nativephp/mobile": "^4.5",
+        "nwidart/laravel-modules": "^11.1",
+        "spatie/laravel-package-tools": "^1.92"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.0",
+        "pestphp/pest": "^4.1",
+        "pestphp/pest-plugin-arch": "^4.0",
+        "pestphp/pest-plugin-laravel": "^4.0"
+    },
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Perspikapps\\KlickNative\\": "src/",
+            "Perspikapps\\KlickNative\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Perspikapps\\KlickNative\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "wikimedia/composer-merge-plugin": true
+        },
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    },
+    "extra": {
+        "laravel": {
+            "aliases": {
+                "KlickNative": "Perspikapps\\KlickNative\\Facades\\KlickNative"
+            },
+            "providers": [
+                "Perspikapps\\KlickNative\\KlickNativeServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "lint": [
+            "vendor/bin/pint --ansi --dirty"
+        ],
+        "test": [
+            "vendor/bin/pest"
+        ]
+    }
+}
