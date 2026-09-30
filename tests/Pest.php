@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /*
@@ -36,6 +37,12 @@ if ((getenv('APP_ENV') ?: ($_ENV['APP_ENV'] ?? null)) === 'testing') {
 
 pest()->extend(TestCase::class)->in('Feature');
 pest()->extend(TestCase::class)->in('Unit');
+
+/*
+| Browser tests (Pest 4 + Playwright) run in their own CI job:
+| `vendor/bin/pest --group=browser` (needs `npm run build` and a Playwright Chromium).
+*/
+pest()->extend(TestCase::class)->use(RefreshDatabase::class)->beforeEach(fn () => $this->withVite())->group('browser')->in('Browser');
 
 /*
 |--------------------------------------------------------------------------
