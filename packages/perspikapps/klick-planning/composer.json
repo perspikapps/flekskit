@@ -1,0 +1,72 @@
+{
+    "name": "perspikapps/klick-planning",
+    "description": "Planning contracts (work windows, missions, maintenance) that FleksKit modules implement and consume without depending on each other",
+    "license": "MIT",
+    "type": "library",
+    "version": "1.0.0",
+    "keywords": [
+        "laravel",
+        "planning",
+        "scheduling",
+        "contracts"
+    ],
+    "authors": [
+        {
+            "name": "@tomgrv",
+            "email": "tomgrv@users.perpikapps.fr"
+        }
+    ],
+    "homepage": "https://github.com/perspikapps/klick-planning",
+    "support": {
+        "issues": "https://github.com/perspikapps/klick-planning/issues",
+        "source": "https://github.com/perspikapps/klick-planning"
+    },
+    "require": {
+        "php": "^8.3",
+        "spatie/laravel-package-tools": "^1.92"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.0",
+        "pestphp/pest": "^4.1",
+        "pestphp/pest-plugin-arch": "^4.0",
+        "pestphp/pest-plugin-laravel": "^4.0"
+    },
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Perspikapps\\KlickPlanning\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Perspikapps\\KlickPlanning\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "wikimedia/composer-merge-plugin": true
+        },
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    },
+    "extra": {
+        "laravel": {
+            "aliases": {
+                "Planning": "Perspikapps\\KlickPlanning\\Facades\\Planning"
+            },
+            "providers": [
+                "Perspikapps\\KlickPlanning\\KlickPlanningServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "lint": [
+            "vendor/bin/pint --ansi --dirty"
+        ],
+        "test": [
+            "vendor/bin/pest"
+        ]
+    }
+}
