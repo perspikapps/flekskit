@@ -1,20 +1,14 @@
 # @format
 
-name: Validate PR Security
+name: Validate PR on security side
 
 on:
   pull_request:
     types:
+      - opened
+      - reopened
       - ready_for_review
       - synchronize
-    paths-ignore:
-      - '**.md'
-      - '.agents/**'
-      - '.gemini/**'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
 
 env:
   COMPOSER_CACHE_DIR: ~/.composer/cache
@@ -25,12 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up Reviewdog
-        uses: reviewdog/action-setup@v1
+        uses: tomgrv/actions/setup-reviewdog@v2
         with:
-          reviewdog_version: v0.20.3
+          version: v0.20.3
 
       - name: Set up PHP toolchain
         uses: tomgrv/actions/setup-php@v2

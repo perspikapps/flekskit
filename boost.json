@@ -1,11 +1,15 @@
 {
-    "agents": ["copilot"],
+    "agents": [
+        "copilot"
+    ],
+    "cloud": false,
     "guidelines": true,
     "herd_mcp": false,
     "mcp": true,
     "nightwatch_mcp": false,
     "sail": true,
     "skills": [
+        "infer-conventions",
         "laravel-best-practices",
         "livewire-development",
         "volt-development",
