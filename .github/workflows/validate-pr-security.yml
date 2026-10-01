@@ -1,46 +1,45 @@
 # @format
 
-name: Validate PR Security
+name: Validate PR on security side
+
 on:
   pull_request:
     types:
-      - ready_for_review
-      - synchronize
       - opened
       - reopened
-    paths-ignore:
-      - '**.md'
-      - .agents/**
-      - .gemini/**
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+      - ready_for_review
+      - synchronize
+
 env:
   COMPOSER_CACHE_DIR: ~/.composer/cache
   NODE_ENV: test
+
 jobs:
   security-audit:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+
       - name: Set up Reviewdog
-        uses: reviewdog/action-setup@v1
+        uses: tomgrv/actions/setup-reviewdog@v2
         with:
-          reviewdog_version: v0.20.3
+          version: v0.20.3
+
       - name: Set up PHP toolchain
         uses: tomgrv/actions/setup-php@v2
+
       - name: Set up Node.js
         uses: tomgrv/actions/setup-node@v2
         with:
           node-version: '24'
+
       - name: Run npm security audit
         uses: tomgrv/actions/check-security-npm@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Run composer security audit
         uses: tomgrv/actions/check-security-composer@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Checkout code
-        uses: actions/checkout@v7

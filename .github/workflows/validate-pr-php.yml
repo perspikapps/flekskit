@@ -1,61 +1,55 @@
 # @format
 
-name: Validate PR PHP Code
+name: Validate PR on PHP side
+
 on:
   pull_request:
     types:
-      - ready_for_review
-      - synchronize
       - opened
       - reopened
-    paths-ignore:
-      - '**.md'
-      - .agents/**
-      - .gemini/**
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+      - ready_for_review
+      - synchronize
+
 env:
   COMPOSER_CACHE_DIR: ~/.composer/cache
   NODE_ENV: test
+
 jobs:
   validate-php-code:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
       - name: Set up Reviewdog
         uses: reviewdog/action-setup@v1
         with:
           reviewdog_version: v0.20.3
+
       - name: Set up PHP toolchain
         id: setup-php
         uses: tomgrv/actions/setup-php@v2
+
       - name: Validate composer
         uses: tomgrv/actions/check-laravel@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          pint-blade: 'true'
+
       - name: Run FilaCheck
         if: ${{ hashFiles('app/Filament/**') != '' }}
         uses: tomgrv/actions/run-filacheck@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: app/Filament
-      - name: Checkout code
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Validate composer
-        uses: tomgrv/actions/check-laravel@v2
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          pint-blade: 'true'
+
   run-php-tests:
     runs-on: ubuntu-latest
     needs:
       - validate-php-code
+
     services:
       mysql:
         image: mysql:8.0
@@ -65,6 +59,7 @@ jobs:
         ports:
           - 3306:3306
         options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
     env:
       DB_CONNECTION: mysql
       DB_HOST: 127.0.0.1
@@ -72,27 +67,24 @@ jobs:
       DB_DATABASE: testing
       DB_USERNAME: root
       DB_PASSWORD: ''
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
-      - name: Set up PHP toolchain
-        id: setup-php
-        uses: tomgrv/actions/setup-php@v1
-      - name: Run Pest/PHPUnit tests
-        id: tests
-        uses: tomgrv/actions/run-phptests@v1
-      - name: Checkout code
         uses: actions/checkout@v7
+
       - name: Set up PHP toolchain
         id: setup-php
         uses: tomgrv/actions/setup-php@v2
+
       - name: Set up Node.js
         uses: tomgrv/actions/setup-node@v2
         with:
           node-version: '24'
+
       - name: Install Playwright browsers
         if: ${{ hashFiles('node_modules/playwright/**') != '' }}
         run: npx playwright install --with-deps chromium
+
       - name: Run Pest/PHPUnit tests
         id: tests
         uses: tomgrv/actions/run-phptests@v2
