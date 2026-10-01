@@ -12,7 +12,7 @@
         "perspikapps/filament-github-app": "*",
         "perspikapps/klick-pages": "*",
         "perspikapps/klick-ui": "*",
-        "php": "^8.3",
+        "php": "^8.4",
         "spatie/laravel-package-tools": "^1.18",
         "tightenco/parental": "^1.4"
     },

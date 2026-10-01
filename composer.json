@@ -33,7 +33,7 @@
         "perspikapps/klick-ui": "^1.0",
         "perspikapps/laravel-envribbon": "^1.0",
         "perspikapps/laravel-github-app": "^0.1.1",
-        "php": "^8.3",
+        "php": "^8.4",
         "ryangjchandler/orbit": "^1.4",
         "spatie/laravel-package-tools": "^1.92.4",
         "stechstudio/filament-impersonate": "^4.0",
@@ -52,10 +52,10 @@
         "mockery/mockery": "^1.6.12",
         "nunomaduro/collision": "^8.9",
         "nunomaduro/phpinsights": "^2.14",
-        "pestphp/pest": "^5.2",
-        "pestphp/pest-plugin-arch": "^5.0",
-        "pestphp/pest-plugin-browser": "^5.0",
-        "pestphp/pest-plugin-laravel": "^5.0",
+        "pestphp/pest": "^4.7",
+        "pestphp/pest-plugin-arch": "^4.0.2",
+        "pestphp/pest-plugin-browser": "^4.3.1",
+        "pestphp/pest-plugin-laravel": "^4.1",
         "phpmd/phpmd": "^2.15"
     },
     "repositories": {
@@ -88,7 +88,7 @@
         },
         "optimize-autoloader": true,
         "platform": {
-            "php": "8.3.99"
+            "php": "8.4.99"
         },
         "preferred-install": "dist",
         "sort-packages": true
