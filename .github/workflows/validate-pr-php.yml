@@ -79,8 +79,8 @@ jobs:
 
       - name: Set up PHP toolchain
         id: setup-php
-        uses: tomgrv/actions/setup-php@v1
+        uses: tomgrv/actions/setup-php@v2
 
       - name: Run Pest/PHPUnit tests
         id: tests
-        uses: tomgrv/actions/run-phptests@v1
+        uses: tomgrv/actions/run-phptests@v2
