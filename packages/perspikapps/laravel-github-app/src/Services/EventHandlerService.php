@@ -11,7 +11,9 @@ namespace Perspikapps\LaravelGithubApp\Services;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubAppInstallationEvent;
 use Perspikapps\LaravelGithubApp\Events\GithubReleaseEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubRepositoriesEvent;
 use Perspikapps\LaravelGithubApp\Events\GithubWebhookReceivedEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
@@ -26,6 +28,8 @@ class EventHandlerService
      * @var array<string, class-string<GithubAppEvent>>
      */
     protected array $eventMap = [
+        'installation' => GithubAppInstallationEvent::class,
+        'installation_repositories' => GithubRepositoriesEvent::class,
         'release' => GithubReleaseEvent::class,
     ];
 
