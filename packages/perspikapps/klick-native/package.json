@@ -4,5 +4,8 @@
     "private": true,
     "description": "Browser bridge for the FleksKit mobile surface (location, connectivity and visibility emulation for WebView and desktop runs)",
     "main": "resources/js/klick-native.js",
-    "license": "MIT"
+    "license": "MIT",
+    "devDependencies": {
+        "playwright": "^1.63.0"
+    }
 }

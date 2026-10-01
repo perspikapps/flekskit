@@ -140,7 +140,7 @@ jobs:
         uses: tomgrv/actions/run-phptests@v2
         with:
           runner: pest
-          flags: --group=browser
+          flags: --testsuite=Browser --group=browser
           junit-file: junit-browser.xml
 
       - name: Upload browser screenshots

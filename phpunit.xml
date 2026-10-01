@@ -3,6 +3,7 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
          colors="true"
+         defaultTestSuite="Unit,Feature,SynoPkgHub,KlickDeploy,LaravelEnvRibbon,KlickNative,KlickPlanning"
 >
     <testsuites>
         <testsuite name="Unit">
@@ -11,8 +12,11 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
+        <!-- Pest 4 + Playwright: not in the default run, since the browser plugin
+             starts Playwright as soon as it loads a browser test file. -->
         <testsuite name="Browser">
             <directory>tests/Browser</directory>
+            <directory>packages/perspikapps/klick-native/tests/Browser</directory>
         </testsuite>
         <testsuite name="SynoPkgHub">
             <directory>modules/SynoPkgHub/tests</directory>
@@ -34,6 +38,7 @@
         </testsuite>
         <testsuite name="KlickNative">
             <directory>packages/perspikapps/klick-native/tests</directory>
+            <exclude>packages/perspikapps/klick-native/tests/Browser</exclude>
         </testsuite>
         <testsuite name="KlickPlanning">
             <directory>packages/perspikapps/klick-planning/tests</directory>

@@ -40,7 +40,7 @@ pest()->extend(TestCase::class)->in('Unit');
 
 /*
 | Browser tests (Pest 4 + Playwright) run in their own CI job:
-| `vendor/bin/pest --group=browser` (needs `npm run build` and a Playwright Chromium).
+| `vendor/bin/pest --testsuite=Browser --group=browser` (needs `npm run build` and a Playwright Chromium).
 */
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->beforeEach(fn () => $this->withVite())->group('browser')->in('Browser');
 
