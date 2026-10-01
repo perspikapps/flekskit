@@ -108,6 +108,21 @@ it('marks permanent failures dead so the user can retry or discard them', functi
     expect(app(DiscardDeadOutboxItem::class)->handle($item->fresh()))->toBeTrue()->and(OutboxItem::find($item->id))->toBeNull();
 });
 
+it('dead-letters unexpected failures after the attempt limit', function () {
+    config()->set('klick-native.outbox.max_attempts', 2);
+    Http::fake(fn () => throw new RuntimeException('Malformed payload'));
+    $item = $this->enqueue->handle('trip', 'POST', '/trips');
+
+    app(FlushOutbox::class)->handle();
+    expect($item->fresh()->status)->toBe(OutboxStatus::Pending);
+
+    $item->fresh()->forceFill(['next_attempt_at' => null])->save();
+    app(FlushOutbox::class)->handle();
+
+    expect($item->fresh()->status)->toBe(OutboxStatus::Dead)
+        ->and($item->fresh()->last_error)->toBe('Malformed payload');
+});
+
 it('keeps everything when offline', function () {
     $this->capabilities->connectivity()->goOffline();
     $item = $this->enqueue->handle('trip', 'POST', '/trips');

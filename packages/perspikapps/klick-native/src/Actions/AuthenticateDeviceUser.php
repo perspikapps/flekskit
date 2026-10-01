@@ -3,6 +3,7 @@
 namespace Perspikapps\KlickNative\Actions;
 
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -99,6 +100,24 @@ class AuthenticateDeviceUser
             : null;
 
         if ($user === null) {
+            throw DeviceApiException::make(ErrorCode::TwoFactorInvalid, 401, __('This sign-in attempt has expired. Please start again.'));
+        }
+
+        // One verification per user at a time, with fresh state read under the
+        // lock: a one-time recovery code cannot be spent by two racing logins.
+        try {
+            return Cache::lock("klick-native:2fa-user:{$user->getKey()}", 10)->block(5, fn () => $this->verifyChallenge($id, $user, $code, $recoveryCode));
+        } catch (LockTimeoutException) {
+            throw DeviceApiException::make(ErrorCode::InProgress, 409, __('Another sign-in is being verified. Please try again.'));
+        }
+    }
+
+    protected function verifyChallenge(string $id, Model&Authenticatable $user, ?string $code, ?string $recoveryCode): Model&Authenticatable
+    {
+        $pending = Cache::get("klick-native:2fa:{$id}");
+        $user = $user->fresh();
+
+        if (! is_array($pending) || $user === null) {
             throw DeviceApiException::make(ErrorCode::TwoFactorInvalid, 401, __('This sign-in attempt has expired. Please start again.'));
         }
 

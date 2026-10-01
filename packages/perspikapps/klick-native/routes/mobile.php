@@ -29,8 +29,10 @@ Route::middleware(['web', 'klick-native.locale'])->prefix('klick-native')->name(
     Route::post('unlock/biometric', [UnlockController::class, 'startBiometric'])->name('unlock.biometric');
     Route::get('unlock/biometric/{id}', [UnlockController::class, 'biometricStatus'])->name('unlock.biometric.status');
 
-    Route::get('onboarding/{surface}/{step}', [OnboardingController::class, 'show'])->name('onboarding');
-    Route::post('onboarding/{surface}/{step}', [OnboardingController::class, 'complete'])->name('onboarding.complete');
+    Route::middleware('klick-native.unlocked:skip-onboarding')->group(function () {
+        Route::get('onboarding/{surface}/{step}', [OnboardingController::class, 'show'])->name('onboarding');
+        Route::post('onboarding/{surface}/{step}', [OnboardingController::class, 'complete'])->name('onboarding.complete');
+    });
 
     Route::post('browser/location', BrowserLocationController::class)->middleware('throttle:120,1')->name('browser.location');
 

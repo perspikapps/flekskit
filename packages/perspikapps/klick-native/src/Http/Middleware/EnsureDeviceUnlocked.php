@@ -14,8 +14,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Mobile surface gate for module screens: the phone must be paired, have
- * a PIN, have completed onboarding and be unlocked (idle timeout applies).
- * No-op on the server surface.
+ * a PIN, be unlocked (idle timeout applies) and have completed onboarding.
+ * "klick-native.unlocked:skip-onboarding" omits the last check (the
+ * onboarding screens themselves). No-op on the server surface.
  */
 class EnsureDeviceUnlocked
 {
@@ -26,7 +27,7 @@ class EnsureDeviceUnlocked
         protected SurfaceRegistry $surfaces,
     ) {}
 
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $mode = null): Response
     {
         if (Surface::isServer()) {
             return $next($request);
@@ -46,7 +47,7 @@ class EnsureDeviceUnlocked
             return redirect()->guest(route('klick-native.unlock'));
         }
 
-        foreach ($this->surfaces->all() as $id => $surface) {
+        foreach ($mode === 'skip-onboarding' ? [] : $this->surfaces->all() as $id => $surface) {
             $step = CompleteOnboardingStep::pending($id, $surface->onboardingSteps());
 
             if ($step !== null) {

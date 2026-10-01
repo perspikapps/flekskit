@@ -114,6 +114,27 @@ describe('prepare', function () {
         ['https://fleet.test', 'com.example.fleet', 'v1', 'semver'],
     ]);
 
+    it('refuses a staging directory that would wipe the source tree', function (Closure $staging) {
+        expect(fn () => app(PrepareMobileBundle::class)->handle('https://fleet.test', 'com.example.fleet', '1.0.0', $staging(), dryRun: true))
+            ->toThrow(InvalidArgumentException::class, 'Refusing to stage');
+
+        expect(is_file(base_path('composer.json')))->toBeTrue();
+    })->with([
+        'repository root' => [fn () => base_path()],
+        'repository root via ..' => [fn () => base_path('storage/..')],
+        'a parent of the repository' => [fn () => dirname(base_path())],
+        'a source directory' => [fn () => base_path('app')],
+        'storage/klick-native itself' => [fn () => storage_path('klick-native')],
+        'filesystem root' => [fn () => '/'],
+    ]);
+
+    it('accepts staging under storage/klick-native or outside the repository', function (Closure $staging) {
+        expect(app(PrepareMobileBundle::class)->handle('https://fleet.test', 'com.example.fleet', '1.0.0', $staging(), dryRun: true))->toBeArray();
+    })->with([
+        'default' => [fn () => storage_path('klick-native/build')],
+        'outside' => [fn () => sys_get_temp_dir().'/kn-staging-'.uniqid()],
+    ]);
+
     it('requires at least one mobile surface', function () {
         app()->forgetInstance(SurfaceRegistry::class);
 

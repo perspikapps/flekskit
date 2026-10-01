@@ -51,6 +51,10 @@ class RegisterNativeDevice
                 'secret' => $secret,
                 'integrity_status' => IntegrityStatus::Unknown,
                 'refresh_family' => (string) Str::ulid(),
+                // A new pairing starts a new token family: nothing issued before
+                // it may count as "reuse" of the new refresh token.
+                'refresh_token_hash' => null,
+                'refresh_expires_at' => null,
                 'previous_refresh_token_hash' => null,
                 'revoked_at' => null,
                 'revoked_reason' => null,

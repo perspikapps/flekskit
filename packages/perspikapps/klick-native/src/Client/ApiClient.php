@@ -126,10 +126,14 @@ class ApiClient
         $lock = Cache::lock('klick-native:refresh', 15);
 
         $lock->block(10, function () {
-            $body = json_encode(['refresh_token' => $this->credentials->refreshToken()], JSON_THROW_ON_ERROR);
+            $refreshToken = (string) $this->credentials->refreshToken();
+            $body = json_encode(['refresh_token' => $refreshToken], JSON_THROW_ON_ERROR);
 
             try {
+                // Keyed on the token being spent: retrying after a lost response
+                // replays the server's answer instead of tripping reuse detection.
                 $response = $this->signed($this->baseRequest(), 'POST', '/native/devices/refresh', $body)
+                    ->withHeaders(['Idempotency-Key' => hash('sha256', $refreshToken)])
                     ->withBody($body, 'application/json')
                     ->post($this->url('/native/devices/refresh'));
             } catch (ConnectionException $e) {

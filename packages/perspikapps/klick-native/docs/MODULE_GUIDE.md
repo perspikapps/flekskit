@@ -48,6 +48,9 @@ class TelematikMobileSurface extends AbstractMobileSurface
 
 ## 3. Load routes per surface
 
+On a phone, modules without `surfaces.mobile` are not booted at all (`SurfaceAwareActivator`). A module with a mobile surface **must** map its routes with `MapsSurfaceRoutes`; a plain nwidart `RouteServiceProvider` would also expose its server routes on the phone.
+
+
 ```php
 class RouteServiceProvider extends ServiceProvider
 {

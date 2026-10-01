@@ -18,7 +18,9 @@ Route::middleware('api')->prefix('api/v1/native')->name('api.klick-native.')->gr
     Route::middleware(['kn.version', 'kn.body-limit:16'])->group(function () {
         Route::post('devices/enroll', EnrollDeviceController::class)->middleware('throttle:klick-native-enroll')->name('devices.enroll');
         Route::post('devices/login', LoginDeviceController::class)->middleware('throttle:klick-native-login')->name('devices.login');
-        Route::post('devices/refresh', RefreshDeviceController::class)->middleware(['throttle:klick-native-refresh', 'kn.signed'])->name('devices.refresh');
+        // Replay-safe: a retry after a lost response gets the same new tokens
+        // instead of looking like refresh token reuse (which revokes).
+        Route::post('devices/refresh', RefreshDeviceController::class)->middleware(['throttle:klick-native-refresh', 'kn.signed', 'kn.idempotent:300'])->name('devices.refresh');
     });
 
     Route::middleware(['auth:sanctum', 'kn.binding', 'kn.version', 'kn.team'])->group(function () {

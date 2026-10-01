@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Http;
+use Perspikapps\KlickNative\Actions\CompleteOnboardingStep;
 use Perspikapps\KlickNative\Actions\EnqueueOutboxItem;
 use Perspikapps\KlickNative\Actions\SetDevicePin;
 use Perspikapps\KlickNative\Actions\StoreDeviceCredentials;
@@ -93,6 +94,33 @@ it('runs pending onboarding steps before any screen', function () {
     $this->post(route('klick-native.onboarding.complete', ['surface' => 'test', 'step' => 'consent']))->assertRedirect(route('klick-native.home'));
 
     $this->get(route('klick-native.sync'))->assertOk();
+});
+
+it('takes onboarding steps strictly in order', function () {
+    $this->surface->steps = [
+        new OnboardingStep('consent', 'Your privacy', 'klick-native::screens.native-only'),
+        new OnboardingStep('location', 'Location', 'klick-native::screens.native-only'),
+    ];
+    kn_pair_and_unlock($this);
+
+    $this->get(route('klick-native.onboarding', ['surface' => 'test', 'step' => 'location']))
+        ->assertRedirect(route('klick-native.onboarding', ['surface' => 'test', 'step' => 'consent']));
+    $this->post(route('klick-native.onboarding.complete', ['surface' => 'test', 'step' => 'location']))
+        ->assertRedirect(route('klick-native.onboarding', ['surface' => 'test', 'step' => 'consent']));
+
+    expect(CompleteOnboardingStep::pending('test', $this->surface->steps)?->key)->toBe('consent');
+});
+
+it('keeps onboarding behind pairing and unlock', function () {
+    $this->surface->steps = [new OnboardingStep('consent', 'Your privacy', 'klick-native::screens.native-only')];
+
+    $this->get(route('klick-native.onboarding', ['surface' => 'test', 'step' => 'consent']))->assertRedirect(route('klick-native.enroll'));
+    $this->post(route('klick-native.onboarding.complete', ['surface' => 'test', 'step' => 'consent']))->assertRedirect(route('klick-native.enroll'));
+
+    app(StoreDeviceCredentials::class)->handle(['access_token' => '1|a', 'refresh_token' => str_repeat('r', 64), 'device_secret' => 's']);
+    app(SetDevicePin::class)->handle('482916');
+
+    $this->get(route('klick-native.onboarding', ['surface' => 'test', 'step' => 'consent']))->assertRedirect(route('klick-native.unlock'));
 });
 
 it('lists failed items and retries them', function () {

@@ -126,7 +126,7 @@ class FlushOutbox
 
             return false;
         } catch (ApiException $e) {
-            if ($e->isRetryable() && $item->attempts + 1 < (int) config('klick-native.outbox.max_attempts', 50)) {
+            if ($e->isRetryable() && $this->canRetry($item)) {
                 $this->retryLater($item, $e->getMessage(), $e->status, $e->retryAfter);
                 $report->retried++;
             } else {
@@ -136,11 +136,23 @@ class FlushOutbox
 
             return false;
         } catch (Throwable $e) {
-            $this->retryLater($item, $e->getMessage(), null, null);
-            $report->retried++;
+            // Unexpected failures (serialization, bugs) get the same bounded
+            // retries, then land on the sync-issues screen.
+            if ($this->canRetry($item)) {
+                $this->retryLater($item, $e->getMessage(), null, null);
+                $report->retried++;
+            } else {
+                $this->markDead($item, $e->getMessage(), null);
+                $report->dead++;
+            }
 
             return false;
         }
+    }
+
+    protected function canRetry(OutboxItem $item): bool
+    {
+        return $item->attempts + 1 < (int) config('klick-native.outbox.max_attempts', 50);
     }
 
     protected function retryLater(OutboxItem $item, string $error, ?int $status, ?int $retryAfter): void

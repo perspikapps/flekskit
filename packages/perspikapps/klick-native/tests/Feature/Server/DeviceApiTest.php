@@ -160,6 +160,30 @@ describe('token refresh endpoint', function () {
             ->assertJsonMissingPath('device_secret');
     });
 
+    it('replays the same answer when a refresh response was lost, instead of revoking', function () {
+        $key = hash('sha256', $this->credentials->refreshToken);
+        $first = $this->deviceJson('POST', '/api/v1/native/devices/refresh', $this->credentials, ['refresh_token' => $this->credentials->refreshToken], headers: ['Authorization' => '', 'Idempotency-Key' => $key])->assertOk();
+
+        $retry = $this->deviceJson('POST', '/api/v1/native/devices/refresh', $this->credentials, ['refresh_token' => $this->credentials->refreshToken], headers: ['Authorization' => '', 'Idempotency-Key' => $key])->assertOk();
+
+        expect($retry->json('refresh_token'))->toBe($first->json('refresh_token'))
+            ->and($this->credentials->device->fresh()->isRevoked())->toBeFalse();
+        $retry->assertHeader('Idempotent-Replayed', 'true');
+    });
+
+    it('still revokes when a replaced refresh token comes back after the replay window', function () {
+        $key = hash('sha256', $this->credentials->refreshToken);
+        $this->deviceJson('POST', '/api/v1/native/devices/refresh', $this->credentials, ['refresh_token' => $this->credentials->refreshToken], headers: ['Authorization' => '', 'Idempotency-Key' => $key])->assertOk();
+
+        $this->travel(6)->minutes();
+
+        $this->deviceJson('POST', '/api/v1/native/devices/refresh', $this->credentials, ['refresh_token' => $this->credentials->refreshToken], headers: ['Authorization' => '', 'Idempotency-Key' => $key])
+            ->assertUnauthorized()
+            ->assertJsonPath('error.code', 'refresh_reuse_detected');
+
+        expect($this->credentials->device->fresh()->isRevoked())->toBeTrue();
+    });
+
     it('requires the device signature', function () {
         $this->deviceJson('POST', '/api/v1/native/devices/refresh', $this->credentials, ['refresh_token' => $this->credentials->refreshToken], sign: false)
             ->assertUnauthorized();

@@ -4,6 +4,7 @@ use App\Providers\Filament\AppPanelProvider;
 use App\Providers\NativeAppServiceProvider;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use Nwidart\Modules\Facades\Module;
 use Perspikapps\KlickNative\Surface;
 use Perspikapps\KlickNative\Testing\InteractsWithMobileSurface;
 
@@ -34,6 +35,20 @@ it('boots the mobile surface without any panel or web authentication', function 
 
     $this->get('/')->assertRedirect('/klick-native');
     $this->get('/klick-native/enroll')->assertOk();
+});
+
+it('does not boot modules without a mobile surface on the phone', function () {
+    expect(Module::isEnabled('SynoPkgHub'))->toBeTrue()
+        ->and(Route::has('synopkghub.welcome'))->toBeTrue();
+
+    $this->bootMobileSurface();
+
+    $uris = collect(Route::getRoutes()->getRoutes())->map->uri();
+
+    expect(Module::isEnabled('SynoPkgHub'))->toBeFalse()
+        ->and(Module::isEnabled('Skedulr'))->toBeFalse()
+        ->and(Route::has('synopkghub.welcome'))->toBeFalse()
+        ->and($uris->filter(fn ($uri) => str_starts_with($uri, 'synopkghub') || str_starts_with($uri, 'api/v1/'))->all())->toBe([]);
 });
 
 it('keeps device-only tables off the server and server tables off the device', function () {

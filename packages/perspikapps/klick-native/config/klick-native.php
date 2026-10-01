@@ -122,6 +122,7 @@ return [
         'backoff_max_seconds' => 900,
         'jitter' => 0.2,
         'sending_timeout_seconds' => 60,
+        'max_attempts' => 50,
         'sent_retention_hours' => 24,
         'max_items' => 20000,
         'max_bytes' => 50_000_000,

@@ -10,16 +10,18 @@ use Perspikapps\KlickNative\Http\DeviceApiException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Replays the first response for a given Idempotency-Key (per device, 24 h),
- * so an outbox retry after a lost response never applies a write twice.
- * A concurrent duplicate gets 409 in_progress.
+ * Replays the first response for a given Idempotency-Key (per device,
+ * 24 h by default, "kn.idempotent:300" for 5 minutes), so a retry after a
+ * lost response never applies a write twice. A concurrent duplicate gets
+ * 409 in_progress.
  */
 class IdempotentRequest
 {
     public const TTL_SECONDS = 86400;
 
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, int|string|null $ttl = null): Response
     {
+        $ttl = (int) ($ttl ?? self::TTL_SECONDS);
         $key = (string) $request->header('Idempotency-Key');
 
         if ($key === '') {
@@ -55,7 +57,7 @@ class IdempotentRequest
                     'status' => $response->getStatusCode(),
                     'content' => $response->getContent(),
                     'type' => $response->headers->get('Content-Type'),
-                ], self::TTL_SECONDS);
+                ], $ttl);
             }
 
             return $response;

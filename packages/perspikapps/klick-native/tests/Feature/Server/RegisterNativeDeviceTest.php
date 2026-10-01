@@ -7,8 +7,10 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
 use Perspikapps\KlickNative\Actions\RegisterNativeDevice;
+use Perspikapps\KlickNative\Actions\RotateDeviceTokens;
 use Perspikapps\KlickNative\Enums\Platform;
 use Perspikapps\KlickNative\Events\NativeDeviceRegistered;
+use Perspikapps\KlickNative\Http\DeviceApiException;
 use Perspikapps\KlickNative\Support\DeviceInfo;
 use Tests\TestCase;
 
@@ -69,4 +71,16 @@ it('re-activates a revoked installation when it pairs again', function () {
     $again = app(RegisterNativeDevice::class)->handle(User::factory()->create(), kn_device_info($uuid), []);
 
     expect($again->device->fresh()->isRevoked())->toBeFalse();
+});
+
+it('starts a new token family when the installation pairs again', function () {
+    $uuid = (string) Str::uuid();
+    $first = app(RegisterNativeDevice::class)->handle(User::factory()->create(), kn_device_info($uuid), []);
+
+    $second = app(RegisterNativeDevice::class)->handle(User::factory()->create(), kn_device_info($uuid), []);
+
+    expect($second->device->fresh()->previous_refresh_token_hash)->toBeNull();
+    expect(fn () => app(RotateDeviceTokens::class)->handle($second->device, $first->refreshToken))
+        ->toThrow(DeviceApiException::class, 'Please sign in again.');
+    expect($second->device->fresh()->isRevoked())->toBeFalse();
 });

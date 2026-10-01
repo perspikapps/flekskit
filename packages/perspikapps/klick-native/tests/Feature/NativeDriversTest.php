@@ -99,3 +99,9 @@ it('reads connectivity, push token and device info from the bridge', function ()
 it('prompts for biometrics with a correlation id', function () {
     expect(app(NativeBiometrics::class)->prompt('klick-native-unlock-abc'))->toBe('klick-native-unlock-abc');
 });
+
+it('asks for notification permission exactly once', function () {
+    app(NativePushTokenProvider::class)->requestPermission();
+
+    $this->bridge->assertCalledTimes('PushNotification.RequestPermission', 1);
+});

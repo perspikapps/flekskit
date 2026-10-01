@@ -109,6 +109,15 @@ describe('two factor authentication', function () {
         expect($this->user->fresh()->recoveryCodes())->not->toContain('recovery-code-one-1');
     });
 
+    it('spends a recovery code once, even across sign-in attempts', function () {
+        $first = ($this->authenticate)(['email' => $this->user->email, 'password' => 'secret-password']);
+        $second = ($this->authenticate)(['email' => $this->user->email, 'password' => 'secret-password']);
+
+        ($this->authenticate)(['challengeId' => $first->id, 'recoveryCode' => 'recovery-code-two-2']);
+
+        kn_expect_error(fn () => ($this->authenticate)(['challengeId' => $second->id, 'recoveryCode' => 'recovery-code-two-2']), ErrorCode::TwoFactorInvalid, 422);
+    });
+
     it('rejects a wrong code and keeps the challenge open', function () {
         $challenge = ($this->authenticate)(['email' => $this->user->email, 'password' => 'secret-password']);
 

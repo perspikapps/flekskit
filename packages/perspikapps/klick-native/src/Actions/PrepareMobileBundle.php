@@ -54,6 +54,8 @@ class PrepareMobileBundle
             'git' => trim((string) @shell_exec('git -C '.escapeshellarg(base_path()).' rev-parse --short HEAD 2>/dev/null')) ?: null,
         ];
 
+        $this->assertSafeStaging($staging);
+
         if ($dryRun) {
             return $manifest;
         }
@@ -84,6 +86,46 @@ class PrepareMobileBundle
         if ($this->surfaces->isEmpty()) {
             throw new InvalidArgumentException('No enabled module declares a mobile surface.');
         }
+    }
+
+    /**
+     * The staging directory is wiped before copying: it must never be the
+     * source tree, one of its parents, or a source directory. Inside the
+     * repository only storage/klick-native is allowed.
+     */
+    public function assertSafeStaging(string $staging): void
+    {
+        $normalize = fn (string $path) => rtrim(str_replace('\\', '/', $this->resolve($path)), '/');
+        $target = $normalize($staging);
+        $base = $normalize(base_path());
+        $allowed = $normalize(storage_path('klick-native'));
+
+        $isAncestorOrSelf = $target === '' || $target === $base || str_starts_with($base.'/', $target.'/');
+        $insideRepository = str_starts_with($target.'/', $base.'/');
+        $insideAllowed = str_starts_with($target.'/', $allowed.'/') && $target !== $allowed;
+
+        if ($isAncestorOrSelf || ($insideRepository && ! $insideAllowed)) {
+            throw new InvalidArgumentException("Refusing to stage into [{$staging}]: use a directory outside the repository or under storage/klick-native.");
+        }
+    }
+
+    /**
+     * Absolute path with "." and ".." resolved, whether or not it exists yet.
+     */
+    protected function resolve(string $path): string
+    {
+        $path = str_starts_with($path, '/') ? $path : getcwd().'/'.$path;
+        $parts = [];
+
+        foreach (explode('/', $path) as $part) {
+            if ($part === '' || $part === '.') {
+                continue;
+            }
+
+            $part === '..' ? array_pop($parts) : $parts[] = $part;
+        }
+
+        return '/'.implode('/', $parts);
     }
 
     /**
