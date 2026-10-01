@@ -12,7 +12,7 @@ Commit message titles must follow [Conventional Commits](https://www.conventiona
 
 - **Scope is required** — commitlint enforces `scope-enum: always`
 - **Summary**: imperative mood, lowercase start, no period at the end (e.g. `add`, not `Added` or `ADDS`)
-- **emoji** in the title must be devmoji compliant, and must be followed by a space (e.g. `feat(gateway): 🚀 add new API endpoint`)
+- **No emoji** in the title — added automatically by devmoji based on type
 
 ## Allowed Types
 
@@ -36,7 +36,7 @@ From `@commitlint/config-conventional`:
 
 ## Scopes
 
-Scopes are automatically derived from npm workspace package names via `@commitlint/config-workspace-scopes`. Valid scopes are the unscoped part of each package `name` found in the workspace paths defined by `workspaces` in root `package.json` (e.g. `@tomgrv/gitutils` → `gitutils`).
+Scopes are automatically derived from npm workspace package names via `@commitlint/config-workspace-scopes`. Valid scopes are the unscoped part of each package `name` found in the workspace paths defined by `workspaces` in root `package.json` (e.g. `@tomgrv/devcontainer-features-gitutils` → `gitutils`).
 
 To see valid scopes at any time, run:
 
@@ -59,5 +59,5 @@ perf(common-utils): reduce script startup time
 refactor(gitversion): extract bump logic into shared function
 docs(gateway): document SSL setup
 chore(githooks): bump @commitlint/cli to latest
-feat!(pecl): remove legacy extension installer — breaking change
+feat!(gateway): remove legacy certificate installer — breaking change
 ```

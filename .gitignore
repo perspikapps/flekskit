@@ -55,3 +55,16 @@ obj
 .github/skills/feature-larasets
 .github/skills/feature-act
 .phpmd.result-cache.php
+## Gitversion
+VERSION
+## IDE
+/public/fonts
+## PHPUnit
+.phpunit.cache/*
+## Pest Browser Testing
+tests/Browser/Screenshots
+./storage
+**/vendor
+## Feature Skills
+.github/skills/feature-*/*.md
+/.mono
