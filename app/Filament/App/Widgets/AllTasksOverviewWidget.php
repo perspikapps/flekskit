@@ -58,19 +58,19 @@ class AllTasksOverviewWidget extends BaseWidget
                 ->description('Tasks assigned directly to you')
                 ->descriptionIcon('heroicon-m-user')
                 ->color('success')
-                ->url(TaskResource::getUrl('index', ['tableFilters' => ['my_tasks' => ['isActive' => true]]])),
+                ->url(TaskResource::getUrl('index', ['filters' => ['my_tasks' => ['isActive' => true]]])),
 
             Stat::make('Team Tasks', $teamTasks)
                 ->description('Tasks from your teams')
                 ->descriptionIcon('heroicon-m-user-group')
                 ->color('info')
-                ->url(TaskResource::getUrl('index', ['tableFilters' => ['current_team_only' => ['isActive' => false]]])),
+                ->url(TaskResource::getUrl('index', ['filters' => ['current_team_only' => ['isActive' => false]]])),
 
             Stat::make('Unassigned', $unassignedTasks)
                 ->description('Tasks without assignee')
                 ->descriptionIcon('heroicon-m-question-mark-circle')
                 ->color('warning')
-                ->url(TaskResource::getUrl('index', ['tableFilters' => ['user_id' => ['value' => null]]])),
+                ->url(TaskResource::getUrl('index', ['filters' => ['user_id' => ['value' => null]]])),
         ];
     }
 }
