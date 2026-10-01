@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fd81b6af8f8d415a319f434471f3c58f",
+    "content-hash": "e8abb32c5490a7e313eef4b2b1055dc8",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -5490,7 +5490,7 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "./packages/perspikapps/klick-deploy",
+                "url": "modules/Taskadabra/../../packages/perspikapps/klick-deploy",
                 "reference": "80e974d8e3ca47622d0865689efe0c5f56b92699"
             },
             "require": {
