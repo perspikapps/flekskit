@@ -5601,7 +5601,7 @@
             "dist": {
                 "type": "path",
                 "url": "modules/Taskadabra/../../packages/perspikapps/klick-ui",
-                "reference": "87681383e48957183705c66433e63b74d6da0b25"
+                "reference": "939f0dc89a2a18fce3beb5eeb4301e5442dc6832"
             },
             "require": {
                 "blade-ui-kit/blade-heroicons": "^2.0",
@@ -5709,8 +5709,8 @@
             ],
             "authors": [
                 {
-                    "name": "Your Name",
-                    "email": "your.email@example.com"
+                    "email": "your.email@example.com",
+                    "name": "Your Name"
                 }
             ],
             "description": "A UI package for the Klick application.",
@@ -5721,7 +5721,6 @@
                 "UI",
                 "Volt"
             ],
-            "abandoned": true,
             "transport-options": {
                 "relative": true
             }
