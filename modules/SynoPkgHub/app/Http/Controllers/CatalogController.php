@@ -93,9 +93,10 @@ class CatalogController extends Controller
             abort(404);
         }
 
-        if (! $catalogToken->last_used_at || $catalogToken->last_used_at->lt(now()->subMinutes(5))) {
-            $catalogToken->update(['last_used_at' => now()]);
-        }
+        // Single conditional UPDATE, so concurrent requests write at most once per window
+        CatalogToken::whereKey($catalogToken->getKey())
+            ->where(fn ($query) => $query->whereNull('last_used_at')->orWhere('last_used_at', '<', now()->subMinutes(5)))
+            ->update(['last_used_at' => now()]);
 
         return $catalogToken;
     }

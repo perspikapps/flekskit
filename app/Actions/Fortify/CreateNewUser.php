@@ -93,6 +93,7 @@ class CreateNewUser implements CreatesNewUsers
 
         $alreadyHasSuperAdmin = DB::table(config('permission.table_names.model_has_roles'))
             ->where(app(PermissionRegistrar::class)->pivotRole, $superAdminRole->getKey())
+            ->where('model_type', $user->getMorphClass()) // teams can hold roles too
             ->exists();
 
         if ($alreadyHasSuperAdmin) {
