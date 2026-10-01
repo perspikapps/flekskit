@@ -2,8 +2,10 @@
 
 use App\Livewire\Profile\TransferSuperAdminForm;
 use App\Models\Role;
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Laravel\Fortify\Features as FortifyFeatures;
 use Laravel\Jetstream\Features as JetstreamFeatures;
@@ -68,6 +70,25 @@ it('assigns super-admin role to the first registered user', function () {
 
     expect(isSuperAdmin($first))->toBeTrue()
         ->and(isSuperAdmin($second))->toBeFalse();
+});
+
+it('ignores a super-admin role held by a team when promoting the first user', function () {
+    if (! FortifyFeatures::enabled(FortifyFeatures::registration())) {
+        $this->markTestSkipped('Registration support is not enabled.');
+    }
+
+    config(['filament-shield.super_admin.assign_to_first_user' => true]);
+
+    // A non-user holder of the role (assignRole() refuses it, but the table allows it)
+    $team = Team::factory()->create();
+    DB::table(config('permission.table_names.model_has_roles'))->insert([
+        'role_id' => createSuperAdminRole()->id,
+        'model_type' => $team->getMorphClass(),
+        'model_id' => $team->id,
+        'team_id' => $team->id,
+    ]);
+
+    expect(isSuperAdmin(registerUser('first@example.com')))->toBeTrue();
 });
 
 it('never assigns super-admin on registration when first-user assignment is disabled', function () {
