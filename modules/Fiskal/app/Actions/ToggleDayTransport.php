@@ -25,10 +25,7 @@ class ToggleDayTransport
             throw FiscalPeriodClosedException::forDate($date);
         }
 
-        $entry = DayEntry::query()->firstOrNew([
-            'user_id' => $userId,
-            'date' => $date,
-        ]);
+        $entry = DayEntry::findOrNewFor($userId, $date);
 
         return $entry->is_transport
             ? $this->remove($entry)

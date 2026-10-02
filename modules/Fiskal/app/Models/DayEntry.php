@@ -78,6 +78,22 @@ class DayEntry extends Model
     }
 
     /**
+     * The entry for one user's day, existing or newly made.
+     *
+     * The flag defaults are set explicitly rather than left to the column
+     * defaults: those only apply once a row is inserted, so a brand-new
+     * instance would otherwise report null for is_locked and is_transport and
+     * make a caller reading them believe something untrue about the day.
+     */
+    public static function findOrNewFor(int $userId, string $date): self
+    {
+        return static::query()->firstOrNew(
+            ['user_id' => $userId, 'date' => $date],
+            ['is_locked' => false, 'is_transport' => false, 'country_id' => null],
+        );
+    }
+
+    /**
      * A day with no country is Grey: it counts for nobody.
      */
     public function isGrey(): bool

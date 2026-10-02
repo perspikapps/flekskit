@@ -23,10 +23,7 @@ class CycleDayCountry
             throw FiscalPeriodClosedException::forDate($date);
         }
 
-        $entry = DayEntry::query()->firstOrNew([
-            'user_id' => $userId,
-            'date' => $date,
-        ]);
+        $entry = DayEntry::findOrNewFor($userId, $date);
 
         if ($entry->is_locked) {
             throw DayLockedException::make();

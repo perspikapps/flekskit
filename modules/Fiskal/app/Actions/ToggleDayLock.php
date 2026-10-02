@@ -20,10 +20,7 @@ class ToggleDayLock
             throw FiscalPeriodClosedException::forDate($date);
         }
 
-        $entry = DayEntry::query()->firstOrNew([
-            'user_id' => $userId,
-            'date' => $date,
-        ]);
+        $entry = DayEntry::findOrNewFor($userId, $date);
 
         // Locking a Grey day would pin an absence of information, and on a Grey
         // day the long press already means "toggle transport" — so there would
