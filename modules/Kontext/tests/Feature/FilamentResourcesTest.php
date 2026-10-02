@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -125,7 +126,7 @@ it('manages tools and runs the test action', function () {
 
     Livewire::test(ToolsRelationManager::class, ['ownerRecord' => $server, 'pageClass' => EditMcpServer::class])
         ->assertCanSeeTableRecords([$tool])
-        ->callTableAction('test', $tool, ['arguments' => '{"name":"Ada"}'])
+        ->callAction(TestAction::make('test')->table($tool), data: ['arguments' => '{"name":"Ada"}'])
         ->assertNotified('Tool result');
 });
 
@@ -133,14 +134,14 @@ it('creates tools with a JSON schema and handler config', function () {
     $server = McpServer::factory()->create(['team_id' => $this->team->id]);
 
     Livewire::test(ToolsRelationManager::class, ['ownerRecord' => $server, 'pageClass' => EditMcpServer::class])
-        ->callTableAction('create', data: [
+        ->callAction(TestAction::make('create')->table(), data: [
             'name' => 'weather',
             'input_schema' => '{"type":"object","properties":{"city":{"type":"string"}}}',
             'handler_type' => ToolHandler::Http->value,
             'is_enabled' => true,
             'handler_config' => ['method' => 'GET', 'url' => 'https://api.example.com/{{city}}', 'headers' => [], 'body' => null],
         ])
-        ->assertHasNoTableActionErrors();
+        ->assertHasNoFormErrors();
 
     $tool = $server->tools()->sole();
     expect($tool->input_schema['properties']['city']['type'])->toBe('string')
@@ -152,14 +153,14 @@ it('issues and revokes api keys from the relation manager', function () {
     $server = McpServer::factory()->create(['team_id' => $this->team->id]);
 
     Livewire::test(ApiKeysRelationManager::class, ['ownerRecord' => $server, 'pageClass' => EditMcpServer::class])
-        ->callTableAction('issue', data: ['name' => 'Claude', 'monthly_quota' => 1000])
+        ->callAction(TestAction::make('issue')->table(), data: ['name' => 'Claude', 'monthly_quota' => 1000])
         ->assertNotified('API key created');
 
     $key = ApiKey::sole();
     expect($key->server_id)->toBe($server->id)->and($key->monthly_quota)->toBe(1000);
 
     Livewire::test(ApiKeysRelationManager::class, ['ownerRecord' => $server, 'pageClass' => EditMcpServer::class])
-        ->callTableAction('revoke', $key);
+        ->callAction(TestAction::make('revoke')->table($key));
 
     expect($key->fresh()->revoked_at)->not->toBeNull();
 });
@@ -206,7 +207,7 @@ it('lets admins manage docker hosts without exposing secrets', function () {
     expect($host->credentials)->toBe(['ca_cert' => 'CA', 'client_cert' => 'CERT', 'client_key' => 'KEY']);
 
     Livewire::test(EditRuntimeHost::class, ['record' => $host->getRouteKey()])
-        ->assertFormSet(['credentials.ca_cert' => 'CA', 'credentials.client_key' => null])
+        ->assertSchemaStateSet(['credentials.ca_cert' => 'CA', 'credentials.client_key' => null])
         ->fillForm(['name' => 'docker-paris'])
         ->call('save')
         ->assertHasNoFormErrors();
