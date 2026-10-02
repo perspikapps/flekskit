@@ -69,7 +69,8 @@ jobs:
             }
             const open = [];
             for (const n of deps) {
-              const { data } = await github.rest.pulls.get({ ...context.repo, pull_number: n });
+              // issues.get covers PRs and plain issues (e.g. a pending decision)
+              const { data } = await github.rest.issues.get({ ...context.repo, issue_number: n });
               if (data.state === 'open') open.push(`#${n}`);
             }
             if (open.length) {

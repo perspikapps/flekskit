@@ -16,7 +16,7 @@ Blocks: #230
 Merge order: 2/5
 ```
 
-- `Depends on:` is mandatory — list PR numbers that must merge first, or `none`.
+- `Depends on:` is mandatory — list PR or issue numbers that must be closed or merged first, or `none`.
 - `Blocks:` and `Merge order:` are optional but expected for stacked sets.
 - When a PR contains its parent's code, set its base branch to the parent's branch; otherwise the base stays `develop`.
 - CI (`check-pr-order` in `validate-pr-format.yml`) fails a non-draft PR whose body lacks `Depends on:` or that lists a dependency still open. Draft PRs and bot PRs are exempt.
