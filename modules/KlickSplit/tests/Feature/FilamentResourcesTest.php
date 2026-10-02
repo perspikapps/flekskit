@@ -105,7 +105,9 @@ it('creates a mapping and queues manual syncs from the relation manager', functi
     $mapping = Mapping::sole();
     expect($mapping->path)->toBe('packages/lib');
 
-    $component->callTableAction('split', $mapping)->callTableAction('merge', $mapping);
+    $component
+        ->callAction(TestAction::make('split')->table($mapping))
+        ->callAction(TestAction::make('merge')->table($mapping));
 
     expect(SyncRun::orderBy('id')->pluck('direction')->all())->toBe([Direction::Split, Direction::Merge]);
     Queue::assertPushed(RunSync::class, 2);

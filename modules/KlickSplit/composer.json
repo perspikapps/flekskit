@@ -10,7 +10,8 @@
     "autoload": {
         "psr-4": {
             "Modules\\KlickSplit\\": "app/",
-            "Modules\\KlickSplit\\Database\\Factories\\": "database/factories/"
+            "Modules\\KlickSplit\\Database\\Factories\\": "database/factories/",
+            "Modules\\KlickSplit\\Database\\Seeders\\": "database/seeders/"
         }
     },
     "autoload-dev": {
