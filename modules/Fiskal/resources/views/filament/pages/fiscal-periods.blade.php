@@ -88,7 +88,7 @@
                             @endif
 
                             <div class="mt-3 flex gap-2">
-                                <x-filament::button size="sm" wire:click="close('{{ $period->fiscalYear->start }}')">
+                                <x-filament::button size="sm" wire:click="closePeriod('{{ $period->fiscalYear->start }}')">
                                     Close period
                                 </x-filament::button>
                                 <x-filament::button size="sm" color="gray" wire:click="cancelClose">

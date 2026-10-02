@@ -325,7 +325,7 @@
                     /* The refusal toast is the server's to send: it owns the
                        rule, and the round trip keeps one source of truth. */
                     if (isClosed) {
-                        this.$wire.tap(date)
+                        this.$wire.cycleDay(date)
                         return
                     }
 
@@ -334,7 +334,7 @@
                         return
                     }
 
-                    this.$wire.tap(date)
+                    this.$wire.cycleDay(date)
                 },
 
                 cancel() {

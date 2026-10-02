@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Modules\Fiskal\Actions\BuildEstimationInput;
 use Modules\Fiskal\Actions\BuildMonthCalendar;
@@ -104,8 +105,11 @@ class Calendar extends Page
 
     /**
      * A tap cycles the country. Refusals come back as toasts, never as silence.
+     *
+     * Not named tap(): Livewire\Component already has one, from Laravel's
+     * Tappable trait, and redeclaring it is a fatal signature clash.
      */
-    public function tap(string $date): void
+    public function cycleDay(string $date): void
     {
         $this->attempt(fn () => app(CycleDayCountry::class)->handle($this->userId(), $date));
     }
@@ -129,7 +133,8 @@ class Calendar extends Page
     /**
      * @return array<int, DayCell>
      */
-    public function getCellsProperty(): array
+    #[Computed]
+    public function cells(): array
     {
         return app(BuildMonthCalendar::class)->handle($this->userId(), $this->month);
     }
@@ -137,7 +142,8 @@ class Calendar extends Page
     /**
      * @return \Illuminate\Support\Collection<int, Country>
      */
-    public function getCountriesProperty()
+    #[Computed]
+    public function countries()
     {
         return Country::query()->forUser($this->userId())->get();
     }
@@ -148,7 +154,8 @@ class Calendar extends Page
      *
      * @return array<int, int>
      */
-    public function getHeadroomProperty(): array
+    #[Computed]
+    public function headroom(): array
     {
         EstimatePresenceAllocation::flushMemo();
 
@@ -162,7 +169,8 @@ class Calendar extends Page
      *
      * @return array<string, array<int, DayCell>>
      */
-    public function getYearProperty(): array
+    #[Computed]
+    public function year(): array
     {
         $year = $this->monthStart()->format('Y');
         $months = [];
@@ -181,7 +189,8 @@ class Calendar extends Page
      *
      * @return array<int, string>
      */
-    public function getMonthsWithEntriesProperty(): array
+    #[Computed]
+    public function monthsWithEntries(): array
     {
         $year = $this->monthStart()->format('Y');
 
@@ -195,17 +204,20 @@ class Calendar extends Page
             ->all();
     }
 
-    public function getClosedPeriodsProperty(): ClosedPeriods
+    #[Computed]
+    public function closedPeriods(): ClosedPeriods
     {
         return ClosedPeriods::forUser($this->userId());
     }
 
-    public function getHeadingLabelProperty(): string
+    #[Computed]
+    public function headingLabel(): string
     {
         return $this->monthStart()->format('F Y');
     }
 
-    public function getYearLabelProperty(): string
+    #[Computed]
+    public function yearLabel(): string
     {
         return $this->monthStart()->format('Y');
     }
@@ -251,7 +263,8 @@ class Calendar extends Page
     /**
      * Yesterday and tomorrow, for the month strip's swipe targets.
      */
-    public function getAdjacentMonthsProperty(): array
+    #[Computed]
+    public function adjacentMonths(): array
     {
         $start = $this->monthStart();
 

@@ -6,6 +6,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Modules\Fiskal\Actions\CloseFiscalPeriod;
 use Modules\Fiskal\Actions\ListFiscalPeriods;
@@ -53,12 +54,14 @@ class FiscalPeriods extends Page
     /**
      * @return \Illuminate\Support\Collection<int, Country>
      */
-    public function getCountriesProperty()
+    #[Computed]
+    public function countries()
     {
         return Country::query()->forUser((int) Auth::id())->get();
     }
 
-    public function getCountryProperty(): ?Country
+    #[Computed]
+    public function country(): ?Country
     {
         return $this->countries->firstWhere('id', $this->countryId) ?? $this->countries->first();
     }
@@ -66,7 +69,8 @@ class FiscalPeriods extends Page
     /**
      * @return array<int, FiscalPeriod>
      */
-    public function getPeriodsProperty(): array
+    #[Computed]
+    public function periods(): array
     {
         $country = $this->country;
 
@@ -83,7 +87,7 @@ class FiscalPeriods extends Page
         $this->closingPeriodStart = null;
     }
 
-    public function close(string $periodStart): void
+    public function closePeriod(string $periodStart): void
     {
         $country = $this->country;
 

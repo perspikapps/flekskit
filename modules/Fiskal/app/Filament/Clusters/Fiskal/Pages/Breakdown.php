@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Modules\Fiskal\Actions\BuildEstimationInput;
 use Modules\Fiskal\Actions\BuildPresenceBreakdown;
@@ -66,12 +67,14 @@ class Breakdown extends Page
     /**
      * @return \Illuminate\Support\Collection<int, Country>
      */
-    public function getCountriesProperty()
+    #[Computed]
+    public function countries()
     {
         return Country::query()->forUser((int) Auth::id())->get();
     }
 
-    public function getBreakdownProperty(): BreakdownData
+    #[Computed]
+    public function breakdown(): BreakdownData
     {
         $builder = app(BuildPresenceBreakdown::class);
 
@@ -87,7 +90,8 @@ class Breakdown extends Page
      *
      * @return array<string, BreakdownData>
      */
-    public function getMonthlyBreakdownsProperty(): array
+    #[Computed]
+    public function monthlyBreakdowns(): array
     {
         $builder = app(BuildPresenceBreakdown::class);
         $months = [];
@@ -100,7 +104,8 @@ class Breakdown extends Page
         return $months;
     }
 
-    public function getEstimationProperty(): EstimationResult
+    #[Computed]
+    public function estimation(): EstimationResult
     {
         EstimatePresenceAllocation::flushMemo();
 
@@ -113,7 +118,8 @@ class Breakdown extends Page
      *
      * @return array<string, string>  start date => label
      */
-    public function getFiscalYearOptionsProperty(): array
+    #[Computed]
+    public function fiscalYearOptions(): array
     {
         $country = $this->selectedCountry();
 
