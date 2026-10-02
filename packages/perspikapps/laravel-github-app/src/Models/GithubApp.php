@@ -55,7 +55,6 @@ class GithubApp extends Model
         'client_secret',
         'webhook_secret',
         'private_key',
-        'is_active',
         'permissions',
         'events',
         'metadata',
@@ -75,7 +74,6 @@ class GithubApp extends Model
             'permissions' => 'array',
             'events' => 'array',
             'metadata' => 'array',
-            'is_active' => 'boolean',
             'sync_status' => SyncStatus::class,
         ];
     }

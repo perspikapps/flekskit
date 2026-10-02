@@ -2,57 +2,31 @@
 
 namespace Perspikapps\LaravelGithubApp\Tests;
 
-use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use Perspikapps\LaravelGithubApp\Events\InstallationRepositoriesEvent;
-use Perspikapps\LaravelGithubApp\Events\ReleaseEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubReleaseEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubRepositoriesEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
+use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 use Perspikapps\LaravelGithubApp\Services\EventHandlerService;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class GithubWebhookEventHandlingTest extends TestCase
 {
     use RefreshDatabase;
 
-    /**
-     * Setup the test environment.
-     */
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
-    }
-
-    /**
-     * Get package providers.
-     *
-     * @param  Application  $app
-     * @return array<int, string>
-     */
-    protected function getPackageProviders($app)
-    {
-        return [
-            'Perspikapps\LaravelGithubApp\GithubAppServiceProvider',
-        ];
-    }
-
-    /**
-     * @test
-     */
+    #[Test]
     public function it_maps_release_event_to_release_event_class(): void
     {
         $service = new EventHandlerService;
 
-        $this->assertSame(ReleaseEvent::class, $service->getEventClassForName('release'));
+        $this->assertSame(GithubReleaseEvent::class, $service->getEventClassForName('release'));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_logs_webhook_event_to_github_webhook_log_when_event_is_dispatched(): void
     {
         $app = GithubApp::create([
@@ -78,14 +52,13 @@ class GithubWebhookEventHandlingTest extends TestCase
     }
 
     /**
-     * @test
-     *
      * The event-blocking feature has been removed. All received webhooks are now
      * unconditionally dispatched regardless of `allowed_event_types` on a repository.
      */
+    #[Test]
     public function it_always_dispatches_event_regardless_of_allowed_event_types(): void
     {
-        Event::fake([ReleaseEvent::class]);
+        Event::fake([GithubReleaseEvent::class]);
 
         $app = GithubApp::create([
             'id' => 40002,
@@ -108,7 +81,7 @@ class GithubWebhookEventHandlingTest extends TestCase
         $service->dispatchEvent($app, null, 'release', $payload, 'delivery-456');
 
         // Event is dispatched unconditionally now
-        Event::assertDispatched(ReleaseEvent::class);
+        Event::assertDispatched(GithubReleaseEvent::class);
 
         $this->assertDatabaseHas('github_webhook_logs', [
             'app_id' => $app->id,
@@ -117,12 +90,10 @@ class GithubWebhookEventHandlingTest extends TestCase
         ]);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_dispatches_event_when_event_type_is_in_allowed_list(): void
     {
-        Event::fake([ReleaseEvent::class]);
+        Event::fake([GithubReleaseEvent::class]);
 
         $app = GithubApp::create([
             'id' => 40003,
@@ -149,7 +120,7 @@ class GithubWebhookEventHandlingTest extends TestCase
         $service = new EventHandlerService;
         $service->dispatchEvent($app, $installation, 'release', $payload, 'delivery-789');
 
-        Event::assertDispatched(ReleaseEvent::class);
+        Event::assertDispatched(GithubReleaseEvent::class);
 
         $this->assertDatabaseHas('github_webhook_logs', [
             'app_id' => $app->id,
@@ -158,12 +129,10 @@ class GithubWebhookEventHandlingTest extends TestCase
         ]);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_dispatches_event_when_allowed_event_types_is_empty(): void
     {
-        Event::fake([ReleaseEvent::class]);
+        Event::fake([GithubReleaseEvent::class]);
 
         $app = GithubApp::create([
             'id' => 40004,
@@ -185,7 +154,7 @@ class GithubWebhookEventHandlingTest extends TestCase
         $service = new EventHandlerService;
         $service->dispatchEvent($app, null, 'release', $payload, 'delivery-999');
 
-        Event::assertDispatched(ReleaseEvent::class);
+        Event::assertDispatched(GithubReleaseEvent::class);
 
         $this->assertDatabaseHas('github_webhook_logs', [
             'app_id' => $app->id,
@@ -194,9 +163,7 @@ class GithubWebhookEventHandlingTest extends TestCase
         ]);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_stores_action_and_target_id_in_webhook_log(): void
     {
         $app = GithubApp::create([
@@ -222,25 +189,21 @@ class GithubWebhookEventHandlingTest extends TestCase
         ]);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_maps_installation_repositories_event_to_its_event_class(): void
     {
         $service = new EventHandlerService;
 
         $this->assertSame(
-            InstallationRepositoriesEvent::class,
+            GithubRepositoriesEvent::class,
             $service->getEventClassForName('installation_repositories')
         );
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_dispatches_installation_repositories_event_on_webhook(): void
     {
-        Event::fake([InstallationRepositoriesEvent::class]);
+        Event::fake([GithubRepositoriesEvent::class]);
 
         $app = GithubApp::create([
             'id' => 40010,
@@ -248,6 +211,8 @@ class GithubWebhookEventHandlingTest extends TestCase
             'client_id' => 'client-10',
             'client_secret' => 'secret-10',
         ]);
+
+        GithubTarget::create(['id' => 777, 'app_id' => $app->id]);
 
         $installation = GithubAppInstallation::create([
             'id' => 6001,
@@ -266,12 +231,10 @@ class GithubWebhookEventHandlingTest extends TestCase
         $service = new EventHandlerService;
         $service->dispatchEvent($app, $installation, 'installation_repositories', $payload, 'delivery-ir-01');
 
-        Event::assertDispatched(InstallationRepositoriesEvent::class);
+        Event::assertDispatched(GithubRepositoriesEvent::class);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_creates_repositories_when_installation_repositories_added_is_handled(): void
     {
         $app = GithubApp::create([
@@ -280,6 +243,8 @@ class GithubWebhookEventHandlingTest extends TestCase
             'client_id' => 'client-20',
             'client_secret' => 'secret-20',
         ]);
+
+        GithubTarget::create(['id' => 888, 'app_id' => $app->id]);
 
         $installation = GithubAppInstallation::create([
             'id' => 7001,
@@ -304,9 +269,7 @@ class GithubWebhookEventHandlingTest extends TestCase
         ]);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_soft_deletes_repositories_when_installation_repositories_removed_is_handled(): void
     {
         $app = GithubApp::create([
@@ -315,6 +278,8 @@ class GithubWebhookEventHandlingTest extends TestCase
             'client_id' => 'client-30',
             'client_secret' => 'secret-30',
         ]);
+
+        GithubTarget::create(['id' => 999, 'app_id' => $app->id]);
 
         $installation = GithubAppInstallation::create([
             'id' => 8001,
@@ -344,9 +309,7 @@ class GithubWebhookEventHandlingTest extends TestCase
         ]);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_handles_installation_edited_action(): void
     {
         $app = GithubApp::create([
@@ -374,5 +337,35 @@ class GithubWebhookEventHandlingTest extends TestCase
 
         $installation->refresh();
         $this->assertArrayHasKey('permissions', $installation->metadata ?? []);
+    }
+
+    #[Test]
+    public function it_creates_the_installation_and_its_target_on_installation_created(): void
+    {
+        $app = GithubApp::create([
+            'id' => 40050,
+            'name' => 'Install App',
+            'client_id' => 'client-50',
+            'client_secret' => 'secret-50',
+        ]);
+
+        $payload = [
+            'action' => 'created',
+            'installation' => [
+                'id' => 9101,
+                'account' => ['id' => 4242, 'login' => 'acme', 'type' => 'Organization'],
+            ],
+            'repositories' => [
+                ['full_name' => 'acme/tool', 'name' => 'tool'],
+            ],
+        ];
+
+        $service = new EventHandlerService;
+        $service->dispatchEvent($app, null, 'installation', $payload, 'delivery-inst-created');
+
+        $this->assertDatabaseHas('github_targets', ['id' => 4242, 'app_id' => $app->id, 'github_target_login' => 'acme']);
+        $this->assertDatabaseHas('github_installations', ['id' => 9101, 'target_id' => 4242, 'status' => 'active']);
+        $this->assertDatabaseHas('github_repositories', ['full_name' => 'acme/tool', 'installation_id' => 9101]);
+        $this->assertSame($app->id, GithubAppInstallation::find(9101)->target->app->id);
     }
 }

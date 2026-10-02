@@ -18,13 +18,23 @@
 
 namespace Modules\SynoPkgHub\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
-use Illuminate\Support\Collection;
-use Perspikapps\LaravelGithubApp\Facades\GithubApp;
+use Modules\SynoPkgHub\Database\Factories\UserFactory;
 
 class User extends Model
 {
+    use HasFactory;
+
+    /**
+     * Resolve the module's factory (outside the default Database\Factories namespace).
+     */
+    protected static function newFactory(): UserFactory
+    {
+        return UserFactory::new();
+    }
+
     /**
      * The table associated with the model.
      *
@@ -65,15 +75,5 @@ class User extends Model
     public function baseUser(): MorphOne
     {
         return $this->morphOne(\App\Models\User::class, 'userable')->chaperone();
-    }
-
-    /**
-     * Get GitHub app installs for this user from the laravel-github-app package.
-     *
-     * @return Collection
-     */
-    public function getGithubInstalls()
-    {
-        return GithubApp::getUserInstalls($this->id);
     }
 }

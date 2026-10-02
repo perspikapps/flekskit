@@ -40,10 +40,17 @@ jobs:
 
       - name: Run FilaCheck
         if: ${{ hashFiles('app/Filament/**') != '' }}
-        uses: tomgrv/actions/run-filacheck@v1
+        uses: tomgrv/actions/run-filacheck@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: app/Filament
+
+      - name: Run FilaCheck on modules
+        if: ${{ hashFiles('modules/*/app/Filament/**') != '' }}
+        uses: tomgrv/actions/run-filacheck@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: modules
 
   run-php-tests:
     runs-on: ubuntu-latest

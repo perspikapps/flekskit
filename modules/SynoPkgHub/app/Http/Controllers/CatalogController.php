@@ -82,7 +82,8 @@ class CatalogController extends Controller
 
     /**
      * Resolve a catalog token by its plaintext value, or abort with 404.
-     * Also records the token's last-used timestamp on a successful lookup.
+     * Also records the token's last-used timestamp on a successful lookup,
+     * at most once every few minutes to avoid a write on every request.
      */
     private function resolveCatalogToken(string $token): CatalogToken
     {
@@ -92,7 +93,10 @@ class CatalogController extends Controller
             abort(404);
         }
 
-        $catalogToken->update(['last_used_at' => now()]);
+        // Single conditional UPDATE, so concurrent requests write at most once per window
+        CatalogToken::whereKey($catalogToken->getKey())
+            ->where(fn ($query) => $query->whereNull('last_used_at')->orWhere('last_used_at', '<', now()->subMinutes(5)))
+            ->update(['last_used_at' => now()]);
 
         return $catalogToken;
     }

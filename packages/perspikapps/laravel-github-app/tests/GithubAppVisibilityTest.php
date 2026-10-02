@@ -3,7 +3,7 @@
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Perspikapps\LaravelGithubApp\Actions\SyncGithubVisibility;
+use Perspikapps\LaravelGithubApp\Actions\SyncGithubAppVisibility;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
@@ -276,7 +276,7 @@ it('hides user-type targets when the owner is not a member of the tenant', funct
 });
 
 // ---------------------------------------------------------------------------
-// SyncGithubVisibility action
+// SyncGithubAppVisibility action
 // ---------------------------------------------------------------------------
 
 it('creates visibility records for apps with visibility=public', function () {
@@ -292,7 +292,7 @@ it('creates visibility records for apps with visibility=public', function () {
     ]]);
     config(['github-app.tenant_model' => Team::class]);
 
-    (new SyncGithubVisibility)->handle();
+    app(SyncGithubAppVisibility::class)->handle();
 
     expect(GithubAppVisibility::where('github_app_id', $app->id)
         ->where('tenant_id', $team->id)
@@ -314,7 +314,7 @@ it('skips apps without visibility=public', function () {
     ]]);
     config(['github-app.tenant_model' => Team::class]);
 
-    $results = (new SyncGithubVisibility)->handle();
+    $results = app(SyncGithubAppVisibility::class)->handle();
 
     expect($results['skipped'])->toBeGreaterThan(0)
         ->and(GithubAppVisibility::where('github_app_id', $app->id)->count())->toBe(0);
@@ -337,7 +337,7 @@ it('upserts existing visibility records rather than duplicating them', function 
     ]]);
     config(['github-app.tenant_model' => Team::class]);
 
-    (new SyncGithubVisibility)->handle();
+    app(SyncGithubAppVisibility::class)->handle();
 
     $records = GithubAppVisibility::where('github_app_id', $app->id)->get();
 
@@ -349,7 +349,7 @@ it('upserts existing visibility records rather than duplicating them', function 
 it('gracefully skips when no tenant model is configured', function () {
     config(['github-app.tenant_model' => null]);
 
-    $results = (new SyncGithubVisibility)->handle();
+    $results = app(SyncGithubAppVisibility::class)->handle();
 
     expect($results)->toMatchArray(['created' => 0, 'updated' => 0, 'skipped' => 0]);
 });
@@ -364,7 +364,13 @@ it('gracefully skips when no tenants exist in the database', function () {
 
     // No teams exist — all existing teams were created in other tests but
     // RefreshDatabase isolates state, so Team::count() == 0 here.
-    $results = (new SyncGithubVisibility)->handle();
+    $results = app(SyncGithubAppVisibility::class)->handle();
 
     expect($results)->toMatchArray(['created' => 0, 'updated' => 0, 'skipped' => 0]);
+});
+
+it('runs the setup-visibility artisan command', function () {
+    config(['github-app.tenant_model' => null]);
+
+    $this->artisan('github-app:setup-visibility')->assertSuccessful();
 });

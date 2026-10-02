@@ -1,11 +1,13 @@
 {
-    "name": "laravel/laravel",
-    "description": "The skeleton application for the Laravel framework.",
+    "name": "perspikapps/flekskit",
+    "description": "Laravel 12 + Filament 4 modular monorepo hosting FleksKit modules and packages.",
     "license": "MIT",
     "type": "project",
     "keywords": [
         "laravel",
-        "framework"
+        "filament",
+        "modules",
+        "monorepo"
     ],
     "authors": [
         {
@@ -34,7 +36,6 @@
         "perspikapps/laravel-envribbon": "^1.0",
         "perspikapps/laravel-github-app": "^0.1.1",
         "php": "^8.4",
-        "ryangjchandler/orbit": "^1.4",
         "spatie/laravel-package-tools": "^1.92.4",
         "stechstudio/filament-impersonate": "^4.0",
         "stephenjude/filament-jetstream": "^1.0",

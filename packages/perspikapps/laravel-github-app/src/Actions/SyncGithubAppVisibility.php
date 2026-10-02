@@ -19,7 +19,7 @@ use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
  * apps that do not specify public visibility are left unchanged so that
  * manually configured records are never silently removed.
  */
-class SyncGithubVisibility
+class SyncGithubAppVisibility
 {
     /**
      * Run the visibility sync.

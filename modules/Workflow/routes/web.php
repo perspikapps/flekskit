@@ -14,6 +14,6 @@ use Modules\Workflow\Http\Controllers\WorkflowController;
 |
 */
 
-Route::group([], function () {
+Route::middleware('auth')->group(function () {
     Route::resource('workflow', WorkflowController::class)->names('workflow');
 });

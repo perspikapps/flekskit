@@ -42,13 +42,16 @@ class GithubApp
 
     /**
      * Get all registered GitHub Apps.
+     *
+     * @param  bool  $onlyActive  Only apps with at least one authorised target
+     *                            (same rule as GithubApp::$is_active).
      */
     public function getApps(bool $onlyActive = true): Collection
     {
         $query = GithubAppModel::query();
 
         if ($onlyActive) {
-            $query->where('is_active', true);
+            $query->has('targets');
         }
 
         return $query->get();
