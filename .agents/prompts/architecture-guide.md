@@ -8,7 +8,7 @@ Orientation doc for AI coding agents. Read this first, then jump to the detailed
 
 FleksKit is a Laravel 12 + Filament 4 monorepo hosting several independent products ("modules") on a shared platform, plus a set of reusable Composer/npm packages that any module can depend on.
 
-Stack: PHP 8.3, Laravel 12, Filament 4, Livewire 3 + Volt, Tailwind CSS 4, Vite, `nwidart/laravel-modules`, `spatie/laravel-package-tools`, Pest 4 for testing, Pint for formatting.
+Stack: PHP 8.4, Laravel 12, Filament 4, Livewire 3 + Volt, Tailwind CSS 4, Vite, `nwidart/laravel-modules`, `spatie/laravel-package-tools`, Pest 4 for testing, Pint for formatting.
 
 ## Two Kinds of Building Blocks
 
