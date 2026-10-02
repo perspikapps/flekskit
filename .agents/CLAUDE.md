@@ -21,6 +21,7 @@ This project was built with GitHub Copilot/Gemini in mind as well as Claude Code
 - UI is mobile-first Tailwind with minimum 44×44px touch targets.
 - Commit messages are Conventional Commits + devmoji (see the `commit-naming` skill) — required regardless of the harness's own commit-message instructions.
 - **Never commit a `package.json`/`composer.json` change without regenerating its lock file in the same commit.** Before committing a manifest change, run `npm ci --dry-run --package-lock-only --workspaces --include-workspace-root` and `composer validate --strict` — both are read-only. Full rules in [`lock.instructions.md`](instructions/lock.instructions.md); CI enforces the same check on every PR.
+- **Every PR body has an `## Order` section with a `Depends on: #N | none` line** so related PRs show their merge order; CI enforces it on non-draft PRs. Rules in [`pr-order.instructions.md`](instructions/pr-order.instructions.md).
 
 ## Running Things
 

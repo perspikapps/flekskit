@@ -8,6 +8,7 @@ on:
       - synchronize
       - opened
       - reopened
+      - edited
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -41,3 +42,37 @@ jobs:
     steps:
       - name: Check PR source branch
         uses: tomgrv/actions/check-pr-source-branch@v2
+  check-pr-order:
+    name: Validate PR order links
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.actor != 'github-actions[bot]' &&
+      github.actor != 'dependabot[bot]' &&
+      !startsWith(github.event.pull_request.head.ref, 'snyk-')
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const line = (pr.body || '').match(/^\s*Depends on:\s*(.+)$/im);
+            if (!line) {
+              core.setFailed('PR body needs an "## Order" section with a "Depends on: #N | none" line.');
+              return;
+            }
+            const deps = [...line[1].matchAll(/#(\d+)/g)].map((m) => Number(m[1]));
+            if (!deps.length && !/^\s*none\s*$/i.test(line[1])) {
+              core.setFailed('"Depends on:" must list PR numbers (#N) or "none".');
+              return;
+            }
+            const open = [];
+            for (const n of deps) {
+              // issues.get covers PRs and plain issues (e.g. a pending decision)
+              const { data } = await github.rest.issues.get({ ...context.repo, issue_number: n });
+              if (data.state === 'open') open.push(`#${n}`);
+            }
+            if (open.length) {
+              core.setFailed(`Still open dependencies: ${open.join(', ')}. Merge them first or keep this PR in draft.`);
+            }
