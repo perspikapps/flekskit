@@ -1,0 +1,36 @@
+{
+    "name": "perspikapps/kontext",
+    "description": "MCP hosting platform module for FleksKit.",
+    "authors": [
+        {
+            "name": "github.com/tomgrv",
+            "email": "1809566+tomgrv@users.noreply.github.com"
+        }
+    ],
+    "require": {
+        "perspikapps/filament-flyio": "*",
+        "perspikapps/laravel-flyio": "*",
+        "perspikapps/laravel-github-app": "*",
+        "php": "^8.3",
+        "spatie/laravel-package-tools": "^1.18"
+    },
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Modules\\Kontext\\": "app/",
+            "Modules\\Kontext\\Database\\Factories\\": "database/factories/",
+            "Modules\\Kontext\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Kontext\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "aliases": {},
+            "providers": []
+        }
+    }
+}

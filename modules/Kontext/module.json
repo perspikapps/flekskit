@@ -1,0 +1,9 @@
+{
+    "name": "Kontext",
+    "description": "MCP hosting platform: built-in MCP gateway, container orchestration, API keys, OAuth 2.1 and usage metering.",
+    "alias": "kontext",
+    "files": [],
+    "keywords": ["mcp", "hosting", "gateway"],
+    "priority": 100,
+    "providers": ["Modules\\Kontext\\Providers\\KontextServiceProvider"]
+}
