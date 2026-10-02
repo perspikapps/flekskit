@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "958d542d0fbc0add1dc83a65363b9a39",
+    "content-hash": "2fdcf585ed6f233d8c0b8a3da23ec7e5",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -5443,6 +5443,58 @@
             "time": "2025-09-24T15:06:41+00:00"
         },
         {
+            "name": "perspikapps/filament-flyio",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "./packages/perspikapps/filament-flyio",
+                "reference": "a37dd5bd2542225fb337f4e4da07f1d0121f9432"
+            },
+            "require": {
+                "filament/filament": "^4.0",
+                "perspikapps/laravel-flyio": "*",
+                "php": "^8.2",
+                "spatie/laravel-package-tools": "^1.16"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Perspikapps\\FilamentFlyio\\FilamentFlyioServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Perspikapps\\FilamentFlyio\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Perspikapps\\FilamentFlyio\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "github.com/tomgrv",
+                    "email": "1809566+tomgrv@users.noreply.github.com"
+                }
+            ],
+            "description": "Filament plugin for laravel-flyio: tenant Fly.io token configuration and a superadmin Fly.io control panel (apps, machines, secrets, IPs, volumes, certificates).",
+            "keywords": [
+                "filament",
+                "fly.io",
+                "flyio",
+                "laravel"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "perspikapps/filament-github-app",
             "version": "1.0.0",
             "dist": {
@@ -5867,6 +5919,68 @@
                 "issues": "https://github.com/perspikapps/laravel-envribbon/issues",
                 "source": "https://github.com/perspikapps/laravel-envribbon"
             },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "perspikapps/laravel-flyio",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "./packages/perspikapps/laravel-flyio",
+                "reference": "167d858c906ff7fc3fc6beec39cbaf6b4a5e8625"
+            },
+            "require": {
+                "illuminate/database": "^11.0|^12.0",
+                "illuminate/http": "^11.0|^12.0",
+                "illuminate/support": "^11.0|^12.0",
+                "php": "^8.2",
+                "spatie/laravel-package-tools": "^1.16"
+            },
+            "require-dev": {
+                "pestphp/pest": "^4.1",
+                "pestphp/pest-plugin-laravel": "^4.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Perspikapps\\LaravelFlyio\\FlyioServiceProvider"
+                    ],
+                    "aliases": {
+                        "Flyio": "Perspikapps\\LaravelFlyio\\Facades\\Flyio"
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Perspikapps\\LaravelFlyio\\": "src/",
+                    "Perspikapps\\LaravelFlyio\\Database\\Factories\\": "database/factories/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Perspikapps\\LaravelFlyio\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "github.com/tomgrv",
+                    "email": "1809566+tomgrv@users.noreply.github.com"
+                }
+            ],
+            "description": "Fly.io for Laravel: encrypted Fly accounts, a Machines / GraphQL API client, a machine config builder and a BuildKit remote builder.",
+            "keywords": [
+                "buildkit",
+                "fly.io",
+                "flyio",
+                "laravel",
+                "machines"
+            ],
             "transport-options": {
                 "relative": true
             }
