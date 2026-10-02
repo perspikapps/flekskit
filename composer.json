@@ -32,6 +32,8 @@
         "owenvoke/blade-fontawesome": "^2.9.1",
         "perspikapps/filament-github-app": "^1.0",
         "perspikapps/klick-deploy": "^1.0",
+        "perspikapps/klick-native": "^1.0",
+        "perspikapps/klick-planning": "^1.0",
         "perspikapps/klick-ui": "^1.0",
         "perspikapps/laravel-envribbon": "^1.0",
         "perspikapps/laravel-github-app": "^0.1.1",

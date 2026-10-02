@@ -37,6 +37,10 @@ All business logic lives in single-purpose Action classes with one public `handl
 - **Tests**: every Action gets a Feature test; Pest is the testing framework (`pest-testing` skill).
 - **Commits**: Conventional Commits + devmoji, enforced by commitlint — see the `commit-naming` skill.
 
+## Mobile Surface (klick-native)
+
+The same codebase runs as the hosted **server** surface or, with `FLEKSKIT_SURFACE=mobile`, inside a NativePHP Mobile app. A module ships part of itself to phones by declaring `surfaces.mobile` in its `module.json` (a `MobileSurface` class, `routes/mobile.php` / `routes/driver.php`, device-only migrations); everything else stays on the server. The phone is an offline-first client of the server API (signed requests, outbox, cached reads). Planning data is exchanged through `perspikapps/klick-planning` contracts, so modules never import each other. See `packages/perspikapps/klick-native/docs/MODULE_GUIDE.md`.
+
 ## Where to Look Before Writing Code
 
 1. Check sibling files in the module/package you're editing for the established pattern — consistency with existing code beats a theoretically better approach.

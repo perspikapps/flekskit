@@ -2,6 +2,7 @@
 
 use Nwidart\Modules\Activators\FileActivator;
 use Nwidart\Modules\Providers\ConsoleServiceProvider;
+use Perspikapps\KlickNative\Modules\SurfaceAwareActivator;
 
 return [
 
@@ -276,7 +277,13 @@ return [
             'class' => FileActivator::class,
             'statuses-file' => base_path('modules_statuses.json'),
         ],
+        // Same statuses file; on the mobile surface (klick-native) it also
+        // disables every module that does not declare "surfaces.mobile".
+        'klick-native' => [
+            'class' => SurfaceAwareActivator::class,
+            'statuses-file' => base_path('modules_statuses.json'),
+        ],
     ],
 
-    'activator' => 'file',
+    'activator' => 'klick-native',
 ];
