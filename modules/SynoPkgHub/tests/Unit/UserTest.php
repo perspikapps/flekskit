@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Failing\Modules\SynoPkgHub\Models;
+namespace Modules\SynoPkgHub\Tests\Unit;
 
 use App\Models\User as BaseUser;
 use Illuminate\Database\QueryException;

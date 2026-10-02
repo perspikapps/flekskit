@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit;
+namespace Perspikapps\FilamentGithubApp\Tests\Unit;
 
 use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppResource;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;

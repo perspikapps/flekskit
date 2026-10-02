@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Failing\Modules\Skedulr\Models;
+namespace Modules\Skedulr\Tests\Unit;
 
 use App\Models\Task as BaseTask;
 use App\Models\User;
