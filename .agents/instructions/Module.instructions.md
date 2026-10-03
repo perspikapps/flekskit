@@ -480,7 +480,7 @@ All module UIs **must be fully responsive** and follow these guidelines:
 - Module tests live in `modules/{Module}/tests/Feature` or `tests/Unit` (never in root `tests/`), with fixtures in `tests/Fixtures`.
 - Test files are named `*Test.php`; the module is registered in `phpunit.xml` as a testsuite pointing at `modules/{Module}/tests`.
 - A module test may import the module, its declared package dependencies and core base classes (`Tests\TestCase`, `User`, `Team`), never another module.
-- CI runs only the parts a change can impact (`php-changed`); `php-test-layout` reports violations.
+- CI runs only the parts a change can impact (`php-list-changed`); `php-test-layout` reports violations.
 
 ## Best Practices
 
