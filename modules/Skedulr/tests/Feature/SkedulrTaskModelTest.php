@@ -1,10 +1,6 @@
 <?php
 
-<<<<<<<< HEAD:modules/Skedulr/tests/Unit/TaskTest.php
-namespace Modules\Skedulr\Tests\Unit;
-========
 namespace Modules\Skedulr\Tests\Feature;
->>>>>>>> origin/develop:modules/Skedulr/tests/Feature/SkedulrTaskModelTest.php
 
 use App\Models\Task as BaseTask;
 use App\Models\User;
