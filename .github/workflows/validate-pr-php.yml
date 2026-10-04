@@ -1,20 +1,14 @@
 # @format
 
-name: Validate PR PHP Code
+name: Validate PR on PHP side
 
 on:
   pull_request:
     types:
+      - opened
+      - reopened
       - ready_for_review
       - synchronize
-    paths-ignore:
-      - '**.md'
-      - '.agents/**'
-      - '.gemini/**'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
 
 env:
   COMPOSER_CACHE_DIR: ~/.composer/cache
@@ -25,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -42,13 +36,21 @@ jobs:
         uses: tomgrv/actions/check-laravel@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          pint-blade: 'true'
 
       - name: Run FilaCheck
         if: ${{ hashFiles('app/Filament/**') != '' }}
-        uses: tomgrv/actions/run-filacheck@v1
+        uses: tomgrv/actions/run-filacheck@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: app/Filament
+
+      - name: Run FilaCheck on modules
+        if: ${{ hashFiles('modules/*/app/Filament/**') != '' }}
+        uses: tomgrv/actions/run-filacheck@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: modules
 
   detect-php-parts:
     runs-on: ubuntu-latest
@@ -57,7 +59,7 @@ jobs:
       has-parts: ${{ steps.parts.outputs.has-parts }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -98,11 +100,20 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up PHP toolchain
         id: setup-php
         uses: tomgrv/actions/setup-php@v2
+
+      - name: Set up Node.js
+        uses: tomgrv/actions/setup-node@v2
+        with:
+          node-version: '24'
+
+      - name: Install Playwright browsers
+        if: ${{ hashFiles('node_modules/playwright/**') != '' }}
+        run: npx playwright install --with-deps chromium
 
       - name: Run Pest/PHPUnit tests
         id: tests

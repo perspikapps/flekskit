@@ -72,7 +72,7 @@ packages/perspikapps/{PackageName}/
 
 ### Packages
 
-- **Package name**: kebab-case with 'k' letter (e.g., `klick-ui`, `klick-pages`, `laravel-github-app`)
+- **Package name**: kebab-case with 'k' letter (e.g., `klick-ui`, `klick-deploy`, `laravel-github-app`)
 - **Namespace**: `Packages\Perspikapps\{PackageName}\`
 - **Composer name**: `perspikapps/{package-name}`
 - **Naming requirement**: If not specified, create a compelling name containing the letter 'k' (following FleksKit branding pattern)

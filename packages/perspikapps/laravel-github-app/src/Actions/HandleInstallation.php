@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Date;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
+use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
 class HandleInstallation
 {
@@ -76,7 +77,9 @@ class HandleInstallation
 
     /**
      * Handle `installation.created`: create or restore the installation record and
-     * upsert any repositories listed in the payload.
+     * upsert any repositories listed in the payload. The installing account is
+     * recorded as a GithubTarget of the app when it has none yet (it may never
+     * have gone through OAuth), so the installation can be linked to its app.
      */
     protected function handleCreated(
         GithubApp $app,
@@ -86,6 +89,17 @@ class HandleInstallation
         ?string $targetLogin,
         array $payload
     ): void {
+        if ($targetId) {
+            GithubTarget::firstOrCreate(
+                ['id' => $targetId],
+                [
+                    'app_id' => $app->id,
+                    'github_target_type' => $targetType,
+                    'github_target_login' => $targetLogin,
+                ]
+            );
+        }
+
         $installation = GithubAppInstallation::withTrashed()
             ->where('id', $installationId)
             ->first();

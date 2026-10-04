@@ -23,14 +23,15 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Task Resource for Filament Admin Panel
@@ -94,7 +95,7 @@ class TaskResource extends Resource
      * This form follows Laravel and Filament best practices by providing
      * clear field definitions, validation rules, and proper relationships.
      */
-    public static function form(\Filament\Schemas\Schema $schema): \Filament\Schemas\Schema
+    public static function form(Schema $schema): Schema
     {
         return $schema
             ->components(
@@ -131,9 +132,9 @@ class TaskResource extends Resource
                                     ->preload()
                                     ->placeholder('Select a team')
                                     ->helperText('Optional: Assign this task to a specific team')
-                                    ->reactive()
+                                    ->live()
                                     ->afterStateUpdated(
-                                        function (callable $set, $state) {
+                                        function (Set $set, $state) {
                                             // Clear user selection when team changes to avoid conflicts
                                             if ($state) {
                                                 $set('user_id', null);
@@ -144,7 +145,7 @@ class TaskResource extends Resource
                                 Select::make('user_id')
                                     ->label('Assigned User')
                                     ->options(
-                                        function (callable $get) {
+                                        function (Get $get) {
                                             $teamId = $get('team_id');
                                             if ($teamId) {
                                                 // If a team is selected, only show users from that team
@@ -162,7 +163,7 @@ class TaskResource extends Resource
                                     ->searchable()
                                     ->placeholder('Select a user')
                                     ->helperText('Optional: Assign this task to a specific user')
-                                    ->reactive(),
+                                    ->live(),
                             ]
                         )
                         ->columns(2),
@@ -173,7 +174,7 @@ class TaskResource extends Resource
     /**
      * Filter the query to show tasks visible to the current user.
      *
-     * Shows only base tasks (excludes Skedulr tasks) accessible to the user.
+     * Shows only base tasks (not extended by a module) accessible to the user.
      */
     public static function getEloquentQuery(): Builder
     {
@@ -182,21 +183,10 @@ class TaskResource extends Resource
             return parent::getEloquentQuery()->whereRaw('1 = 0'); // Return empty query
         }
 
-        $query = parent::getEloquentQuery()
+        // Tasks extended by a module (e.g. Skedulr) are managed by that module's own resource
+        return parent::getEloquentQuery()
+            ->base()
             ->accessibleToUser($user);
-
-        // Exclude Skedulr tasks by checking if their ID exists in skedulr_tasks table
-        if (Schema::hasTable('skedulr_tasks')) {
-            $query->whereNotExists(
-                function ($subQuery) {
-                    $subQuery->select(DB::raw(1))
-                        ->from('skedulr_tasks')
-                        ->whereColumn('skedulr_tasks.id', 'tasks.id');
-                }
-            );
-        }
-
-        return $query;
     }
 
     /**
@@ -234,7 +224,7 @@ class TaskResource extends Resource
                         ->badge()
                         ->color('primary')
                         ->placeholder('No team assigned')
-                        ->url(fn ($record): string => $record->team_id ? static::getUrl('index', ['tableFilters' => ['team_id' => ['value' => $record->team_id]]]) : '#')
+                        ->url(fn ($record): string => $record->team_id ? static::getUrl('index', ['filters' => ['team_id' => ['value' => $record->team_id]]]) : '#')
                         ->openUrlInNewTab(false),
 
                     TextColumn::make('user.name')
@@ -244,7 +234,7 @@ class TaskResource extends Resource
                         ->badge()
                         ->color('success')
                         ->placeholder('Unassigned')
-                        ->url(fn ($record): string => $record->user_id ? static::getUrl('index', ['tableFilters' => ['user_id' => ['value' => $record->user_id]]]) : '#')
+                        ->url(fn ($record): string => $record->user_id ? static::getUrl('index', ['filters' => ['user_id' => ['value' => $record->user_id]]]) : '#')
                         ->openUrlInNewTab(false),
 
                     TextColumn::make('created_at')

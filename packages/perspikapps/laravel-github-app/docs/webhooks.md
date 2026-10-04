@@ -27,7 +27,9 @@ $randomSecret = GithubApp::setWebhookSecret($installationId);
 
 ## Validating webhooks
 
-All incoming webhooks are automatically validated using the webhook secret if one is configured. If no webhook secret is found, the webhook will still be processed but a warning will be logged.
+Every incoming webhook must carry a valid `X-Hub-Signature-256` header. Webhooks are rejected with `401` when the signature is missing or invalid, **or when the app has no webhook secret configured** — a webhook secret is mandatory.
+
+On the `/github-app/event` endpoint, the app is taken from the stored installation. For an installation that is not stored yet (e.g. `installation.created`), the app is the one whose webhook secret verifies the signature (narrowed to `installation.app_id` when present).
 
 ## Event dispatching
 

@@ -11,29 +11,23 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
-        <testsuite name="Skedulr">
-            <directory>modules/Skedulr/tests</directory>
-        </testsuite>
-        <testsuite name="Taskadabra">
-            <directory>modules/Taskadabra/tests</directory>
-        </testsuite>
-        <testsuite name="Workflow">
-            <directory>modules/Workflow/tests</directory>
-        </testsuite>
-        <testsuite name="FilamentGithubApp">
-            <directory>packages/perspikapps/filament-github-app/tests</directory>
-        </testsuite>
-        <testsuite name="LaravelGithubApp">
-            <directory>packages/perspikapps/laravel-github-app/tests</directory>
-        </testsuite>
         <testsuite name="SynoPkgHub">
             <directory>modules/SynoPkgHub/tests</directory>
+        </testsuite>
+        <testsuite name="Skedulr">
+            <directory>modules/Skedulr/tests</directory>
         </testsuite>
         <testsuite name="KlickDeploy">
             <directory>packages/perspikapps/klick-deploy/tests</directory>
         </testsuite>
         <testsuite name="LaravelEnvRibbon">
             <directory>packages/perspikapps/laravel-envribbon/tests</directory>
+        </testsuite>
+        <testsuite name="LaravelGithubApp">
+            <directory>packages/perspikapps/laravel-github-app/tests</directory>
+        </testsuite>
+        <testsuite name="FilamentGithubApp">
+            <directory>packages/perspikapps/filament-github-app/tests</directory>
         </testsuite>
     </testsuites>
     <groups>
@@ -44,6 +38,8 @@
     <source>
         <include>
             <directory>app</directory>
+            <directory>modules/*/app</directory>
+            <directory>packages/perspikapps/*/src</directory>
         </include>
     </source>
     <php>

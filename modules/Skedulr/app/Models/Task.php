@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Skedulr\Database\Factories\TaskFactory;
 
 /**
  * Class Task
@@ -67,6 +68,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Task extends Model
 {
     use HasFactory, SoftDeletes;
+
+    /**
+     * Resolve the module's factory (outside the default Database\Factories namespace).
+     */
+    protected static function newFactory(): TaskFactory
+    {
+        return TaskFactory::new();
+    }
 
     /**
      * The table associated with the model.

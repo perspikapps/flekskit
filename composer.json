@@ -1,11 +1,13 @@
 {
-    "name": "laravel/laravel",
-    "description": "The skeleton application for the Laravel framework.",
+    "name": "perspikapps/flekskit",
+    "description": "Laravel 12 + Filament 4 modular monorepo hosting FleksKit modules and packages.",
     "license": "MIT",
     "type": "project",
     "keywords": [
         "laravel",
-        "framework"
+        "filament",
+        "modules",
+        "monorepo"
     ],
     "authors": [
         {
@@ -33,8 +35,7 @@
         "perspikapps/klick-ui": "^1.0",
         "perspikapps/laravel-envribbon": "^1.0",
         "perspikapps/laravel-github-app": "^0.1.1",
-        "php": "^8.3",
-        "ryangjchandler/orbit": "^1.4",
+        "php": "^8.4",
         "spatie/laravel-package-tools": "^1.92.4",
         "stechstudio/filament-impersonate": "^4.0",
         "stephenjude/filament-jetstream": "^1.0",
@@ -46,14 +47,15 @@
         "barryvdh/laravel-debugbar": "^3.15.4",
         "barryvdh/laravel-ide-helper": "^3.7",
         "fakerphp/faker": "^1.24.1",
-        "laravel/boost": "^2.4",
-        "laravel/pint": "^1.29",
-        "laravel/sail": "^1.63",
+        "laravel/boost": "^2.10",
+        "laravel/pint": "^1.32",
+        "laravel/sail": "^1.68",
         "mockery/mockery": "^1.6.12",
         "nunomaduro/collision": "^8.9",
         "nunomaduro/phpinsights": "^2.14",
         "pestphp/pest": "^4.7",
-        "pestphp/pest-plugin-arch": "^4.0",
+        "pestphp/pest-plugin-arch": "^4.0.2",
+        "pestphp/pest-plugin-browser": "^4.3.1",
         "pestphp/pest-plugin-laravel": "^4.1",
         "phpmd/phpmd": "^2.15"
     },
@@ -87,7 +89,7 @@
         },
         "optimize-autoloader": true,
         "platform": {
-            "php": "8.3.99"
+            "php": "8.4.99"
         },
         "preferred-install": "dist",
         "sort-packages": true
@@ -118,12 +120,14 @@
             "composer config repositories.local '{\"type\": \"path\", \"url\": \"@additional_args\"}' --file composer.json"
         ],
         "lint": [
-            "vendor/bin/pint --ansi --dirty"
+            "vendor/bin/pint --ansi --dirty",
+            "vendor/bin/pint --ansi --dirty --blade"
         ],
         "lock": [
             "@base update --lock -W --no-scripts --no-interaction --no-progress --no-install",
             "composer validate --no-check-all --strict 2>&1 | grep -Eoi 'Required \\(in require-dev\\) package \\\"[^\\\"]+' | cut -d\"\\\"\" -f2 | xargs -r -I{} composer reqdev {}",
-            "composer validate --no-check-all --strict 2>&1 | grep -Eoi 'Required package \\\"[^\\\"]+' | cut -d\"\\\"\" -f2 | xargs -r -I{} composer req {}"
+            "composer validate --no-check-all --strict 2>&1 | grep -Eoi 'Required package \\\"[^\\\"]+' | cut -d\"\\\"\" -f2 | xargs -r -I{} composer req {}",
+            "@base update --lock --no-scripts --no-interaction --no-progress --no-install"
         ],
         "post-autoload-dump": [
             "@prepare",

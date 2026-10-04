@@ -27,13 +27,16 @@ class AuthorizeApp
      * Handle the OAuth callback and exchange the code for an access token.
      * Uses the state parameter (registration token) to find the app being registered.
      *
-     * Creates a GithubTarget (not a GithubAppInstallation) linked to the team.
+     * Creates a GithubTarget (not a GithubAppInstallation) owned by the user.
      *
+     * @param  string  $code  OAuth authorization code returned by GitHub
      * @param  string  $state  Registration token from OAuth callback
+     * @param  User  $user  Authenticated user who becomes the target's owner
+     * @param  array  $metadata  Extra data stored on the GithubTarget
      *
      * @throws Exception
      */
-    public function handle(string $code, string $state, User $user, array $metadata = [], ?int $tenantId = null): void
+    public function handle(string $code, string $state, User $user, array $metadata = []): void
     {
         // Retrieve appId from session using the registration token (state)
         $registration = session()->get("github_app_registration_token:{$state}");
@@ -99,8 +102,6 @@ class AuthorizeApp
         if (isset($tokenData['expires_in'])) {
             $expiresAt = now()->addSeconds((int) $tokenData['expires_in']);
         }
-
-        $tenantId = filled($tenantId) ? (int) $tenantId : null;
 
         // Create or update the GithubTarget record for this OAuth authorisation.
         // id = GitHub numeric ID of the authorised user/org (non-auto-increment PK),

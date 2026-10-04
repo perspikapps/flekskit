@@ -2,7 +2,6 @@
 
 namespace Perspikapps\LaravelGithubApp\Tests;
 
-use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Session;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
@@ -10,34 +9,11 @@ use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class GithubAppTest extends TestCase
 {
     use RefreshDatabase;
-
-    /**
-     * Setup the test environment.
-     */
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
-    }
-
-    /**
-     * Get package providers.
-     *
-     * @param  Application  $app
-     * @return array<int, string>
-     */
-    protected function getPackageProviders($app)
-    {
-        return [
-            'Perspikapps\LaravelGithubApp\GithubAppServiceProvider',
-        ];
-    }
 
     /**
      * Test registering a GitHub app.
@@ -149,21 +125,20 @@ class GithubAppTest extends TestCase
      */
     public function test_get_apps()
     {
-        // Create some test apps
+        // An app is active when it has at least one authorised target
         GithubAppModel::create([
             'id' => 10001,
             'name' => 'Active App',
             'client_id' => 'active-client-id',
             'client_secret' => 'active-client-secret',
-            'is_active' => true,
         ]);
+        GithubTarget::create(['id' => 9101, 'app_id' => 10001]);
 
         GithubAppModel::create([
             'id' => 10002,
             'name' => 'Inactive App',
             'client_id' => 'inactive-client-id',
             'client_secret' => 'inactive-client-secret',
-            'is_active' => false,
         ]);
 
         // Get only active apps
@@ -188,7 +163,6 @@ class GithubAppTest extends TestCase
             'name' => 'Test App',
             'client_id' => 'test-client-id',
             'client_secret' => 'test-client-secret',
-            'is_active' => true,
         ]);
 
         // Create installations with different metadata
@@ -247,7 +221,6 @@ class GithubAppTest extends TestCase
             'name' => 'Test App',
             'client_id' => 'test-client-id-30001',
             'client_secret' => 'test-client-secret',
-            'is_active' => true,
         ]);
 
         // Create a target linked to the app

@@ -7,6 +7,7 @@ use App\Http\Middleware\VerifyIsAdmin;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Coolsam\Modules\ModulesPlugin;
+use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\MenuItem;
@@ -85,6 +86,12 @@ class AdminPanelProvider extends PanelProvider
                     DisableBladeIconComponents::class,
                     DispatchServingFilamentEvent::class,
                     VerifyIsAdmin::class,
+                ]
+            )
+            ->authMiddleware(
+                [
+                    // Enforces User::canAccessPanel() in addition to VerifyIsAdmin
+                    Authenticate::class,
                 ]
             );
     }

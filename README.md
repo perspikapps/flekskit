@@ -1,73 +1,67 @@
 <!-- @format -->
 
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FleksKit
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+FleksKit is a Laravel 12 + Filament 4 monorepo that hosts several independent products (**modules**) on a shared platform, plus reusable **packages** that modules build on.
 
-## About Laravel
+## Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+PHP 8.3 · Laravel 12 · Filament 4 · Livewire 3 + Volt · Tailwind CSS 4 · Vite · `nwidart/laravel-modules` · Pest 4 · Pint
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Platform (`app/`)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Jetstream/Fortify authentication, teams used as Filament tenants, Filament Shield roles and permissions.
+- Two Filament panels:
+    - `/app`: the user panel, scoped to the current team.
+    - `/admin`: the admin panel, restricted to users with `is_admin`.
+- `/` is served by the highest-priority enabled module that defines a `welcome` route.
 
-## Learning Laravel
+## Modules (`modules/`)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Module     | Status   | Purpose                                                                                                           |
+| ---------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| SynoPkgHub | enabled  | Private Synology package catalog: GitHub release webhooks import `.spk` builds, served to DSM via per-team tokens |
+| Skedulr    | enabled  | Task scheduling built on the core `Task` model                                                                    |
+| Taskadabra | disabled | Placeholder                                                                                                       |
+| Workflow   | disabled | Placeholder                                                                                                       |
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Modules are enabled in `modules_statuses.json`. A module never depends on another module, only on packages.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Packages (`packages/perspikapps/`)
 
-## Laravel Sponsors
+| Package               | Purpose                                                                 |
+| --------------------- | ----------------------------------------------------------------------- |
+| `laravel-github-app`  | GitHub App registration, OAuth, installations, signed webhooks → events |
+| `filament-github-app` | Filament UI for `laravel-github-app`                                    |
+| `klick-deploy`        | Deployer recipe, per-branch preview deployments, GitHub Actions, MCP    |
+| `klick-ui`            | Blade/Volt UI components (`x-klick::*`) used by module landing pages    |
+| `laravel-envribbon`   | Environment ribbon for non-production environments                      |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Packages are split to their own repositories by the monorepo workflows.
 
-### Additional Components
+## Getting Started
 
-- [tomgrv/devcontainer-features/gitutils](https://github.com/tomgrv/devcontainer-features/gitutils)
-- [tomgrv/devcontainer-features/githooks](https://github.com/tomgrv/devcontainer-features/githooks)
+```bash
+composer install
+cp .env.example .env && php artisan key:generate
+php artisan migrate
+npm ci && npm run build
+```
 
-### Premium Partners
+With Laravel Sail, prefix commands with `vendor/bin/sail`.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+The first user who registers becomes super-admin only outside production (`SUPER_ADMIN_FIRST_USER`, see `config/filament-shield.php`). In production, grant the role explicitly.
 
-## Contributing
+## Development
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- Tests: `vendor/bin/pest` (suites for the core, each module and each package are declared in `phpunit.xml`).
+- Formatting: `vendor/bin/pint --dirty`.
+- Commits: Conventional Commits + devmoji.
 
-## Code of Conduct
+## Conventions
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Business logic lives in single-purpose Action classes (`handle()` only), each module prefixes its tables with its lowercase name, and every Action has a Pest Feature test. See [`.agents/prompts/architecture-guide.md`](.agents/prompts/architecture-guide.md) for the full architecture guide.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT

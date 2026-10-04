@@ -42,10 +42,11 @@ class TaskFactory extends Factory
             'assigned_to' => $this->faker->optional()->randomElement([User::factory()]),
             'start_date' => $startDate,
             'end_date' => $endDate,
-            'min_start_date' => $this->faker->optional()->dateTimeBetween('-1 week', $startDate),
-            'max_start_date' => $this->faker->optional()->dateTimeBetween($startDate, '+1 week'),
-            'min_end_date' => $this->faker->optional()->dateTimeBetween($endDate, '+1 week'),
-            'max_end_date' => $this->faker->optional()->dateTimeBetween($endDate, '+2 weeks'),
+            // Bounds are relative to the generated dates, not to now, so each range is always valid
+            'min_start_date' => $this->faker->optional()->dateTimeBetween((clone $startDate)->modify('-1 week'), $startDate),
+            'max_start_date' => $this->faker->optional()->dateTimeBetween($startDate, (clone $startDate)->modify('+1 week')),
+            'min_end_date' => $this->faker->optional()->dateTimeBetween($startDate, $endDate),
+            'max_end_date' => $this->faker->optional()->dateTimeBetween($endDate, (clone $endDate)->modify('+2 weeks')),
             'estimated_duration_minutes' => $this->faker->optional()->numberBetween(30, 480),
             'depends_on_task_id' => null,
             'task_type' => $this->faker->randomElement([
