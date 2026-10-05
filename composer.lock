@@ -5447,7 +5447,7 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "./packages/perspikapps/filament-github-app",
+                "url": "modules/Taskadabra/../../packages/perspikapps/filament-github-app",
                 "reference": "b1e1a91f54a6ea48888932f64d1d7c59b63c3aab"
             },
             "require": {
@@ -5495,7 +5495,7 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "./packages/perspikapps/klick-deploy",
+                "url": "modules/Taskadabra/../../packages/perspikapps/klick-deploy",
                 "reference": "cf52da7bda03b72fbfcf9e2a0ef7f00e5976e7ea"
             },
             "require": {
@@ -5605,7 +5605,7 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "./packages/perspikapps/klick-ui",
+                "url": "modules/Taskadabra/../../packages/perspikapps/klick-ui",
                 "reference": "939f0dc89a2a18fce3beb5eeb4301e5442dc6832"
             },
             "require": {
@@ -5735,7 +5735,7 @@
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "./packages/perspikapps/laravel-envribbon",
+                "url": "modules/Taskadabra/../../packages/perspikapps/laravel-envribbon",
                 "reference": "f1f5cfbfcf293e7d5461a49dbeca8aa555e0f9d5"
             },
             "require": {
@@ -5876,7 +5876,7 @@
             "version": "0.1.1",
             "dist": {
                 "type": "path",
-                "url": "./packages/perspikapps/laravel-github-app",
+                "url": "modules/Taskadabra/../../packages/perspikapps/laravel-github-app",
                 "reference": "4b6b9808f07c9748f1ea8ea29e84d19635681d7a"
             },
             "require": {
@@ -7381,16 +7381,16 @@
         },
         {
             "name": "spatie/laravel-package-tools",
-            "version": "1.93.1",
+            "version": "1.93.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-package-tools.git",
-                "reference": "d5552849801f2642aea710557463234b59ef65eb"
+                "reference": "7aeef26bd8d4909bec744dbf47aee7d1395588c1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-package-tools/zipball/d5552849801f2642aea710557463234b59ef65eb",
-                "reference": "d5552849801f2642aea710557463234b59ef65eb",
+                "url": "https://api.github.com/repos/spatie/laravel-package-tools/zipball/7aeef26bd8d4909bec744dbf47aee7d1395588c1",
+                "reference": "7aeef26bd8d4909bec744dbf47aee7d1395588c1",
                 "shasum": ""
             },
             "require": {
@@ -7430,7 +7430,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-package-tools/issues",
-                "source": "https://github.com/spatie/laravel-package-tools/tree/1.93.1"
+                "source": "https://github.com/spatie/laravel-package-tools/tree/1.93.3"
             },
             "funding": [
                 {
@@ -7438,7 +7438,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-05-19T14:06:37+00:00"
+            "time": "2026-09-28T07:16:50+00:00"
         },
         {
             "name": "spatie/laravel-passkeys",
@@ -19448,5 +19448,5 @@
     "platform-overrides": {
         "php": "8.4.99"
     },
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }

@@ -2,111 +2,10 @@
     "name": "@perspikapps/flekskit",
     "version": "0.1.0",
     "type": "module",
-    "scripts": {
-        "build": "vite build",
-        "check": "npx --yes npm-check-updates -i -u",
-        "dev": "vite --force",
-        "lint": "npx --yes lint-staged -p false",
-        "prepare": "sh .husky/install.sh || echo 'Husky not installed'",
-        "smee": "npx --yes dotenv -e .env -- sh -c 'npx --yes smee --url https://smee.io/${SMEE_CHANNEL} --target ${APP_URL:-localhost}:${APP_PORT:-8000}/${SMEE_TARGET}'",
-        "test": "echo \"Warning: no test specified\"",
-        "update": "npx --yes npm-check-updates -i -u",
-        "update-all": "npm run update -ws --root",
-        "watch": "vite"
-    },
     "config": {
         "commitizen": {
             "path": "@commitlint/cz-commitlint"
         }
-    },
-    "dependencies": {
-        "@tailwindcss/postcss": "^4.2.4",
-        "@tailwindcss/vite": "^4.2.4",
-        "autoprefixer": "^10.5.0",
-        "axios": "^1.20.0",
-        "concurrently": "^9.2.4",
-        "laravel-vite-plugin": "^3.1",
-        "pm2": "^7.0.3",
-        "postcss": "^8.5.13",
-        "postcss-nesting": "^14.0.0",
-        "tailwindcss": "^4.2.4",
-        "vite": "^8.0.16"
-    },
-    "devDependencies": {
-        "@commitlint/config-workspace-scopes": "^21.2.0",
-        "dotenv-cli": "^11.0.0",
-        "husky": "*",
-        "npm-check-updates": "*",
-        "playwright": "^1.63.0",
-        "prettier": "^3.9.9",
-        "prettier-plugin-blade": "^3.3.3",
-        "prettier-plugin-tailwindcss": "^0.8.1",
-        "smee": "^0.2.0",
-        "smee-client": "^5.0.0"
-    },
-    "optionalDependencies": {
-        "@rollup/rollup-linux-x64-gnu": "4.60.2",
-        "@tailwindcss/oxide-linux-x64-gnu": "^4.2.4",
-        "@tomgrv/devcontainer-features-common-utils": ">=5",
-        "lightningcss-linux-x64-gnu": "^1.32.0"
-    },
-    "peerDependencies": {
-        "@commitlint/cli": "*",
-        "@commitlint/config-conventional": "*",
-        "@commitlint/core": "*",
-        "@commitlint/cz-commitlint": "*",
-        "commitizen": "*",
-        "conventional-changelog-cli": "*",
-        "git-precommit-checks": "*",
-        "prettier": "*",
-        "prettier-plugin-sh": "^0.19.0"
-    },
-    "overrides": {
-        "basic-ftp": "^6.2.1",
-        "js-yaml": "^4.3.2",
-        "nconf": "^0.13.0",
-        "optimist": {
-            "minimist": "^1.2.8"
-        },
-        "uuid": "^11.1.1"
-    },
-    "private": true,
-    "workspaces": [
-        "modules/*",
-        "packages/*/*"
-    ],
-    "prettier": {
-        "insertPragma": true,
-        "overrides": [
-            {
-                "files": "*.json",
-                "options": {
-                    "tabWidth": 4,
-                    "useTabs": false
-                }
-            },
-            {
-                "files": "*.yml",
-                "options": {
-                    "tabWidth": 2,
-                    "useTabs": false
-                }
-            },
-            {
-                "files": "*.yml",
-                "options": {
-                    "tabWidth": 2,
-                    "useTabs": true
-                }
-            }
-        ],
-        "plugins": [
-            "prettier-plugin-sh"
-        ],
-        "semi": false,
-        "singleQuote": true,
-        "tabWidth": 4,
-        "trailingComma": "es5"
     },
     "bump-changelog": {
         "types": [
@@ -166,6 +65,31 @@
             ]
         }
     },
+    "dependencies": {
+        "@tailwindcss/postcss": "^4.2.4",
+        "@tailwindcss/vite": "^4.2.4",
+        "autoprefixer": "^10.5.0",
+        "axios": "^1.20.0",
+        "concurrently": "^9.2.4",
+        "laravel-vite-plugin": "^3.1",
+        "pm2": "^7.0.3",
+        "postcss": "^8.5.13",
+        "postcss-nesting": "^14.0.0",
+        "tailwindcss": "^4.2.4",
+        "vite": "^8.0.16"
+    },
+    "devDependencies": {
+        "@commitlint/config-workspace-scopes": "^21.2.0",
+        "dotenv-cli": "^11.0.0",
+        "husky": "*",
+        "npm-check-updates": "*",
+        "playwright": "^1.63.0",
+        "prettier": "^3.9.9",
+        "prettier-plugin-blade": "^3.3.3",
+        "prettier-plugin-tailwindcss": "^0.8.1",
+        "smee": "^0.2.0",
+        "smee-client": "^5.0.0"
+    },
     "git-precommit-checks": {
         "rules": [
             {
@@ -197,8 +121,84 @@
             "npm pkg fix"
         ]
     },
+    "optionalDependencies": {
+        "@rollup/rollup-linux-x64-gnu": "4.60.2",
+        "@tailwindcss/oxide-linux-x64-gnu": "^4.2.4",
+        "@tomgrv/devcontainer-features-common-utils": ">=5",
+        "lightningcss-linux-x64-gnu": "^1.32.0"
+    },
+    "overrides": {
+        "basic-ftp": "^6.2.1",
+        "js-yaml": "^4.3.2",
+        "nconf": "^0.13.0",
+        "optimist": {
+            "minimist": "^1.2.8"
+        },
+        "uuid": "^11.1.1"
+    },
+    "peerDependencies": {
+        "@commitlint/cli": "*",
+        "@commitlint/config-conventional": "*",
+        "@commitlint/core": "*",
+        "@commitlint/cz-commitlint": "*",
+        "commitizen": "*",
+        "conventional-changelog-cli": "*",
+        "git-precommit-checks": "*",
+        "prettier": "*",
+        "prettier-plugin-sh": "^0.19.0"
+    },
+    "prettier": {
+        "insertPragma": true,
+        "overrides": [
+            {
+                "files": "*.json",
+                "options": {
+                    "tabWidth": 4,
+                    "useTabs": false
+                }
+            },
+            {
+                "files": "*.yml",
+                "options": {
+                    "tabWidth": 2,
+                    "useTabs": false
+                }
+            },
+            {
+                "files": "*.yml",
+                "options": {
+                    "tabWidth": 2,
+                    "useTabs": true
+                }
+            }
+        ],
+        "plugins": [
+            "prettier-plugin-sh"
+        ],
+        "semi": false,
+        "singleQuote": true,
+        "tabWidth": 4,
+        "trailingComma": "es5"
+    },
+    "private": true,
+    "scripts": {
+        "build": "vite build",
+        "check": "npx --yes npm-check-updates -i -u",
+        "dev": "vite --force",
+        "lint": "npx --yes lint-staged -p false",
+        "prepare": "sh .husky/install.sh || echo 'Husky not installed'",
+        "smee": "npx --yes dotenv -e .env -- sh -c 'npx --yes smee --url https://smee.io/${SMEE_CHANNEL} --target ${APP_URL:-localhost}:${APP_PORT:-8000}/${SMEE_TARGET}'",
+        "test": "echo \"Warning: no test specified\"",
+        "update": "npx --yes npm-check-updates -i -u",
+        "update-all": "npm run update -ws --root",
+        "watch": "vite"
+    },
     "validate-branch-name": {
         "errorMsg": "your own error message",
         "pattern": "^(master|main|develop){1}$|^(copilot|feature|fix|hotfix|release)/.+$"
-    }
+    },
+    "workspaces": [
+        "modules/*",
+        "packages/*/*"
+    ]
 }
