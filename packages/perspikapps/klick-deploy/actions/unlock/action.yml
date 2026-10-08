@@ -34,7 +34,7 @@ runs:
   using: composite
   steps:
     - name: Unlock Hosts
-      uses: tomgrv/actions/run-deployer@v2
+      uses: tomgrv/actions/run-deployer@v4
       with:
         dep: deploy:unlock
         selector: ${{ inputs.selector || 'all' }}
