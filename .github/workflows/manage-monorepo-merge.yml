@@ -24,14 +24,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Set up PHP
-        uses: tomgrv/actions/setup-php@v2
+        uses: tomgrv/actions/setup-php@v4
         with:
           options: --no-dev
       - name: Set up Node.js
-        uses: tomgrv/actions/setup-node@v2
+        uses: tomgrv/actions/setup-node@v4
       - name: List packages
         id: list
-        uses: tomgrv/actions/list-packages@v2
+        uses: tomgrv/actions/list-packages@v4
       - name: Checkout
         uses: actions/checkout@v7
   degit-packages:
@@ -54,13 +54,13 @@ jobs:
           owner: ${{ matrix.package.org }}
           repositories: ${{ matrix.package.name }}
       - name: Configure bot identity
-        uses: tomgrv/actions/config-bot@v2
+        uses: tomgrv/actions/config-bot@v4
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           github-app-slug: ${{ steps.app-token.outputs.app-slug }}
       - name: Degit package content
         id: degit
-        uses: tomgrv/actions/degit-package@v2
+        uses: tomgrv/actions/degit-package@v4
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           source-organization: ${{ matrix.package.org }}
@@ -72,7 +72,7 @@ jobs:
         run: git config --global --unset-all http.https://github.com/.extraheader || true
       - name: Create or update pull request
         if: ${{ steps.degit.outputs.has-changes == 'true' }}
-        uses: tomgrv/actions/create-pr@v2
+        uses: tomgrv/actions/create-pr@v4
         with:
           github-token: ${{ github.token }}
           head-branch: ${{ steps.degit.outputs.degit-branch }}
@@ -88,7 +88,7 @@ jobs:
         uses: actions/checkout@v7
       - name: Create or update pull request
         if: ${{ steps.degit.outputs.has-changes == 'true' }}
-        uses: tomgrv/actions/create-pr@v2
+        uses: tomgrv/actions/create-pr@v4
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           repository: ${{ matrix.package.org }}/{{ matrix.package.name }}

@@ -15,9 +15,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Set up Node.js
-        uses: tomgrv/actions/setup-node@v2
+        uses: tomgrv/actions/setup-node@v4
       - name: Update labels
-        uses: tomgrv/actions/update-labels@v2
+        uses: tomgrv/actions/update-labels@v4
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}

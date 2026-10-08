@@ -32,7 +32,7 @@ jobs:
         with:
           php-version: '8.4'
       - name: Validate lock coherence
-        uses: tomgrv/actions/check-lock@v2
+        uses: tomgrv/actions/check-lock@v4
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/checkout@v7
