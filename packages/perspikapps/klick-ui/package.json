@@ -76,7 +76,7 @@
     },
     "lint-staged": {
         "*.json": [
-            "normalize-json -c -w -a -i -f local -l true",
+            "json-normalize -c -w -a -i -f local -l true",
             "npx --yes prettier --write"
         ],
         "*.php": [
