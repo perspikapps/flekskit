@@ -68,3 +68,5 @@ tests/Browser/Screenshots
 ## Feature Skills
 .github/skills/feature-*/*.md
 /.mono
+# devcontainer
+.devcontainer/devcontainer-lock.json
