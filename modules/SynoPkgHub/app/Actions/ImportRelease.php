@@ -115,7 +115,11 @@ class ImportRelease
     ): array {
         $release = $releasePayload ?? $this->fetchRelease($githubPath, $releaseTag);
 
-        $package = Package::updateOrCreate(
+        // GitHub release name/body are only placeholders for a brand-new
+        // package: once a .spk has been parsed, applySpkMetadata() owns
+        // name/description, and a later import (or a failed re-import) must
+        // not overwrite them with another release's title/notes.
+        $package = Package::firstOrCreate(
             ['package' => $githubPath, 'github_repository_id' => $repository->id],
             [
                 'name' => $release['name'] ?? basename($githubPath),
@@ -414,11 +418,18 @@ class ImportRelease
      */
     private function applySpkMetadata(Package $package, Version $version, SPK $spk): void
     {
-        $package->update([
-            'spk_package' => $spk->info['package'],
-            'name' => $spk->displayNames()['enu'] ?? $spk->info['package'],
-            'description' => $spk->descriptions()['enu'] ?? $package->description,
-        ]);
+        $package->update(['spk_package' => $spk->info['package']]);
+
+        // Name/description describe the package as of its newest release;
+        // re-importing an older tag must not roll them back.
+        $isNewest = $package->versions()->where('upstream_version', '>', $version->upstream_version)->doesntExist();
+
+        if ($isNewest) {
+            $package->update([
+                'name' => $spk->displayNames()['enu'] ?? $spk->info['package'],
+                'description' => $spk->descriptions()['enu'] ?? $package->description,
+            ]);
+        }
 
         $version->update([
             'spk_version' => $spk->info['version'],

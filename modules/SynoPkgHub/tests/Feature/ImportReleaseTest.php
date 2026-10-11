@@ -11,6 +11,7 @@ use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\Firmware;
 use Modules\SynoPkgHub\Models\ImportLog;
+use Modules\SynoPkgHub\Models\Package;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Modules\SynoPkgHub\Models\Version;
 use Tests\TestCase;
@@ -276,3 +277,64 @@ it('uses the already-known release payload instead of refetching from GitHub whe
     expect($result['status'])->toBe(VersionStatus::Missing);
     Http::assertNothingSent();
 });
+
+it('keeps the spk-derived package name when a later import of the same package fails', function () {
+    $repo = PackageGitRepository::factory()->create(['url' => 'https://github.com/owner/repo']);
+    $spkBinary = file_get_contents(__DIR__.'/../Fixtures/test-package.spk');
+
+    Http::fake([
+        'api.github.com/repos/*/releases/tags/v1.0.0' => Http::response([
+            'name' => 'Release One',
+            'body' => 'notes',
+            'assets' => [['id' => 1, 'name' => 'a-x86_64.spk', 'browser_download_url' => 'https://example.test/a.spk']],
+        ], 200),
+        'api.github.com/repos/*/releases/tags/v1.1.0' => Http::response([
+            'name' => 'Release Two',
+            'body' => 'other notes',
+            'assets' => [['id' => 2, 'name' => 'b-x86_64.spk', 'browser_download_url' => 'https://example.test/b.spk']],
+        ], 200),
+        'example.test/a.spk' => Http::response($spkBinary, 200),
+        'example.test/b.spk' => Http::response('', 500),
+    ]);
+
+    (new ImportRelease)->handle($repo->id, 'v1.0.0');
+    (new ImportRelease)->handle($repo->id, 'v1.1.0');
+
+    $package = Package::where('package', 'owner/repo')->first();
+
+    expect($package->name)->toBe('Test Package')
+        ->and($package->description)->toBe('A test package');
+});
+
+it('does not roll the package name back when an older tag is imported after a newer one', function () {
+    $repo = PackageGitRepository::factory()->create(['url' => 'https://github.com/owner/repo']);
+    $newer = buildTestSpkForRelease(['package' => 'pkg', 'version' => '2.0.0', 'displayname' => 'Newer Name']);
+    $older = buildTestSpkForRelease(['package' => 'pkg', 'version' => '1.0.0', 'displayname' => 'Older Name']);
+
+    Http::fake([
+        'api.github.com/repos/*/releases/tags/v2.0.0' => Http::response([
+            'assets' => [['id' => 2, 'name' => 'n.spk', 'browser_download_url' => 'https://example.test/n.spk']],
+        ], 200),
+        'api.github.com/repos/*/releases/tags/v1.0.0' => Http::response([
+            'assets' => [['id' => 1, 'name' => 'o.spk', 'browser_download_url' => 'https://example.test/o.spk']],
+        ], 200),
+        'example.test/n.spk' => Http::response($newer, 200),
+        'example.test/o.spk' => Http::response($older, 200),
+    ]);
+
+    (new ImportRelease)->handle($repo->id, 'v2.0.0');
+    (new ImportRelease)->handle($repo->id, 'v1.0.0');
+
+    expect(Package::where('package', 'owner/repo')->value('name'))->toBe('Newer Name');
+});
+
+function buildTestSpkForRelease(array $info): string
+{
+    $path = sys_get_temp_dir().'/synopkg_rel_'.bin2hex(random_bytes(8)).'.spk';
+    $phar = new PharData($path, 0, null, Phar::TAR);
+    $phar->addFromString('INFO', collect($info)->map(fn ($v, $k) => "{$k}=\"{$v}\"")->implode("\n"));
+    $binary = file_get_contents($path);
+    unlink($path);
+
+    return $binary;
+}
