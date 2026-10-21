@@ -72,7 +72,7 @@ packages/perspikapps/{PackageName}/
 
 ### Packages
 
-- **Package name**: kebab-case with 'k' letter (e.g., `klick-ui`, `klick-pages`, `laravel-github-app`)
+- **Package name**: kebab-case with 'k' letter (e.g., `klick-ui`, `klick-deploy`, `laravel-github-app`)
 - **Namespace**: `Packages\Perspikapps\{PackageName}\`
 - **Composer name**: `perspikapps/{package-name}`
 - **Naming requirement**: If not specified, create a compelling name containing the letter 'k' (following FleksKit branding pattern)
@@ -631,6 +631,7 @@ class {TestName} extends TestCase
 
 - Tests must be colocated with the package they validate.
 - Package-specific tests must be created under `packages/perspikapps/{package-name}/tests/Feature` or `packages/perspikapps/{package-name}/tests/Unit`.
+- Register the package in `phpunit.xml` as a testsuite pointing at its `tests` directory, and name test files `*Test.php`; CI runs a package's tests (and its dependents') only when it changes.
 - Package-specific fixtures must be stored under `packages/perspikapps/{package-name}/tests/Fixtures`.
 - Root-level `tests/` is reserved for application-level tests and must not contain package-only tests.
 - If tests are moved from root to a package, update any hardcoded fixture paths (for example `base_path(...)`) to package-local paths.

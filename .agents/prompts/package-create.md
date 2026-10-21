@@ -15,14 +15,14 @@ You are an expert Laravel developer specializing in FleksKit's package ecosystem
 - **Styling**: Tailwind CSS with configurable variants
 - **Location**: `packages/perspikapps/klick-ui/`
 
-### Content Package (like klick-pages)
+### Content Package
 
 **Purpose**: Static content pages (legal, docs, FAQ)
 
 - **Format**: Markdown files with front matter
 - **Features**: Automatic routing, template rendering
 - **SEO**: Meta tags, structured data support
-- **Location**: `packages/perspikapps/klick-pages/`
+- **Location**: `packages/perspikapps/{package-name}/`
 
 ### Utility Package
 

@@ -35,6 +35,7 @@ use Illuminate\Support\Carbon;
  * @method static Builder<static>|Task newModelQuery()
  * @method static Builder<static>|Task newQuery()
  * @method static Builder<static>|Task query()
+ * @method static Builder<static>|Task base()
  * @method static Builder<static>|Task whereCreatedAt($value)
  * @method static Builder<static>|Task whereDescription($value)
  * @method static Builder<static>|Task whereId($value)
@@ -43,8 +44,8 @@ use Illuminate\Support\Carbon;
  * @method static Builder<static>|Task whereUpdatedAt($value)
  * @method static Builder<static>|Task whereUserId($value)
  * @method static TaskFactory factory($count = null, $state = [])
- * @method static Builder<static>|Task forTeam(int $teamId)
- * @method static Builder<static>|Task forUser(int $userId)
+ * @method static Builder<static>|Task forTeam(Team $team)
+ * @method static Builder<static>|Task forUser(User $user)
  * @method static Builder<static>|Task unassigned()
  * @method static Builder<static>|Task accessibleToUser(User $user)
  * @method static Builder<static>|Task forUserTeams(User $user)
@@ -93,6 +94,16 @@ class Task extends Model
     public function taskable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * Scope to base tasks, i.e. tasks not extended by a module through the
+     * taskable morph. Lets core code exclude module tasks without knowing
+     * about any module.
+     */
+    public function scopeBase($query)
+    {
+        return $query->whereNull('taskable_type');
     }
 
     /**

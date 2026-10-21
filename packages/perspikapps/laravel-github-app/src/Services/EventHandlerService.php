@@ -12,9 +12,6 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Events\GithubAppEvent;
 use Perspikapps\LaravelGithubApp\Events\GithubAppInstallationEvent;
-use Perspikapps\LaravelGithubApp\Events\GithubIssueEvent;
-use Perspikapps\LaravelGithubApp\Events\GithubPullRequestEvent;
-use Perspikapps\LaravelGithubApp\Events\GithubPushEvent;
 use Perspikapps\LaravelGithubApp\Events\GithubReleaseEvent;
 use Perspikapps\LaravelGithubApp\Events\GithubRepositoriesEvent;
 use Perspikapps\LaravelGithubApp\Events\GithubWebhookReceivedEvent;
@@ -25,14 +22,12 @@ use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 class EventHandlerService
 {
     /**
-     * Map of GitHub webhook event names to event classes.
+     * Map of GitHub webhook event names to typed event classes. Events not
+     * listed here are dispatched as the generic GithubAppEvent.
      *
-     * @var array<string, string>
+     * @var array<string, class-string<GithubAppEvent>>
      */
     protected array $eventMap = [
-        'push' => GithubPushEvent::class,
-        'pull_request' => GithubPullRequestEvent::class,
-        'issues' => GithubIssueEvent::class,
         'installation' => GithubAppInstallationEvent::class,
         'installation_repositories' => GithubRepositoriesEvent::class,
         'release' => GithubReleaseEvent::class,
