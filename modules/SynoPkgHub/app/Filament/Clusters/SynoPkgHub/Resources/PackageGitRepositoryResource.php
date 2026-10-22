@@ -16,6 +16,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -131,7 +132,7 @@ class PackageGitRepositoryResource extends Resource
                 ->required()
                 ->live()
                 ->helperText('Select a repository connected through GitHub Connections.')
-                ->afterStateUpdated(function ($state, callable $set) {
+                ->afterStateUpdated(function ($state, Set $set) {
                     if ($state && $repo = GithubAppRepository::find($state)) {
                         $set('name', $repo->name ?? $repo->full_name);
                     }

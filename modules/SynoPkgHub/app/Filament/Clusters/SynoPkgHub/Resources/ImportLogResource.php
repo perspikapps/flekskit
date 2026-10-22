@@ -210,7 +210,7 @@ class ImportLogResource extends Resource
 
                 Filter::make('created_at')
                     ->label('Date range')
-                    ->form([
+                    ->schema([
                         DatePicker::make('from')->label('From'),
                         DatePicker::make('until')->label('Until'),
                     ])
