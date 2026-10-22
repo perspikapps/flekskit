@@ -2,6 +2,7 @@
 
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\SynoPkgHub\Enums\BuildStatus;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\CatalogGrant;
@@ -43,6 +44,7 @@ function createCatalogFixture(int $teamId, string $packageName = 'owner/repo'): 
         'path' => 'owner-repo.spk',
         'url' => 'https://example.com/owner-repo.spk',
         'checksum' => 'abc123',
+        'status' => BuildStatus::Ready->value,
         'active' => true,
     ]);
 
@@ -126,6 +128,27 @@ it('falls back to the repo path/release tag when spk identity has not been extra
 
     expect($entry['package'])->toBe('owner/repo')
         ->and($entry['version'])->toBe('1.0.0');
+});
+
+it('matches a build declaring noarch against any requested DSM architecture', function () {
+    $team = Team::factory()->create();
+    $fixture = createCatalogFixture($team->id, 'owner/repo');
+
+    $noarch = Architecture::firstOrCreate(['code' => 'noarch'], ['family' => 'all platforms', 'patterns' => 'noarch']);
+    $fixture['build']->architectures()->sync([$noarch->id]);
+
+    $plainToken = CatalogToken::generateToken();
+    CatalogToken::factory()->withPlainToken($plainToken)->create(['team_id' => $team->id]);
+
+    $response = $this->getJson(route('synopkghub.synopkg.catalog', [
+        'token' => $plainToken,
+        'arch' => 'apollolake',
+        'build' => $fixture['firmware']->build,
+        'language' => 'enu',
+    ]));
+
+    $response->assertOk();
+    expect($response->json('packages'))->toHaveCount(1);
 });
 
 it('also accepts the catalog request as POST', function () {

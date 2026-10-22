@@ -10,7 +10,7 @@ use Livewire\Livewire;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\CreatePackageGitRepository;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\ViewPackageGitRepository;
-use Modules\SynoPkgHub\Jobs\ImportPackageJob;
+use Modules\SynoPkgHub\Jobs\ImportReleaseJob;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
@@ -168,7 +168,9 @@ it('automatically triggers a release sync right after a repository is declared v
         ->call('create')
         ->assertHasNoFormErrors();
 
-    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $team->id
+    $repository = PackageGitRepository::where('team_id', $team->id)->firstOrFail();
+
+    Queue::assertPushed(ImportReleaseJob::class, fn ($job) => $job->repositoryId === $repository->id
         && $job->releaseTag === 'v1.0.0');
 });
 
@@ -195,7 +197,7 @@ it('view page sync releases action dispatches an import job for the owner', func
     Livewire::test(ViewPackageGitRepository::class, ['record' => $repo->getRouteKey()])
         ->callAction('syncReleases');
 
-    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $team->id
+    Queue::assertPushed(ImportReleaseJob::class, fn ($job) => $job->repositoryId === $repo->id
         && $job->releaseTag === 'v1.0.0');
 });
 

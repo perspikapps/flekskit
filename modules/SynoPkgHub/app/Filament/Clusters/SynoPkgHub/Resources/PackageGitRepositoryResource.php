@@ -14,7 +14,9 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -22,7 +24,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
-use Modules\SynoPkgHub\Actions\SyncRepositoryReleases;
+use Modules\SynoPkgHub\Actions\DiscoverReleases;
 use Modules\SynoPkgHub\Actions\ToggleRepositoryWatch;
 use Modules\SynoPkgHub\Exceptions\GithubFetchException;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
@@ -118,7 +120,7 @@ class PackageGitRepositoryResource extends Resource
     /**
      * The shared field schema for declaring / editing a Git repository.
      *
-     * @return array<\Filament\Schemas\Components\Component>
+     * @return array<Component>
      */
     public static function repositoryFields(): array
     {
@@ -130,7 +132,7 @@ class PackageGitRepositoryResource extends Resource
                 ->required()
                 ->live()
                 ->helperText('Select a repository connected through GitHub Connections.')
-                ->afterStateUpdated(function ($state, callable $set) {
+                ->afterStateUpdated(function ($state, Set $set) {
                     if ($state && $repo = GithubAppRepository::find($state)) {
                         $set('name', $repo->name ?? $repo->full_name);
                     }
@@ -235,13 +237,14 @@ class PackageGitRepositoryResource extends Resource
     }
 
     /**
-     * Trigger an on-demand release sync for the given repository, translating
-     * the SyncRepositoryReleases Action's result/failure into a Notification.
+     * Trigger an on-demand release discovery pass for the given repository,
+     * translating the DiscoverReleases Action's result/failure into a
+     * Notification.
      */
     public static function syncRepositoryReleases(PackageGitRepository $record): void
     {
         try {
-            $result = (new SyncRepositoryReleases)->handle($record, 'manual');
+            $result = (new DiscoverReleases)->handle($record, 'manual');
         } catch (GithubFetchException $e) {
             Notification::make()->title($e->getMessage())->danger()->send();
 
@@ -254,7 +257,7 @@ class PackageGitRepositoryResource extends Resource
             return;
         }
 
-        Notification::make()->title("Found {$result['queued']} new release(s), queued for import ({$result['skipped']} already known)")->success()->send();
+        Notification::make()->title("Found {$result['queued']} release(s) to (re)import ({$result['skipped']} already up to date)")->success()->send();
     }
 
     /**

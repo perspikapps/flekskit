@@ -3,6 +3,7 @@
 namespace Modules\SynoPkgHub\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Modules\SynoPkgHub\Enums\VersionStatus;
 use Modules\SynoPkgHub\Models\Version;
 
 class VersionSeeder extends Seeder
@@ -36,6 +37,7 @@ class VersionSeeder extends Seeder
             'startable' => false,
             'license' => 'MIT',
             'insert_date' => now(),
+            'status' => VersionStatus::Imported->value,
         ]);
 
         // Add more seed data as needed

@@ -2,6 +2,7 @@
 
 namespace Modules\SynoPkgHub\Actions;
 
+use Modules\SynoPkgHub\Models\Build;
 use Modules\SynoPkgHub\Models\Firmware;
 use Modules\SynoPkgHub\Models\Language;
 use Modules\SynoPkgHub\Models\Package;
@@ -81,7 +82,7 @@ class GetTeamCatalog
      * Find the newest version of a package that has an active build matching
      * the requested architecture, firmware and beta channel.
      *
-     * @return array{0: Version, 1: \Modules\SynoPkgHub\Models\Build}|null
+     * @return array{0: Version, 1: Build}|null
      */
     private function findMatchingVersionAndBuild(Package $package, string $arch, ?Firmware $firmware, bool $beta): ?array
     {
@@ -93,7 +94,10 @@ class GetTeamCatalog
             }
 
             foreach ($version->builds as $candidate) {
-                if (! $candidate->active) {
+                // servable = status is Ready (its .spk actually downloaded
+                // and parsed) AND active - a build whose extraction failed
+                // must never be advertised, even if `active` is still true.
+                if (! $candidate->servable) {
                     continue;
                 }
 
@@ -101,7 +105,12 @@ class GetTeamCatalog
                     continue;
                 }
 
-                if (! $candidate->architectures->contains('code', $arch)) {
+                // A build declaring "noarch" (per the .spk's own INFO `arch`
+                // key) runs on every platform, same as SSpkS itself matches
+                // (github.com/jdel/sspks): `in_array($arch, ...) ||
+                // in_array('noarch', ...)`.
+                if (! $candidate->architectures->contains('code', $arch)
+                    && ! $candidate->architectures->contains('code', 'noarch')) {
                     continue;
                 }
 

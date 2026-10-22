@@ -10,12 +10,14 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
+use Modules\SynoPkgHub\Enums\BuildStatus;
 use Modules\SynoPkgHub\Models\Build;
 
 /**
  * Relation manager showing every Build for a Package, across all of its
- * versions, with the .spk-extracted metadata and a per-build "Published"
- * indicator (active && version not flagged missing). Owners can toggle a
+ * versions, with the .spk-extracted metadata, its import Status
+ * (pending/ready/failed), and a "Servable" indicator mirroring the exact
+ * gate the catalog feed uses (Build::servable). Owners can toggle a
  * build's active flag off directly to pull it from the catalog without
  * re-importing.
  */
@@ -67,13 +69,21 @@ class BuildsRelationManager extends RelationManager
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
 
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->color(fn (Build $record) => match ($record->status) {
+                        BuildStatus::Ready => 'success',
+                        BuildStatus::Failed => 'danger',
+                        BuildStatus::Pending => 'gray',
+                    }),
+
                 ToggleColumn::make('active')
                     ->label('Active')
                     ->disabled(fn () => Filament::getTenant()?->user_id !== Auth::id()),
 
-                IconColumn::make('published')
-                    ->label('Published')
-                    ->getStateUsing(fn (Build $record) => $record->active && ! $record->version?->missing)
+                IconColumn::make('servable')
+                    ->label('Servable')
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')

@@ -4,6 +4,7 @@ namespace Modules\SynoPkgHub\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Modules\SynoPkgHub\Enums\BuildStatus;
 use Modules\SynoPkgHub\Models\Architecture;
 use Modules\SynoPkgHub\Models\Build;
 
@@ -26,6 +27,7 @@ class BuildSeeder extends Seeder
             'extract_size' => 1024,
             'path' => 'example/path/to/build.spk',
             'checksum' => 'abc123',
+            'status' => BuildStatus::Ready->value,
             'insert_date' => now(),
             'active' => true,
         ]);

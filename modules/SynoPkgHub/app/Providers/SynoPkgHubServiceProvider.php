@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Blade;
 use Modules\SynoPkgHub\Actions\SeedGithubAppConfig;
 use Modules\SynoPkgHub\Console\AppVisibilityCommand;
 use Modules\SynoPkgHub\Console\GenerateTokenCommand;
-use Modules\SynoPkgHub\Console\ImportPackageCommand;
+use Modules\SynoPkgHub\Console\ImportReleaseCommand;
 use Modules\SynoPkgHub\Console\InstallCommand;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Nwidart\Modules\Facades\Module;
@@ -39,7 +39,7 @@ class SynoPkgHubServiceProvider extends PackageServiceProvider
             ->hasViews($this->moduleNameLower)
             ->setBasePath(Module::getModulePath($this->moduleNameLower).'app')
             ->HasCommands([
-                ImportPackageCommand::class,
+                ImportReleaseCommand::class,
                 InstallCommand::class,
                 AppVisibilityCommand::class,
                 GenerateTokenCommand::class,

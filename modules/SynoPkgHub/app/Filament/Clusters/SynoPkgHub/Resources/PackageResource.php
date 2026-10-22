@@ -12,16 +12,17 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Modules\SynoPkgHub\Actions\RequestReleaseImport;
+use Modules\SynoPkgHub\Enums\VersionStatus;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource\Pages\ListPackages;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource\Pages\ViewPackage;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource\RelationManagers\BuildsRelationManager;
-use Modules\SynoPkgHub\Jobs\ImportPackageJob;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource\RelationManagers\VersionsRelationManager;
 use Modules\SynoPkgHub\Models\Package;
 
 /**
@@ -166,14 +167,22 @@ class PackageResource extends Resource
                         : null)
                     ->placeholder('—'),
 
-                IconColumn::make('missing_versions')
-                    ->label('Missing Builds')
-                    ->getStateUsing(fn (Package $record) => $record->versions()->where('missing', true)->exists())
-                    ->boolean()
-                    ->trueIcon('heroicon-o-exclamation-triangle')
-                    ->falseIcon('heroicon-o-check-circle')
-                    ->trueColor('warning')
-                    ->falseColor('success'),
+                TextColumn::make('latest_version_status')
+                    ->label('Latest Status')
+                    ->badge()
+                    // Eloquent's value() still hydrates a (partial) model,
+                    // so the `status` cast still applies - this is a
+                    // VersionStatus enum instance (or null), not a string.
+                    ->getStateUsing(fn (Package $record) => $record->versions()
+                        ->orderByDesc('upstream_version')
+                        ->value('status'))
+                    ->formatStateUsing(fn (?VersionStatus $state) => $state ? ucfirst($state->value) : 'No versions')
+                    ->color(fn (?VersionStatus $state) => match ($state) {
+                        VersionStatus::Imported => 'success',
+                        VersionStatus::Failed => 'danger',
+                        VersionStatus::Missing => 'warning',
+                        default => 'gray',
+                    }),
 
                 TextColumn::make('created_at')
                     ->label('First Imported')
@@ -186,7 +195,7 @@ class PackageResource extends Resource
             ->recordActions([
                 ViewAction::make(),
                 Action::make('triggerImport')
-                    ->label('Trigger Import')
+                    ->label('Re-import Latest')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->requiresConfirmation()
                     ->visible(fn (Package $record) => Filament::getTenant()?->user_id === Auth::id()
@@ -215,11 +224,12 @@ class PackageResource extends Resource
                             return;
                         }
 
-                        ImportPackageJob::dispatch(
-                            $repository->team_id,
+                        (new RequestReleaseImport)->handle(
+                            $repository,
                             $latestTag,
-                            $repository->url,
-                            'manual'
+                            'manual',
+                            bypassWatchGate: true,
+                            bypassPrereleaseGate: true,
                         );
 
                         Notification::make()
@@ -243,6 +253,7 @@ class PackageResource extends Resource
     public static function getRelations(): array
     {
         return [
+            VersionsRelationManager::class,
             BuildsRelationManager::class,
         ];
     }

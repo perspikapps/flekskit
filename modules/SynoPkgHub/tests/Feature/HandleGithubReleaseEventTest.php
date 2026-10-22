@@ -2,12 +2,9 @@
 
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
-use Modules\SynoPkgHub\Jobs\ImportPackageJob;
+use Modules\SynoPkgHub\Jobs\ImportReleaseJob;
 use Modules\SynoPkgHub\Listeners\HandleGithubReleaseEvent;
-use Modules\SynoPkgHub\Models\Architecture;
-use Modules\SynoPkgHub\Models\Firmware;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Modules\SynoPkgHub\Models\SynoPkgTeamSettings;
 use Perspikapps\LaravelGithubApp\Events\GithubReleaseEvent;
@@ -98,8 +95,8 @@ it('dispatches import job for each team that declared the repository', function 
     $teamB = Team::factory()->create();
     $url = 'https://github.com/owner/shared-repo';
 
-    PackageGitRepository::create(['team_id' => $teamA->id, 'url' => $url]);
-    PackageGitRepository::create(['team_id' => $teamB->id, 'url' => $url]);
+    $repoA = PackageGitRepository::create(['team_id' => $teamA->id, 'url' => $url]);
+    $repoB = PackageGitRepository::create(['team_id' => $teamB->id, 'url' => $url]);
 
     $event = ($this->makeEvent)([
         'action' => 'published',
@@ -109,9 +106,9 @@ it('dispatches import job for each team that declared the repository', function 
 
     (new HandleGithubReleaseEvent)->handle($event);
 
-    Queue::assertPushed(ImportPackageJob::class, 2);
-    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $teamA->id && $job->releaseTag === 'v2.0.0');
-    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $teamB->id && $job->releaseTag === 'v2.0.0');
+    Queue::assertPushed(ImportReleaseJob::class, 2);
+    Queue::assertPushed(ImportReleaseJob::class, fn ($job) => $job->repositoryId === $repoA->id && $job->releaseTag === 'v2.0.0');
+    Queue::assertPushed(ImportReleaseJob::class, fn ($job) => $job->repositoryId === $repoB->id && $job->releaseTag === 'v2.0.0');
 });
 
 it('skips repositories with automated watch disabled', function () {
@@ -150,14 +147,14 @@ it('imports for repositories with automated watch enabled (the default)', functi
 
     (new HandleGithubReleaseEvent)->handle($event);
 
-    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $repo->team_id
+    Queue::assertPushed(ImportReleaseJob::class, fn ($job) => $job->repositoryId === $repo->id
         && $job->releaseTag === 'v1.0.0');
 });
 
 it('skips prerelease for teams without allow prerelease setting', function () {
     Queue::fake();
 
-    $repo = PackageGitRepository::factory()->create([
+    PackageGitRepository::factory()->create([
         'url' => 'https://github.com/owner/repo',
     ]);
 
@@ -194,7 +191,7 @@ it('imports prerelease for team with allow prerelease enabled', function () {
 
     (new HandleGithubReleaseEvent)->handle($event);
 
-    Queue::assertPushed(ImportPackageJob::class, fn ($job) => $job->teamId === $repo->team_id
+    Queue::assertPushed(ImportReleaseJob::class, fn ($job) => $job->repositoryId === $repo->id
         && $job->releaseTag === 'v1.0.0-beta.1'
         && $job->triggeredBy === 'webhook'
     );
@@ -202,21 +199,16 @@ it('imports prerelease for team with allow prerelease enabled', function () {
 
 it('does not let one team\'s failed import escape and stop the other teams from being processed', function () {
     // Regression: the app's default queue connection is 'sync', so
-    // dispatch() runs ImportPackage inline and can throw. Without a
+    // dispatch() runs ImportRelease inline and can throw. Without a
     // try/catch around it, the first team's failure used to bubble out of
     // this listener entirely, leaving every other team sharing the same
     // repository unprocessed for that release.
-    Architecture::create(['code' => 'x86_64', 'family' => 'x86', 'patterns' => 'x86_64']);
-    Firmware::create(['version' => '7.2', 'build' => 42818, 'type' => 'DSM']);
-
     $teamA = Team::factory()->create();
+    $teamB = Team::factory()->create();
     $url = 'https://github.com/owner/repo';
 
-    PackageGitRepository::create(['team_id' => $teamA->id, 'url' => $url]);
-
-    Http::fake([
-        'api.github.com/repos/owner/repo/releases/tags/v1.0.0' => Http::response(null, 500),
-    ]);
+    $repoA = PackageGitRepository::create(['team_id' => $teamA->id, 'url' => $url]);
+    $repoB = PackageGitRepository::create(['team_id' => $teamB->id, 'url' => $url]);
 
     $event = ($this->makeEvent)([
         'action' => 'published',
@@ -224,7 +216,15 @@ it('does not let one team\'s failed import escape and stop the other teams from 
         'release' => ['tag_name' => 'v1.0.0', 'prerelease' => false],
     ]);
 
+    // Force team A's import to blow up (its repository row disappears out
+    // from under ImportRelease's own lookup) so we can prove team B's
+    // import still completes despite it.
+    PackageGitRepository::whereKey($repoA->id)->delete();
+
     (new HandleGithubReleaseEvent)->handle($event);
 
-    expect(true)->toBeTrue();
+    $this->assertDatabaseHas('synopkg_packages', [
+        'github_repository_id' => $repoB->id,
+        'package' => 'owner/repo',
+    ]);
 });
