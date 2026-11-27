@@ -49,15 +49,14 @@ class WebhookController extends Controller
             return \response('App not found:'.$appId, 404);
         }
 
-        $signature = $request->header('X-Hub-Signature-256');
         $event = $request->header('X-GitHub-Event');
         $deliveryId = $request->header('X-GitHub-Delivery');
         // The entity (app/org/user) this webhook is installed on
         $targetId = $this->parseIntHeader($request, 'X-GitHub-Hook-Installation-Target-ID');
         $payload = $request->getContent();
 
-        // Verify webhook signature if a secret is configured
-        if ($app->webhook_secret && ! $this->verifySignature($payload, $signature ?? '', $app->getWebhookSecretDecrypted())) {
+        // Fail closed: an app without a webhook secret cannot receive webhooks
+        if (! $this->hasValidSignature($request, $app)) {
             Log::warning('Invalid GitHub webhook signature', [
                 'app_id' => $appId,
                 'event' => $event,
@@ -102,38 +101,35 @@ class WebhookController extends Controller
         $data = json_decode($rawPayload, true);
         $installationId = isset($data['installation']['id']) ? (int) $data['installation']['id'] : null;
 
-        $installation = null;
-        if ($installationId) {
-            $installation = GithubAppInstallation::find($installationId);
-        }
+        $installation = $installationId ? GithubAppInstallation::find($installationId) : null;
 
         if (! $installation) {
+            // Legitimate for installation.created events, which arrive before the
+            // installation is stored. The app is then identified by whichever
+            // app's webhook secret verifies the signature.
             Log::warning('GitHub webhook received for unknown installation', [
                 'installation_id' => $installationId,
                 'target_id' => $targetId,
                 'event' => $event,
                 'delivery_id' => $deliveryId,
             ]);
+        }
 
-            // Fallback: use the first active app
-            $app = GithubApp::has('installations')->first();
-            if (! $app) {
-                return \response('No active GitHub App found', 404);
-            }
-        } else {
-            $app = $installation->app;
+        // Installations belong to an app through their target (GitHub user/organisation)
+        $installationApp = $installation?->target?->app;
 
-            // Verify webhook signature against the app secret
-            $signature = $request->header('X-Hub-Signature-256');
-            if ($app->webhook_secret && ! $this->verifySignature($rawPayload, $signature ?? '', $app->getWebhookSecretDecrypted())) {
-                Log::warning('Invalid GitHub webhook signature', [
-                    'installation_id' => $installationId,
-                    'event' => $event,
-                    'delivery_id' => $deliveryId,
-                ]);
+        $app = $installation
+            ? ($this->hasValidSignature($request, $installationApp) ? $installationApp : null)
+            : $this->findAppBySignature($request, is_array($data) ? $data : null);
 
-                return \response('Invalid signature', 401);
-            }
+        if (! $app) {
+            Log::warning('Invalid GitHub webhook signature', [
+                'installation_id' => $installationId,
+                'event' => $event,
+                'delivery_id' => $deliveryId,
+            ]);
+
+            return \response('Invalid signature', 401);
         }
 
         return $this->processWebhook(
@@ -193,6 +189,40 @@ class WebhookController extends Controller
         $this->eventHandler->dispatchEvent($app, $installation, $event, $data, $deliveryId, $targetId);
 
         return \response('Webhook received', 200);
+    }
+
+    /**
+     * Check the request's X-Hub-Signature-256 header against the app's webhook secret.
+     * Returns false when the app has no secret, so unsigned webhooks are always rejected.
+     */
+    protected function hasValidSignature(Request $request, ?GithubApp $app): bool
+    {
+        if (! $app?->webhook_secret) {
+            return false;
+        }
+
+        return $this->verifySignature(
+            $request->getContent(),
+            (string) $request->header('X-Hub-Signature-256', ''),
+            (string) $app->getWebhookSecretDecrypted()
+        );
+    }
+
+    /**
+     * Find the app whose webhook secret verifies the request signature, narrowed to
+     * the payload's installation.app_id when GitHub provides it.
+     *
+     * @param  array|null  $data  Decoded webhook payload.
+     */
+    protected function findAppBySignature(Request $request, ?array $data): ?GithubApp
+    {
+        $appId = data_get($data, 'installation.app_id');
+
+        return GithubApp::query()
+            ->whereNotNull('webhook_secret')
+            ->when($appId, fn ($query) => $query->whereKey((int) $appId))
+            ->get()
+            ->first(fn (GithubApp $app): bool => $this->hasValidSignature($request, $app));
     }
 
     /**

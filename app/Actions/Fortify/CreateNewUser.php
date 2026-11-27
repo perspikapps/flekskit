@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Laravel\Jetstream\Jetstream;
+use Spatie\Permission\PermissionRegistrar;
 
 class CreateNewUser implements CreatesNewUsers
 {
@@ -68,26 +69,44 @@ class CreateNewUser implements CreatesNewUsers
     /**
      * Assign the super-admin role to the user if no super-admin exists yet.
      *
-     * This method is always called from within a DB transaction in `create()`.
-     * The `sharedLock()` prevents a race condition where two concurrent first
-     * registrations could each pass the `doesntExist()` check before either
-     * transaction commits.
+     * Only runs when `filament-shield.super_admin.assign_to_first_user` is on
+     * (off in production by default). Called inside the transaction in
+     * `create()`: locking the role row serializes concurrent first
+     * registrations, so only one of them can become super-admin. Existence is
+     * checked across all teams, and the role is granted in the user's personal
+     * team context (Spatie Permission teams mode requires one).
      */
     protected function assignSuperAdminIfFirstUser(User $user): void
     {
-        $superAdminRoleName = config('filament-shield.super_admin.name', 'super-admin');
+        if (! config('filament-shield.super_admin.assign_to_first_user')) {
+            return;
+        }
 
         $superAdminRole = Role::firstOrCreate(
             [
-                'name' => $superAdminRoleName,
+                'name' => config('filament-shield.super_admin.name', 'super-admin'),
                 'guard_name' => 'web',
             ]
         );
 
-        $alreadyHasSuperAdmin = User::role($superAdminRoleName)->sharedLock()->exists();
+        Role::whereKey($superAdminRole->getKey())->lockForUpdate()->first();
 
-        if (! $alreadyHasSuperAdmin) {
+        $alreadyHasSuperAdmin = DB::table(config('permission.table_names.model_has_roles'))
+            ->where(app(PermissionRegistrar::class)->pivotRole, $superAdminRole->getKey())
+            ->where('model_type', $user->getMorphClass()) // teams can hold roles too
+            ->exists();
+
+        if ($alreadyHasSuperAdmin) {
+            return;
+        }
+
+        $previousTeamId = getPermissionsTeamId();
+        setPermissionsTeamId($user->personalTeam()->getKey());
+
+        try {
             $user->assignRole($superAdminRole);
+        } finally {
+            setPermissionsTeamId($previousTeamId);
         }
     }
 }

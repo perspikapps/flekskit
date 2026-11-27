@@ -10,7 +10,7 @@ use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
  *
  * Creates or updates a single tenant's visibility record for a GitHub App -
  * the opt-in gate controlling whether that tenant can see/connect the app.
- * Mirrors SyncGithubVisibility's per-tenant updateOrCreate, for a single
+ * Mirrors SyncGithubAppVisibility's per-tenant updateOrCreate, for a single
  * app+tenant pair instead of the config-driven bulk sync.
  */
 class SetGithubAppVisibility

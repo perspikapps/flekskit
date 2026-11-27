@@ -3,7 +3,7 @@
 namespace Perspikapps\LaravelGithubApp\Console\Commands;
 
 use Illuminate\Console\Command;
-use Perspikapps\LaravelGithubApp\Actions\SyncGithubVisibility;
+use Perspikapps\LaravelGithubApp\Actions\SyncGithubAppVisibility;
 
 /**
  * GitHub App Visibility Setup Command.
@@ -25,7 +25,7 @@ class SetupGithubAppVisibilityCommand extends Command
 
     public function handle(): int
     {
-        $results = (new SyncGithubVisibility)->handle($this);
+        $results = app(SyncGithubAppVisibility::class)->handle($this);
 
         $this->newLine();
         $this->info('Visibility sync complete.');

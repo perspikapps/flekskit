@@ -5,11 +5,11 @@
         "ghcr.io/devcontainers/features/docker-in-docker:4": {
             "moby": false
         },
-        "ghcr.io/tomgrv/devcontainer-features/act:8": {},
-        "ghcr.io/tomgrv/devcontainer-features/ai-coding:8": {},
-        "ghcr.io/tomgrv/devcontainer-features/githooks:8": {},
-        "ghcr.io/tomgrv/devcontainer-features/gitutils:8": {},
-        "ghcr.io/tomgrv/devcontainer-features/larasets:8": {}
+        "ghcr.io/tomgrv/devcontainer-features/act:10": {},
+        "ghcr.io/tomgrv/devcontainer-features/ai-coding:10": {},
+        "ghcr.io/tomgrv/devcontainer-features/githooks:10": {},
+        "ghcr.io/tomgrv/devcontainer-features/gitutils:10": {},
+        "ghcr.io/tomgrv/devcontainer-features/larasets:10": {}
     },
     "containerEnv": {
         "APP_PORT": "8000",

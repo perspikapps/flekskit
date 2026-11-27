@@ -24,6 +24,7 @@ All tests must be written using Pest. Use `vendor/bin/sail artisan make:test --p
 
 - Unit/Feature tests: `tests/Feature` and `tests/Unit` directories.
 - Browser tests: `tests/Browser/` directory.
+- Tests of a module/package live in that part (`modules/{X}/tests`, `packages/{org}/{pkg}/tests`), never in root `tests/`; core tests import no `Modules\*`/package classes. CI runs only the changed parts (`php-list-changed`).
 - Do NOT remove tests without approval - these are core application code.
 
 ### Basic Test Structure

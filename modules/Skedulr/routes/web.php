@@ -14,6 +14,6 @@ use Modules\Skedulr\Http\Controllers\SkedulrController;
 |
 */
 
-Route::group([], function () {
+Route::middleware('auth')->group(function () {
     Route::resource('skedulr', SkedulrController::class)->names('skedulr');
 });

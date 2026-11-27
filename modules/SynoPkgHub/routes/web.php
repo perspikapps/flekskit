@@ -24,6 +24,9 @@ Route::group([], function () {
     // fixed HTTP method (DSM sends a GET query string; some client builds
     // POST) - both are accepted here, and CatalogRequest redirects home
     // when the DSM-specific params aren't present, e.g. a browser visit.
-    Route::match(['get', 'post'], '/catalog/{token}', [CatalogController::class, 'index'])->name('synopkg.catalog');
-    Route::get('/catalog/{token}/download/{build}', [CatalogController::class, 'download'])->name('synopkg.download');
+    // Public, token-guarded endpoints: rate limited per IP.
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::match(['get', 'post'], '/catalog/{token}', [CatalogController::class, 'index'])->name('synopkg.catalog');
+        Route::get('/catalog/{token}/download/{build}', [CatalogController::class, 'download'])->name('synopkg.download');
+    });
 });

@@ -180,12 +180,12 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
     /**
      * Determine if the user can access the Filament panel.
      *
-     * This method checks if the user has the necessary permissions
-     * to access the Filament panel.
+     * Every user can access the app panel; only admins can access the
+     * admin panel.
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return true;
+        return $panel->getId() !== 'admin' || $this->is_admin;
     }
 
     /**
