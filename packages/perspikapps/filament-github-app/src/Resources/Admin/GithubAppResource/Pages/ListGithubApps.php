@@ -42,9 +42,17 @@ class ListGithubApps extends ListRecords
                         ->required()
                         ->maxLength(34)
                         ->default(config('app.name')),
+                    TextInput::make('organization')
+                        ->label('Organization')
+                        ->helperText('Leave empty to create the App under your personal GitHub account.')
+                        ->placeholder('Personal account when empty')
+                        ->maxLength(255),
                 ])
                 ->action(function (array $data): void {
-                    $this->redirect(route('github-app.manifest.new', ['name' => $data['name']]));
+                    $this->redirect(route('github-app.manifest.new', [
+                        'name' => $data['name'],
+                        'organization' => $data['organization'] ?? null,
+                    ]));
                 }),
             Action::make('registerApp')
                 ->label('Register App')

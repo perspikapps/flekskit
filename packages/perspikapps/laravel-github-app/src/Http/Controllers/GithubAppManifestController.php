@@ -27,6 +27,7 @@ class GithubAppManifestController extends Controller
     public function new(Request $request, BuildGithubAppManifest $buildGithubAppManifest): View
     {
         $name = trim((string) $request->query('name', config('app.name')));
+        $organization = trim((string) $request->query('organization', ''));
 
         $state = bin2hex(random_bytes(16));
         $request->session()->put("github_app_manifest_state:{$state}", true);
@@ -39,7 +40,12 @@ class GithubAppManifestController extends Controller
             setupUrl: route('github-app.register'),
         );
 
+        $target = $organization !== ''
+            ? 'https://github.com/organizations/'.rawurlencode($organization).'/settings/apps/new'
+            : 'https://github.com/settings/apps/new';
+
         return view('laravel-github-app::filament.actions.manifest-redirect', [
+            'target' => $target,
             'state' => $state,
             'manifest' => json_encode($manifest),
         ]);
