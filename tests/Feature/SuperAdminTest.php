@@ -101,6 +101,21 @@ it('never assigns super-admin on registration when first-user assignment is disa
     expect(isSuperAdmin(registerUser('first@example.com')))->toBeFalse();
 });
 
+it('in production only the very first account of the instance becomes super-admin', function () {
+    if (! FortifyFeatures::enabled(FortifyFeatures::registration())) {
+        $this->markTestSkipped('Registration support is not enabled.');
+    }
+
+    config(['filament-shield.super_admin.assign_to_first_user' => true]);
+    $this->app['env'] = 'production';
+
+    // An existing non-admin user means the instance is already claimed,
+    // even though no super-admin exists.
+    User::factory()->withPersonalTeam()->create();
+
+    expect(isSuperAdmin(registerUser('late@example.com')))->toBeFalse();
+});
+
 it('does not assign super-admin role to subsequent registered users', function () {
     if (! FortifyFeatures::enabled(FortifyFeatures::registration())) {
         $this->markTestSkipped('Registration support is not enabled.');

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Actions\Fortify\StartFirstUserWindow;
 use App\Macros\ModuleMacros;
 use App\Models\Permission;
 use App\Models\Role;
@@ -27,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
         app(PermissionRegistrar::class)
             ->setPermissionClass(Permission::class)
             ->setRoleClass(Role::class);
+
+        app(StartFirstUserWindow::class)->handle();
 
         // Register Module macros
         ModuleMacros::register();

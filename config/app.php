@@ -133,4 +133,17 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | First User Window
+    |--------------------------------------------------------------------------
+    |
+    | In production, minutes after the first boot during which the root user
+    | can be created from the registration page. 0 means no limit. Once it has
+    | expired, create the root user with `php artisan admin:reset`.
+    |
+    */
+
+    'first_user_window' => (int) env('FIRST_USER_WINDOW_MINUTES', 10),
 ];

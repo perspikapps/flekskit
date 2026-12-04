@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Fortify\StartFirstUserWindow;
+use App\Filament\App\Pages\Auth\Register;
 use App\Models\User;
-use Filament\Auth\Pages\Register;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -51,5 +53,64 @@ class RegistrationTest extends TestCase
 
         $this->assertTrue(User::where('email', 'test@example.com')->exists());
         $this->assertAuthenticated();
+    }
+
+    public function test_first_user_warning_is_only_shown_while_no_user_exists(): void
+    {
+        if (! Features::enabled(Features::registration())) {
+            $this->markTestSkipped('Registration support is not enabled.');
+        }
+
+        $this->get('/app/register')->assertSee('This first account becomes the root user');
+
+        User::factory()->create();
+
+        $this->get('/app/register')->assertDontSee('This first account becomes the root user');
+    }
+
+    public function test_first_user_registered_in_production_gets_a_team_and_super_admin(): void
+    {
+        if (! Features::enabled(Features::registration())) {
+            $this->markTestSkipped('Registration support is not enabled.');
+        }
+
+        $this->app['env'] = 'production';
+        config(['filament-shield.super_admin.assign_to_first_user' => true]);
+        @unlink(storage_path(StartFirstUserWindow::MARKER));
+
+        try {
+            $this->registerThroughPanel('root@example.com')->assertHasNoErrors();
+        } finally {
+            @unlink(storage_path(StartFirstUserWindow::MARKER));
+        }
+
+        $user = User::where('email', 'root@example.com')->firstOrFail();
+        setPermissionsTeamId($user->personalTeam()->getKey());
+
+        $this->assertTrue($user->hasRole(config('filament-shield.super_admin.name', 'super-admin')));
+    }
+
+    public function test_production_registration_is_invite_only_once_a_user_exists(): void
+    {
+        if (! Features::enabled(Features::registration())) {
+            $this->markTestSkipped('Registration support is not enabled.');
+        }
+
+        $this->app['env'] = 'production';
+        User::factory()->withPersonalTeam()->create();
+
+        $this->registerThroughPanel('stranger@example.com')->assertHasErrors(['data.email']);
+
+        $this->assertFalse(User::where('email', 'stranger@example.com')->exists());
+    }
+
+    private function registerThroughPanel(string $email): Testable
+    {
+        return Livewire::test(Register::class)
+            ->set('data.name', 'Test User')
+            ->set('data.email', $email)
+            ->set('data.password', 'Password1!')
+            ->set('data.passwordConfirmation', 'Password1!')
+            ->call('register');
     }
 }

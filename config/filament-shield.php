@@ -24,10 +24,10 @@ return [
         'name' => 'super-admin',
         'define_via_gate' => false,
         'intercept_gate' => 'before', // after
-        // Grant super-admin to the first user who registers. Off in production so a
-        // fresh deployment cannot be claimed by whoever reaches /register first;
-        // there, create the admin explicitly instead.
-        'assign_to_first_user' => (bool) env('SUPER_ADMIN_FIRST_USER', env('APP_ENV', 'production') !== 'production'),
+        // Grant super-admin to the first registered user. In production only the very
+        // first account of the instance qualifies (see CreateNewUser), within the
+        // first-boot window (see app.first_user_window). Set to false to disable.
+        'assign_to_first_user' => (bool) env('SUPER_ADMIN_FIRST_USER', true),
     ],
 
     'panel_user' => [
