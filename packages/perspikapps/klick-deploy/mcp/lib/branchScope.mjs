@@ -66,7 +66,7 @@ export async function previewBranchScope({ deployFile = 'deploy.yml', host, bran
         branch,
         ...derived,
         databaseNamingNote: hostConfig.labels?.db === 'mysql'
-            ? `Database name will be "<remote_user>_<name label, lowercased>_<env label, lowercased>_${derived.scope}" (capped at 64 chars; deploy fails clearly instead of silently truncating if it would exceed that).`
+            ? `Database name will be "<remote_user>_<name label, lowercased>_<env label, lowercased>_${derived.scope}" (capped at 64 chars; deploy fails clearly instead of silently truncating if it would exceed that). The MySQL user is the same name, or, above 32 chars, its first 25 chars + "_" + a 6-char hash.`
             : 'This host is not labelled db=mysql; no database will be created.',
     };
 }

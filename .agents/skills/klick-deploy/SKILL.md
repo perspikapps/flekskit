@@ -16,7 +16,7 @@ Read `packages/perspikapps/klick-deploy/readme.md` for the full host/secrets con
 
 - **`deploy.yml`** (repo root) — the inventory: `hosts:` map of alias → `{hostname, labels, deploy_path, remote_user, branch, modules, secrets}`. `labels` (`env`, `type`, `db`, `mail`, `name`, `runner`, …) drive both host *selection* (via `selector` strings like `env=production&type=cpanel`) and *task gating* (Deployer's `->select('type=cpanel&db=mysql')`).
 - **`src/tasks/*.php`** — Deployer recipe, loaded via `src/main.php`. `cpanel/*.php` holds cPanel-specific UAPI provisioning (subdomain, database, mail, htaccess, writable mode).
-- **`actions/*/action.yml`** — composite GitHub Actions: `list-hosts` (parses `deploy.yml` + a selector into a JSON matrix via `selector.awk`), `deploy` (GitVersion + `tomgrv/actions/run-deployer@v4 dep=deploy`), `unlock` (`dep=deploy:unlock`), `teardown` (`dep=cpanel:teardown`). `run-deployer` lives in the external `tomgrv/actions` repo, not here.
+- **`actions/*/action.yml`** — composite GitHub Actions: `list-hosts` (parses `deploy.yml` + a selector into a JSON matrix via `list-hosts.sh`: yq + jq `select.jq`, kept in sync with the MCP `listHosts()` by `tests/Fixtures/list-hosts` and the "Test klick-deploy" workflow), `deploy` (GitVersion + `tomgrv/actions/run-deployer@v4 dep=deploy`), `unlock` (`dep=deploy:unlock`), `teardown` (`dep=cpanel:teardown`). `run-deployer` lives in the external `tomgrv/actions` repo, not here.
 - **`.github/workflows/deploy.yml`** and **`deploy-teardown.yml`** (and their generic templates under `dist/.github/workflows/`) wire triggers (push to `main`/`release/*`, tags, `/deploy` PR comments, `workflow_dispatch`, PR `closed`) to those actions.
 
 ## Environment resolution (memorize this order)

@@ -21,7 +21,7 @@ server.registerTool(
     'list_hosts',
     {
         title: 'List deploy.yml hosts',
-        description: "Lists hosts declared in a klick-deploy deploy.yml file matching a selector (e.g. \"env=production\", \"type=cpanel&db=mysql\", or \"all\"). Read-only. Mirrors the actions/list-hosts selector.awk matching rules.",
+        description: "Lists hosts declared in a klick-deploy deploy.yml file matching a selector (e.g. \"env=production\", \"type=cpanel&db=mysql\", or \"all\"). Read-only. Same matching rules as the actions/list-hosts GitHub Action.",
         inputSchema: {
             deployFile: z.string().default('deploy.yml').describe('Path to the deploy.yml file, relative to the repository root.'),
             selector: z.string().default('all').describe('Selector string, e.g. "env=unstable&type=cpanel". "all" matches every host.'),

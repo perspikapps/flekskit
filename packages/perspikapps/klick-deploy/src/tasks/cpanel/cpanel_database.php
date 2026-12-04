@@ -12,6 +12,7 @@ desc('Add database if not exists');
 task('cpanel:database', function () {
 
     $db_name = databaseScopeSlug();
+    $db_user = databaseUserSlug($db_name);
 
     // Set environment variables for the database
     setenv('DB_CONNECTION', 'mysql');
@@ -33,21 +34,21 @@ task('cpanel:database', function () {
     $users = uapi('Mysql', 'list_users', null);
     $password = bin2hex(random_bytes(8)); // Generate a random password
 
-    if (! in_array($db_name, array_column($users->data, 'user'))) {
+    if (! in_array($db_user, array_column($users->data, 'user'))) {
         // Create the user if it does not exist
-        info('Create database user <fg=bright-magenta>'.$db_name.'</>');
-        uapi('Mysql', 'create_user', ['name' => $db_name, 'password' => $password]);
+        info('Create database user <fg=bright-magenta>'.$db_user.'</>');
+        uapi('Mysql', 'create_user', ['name' => $db_user, 'password' => $password]);
 
         // Set environment variables for the user
-        setenv('DB_USERNAME', $db_name);
+        setenv('DB_USERNAME', $db_user);
         setenv('DB_PASSWORD', $password);
     } else {
-        info('Database user <fg=bright-magenta>'.$db_name.'</> already exists');
+        info('Database user <fg=bright-magenta>'.$db_user.'</> already exists');
     }
 
     // Grant all privileges to the user on the database
     uapi('Mysql', 'set_privileges_on_database', [
-        'user' => $db_name,
+        'user' => $db_user,
         'database' => $db_name,
         'privileges' => 'ALL PRIVILEGES',
     ]);

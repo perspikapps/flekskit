@@ -1,149 +1,141 @@
 <!-- @format -->
 
-# Easy Deployer
+# klick-deploy
 
 [![Packagist](https://img.shields.io/packagist/v/perspikapps/klick-deploy.svg)](https://packagist.org/packages/perspikapps/klick-deploy)
 [![Packagist](https://poser.pugx.org/perspikapps/klick-deploy/d/total.svg)](https://packagist.org/packages/perspikapps/klick-deploy)
 [![Packagist](https://img.shields.io/packagist/l/perspikapps/klick-deploy.svg)](https://packagist.org/packages/perspikapps/klick-deploy)
 
-[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/) [![semantic-release](https://img.shields.io/badge/%20%20%F0%9F%93%A6%F0%9F%9A%80-semantic--release-e10079.svg)](https://github.com/semantic-release/semantic-release)
-
-[![Buy me a coffee](https://badgen.net/badge/buymeacoffe/tomgrv/yellow?icon=buymeacoffee)](https://buymeacoffee.com/tomgrv)
-
-This package handles deployement configuration via a `deploy.yaml` file to define deploy strategy and a `.hostmap` file to define target strategy
+A [Deployer](https://deployer.org) 8 recipe and a set of composite GitHub Actions that deploy a Laravel application to cPanel (and plain SSH) hosts, driven by a single `deploy.yml` inventory. On cPanel hosts it provisions everything a release needs: subdomain, MySQL database and user, a no-reply mailbox, `.htaccess`, crontab and `.env`.
 
 ## Installation
-
-Install via composer
 
 ```bash
 composer require perspikapps/klick-deploy
 ```
 
-## Usage
-
-Deployment is handled by [deployphp/deployer](https://github.com/deployphp/deployer) package.
-
-### deploy.yaml
-
-_See [deployer](https://github.com/deployphp/deployer) config for details_
+## deploy.yml
 
 ```yaml
 import:
-    - vendor/perspikapps/klick-deploy/src/strategy_laravel.php
-    - vendor/perspikapps/klick-deploy/src/strategy_upload.php
-    - vendor/perspikapps/klick-deploy/src/strategy_update.php
-    - vendor/perspikapps/klick-deploy/src/strategy_shared.php
-    - vendor/perspikapps/klick-deploy/src/strategy.php
+    - recipe/laravel.php
+    - vendor/perspikapps/klick-deploy/src/main.php
 
 config:
-    source_path: './'
-    shared_dirs:
-        - storage
-    shared_files:
-        - .env
-    writable_dirs:
-        - bootstrap/cache
-        - storage
-        - storage/app
-        - storage/app/public
-        - storage/framework
-        - storage/framework/cache
-        - storage/framework/sessions
-        - storage/framework/views
-        - storage/logs
-    log_files:
-        - storage/logs/*.log
+    repository: 'git@github.com:acme/app'
+    crontab:jobs:
+        - '* * * * * {{bin/php-artisan}} schedule:run >/dev/null 2>&1'
 
 hosts:
-    example.com:
+    app-alpha.example.com: # alias = public domain of the app
         hostname: ssh.example.com
+        remote_user: acme
+        deploy_path: /home/acme/app_alpha # also the cPanel document root
         labels:
-            env: production
+            name: App
+            env: unstable
+            type: cpanel
+            db: mysql
+            mail: smtp
+            runner: self-hosted, deploy
+        modules: Billing Reports
         secrets:
-            APP_KEY: ENCRYPTED_APP_KEY
-            DB_PASSWORD: ENCRYPTED_DB_PASSWORD
-            MAIL_PASSWORD:
+            APP_KEY: '%APP_KEY%'
+            GITHUB_APP_KEY: 'v2:…'
 ```
 
-Host entries may define a `secrets` map. Each key is the environment variable name that should be written to the remote `.env` file.
+### Labels
 
-Supported value formats are:
+Labels select hosts (`env=production&type=cpanel`, see [GitHub Actions](#github-actions)) and switch tasks on. Every label is also written to `.env` as `APP_<LABEL>`.
 
-- `APP_KEY: %APP_KEY%` uses the current process environment variable `APP_KEY` without decryption.
-- `APP_KEY: ENCRYPTED_APP_KEY` decrypts the inline value remotely with the `decrypt` helper.
-- `APP_KEY: { secret: ENCRYPTED_APP_KEY, env: APP_KEY }` uses explicit encrypted value with optional env fallback when `secret` is empty.
+| Label          | Effect                                                                                                                                                                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `env`          | `unstable` (or `unstable-*`): `migrate:fresh` + `db:seed` on every deploy, dev dependencies installed, lock released on failure. Other values migrate only, never seed. `APP_DEBUG` is `true` for `local`/`staging`, `false` otherwise. |
+| `type: cpanel` | cPanel provisioning: subdomain, `.htaccess`, `chmod` writable mode, branch scoping.                                                                                                                                                     |
+| `db: mysql`    | Creates database `<remote_user>_<name>_<env>` (max 64 chars) and its user (shortened to 32 chars with a hash when longer), and writes the `DB_*` settings.                                                                              |
+| `mail: smtp`   | Creates `no-reply@<alias>` with a fresh password on each deploy and writes the `MAIL_*` settings.                                                                                                                                       |
+| `name`         | Application name, used in database names.                                                                                                                                                                                               |
+| `runner`       | `runs-on` value for the deploy job in the shipped workflows (comma-separated becomes a list).                                                                                                                                           |
 
-This keeps secret values out of the repository while still letting each host declare exactly which secrets it needs.
+Suffixed values such as `env: production-fr` keep a host out of the default `env=production` selection while still behaving like its base environment for unstable checks.
 
-Encrypted values are produced on the host with `dep platform:encrypt <host>` and are only decryptable there. They look like `v2:<wrapped key>:<ciphertext>`: a random AES-256 key wrapped with RSA-OAEP (SHA-256) using the host user's `~/.ssh/id_rsa` key pair, so values of any length work (e.g. a PEM private key). Requires OpenSSL 1.1.1+ on the host. Older values without the `v2:` prefix (raw RSA PKCS#1 v1.5, max ~245 bytes) still decrypt with a warning; `dep platform:reencrypt <host>` prints their v2 replacements for deploy.yml.
+### Modules
 
-### .hostname
+`modules` lists the [nwidart/laravel-modules](https://github.com/nWidart/laravel-modules) modules to enable, space-separated. Only `!Name` entries means "enable all except these"; an empty or missing value enables all.
 
-Specify ONE deployement target per line as url:
+### Secrets
 
-- url scheme = strategies to activate (`+` separated, each must be loaded in `import` section of `deploy.yaml` file)
-- url user/host/port = server to deploy to
-- url path = path on server to deploy to
-- url query = deploy options to use
-- url anchor = variables to set in .env file after deployment
+Each key of `secrets` is written to the remote `.env`:
 
-```ini
-upload+laravel://user@dev.exemple.com/var/home/{{hostname}}?bin/php=/opt/plesk/php/7.4/bin/php&writable_mode=chmod#debug=true&env=staging
-upload+laravel://user@beta.exemple.com/var/home/{{hostname}}?bin/php=/opt/plesk/php/7.4/bin/php&writable_mode=chmod#debug=true&env=beta
-upload+laravel://user@www.exemple.com/var/home/{{hostname}}?bin/php=/opt/plesk/php/7.4/bin/php&writable_mode=chmod#debug=false&env=production
+- `APP_KEY: '%APP_KEY%'` takes the value of the `APP_KEY` environment variable of the deploying process (a missing variable is skipped with a warning).
+- `APP_KEY: 'v2:…'` is decrypted on the host.
+- `APP_KEY: { secret: 'v2:…', env: APP_KEY }` uses the encrypted value, or the environment variable when `secret` is empty.
+- `- APP_KEY` (list form) or `APP_KEY:` (empty) reads the environment variable of the same name and fails if it is missing.
+
+Encrypted values are made with `dep platform:encrypt <host>` and can only be decrypted on that host. The format is `v2:<wrapped key>:<ciphertext>`: a random AES-256 key wrapped with RSA-OAEP (SHA-256) using the host user's `~/.ssh/id_rsa` key pair, so values of any length work (a PEM private key, for example). The host needs OpenSSL 1.1.1 or newer. Values without the `v2:` prefix (raw RSA PKCS#1 v1.5, at most ~245 bytes) still decrypt with a warning; `dep platform:reencrypt <host>` prints their `v2` replacements.
+
+## Deployer tasks
+
+The recipe hooks into Deployer's `deploy` pipeline; run `dep tree deploy` to see the resolved order. Standalone tasks:
+
+| Task                                      | Purpose                                                                                                      |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `cpanel:teardown --branch-scope=<branch>` | Removes a per-branch preview (subdomain, database and user, mailbox, files). Refuses to run without a scope. |
+| `platform:encrypt` / `platform:decrypt`   | Encrypts a value for a host / decrypts one of its secrets.                                                   |
+| `platform:reencrypt`                      | Prints `v2` replacements for a host's legacy encrypted secrets.                                              |
+| `platform:savepub`                        | Creates, shows or downloads the host key pair used for secrets.                                              |
+| `platform:knownhosts`                     | Adds the hosts' SSH keys to the local `known_hosts`.                                                         |
+| `platform:listhosts`                      | Prints the selected hosts' aliases as JSON.                                                                  |
+
+Options added to `dep deploy`: `--app-version` (written to `VERSION`), `--branch-scope`, `--default-user-mail` and `--default-user-name` (written to `.env` for seeders).
+
+### Per-branch previews
+
+`--branch-scope=<branch>` suffixes the alias, `deploy_path` and database name with a short deterministic slug, so several branches can be deployed side by side from one host entry: `app-alpha.example.com` + `feature/foo-bar` gives `app-alpha-feature-fo-c6c1d9.example.com`. The alias must have at least three labels (`app-alpha.example.com`, `app.example.co.uk`); the subdomain is created under whichever cPanel account domain the alias ends with. Never pass a scope to a production or staging host: scoping doesn't check the `env` label.
+
+### Plan hash
+
+Before locking, `deploy:plan_verify` hashes the ordered list of tasks the `deploy` command resolves to. Set `deploy_plan_hash` (under `config:` or per host) to the logged value and any later change to the pipeline aborts the deploy before it locks, until the hash is updated. Without it the hash is only logged.
+
+### Deployed URL
+
+After `deploy:symlink`, `deploy:report_url` prints `##KLICK_DEPLOY_URL##https://<alias>`, which the deploy action exposes as its `deploy-url` output.
+
+## GitHub Actions
+
+| Action                   | Purpose                                                                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `actions/list-hosts`     | Resolves the environment from the triggering event and prints the matching hosts as a JSON matrix (needs `yq` v4 and `jq`, preinstalled on GitHub-hosted runners). |
+| `actions/deploy`         | Computes the version with GitVersion and runs `dep deploy` through [`tomgrv/actions/run-deployer`](https://github.com/tomgrv/actions).                             |
+| `actions/unlock`         | Runs `dep deploy:unlock`.                                                                                                                                          |
+| `actions/teardown`       | Runs `dep cpanel:teardown` for a branch scope.                                                                                                                     |
+| `actions/run-gitversion` | Installs and runs GitVersion.                                                                                                                                      |
+
+Environment resolution in `list-hosts`, first match wins:
+
+1. A `/deploy` comment on a pull request, or a `pull_request` `ready_for_review`/`synchronize` event: `unstable`.
+2. A `release/*` branch, or a `vX.Y.Z-suffix` tag: `staging`.
+3. `main`, or a `vX.Y.Z` tag: `production`.
+4. Anything else needs the `environment` input.
+
+Selectors are `key=value` pairs joined with `&` (AND, exact match on labels; `alias=` matches the host key), or `all`.
+
+`dist/.github/workflows/` holds ready-to-copy workflows: deploy (push, tags, `/deploy` comments from owners/members/collaborators, manual dispatch), teardown on PR close, unlock and clean. Deploys are serialized per host.
+
+## MCP server
+
+`mcp/` ships a Model Context Protocol server (see [`mcp/README.md`](mcp/README.md)) to list hosts, validate `deploy.yml`, resolve which environment a ref deploys to, preview a branch scope and, with a GitHub token, trigger and follow a deployment. Its host listing and `actions/list-hosts` are tested against the same cases (`tests/Fixtures/list-hosts`).
+
+## Tests
+
+```bash
+vendor/bin/pest --testsuite=KlickDeploy   # recipe (from the monorepo root)
+node --test mcp/test/*.test.mjs           # host selection: MCP and list-hosts (needs js-yaml, yq v4, jq)
 ```
-
-## Features
-
-### Per-Branch Preview Deployments
-
-Passing `--branch-scope=<branch-name>` to `dep deploy` (or the `branch-scope` input on the `actions/deploy`/`actions/run-deployer` GitHub Actions) derives an isolated alias, `deploy_path`, and database name for that branch, so concurrent branches deployed against the same host template never collide. Example: `taskadabra-alpha.perspikapps.fr` + branch `feature/foo-bar` → `taskadabra-alpha-feature-fo-c6c1d9.perspikapps.fr`. The shipped Deploy workflow only passes a scope for `workflow_dispatch` runs that set the `branch-scope` input; a `/deploy` PR comment deploys the PR head to the shared unstable host.
-
-Requirements: the host's `alias` must be a subdomain (e.g. `app-alpha.example.com`, not a bare root domain) so a sibling subdomain label can be derived.
-
-Corresponding cleanup runs via `dep cpanel:teardown --branch-scope=<branch-name>` (the `actions/teardown` GitHub Action), triggered by `.github/workflows/deploy-teardown.yml` on `pull_request: closed`. It removes the subdomain, database + user, mail account, and deploy_path directory for that branch. Teardown refuses to run without `--branch-scope`, so it can never be pointed at a real (non-preview) host, and tolerates resources that are already missing.
-
-After a successful `dep deploy`, the `deploy:report_url` task prints the final `https://<alias>` URL for CI to pick up. `actions/run-deployer` exposes it as a `deploy-url` output (bubbled up through `actions/deploy`), and `.github/workflows/deploy.yml` uses it to create or update a PR comment (via the generic [`tomgrv/actions/create-pr-comment`](https://github.com/tomgrv/actions/tree/main/create-pr-comment) action, keyed per host) linking straight to the deployed preview — re-deploys of the same host update the same comment instead of piling up duplicates.
-
-### Execution Plan Hash Verification
-
-Before the deploy lock is acquired, `deploy:lock`'s `before` hook computes a SHA-256 hash of the exact ordered list of tasks Deployer's `ScriptManager` resolves for the `deploy` command (including `before`/`after` hooks) and compares it against an optional `deploy_plan_hash` value — settable globally under `deploy.yml`'s top-level `config:` block, or per host alongside `deploy_path`/`remote_user`:
-
-```yaml
-config:
-  deploy_plan_hash: '3f2a9c...' # sha256 of the resolved `deploy` task pipeline
-```
-
-- **Hash configured and mismatched**: the plan about to run, its computed hash, and the configured hash are logged, and the deploy aborts before locking — this catches the deploy task pipeline silently drifting from what was reviewed (a recipe or dependency update reordering/adding tasks).
-- **Hash configured and matching**: the deploy proceeds normally.
-- **No `deploy_plan_hash` configured**: the check is purely informative — it logs the computed hash and never blocks the deploy.
-
-### GitHub Actions Manual Dispatch
-
-`deploy.yml` also accepts `workflow_dispatch` with `environment`, `branch-scope`, and `selector` inputs, so a deployment for an arbitrary branch can be triggered on demand (including via the MCP server's `trigger_deploy` tool — see below) without needing to push to `main`/`release/*` or request a PR review.
-
-### MCP Server & Skill
-
-`mcp/` ships a Model Context Protocol server (see [`mcp/README.md`](mcp/README.md)) so an AI agent can inspect `deploy.yml`, resolve which environment a branch maps to, preview what a per-branch preview deployment would be named, and — with a GitHub token — trigger and monitor a real deployment. A companion Claude Code skill (`klick-deploy`, in this monorepo at `.agents/skills/klick-deploy/SKILL.md`) documents how to use them together.
-
-### PHP/Composer Setup via `tomgrv/actions`
-
-`actions/run-deployer` (and `.github/workflows/deploy.yml`'s pre-build step) delegate PHP version/extension detection, `shivammathur/setup-php`, and `ramsey/composer-install` to [`tomgrv/actions/setup-php`](https://github.com/tomgrv/actions/tree/main/setup-php) rather than reimplementing that logic. `run-deployer` calls it unconditionally, so it never assumes the caller already prepared PHP — a package consumer can invoke `actions/deploy`/`actions/unlock`/`actions/teardown` directly with no setup step of their own.
-
-### Automatic Crontab Setup
-
-The package automatically configures essential Laravel cron jobs during deployment:
-
-- **Queue Restart**: `php artisan queue:restart` runs every hour to prevent memory leaks
-- **Schedule Runner**: `php artisan schedule:run` runs every minute to execute Laravel's task scheduler
-
-These cron jobs are automatically set up just before the deployment unlock phase and use the deployment path to ensure they point to the current release.
 
 ## Security
 
-If you discover any security related issues, please email
-instead of using the issue tracker.
+Please report vulnerabilities privately to the maintainer through GitHub's private vulnerability reporting, not in a public issue.
 
 ## Credits
 

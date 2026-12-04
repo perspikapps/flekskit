@@ -72,28 +72,27 @@ runs:
     # Parse the deploy file to get the hostnames
     - name: Parse Deploy Config
       id: parse
-      shell: sh
+      shell: bash
+      env:
+        DETECTED: ${{ steps.unstable.outputs.selector }}${{ steps.staging.outputs.selector }}${{ steps.staging-tag.outputs.selector }}${{ steps.prod.outputs.selector }}${{ steps.prod-tag.outputs.selector }}
+        ENVIRONMENT: ${{ inputs.environment }}
+        SELECTOR: ${{ inputs.selector }}
+        LABELS: ${{ inputs.labels }}
+        DEPLOY_FILE: ${{ inputs.deploy-file }}
       run: |
-        # Build the selector string
-        selector='${{steps.unstable.outputs.selector}}${{steps.staging.outputs.selector}}${{steps.staging-tag.outputs.selector}}${{steps.prod.outputs.selector}}${{steps.prod-tag.outputs.selector}}'
+        selector=$DETECTED
 
-        # Validate: at least one environment-detection step must have produced a selector,
-        # or inputs.environment must be explicitly provided.
+        # No environment rule matched: fall back to the explicit environment input,
+        # plus any extra criteria from inputs.selector.
         if [ -z "$selector" ]; then
-          if [ -z "${{ inputs.environment }}" ]; then
+          if [ -z "$ENVIRONMENT" ]; then
             echo "Error: No deployment environment detected. The workflow is not running on a /deploy PR comment, a pull_request ready_for_review/synchronize event, a release/* branch, the main branch, or a vX.Y.Z tag. Provide the 'environment' input to override." >&2
             exit 1
           fi
-          # Build a fallback selector from the provided environment input
-          selector="env=${{ inputs.environment }}"
-          # Prepend any extra criteria from inputs.selector, but skip 'all' (the default
-          # no-op value) to avoid injecting a spurious key into the awk selector array.
-          if [ "${{ inputs.selector }}" != "all" ] && [ -n "${{ inputs.selector }}" ]; then
-            selector="${{ inputs.selector }}&$selector"
-          fi
+          selector="${SELECTOR:-all}&env=$ENVIRONMENT"
         fi
 
-        echo "Parsing deploy file: ${{ inputs.deploy-file }} with selector: $selector and labels: ${{ inputs.labels }}" 
-        hosts=$(awk -v selector="$selector" -v labels=${{ inputs.labels }} -f ${{ github.action_path }}/selector.awk ${{ inputs.deploy-file }})
+        echo "Parsing deploy file: $DEPLOY_FILE with selector: $selector and labels: $LABELS"
+        hosts=$("$GITHUB_ACTION_PATH/list-hosts.sh" "$DEPLOY_FILE" "$selector" "$LABELS")
         echo "Selected hosts: $hosts"
-        echo "hosts=$hosts" >> $GITHUB_OUTPUT
+        echo "hosts=$hosts" >> "$GITHUB_OUTPUT"
