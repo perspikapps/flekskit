@@ -99,10 +99,10 @@
         "mockery/mockery": "^1.6.12",
         "nunomaduro/collision": "^8.9",
         "nunomaduro/phpinsights": "^2.14",
-        "pestphp/pest": "^5.3",
-        "pestphp/pest-plugin-arch": "^5.0",
-        "pestphp/pest-plugin-browser": "^5.1",
-        "pestphp/pest-plugin-laravel": "^5.0",
+        "pestphp/pest": "^4.7",
+        "pestphp/pest-plugin-arch": "^4.0",
+        "pestphp/pest-plugin-browser": "^4.3",
+        "pestphp/pest-plugin-laravel": "^4.1",
         "phpmd/phpmd": "^3.0"
     },
     "scripts": {
