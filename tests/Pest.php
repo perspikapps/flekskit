@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /*
@@ -36,6 +37,20 @@ if ((getenv('APP_ENV') ?: ($_ENV['APP_ENV'] ?? null)) === 'testing') {
 
 pest()->extend(TestCase::class)->in('Feature');
 pest()->extend(TestCase::class)->in('Unit');
+
+// Browser tests drive the real UI through Playwright: they need the built Vite
+// assets, and a session that outlives a request (phpunit.xml uses "array").
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
+    ->beforeEach(function () {
+        if (! is_file(public_path('build/manifest.json'))) {
+            $this->markTestSkipped('Browser tests need the Vite assets: run "npm run build" first.');
+        }
+
+        $this->withVite();
+        config(['session.driver' => 'file']);
+    })
+    ->in('Browser');
 
 /*
 |--------------------------------------------------------------------------
