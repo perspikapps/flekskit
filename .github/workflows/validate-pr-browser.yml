@@ -39,12 +39,11 @@ jobs:
         uses: tomgrv/actions/setup-php@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: tomgrv/actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
 
-      # Full install: Playwright is a devDependency.
+      # setup-node leaves out devDependencies, and Playwright is one.
       - name: Install npm dependencies and build front-end assets
         run: |
           npm ci --no-audit --no-fund
