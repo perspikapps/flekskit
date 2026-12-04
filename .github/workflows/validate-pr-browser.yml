@@ -129,46 +129,45 @@ jobs:
 
           echo "path=${dest}" >> "$GITHUB_OUTPUT"
 
-      - name: Update PR comment
+      - name: Build PR comment
+        id: comment
         if: ${{ github.event.action != 'closed' }}
-        uses: actions/github-script@v9
         env:
           IMAGES_PATH: ${{ steps.push.outputs.path }}
           TESTS_RESULT: ${{ needs.run-browser-tests.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -eu
+          # github.com/…/raw/… URLs render for anyone who can read the (private) repository.
+          base="https://github.com/${GITHUB_REPOSITORY}/raw/${SCREENSHOTS_BRANCH}/${IMAGES_PATH}"
+          if [ "$TESTS_RESULT" = success ]; then status='✅ Browser tests passed'; else status='❌ Browser tests failed'; fi
+
+          table='' i=0
+          for f in $(ls screenshots/*.png 2> /dev/null | sort); do
+            name=$(basename "$f" .png)
+            [ $((i % 2)) = 0 ] && table="${table}<tr>"
+            table="${table}<td align=\"center\" valign=\"top\"><a href=\"${base}/${name}.png\"><img src=\"${base}/${name}.png\" width=\"380\" alt=\"${name}\"></a><br><sub><code>${name}</code></sub></td>"
+            [ $((i % 2)) = 1 ] && table="${table}</tr>"
+            i=$((i + 1))
+          done
+          [ $((i % 2)) = 1 ] && table="${table}</tr>"
+          if [ -n "$table" ]; then table="<table>${table}</table>"; else table='_No screenshots were captured._'; fi
+
+          {
+            echo 'body<<EOF_BODY'
+            echo '### 📸 Browser test screenshots'
+            echo
+            echo "${status} on ${HEAD_SHA:0:7} · [workflow run](${RUN_URL})"
+            echo
+            echo "$table"
+            echo 'EOF_BODY'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Update PR comment
+        if: ${{ github.event.action != 'closed' }}
+        uses: tomgrv/actions/create-pr-comment@v4
         with:
-          script: |
-            const fs = require('fs');
-            const marker = '<!-- browser-screenshots -->';
-            const { owner, repo } = context.repo;
-            const issue_number = Number(process.env.PR_NUMBER);
-            const sha = process.env.HEAD_SHA;
-            const dir = 'screenshots';
-            const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.png')).sort() : [];
-
-            // github.com/…/raw/… URLs render for anyone who can read the (private) repository.
-            const base = `https://github.com/${owner}/${repo}/raw/${process.env.SCREENSHOTS_BRANCH}/${process.env.IMAGES_PATH}`;
-            const cells = files.map((f) => {
-              const name = f.replace(/\.png$/, '');
-              return `<td align="center" valign="top"><a href="${base}/${f}"><img src="${base}/${f}" width="380" alt="${name}"></a><br><sub><code>${name}</code></sub></td>`;
-            });
-            const rows = [];
-            for (let i = 0; i < cells.length; i += 2) rows.push(`<tr>${cells.slice(i, i + 2).join('')}</tr>`);
-
-            const passed = process.env.TESTS_RESULT === 'success';
-            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
-            const body = [
-              marker,
-              '### 📸 Browser test screenshots',
-              '',
-              `${passed ? '✅ Browser tests passed' : '❌ Browser tests failed'} on ${sha.slice(0, 7)} · [workflow run](${run})`,
-              '',
-              files.length ? `<table>${rows.join('')}</table>` : '_No screenshots were captured._',
-            ].join('\n');
-
-            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
-            const existing = comments.find((c) => c.user?.type === 'Bot' && c.body?.includes(marker));
-            if (existing) {
-              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
-            } else {
-              await github.rest.issues.createComment({ owner, repo, issue_number, body });
-            }
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pr-number: ${{ github.event.pull_request.number }}
+          key: browser-screenshots
+          body: ${{ steps.comment.outputs.body }}
