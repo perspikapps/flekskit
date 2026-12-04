@@ -82,7 +82,8 @@ it('creates a GithubApp record from a successful manifest conversion', function 
         ->and($app->getClientSecretDecrypted())->toBe('plain-client-secret')
         ->and($app->getWebhookSecretDecrypted())->toBe('plain-webhook-secret')
         ->and($app->getPrivateKeyDecrypted())->toContain('BEGIN RSA PRIVATE KEY')
-        ->and($app->is_active)->toBeTrue()
+        // is_active is derived from targets: a fresh app has no installation yet.
+        ->and($app->is_active)->toBeFalse()
         ->and($app->sync_status)->toBe(SyncStatus::ActiveManual);
 
     Http::assertSent(fn ($request) => $request->url() === 'https://api.github.com/app-manifests/the-conversion-code/conversions');

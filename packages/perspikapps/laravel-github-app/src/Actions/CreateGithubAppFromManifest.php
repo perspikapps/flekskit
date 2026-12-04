@@ -59,7 +59,6 @@ class CreateGithubAppFromManifest
                 'private_key' => $data['pem'],
                 'permissions' => $data['permissions'] ?? [],
                 'events' => $data['events'] ?? [],
-                'is_active' => true,
                 'sync_status' => SyncStatus::ActiveManual,
                 'visibility' => 'private',
             ]
