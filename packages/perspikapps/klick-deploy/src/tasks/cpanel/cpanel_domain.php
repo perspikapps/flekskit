@@ -78,7 +78,8 @@ task('cpanel:subdomain', function () {
     }
 
     // Check if the root domain exists in the main domain or subdomains
-    $idx = ($domains->data->main_domain->domain ?? null) == $rootdomain || searchDomain($domains->data->addon_domains, $rootdomain);
+    // searchDomain() returns 0 for the first addon domain, so compare to false.
+    $idx = ($domains->data->main_domain->domain ?? null) == $rootdomain || searchDomain($domains->data->addon_domains, $rootdomain) !== false;
 
     // If the root domain does not exist, throw an error
     if (! $idx) {

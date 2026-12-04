@@ -36,35 +36,39 @@ runs:
       shell: sh
       run: |
         echo "Running in an unstable environment"
-        echo "selector=${{ inputs.selector}}\&env=${{ inputs.environment || 'unstable' }}" >> $GITHUB_OUTPUT
+        echo "selector=${{ inputs.selector}}&env=${{ inputs.environment || 'unstable' }}" >> $GITHUB_OUTPUT
+    # Branch/tag rules below never apply to PR-triggered events: on
+    # issue_comment, github.ref is the repository's default branch, so a
+    # `/deploy` comment in a repo whose default branch is main would also
+    # match the production rule and deploy the PR head to production.
     # Release branches → staging (beta URL, migration-based)
-    - if: ${{ startsWith(github.ref, 'refs/heads/release') }}
+    - if: ${{ github.event_name != 'issue_comment' && github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/release') }}
       id: staging
       shell: sh
       run: |
         echo "Running in a staging environment"
-        echo "selector=${{ inputs.selector}}\&env=${{ inputs.environment || 'staging' }}" >> $GITHUB_OUTPUT
+        echo "selector=${{ inputs.selector}}&env=${{ inputs.environment || 'staging' }}" >> $GITHUB_OUTPUT
     # Pre-release tags (e.g. v1.0.0-rc.1) → staging
-    - if: ${{ startsWith(github.ref, 'refs/tags/') && contains(github.ref, '-') }}
+    - if: ${{ github.event_name != 'issue_comment' && github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/') && contains(github.ref, '-') }}
       id: staging-tag
       shell: sh
       run: |
         echo "Running in a staging environment (pre-release tag)"
-        echo "selector=${{ inputs.selector}}\&env=${{ inputs.environment || 'staging' }}" >> $GITHUB_OUTPUT
+        echo "selector=${{ inputs.selector}}&env=${{ inputs.environment || 'staging' }}" >> $GITHUB_OUTPUT
     # Main branch → production
-    - if: ${{ github.ref == 'refs/heads/main' }}
+    - if: ${{ github.event_name != 'issue_comment' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
       id: prod
       shell: sh
       run: |
         echo "Running in a production environment"
-        echo "selector=${{ inputs.selector}}\&env=${{ inputs.environment || 'production' }}" >> $GITHUB_OUTPUT
+        echo "selector=${{ inputs.selector}}&env=${{ inputs.environment || 'production' }}" >> $GITHUB_OUTPUT
     # Stable release tags (e.g. v1.0.0) → production
-    - if: ${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref, '-') }}
+    - if: ${{ github.event_name != 'issue_comment' && github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/') && !contains(github.ref, '-') }}
       id: prod-tag
       shell: sh
       run: |
         echo "Running in a production environment (release tag)"
-        echo "selector=${{ inputs.selector}}\&env=${{ inputs.environment || 'production' }}" >> $GITHUB_OUTPUT
+        echo "selector=${{ inputs.selector}}&env=${{ inputs.environment || 'production' }}" >> $GITHUB_OUTPUT
     # Parse the deploy file to get the hostnames
     - name: Parse Deploy Config
       id: parse
@@ -77,7 +81,7 @@ runs:
         # or inputs.environment must be explicitly provided.
         if [ -z "$selector" ]; then
           if [ -z "${{ inputs.environment }}" ]; then
-            echo "Error: No deployment environment detected. The workflow is not running on a pull_request ready_for_review/synchronize event, a release/* branch, or the main branch. Provide the 'environment' input to override." >&2
+            echo "Error: No deployment environment detected. The workflow is not running on a /deploy PR comment, a pull_request ready_for_review/synchronize event, a release/* branch, the main branch, or a vX.Y.Z tag. Provide the 'environment' input to override." >&2
             exit 1
           fi
           # Build a fallback selector from the provided environment input

@@ -5,11 +5,18 @@ namespace Deployer;
 use RuntimeException;
 
 /**
- * Returns true when the current host is labelled as an unstable environment.
+ * Returns true when the current host is labelled as an unstable environment:
+ * `env: unstable`, or a suffixed variant such as `env: unstable-fr` (suffixes
+ * are used in deploy.yml to keep a host group out of the default selectors).
  */
 function isUnstable(): bool
 {
-    return (currentHost()->getLabels()['env'] ?? 'production') === 'unstable';
+    return isUnstableEnv(currentHost()->getLabels()['env'] ?? 'production');
+}
+
+function isUnstableEnv(string $env): bool
+{
+    return $env === 'unstable' || str_starts_with($env, 'unstable-');
 }
 
 /**

@@ -96,7 +96,7 @@ upload+laravel://user@www.exemple.com/var/home/{{hostname}}?bin/php=/opt/plesk/p
 
 ### Per-Branch Preview Deployments
 
-Passing `--branch-scope=<branch-name>` to `dep deploy` (or the `branch-scope` input on the `actions/deploy`/`actions/run-deployer` GitHub Actions) derives an isolated alias, `deploy_path`, and database name for that branch, so concurrent branches deployed against the same host template never collide. This is wired up automatically once a pull request is ready for review: `.github/workflows/deploy.yml`'s `ready_for_review`/`synchronize` triggers pass the PR's head branch as the scope, so every PR gets its own preview subdomain (e.g. `taskadabra-alpha.perspikapps.fr` + branch `feature/foo-bar` → `taskadabra-alpha-feature-fo-c6c1d9.perspikapps.fr`) instead of sharing one "alpha" host.
+Passing `--branch-scope=<branch-name>` to `dep deploy` (or the `branch-scope` input on the `actions/deploy`/`actions/run-deployer` GitHub Actions) derives an isolated alias, `deploy_path`, and database name for that branch, so concurrent branches deployed against the same host template never collide. Example: `taskadabra-alpha.perspikapps.fr` + branch `feature/foo-bar` → `taskadabra-alpha-feature-fo-c6c1d9.perspikapps.fr`. The shipped Deploy workflow only passes a scope for `workflow_dispatch` runs that set the `branch-scope` input; a `/deploy` PR comment deploys the PR head to the shared unstable host.
 
 Requirements: the host's `alias` must be a subdomain (e.g. `app-alpha.example.com`, not a bare root domain) so a sibling subdomain label can be derived.
 

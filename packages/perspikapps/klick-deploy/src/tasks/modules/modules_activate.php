@@ -3,20 +3,21 @@
 namespace Deployer;
 
 /**
- * Configure cPanel deployment.
- *
- * This task sets up the necessary configurations for deploying to a cPanel server.
- * It adjusts writable mode, configures SSH settings, and logs the setup process.
+ * Enables/disables application modules from the host's `modules` setting:
+ * a space-separated list (or array) of module names to enable exclusively,
+ * or only `!Name` entries to enable all modules except those.
  */
-desc('Configure writable for cpanel');
+desc('Activate the host\'s modules');
 task('modules:activate', function () {
 
-    $modules = get('modules');
+    $modules = get('modules', []);
 
-    // if module is space-separated string, convert entries with ! to array
+    // A space-separated string becomes a list; drop empty entries so an unset
+    // or blank value means "enable all" rather than `module:enable ''`.
     if (is_string($modules)) {
         $modules = preg_split('/\s+/', trim($modules));
     }
+    $modules = array_values(array_filter((array) $modules, fn ($module) => $module !== ''));
 
     $enable = array_filter($modules, function ($module) {
         return ! str_starts_with($module, '!');

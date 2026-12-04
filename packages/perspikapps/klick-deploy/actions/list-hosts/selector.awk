@@ -14,6 +14,11 @@ BEGIN {
         exit 1;
     }
 
+    # Drop shell-escaping backslashes ("a=1\&b=2"): gawk strips them from
+    # -v values but mawk (Ubuntu's default awk) keeps them, which made every
+    # selector containing "\&" match nothing.
+    gsub(/\\/, "", selector);
+
     # Treat "all" as an empty selector
     if (selector == "all") {
         selector = "";

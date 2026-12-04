@@ -13,6 +13,12 @@ desc('Deploy htaccess on cpanel');
 task('cpanel:htaccess', function () {
     // Define the .htaccess content with necessary configurations
     $hta = <<<'EOT'
+# The document root is deploy_path itself (shared/.env, releases/, .dep/):
+# without mod_rewrite to route into current/public, deny everything.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

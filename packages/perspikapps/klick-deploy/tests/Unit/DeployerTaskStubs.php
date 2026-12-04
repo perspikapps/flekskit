@@ -25,6 +25,7 @@
  * stay the genuine implementation everywhere. Tests that need to control its
  * result should use deployerTestSetHostLabels() (see KlickDeployAutoUnlockTest).
  */
+
 namespace Deployer {
 
     use Deployer\Host\Host;
@@ -46,7 +47,7 @@ namespace Deployer {
     // Deployer's own recipe/*.php (never required here). No-op stand-ins are
     // enough since these tests only exercise the klick-deploy closures, not
     // the real recipes.
-    foreach (['deploy:failed', 'deploy:lock', 'deploy:update_code', 'deploy:symlink', 'deploy:env'] as $coreTask) {
+    foreach (['deploy:failed', 'deploy:lock', 'deploy:update_code', 'deploy:symlink', 'deploy:env', 'deploy:info', 'deploy:release', 'deploy:writable'] as $coreTask) {
         task($coreTask, function () {});
     }
 

@@ -59,13 +59,13 @@ server.registerTool(
     'resolve_environment',
     {
         title: 'Resolve deploy environment for a ref',
-        description: 'Given a branch or tag name, explains which environment (production/staging/unstable) it would deploy to and why, mirroring the exact rules in actions/run-deployer and actions/list-hosts. Read-only — does not require repository access.',
+        description: 'Given a branch or tag name, explains which environment (production/staging/unstable) it would deploy to and why, mirroring the rules in actions/list-hosts. Read-only — does not require repository access.',
         inputSchema: {
             ref: z.string().describe('Branch or tag name, e.g. "main", "release/2.0", "v1.2.3", "v1.2.3-rc.1", or an arbitrary feature branch name.'),
             eventType: z
-                .enum(['push', 'pull_request_ready_for_review', 'workflow_dispatch'])
+                .enum(['push', 'pr_deploy_comment', 'pull_request_ready_for_review', 'workflow_dispatch'])
                 .default('push')
-                .describe('Which GitHub event would carry this ref. Use "pull_request_ready_for_review" to check what happens when a PR from this branch is marked ready for review (or gets a new commit while already ready).'),
+                .describe('Which GitHub event would carry this ref. Use "pr_deploy_comment" for a `/deploy` comment on a PR from this branch.'),
         },
     },
     async ({ ref, eventType }) => {

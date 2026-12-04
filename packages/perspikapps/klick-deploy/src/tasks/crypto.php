@@ -53,7 +53,9 @@ function encrypt($value, $public_key = '~/.ssh/id_rsa.pub')
     }
 
     // Run OpenSSL encryption command on the remote host
-    $value = run('echo \'%secret%\' | openssl pkeyutl -encrypt -pubin -inkey '.$public_key.' | base64', secret: $value);
+    // printf + escapeshellarg: values containing a single quote must not break
+    // out of the shell string, and no trailing newline is encrypted.
+    $value = run('printf %s %secret% | openssl pkeyutl -encrypt -pubin -inkey '.$public_key.' | base64', secret: escapeshellarg($value));
 
     if (empty($value)) {
         // Log and throw if encryption fails

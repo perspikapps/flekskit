@@ -12,13 +12,9 @@ require_once __DIR__.'/tasks/set_version.php'; // Tasks for setting application 
 require_once __DIR__.'/tasks/artisan.php'; // Override artisan:migrate for alpha env reset
 require_once __DIR__.'/tasks/deploy.php'; // Tasks related to the deploy lifecycle
 
-// Set the number of releases to keep on the server: none for unstable
-// (preview) deployments, only 1 for production and staging.
-if (function_exists('isUnstable') && isUnstable()) {
-    set('keep_releases', 0);
-} else {
-    set('keep_releases', 1);
-}
+// Keep only the current release on the server. (Deployer treats 0 as
+// "never clean up", so there is no "keep none" value to use for unstable.)
+set('keep_releases', 1);
 
 // Define the source path for the deployment
 set('source_path', './');
@@ -30,9 +26,6 @@ set('source_path', './');
 // least reliable leg of a deploy; local_archive removes it entirely.
 // Requires deployer/deployer ^8.0 (this strategy doesn't exist in v7).
 set('update_code_strategy', 'local_archive');
-
-// Enable SSH agent forwarding for secure connections
-set('forwardAgent', 'true');
 
 // Run database seeding after every migration
 after('artisan:migrate', 'artisan:db:seed');

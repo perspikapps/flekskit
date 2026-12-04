@@ -30,7 +30,7 @@ task('deploy:set_version', function () {
     }
 
     // Write the version to the VERSION file on the remote server
-    run("echo $version$build > {{release_or_current_path}}/VERSION");
+    run('echo '.escapeshellarg($version.$build).' > {{release_or_current_path}}/VERSION');
 });
 
 // Run this task after setting the environment variables
