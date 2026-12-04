@@ -43,10 +43,6 @@ pest()->extend(TestCase::class)->in('Unit');
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->beforeEach(function () {
-        if (! is_file(public_path('build/manifest.json'))) {
-            $this->markTestSkipped('Browser tests need the Vite assets: run "npm run build" first.');
-        }
-
         $this->withVite();
         config(['session.driver' => 'file']);
     })
