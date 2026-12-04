@@ -2,11 +2,10 @@
 
 use App\Models\User;
 
-// Defining a browser test boots Playwright, so jobs without built assets
-// (e.g. the per-part PHP test jobs) must not even declare them.
+// Any test declared under tests/Browser boots Playwright, so declare none when
+// the Vite assets are not built (e.g. the per-part PHP test jobs).
+// Run "npm run build" first to enable them.
 if (! is_file(dirname(__DIR__, 2).'/public/build/manifest.json')) {
-    test('portal browser tests')->skip('Browser tests need the Vite assets: run "npm run build" first.');
-
     return;
 }
 
