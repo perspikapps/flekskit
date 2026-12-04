@@ -76,6 +76,8 @@ Supported value formats are:
 
 This keeps secret values out of the repository while still letting each host declare exactly which secrets it needs.
 
+Encrypted values are produced on the host with `dep platform:encrypt <host>` and are only decryptable there. They look like `v2:<wrapped key>:<ciphertext>`: a random AES-256 key wrapped with RSA-OAEP (SHA-256) using the host user's `~/.ssh/id_rsa` key pair, so values of any length work (e.g. a PEM private key). Requires OpenSSL 1.1.1+ on the host. Older values without the `v2:` prefix (raw RSA PKCS#1 v1.5, max ~245 bytes) still decrypt with a warning; `dep platform:reencrypt <host>` prints their v2 replacements for deploy.yml.
+
 ### .hostname
 
 Specify ONE deployement target per line as url:

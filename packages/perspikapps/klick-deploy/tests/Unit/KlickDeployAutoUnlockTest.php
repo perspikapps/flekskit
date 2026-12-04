@@ -15,6 +15,7 @@ namespace {
 
     beforeEach(function () {
         $GLOBALS['__deployer_test_invoked'] = [];
+        \Deployer\set('klick_lock_acquired', true);
         \Deployer\deployerTestFetchOutput(); // drain any leftover buffered output
     });
 
@@ -25,6 +26,23 @@ namespace {
 
         expect($GLOBALS['__deployer_test_invoked'])->toBe(['deploy:unlock']);
         expect(\Deployer\deployerTestFetchOutput())->toContain('forcing deploy:unlock');
+    });
+
+    it('leaves the lock alone when this run never acquired it', function () {
+        \Deployer\deployerTestSetHostLabels(['env' => 'unstable']);
+        \Deployer\set('klick_lock_acquired', false);
+
+        \Deployer\invoke('deploy:auto_unlock');
+
+        expect($GLOBALS['__deployer_test_invoked'])->toBe([]);
+    });
+
+    it('marks the lock as acquired once deploy:lock has run', function () {
+        \Deployer\set('klick_lock_acquired', false);
+
+        \Deployer\invoke('deploy:lock_acquired');
+
+        expect(\Deployer\get('klick_lock_acquired'))->toBeTrue();
     });
 
     it('does nothing on stable environments', function () {

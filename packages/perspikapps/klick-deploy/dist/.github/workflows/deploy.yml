@@ -69,7 +69,9 @@ jobs:
           labels: runner
   deploy-hosts:
     cancel-timeout-minutes: 30
-    concurrency: deploy-${{ matrix.hosts.host }}${{ needs.list-hosts.outputs.pr-number && format('-pr{0}', needs.list-hosts.outputs.pr-number) || '' }}
+    # One deploy per host at a time: PR deploys share the unstable host unless
+    # a branch-scope is passed, so a per-PR key would let two runs collide.
+    concurrency: deploy-${{ matrix.hosts.host }}
     runs-on: ${{  matrix.hosts.runner || 'ubuntu-latest'  }}
     strategy:
       fail-fast: false

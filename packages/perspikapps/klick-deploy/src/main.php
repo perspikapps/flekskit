@@ -27,9 +27,6 @@ set('source_path', './');
 // Requires deployer/deployer ^8.0 (this strategy doesn't exist in v7).
 set('update_code_strategy', 'local_archive');
 
-// Run database seeding after every migration
-after('artisan:migrate', 'artisan:db:seed');
-
 // On unstable deployments, install dev dependencies so factories and seeders work
 before('deploy:vendors', function () {
     if (isUnstable()) {
