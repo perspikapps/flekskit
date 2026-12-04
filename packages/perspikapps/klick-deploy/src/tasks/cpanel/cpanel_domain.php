@@ -68,22 +68,18 @@ task('cpanel:subdomain', function () {
         return;
     }
 
-    // find subdomain and root domain
-    $rootdomain = getRootDomain($alias);
-    $subdomain = getSubDomain($alias);
+    // Split the alias on the account domain it belongs to (main or addon)
+    $accountDomains = [
+        $domains->data->main_domain->domain ?? null,
+        ...array_column((array) $domains->data->addon_domains, 'domain'),
+    ];
+    $split = splitOnAccountDomain($alias, $accountDomains);
 
-    // Check if the subdomain is empty
-    if (empty($subdomain)) {
-        throw new RuntimeException('Subdomain <fg=bright-magenta>'.$alias.'</> cannot be empty.');
-    }
-
-    // Check if the root domain exists in the main domain or subdomains
-    $idx = ($domains->data->main_domain->domain ?? null) == $rootdomain || searchDomain($domains->data->addon_domains, $rootdomain);
-
-    // If the root domain does not exist, throw an error
-    if (! $idx) {
+    if ($split === null) {
         throw new RuntimeException('Subdomain <fg=bright-magenta>'.$alias."</> does not have a root domain defined on this server.\nPlease check the domain configuration.");
     }
+
+    [$subdomain, $rootdomain] = $split;
 
     // Log the creation of the subdomain
     info('Create subdomain <fg=bright-magenta>'.$alias.'</> for <fg=bright-magenta>'.$deploy_path.'</>');

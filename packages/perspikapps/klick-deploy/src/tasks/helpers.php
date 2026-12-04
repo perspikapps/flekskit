@@ -5,11 +5,18 @@ namespace Deployer;
 use RuntimeException;
 
 /**
- * Returns true when the current host is labelled as an unstable environment.
+ * Returns true when the current host is labelled as an unstable environment:
+ * `env: unstable`, or a suffixed variant such as `env: unstable-fr` (suffixes
+ * are used in deploy.yml to keep a host group out of the default selectors).
  */
 function isUnstable(): bool
 {
-    return (currentHost()->getLabels()['env'] ?? 'production') === 'unstable';
+    return isUnstableEnv(currentHost()->getLabels()['env'] ?? 'production');
+}
+
+function isUnstableEnv(string $env): bool
+{
+    return $env === 'unstable' || str_starts_with($env, 'unstable-');
 }
 
 /**
@@ -85,11 +92,31 @@ function databaseScopeSlug(int $maxLabelLength = 64): string
         $db_name .= '_'.$scope;
     }
 
-    // cPanel/MySQL hard-limits database and user names to 64 characters; fail
+    // MySQL hard-limits database names to 64 characters (user names are
+    // shortened separately, see databaseUserSlug()); fail
     // clearly here instead of letting the UAPI call fail with a cryptic error.
     if (strlen($db_name) > $maxLabelLength) {
         throw new RuntimeException("Generated database name [{$db_name}] exceeds the maximum length of {$maxLabelLength} characters. Shorten the application name, environment label, or branch name.");
     }
 
     return $db_name;
+}
+
+/**
+ * Derives the MySQL user name for a database name.
+ *
+ * MySQL 8 caps user names at 32 characters (MariaDB allows 80), so a longer
+ * database name is cut and suffixed with a short hash of the full name: it
+ * stays deterministic, keeps the cPanel `<user>_` prefix, and two databases
+ * sharing their first characters still get different users.
+ */
+function databaseUserSlug(string $databaseName, int $maxLength = 32): string
+{
+    if (strlen($databaseName) <= $maxLength) {
+        return $databaseName;
+    }
+
+    $hash = substr(md5($databaseName), 0, 6);
+
+    return rtrim(substr($databaseName, 0, $maxLength - strlen($hash) - 1), '_-').'_'.$hash;
 }

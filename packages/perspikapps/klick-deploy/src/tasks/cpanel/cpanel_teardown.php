@@ -47,8 +47,10 @@ task('cpanel:teardown', function () {
         info('Removing database <fg=bright-magenta>'.$db_name.'</>');
         uapi('Mysql', 'delete_database', ['name' => $db_name], tolerant: true);
 
-        info('Removing database user <fg=bright-magenta>'.$db_name.'</>');
-        uapi('Mysql', 'delete_user', ['name' => $db_name], tolerant: true);
+        $db_user = databaseUserSlug($db_name);
+
+        info('Removing database user <fg=bright-magenta>'.$db_user.'</>');
+        uapi('Mysql', 'delete_user', ['name' => $db_user], tolerant: true);
     }
 
     // Remove the mailer account (smtp-labelled hosts only)

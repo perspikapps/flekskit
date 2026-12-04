@@ -1,0 +1,32 @@
+# Fixture shared by the list-hosts action and the MCP listHosts() tests.
+config:
+  repository: 'git@github.com:example/app'
+
+hosts:
+  app.example.com:
+    hostname: ssh.example.com
+    labels:
+      env: production
+      type: cpanel
+      db: mysql
+      runner: self-hosted, deploy
+    deploy_path: /home/app/prod
+    secrets:
+      APP_KEY: '%APP_KEY%'
+  app-alpha.example.co.uk:
+    hostname: ssh.example.co.uk
+    labels:
+      env: unstable
+      type: cpanel
+      debug: false
+      tags: [a, b]
+    deploy_path: /home/app/alpha
+  plain.example.com:
+    hostname: plain.example.com
+    labels:
+      env: unstable-fr
+      note: 'a=b'
+    deploy_path: /srv/plain
+  bare.example.com:
+    hostname: bare.example.com
+    deploy_path: /srv/bare

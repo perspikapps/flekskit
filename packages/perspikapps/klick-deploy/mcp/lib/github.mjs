@@ -47,7 +47,7 @@ function sleep(ms) {
  * The dispatch endpoint returns no run id, so this makes a best-effort
  * attempt to locate the newly created run (a few seconds of polling) so the
  * caller gets something actionable back immediately; if it can't be found in
- * time, use `get_deploy_status` (or `list_deploy_runs`) shortly after.
+ * time, check the repository's Actions tab shortly after.
  *
  * @param {object} params
  * @param {string} params.owner
@@ -74,7 +74,9 @@ export async function triggerDeploy({
     }
 
     const resolvedToken = resolveToken(token);
-    const dispatchedAt = new Date();
+    // created_at has second precision: truncate so a run created within the
+    // same second as the dispatch still matches.
+    const dispatchedAt = new Date(Math.floor(Date.now() / 1000) * 1000);
 
     await githubRequest(resolvedToken, 'POST', `/repos/${owner}/${repo}/actions/workflows/${workflowFile}/dispatches`, {
         ref,

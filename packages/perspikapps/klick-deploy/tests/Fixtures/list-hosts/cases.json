@@ -1,0 +1,10 @@
+[
+    { "selector": "all", "labels": "", "expected": [{ "host": "app.example.com" }, { "host": "app-alpha.example.co.uk" }, { "host": "plain.example.com" }, { "host": "bare.example.com" }] },
+    { "selector": "env=unstable", "labels": "env", "expected": [{ "host": "app-alpha.example.co.uk", "env": "unstable" }] },
+    { "selector": "all\\&env=production", "labels": "runner", "expected": [{ "host": "app.example.com", "runner": ["self-hosted", "deploy"] }] },
+    { "selector": "type=cpanel&db=mysql", "labels": "db, missing", "expected": [{ "host": "app.example.com", "db": "mysql" }] },
+    { "selector": "alias=plain.example.com", "labels": "note", "expected": [{ "host": "plain.example.com", "note": "a=b" }] },
+    { "selector": "note=a=b", "labels": "", "expected": [{ "host": "plain.example.com" }] },
+    { "selector": "debug=false", "labels": "debug,tags", "expected": [{ "host": "app-alpha.example.co.uk", "debug": false, "tags": ["a", "b"] }] },
+    { "selector": "env=nope", "labels": "", "expected": [] }
+]

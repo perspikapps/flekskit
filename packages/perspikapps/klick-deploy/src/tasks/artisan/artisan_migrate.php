@@ -15,3 +15,16 @@ task('artisan:migrate', function () {
         artisan('migrate --force')();
     }
 })->desc('Execute artisan migrate (migrate:fresh on unstable, migrate on all other environments)');
+
+/**
+ * Seed only unstable environments, right after their migrate:fresh. Stable
+ * hosts keep their data: re-running seeders on every production deploy would
+ * require every seeder to stay idempotent forever.
+ */
+task('artisan:seed_unstable', function () {
+    if (isUnstable()) {
+        invoke('artisan:db:seed');
+    }
+})->hidden();
+
+after('artisan:migrate', 'artisan:seed_unstable');

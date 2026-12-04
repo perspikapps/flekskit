@@ -5,6 +5,26 @@ namespace Deployer;
 use RuntimeException;
 
 /**
+ * Builds the `key=value` argument list for the uapi/cpapi2 CLIs.
+ *
+ * Both CLIs require URI-encoded values; rawurlencode() also makes every value
+ * shell-safe, so a value with a space (e.g. `ALL PRIVILEGES`) or a shell
+ * metacharacter stays a single argument.
+ *
+ * @param  array<string, scalar>|null  $args
+ */
+function cpanelCliArgs(?array $args): string
+{
+    $pairs = [];
+
+    foreach ($args ?? [] as $key => $value) {
+        $pairs[] = $key.'='.rawurlencode((string) $value);
+    }
+
+    return implode(' ', $pairs);
+}
+
+/**
  * Calls the cPanel UAPI for a given module and function.
  *
  * @param  string  $module  The cPanel module name.
@@ -18,22 +38,13 @@ use RuntimeException;
  * @return object The decoded JSON result from the API.
  *
  * @throws RuntimeException If the token is missing or the API returns errors
- *                           and $tolerant is false.
+ *                          and $tolerant is false.
  *
  * @desc This function wraps a cURL call to the cPanel UAPI, handling errors and decoding the response.
  */
 function uapi($module, $function, $args, $token = null, bool $tolerant = false)
 {
-    // Init args if not set
-    if (empty($args)) {
-        $args = '';
-    } else {
-        $args = array_map(function ($key, $value) {
-            return "$key=$value";
-        }, array_keys($args), $args);
-
-        $args = implode(' ', $args);
-    }
+    $args = cpanelCliArgs($args);
 
     $result = json_decode(run("uapi --output=json $module $function ".$args))->result;
 
@@ -78,16 +89,7 @@ function uapi($module, $function, $args, $token = null, bool $tolerant = false)
  */
 function api2($module, $function, $args, $token = null, bool $tolerant = false)
 {
-    // Init args if not set
-    if (empty($args)) {
-        $args = '';
-    } else {
-        $args = array_map(function ($key, $value) {
-            return "$key=$value";
-        }, array_keys($args), $args);
-
-        $args = implode(' ', $args);
-    }
+    $args = cpanelCliArgs($args);
 
     $decoded = json_decode(run("/usr/local/cpanel/bin/cpapi2 --output=json $module $function ".$args));
     $result = $decoded->cpanelresult ?? $decoded;
@@ -122,27 +124,47 @@ function api2($module, $function, $args, $token = null, bool $tolerant = false)
     return $result;
 }
 
+/**
+ * Domain a host's first label hangs off: "app-alpha.example.co.uk" gives
+ * "example.co.uk". A two-label name is its own root.
+ * shortcut: no public-suffix list, so a three-label apex ("example.co.uk")
+ * reads as label "example" of "co.uk"; cpanel:subdomain resolves the real
+ * root from the account's domains (splitOnAccountDomain) and fails clearly.
+ */
 function getRootDomain($fqdn)
 {
-    $parts = explode('.', $fqdn);
-    $numParts = count($parts);
+    $parts = explode('.', trim($fqdn), 2);
 
-    if ($numParts > 2) {
-        // Combine the last two parts to create the root domain
-        $rootDomain = $parts[$numParts - 2].'.'.$parts[$numParts - 1];
-    } else {
-        $rootDomain = $fqdn;
-    }
-
-    return $rootDomain;
+    return substr_count(trim($fqdn), '.') >= 2 ? $parts[1] : trim($fqdn);
 }
 
+/**
+ * First label of a host with at least three labels, '' otherwise.
+ */
 function getSubDomain($fqdn)
 {
-    $rootDomain = getRootDomain(trim($fqdn));
-    $subDomain = trim(str_replace($rootDomain, '', $fqdn), '.');
+    return substr_count(trim($fqdn), '.') >= 2 ? explode('.', trim($fqdn), 2)[0] : '';
+}
 
-    return $subDomain;
+/**
+ * Splits a host into [subdomain, root] using the longest of the cPanel
+ * account's own domains it ends with, so multi-label suffixes such as
+ * .co.uk resolve correctly. Null when no account domain matches.
+ *
+ * @param  array<int, string|null>  $accountDomains
+ * @return array{0: string, 1: string}|null
+ */
+function splitOnAccountDomain(string $fqdn, array $accountDomains): ?array
+{
+    $root = null;
+
+    foreach (array_filter($accountDomains) as $domain) {
+        if (str_ends_with($fqdn, '.'.$domain) && strlen($domain) > strlen($root ?? '')) {
+            $root = $domain;
+        }
+    }
+
+    return $root === null ? null : [substr($fqdn, 0, -strlen($root) - 1), $root];
 }
 
 function searchDomain($domains, $fdqn)

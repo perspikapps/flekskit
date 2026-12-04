@@ -210,9 +210,10 @@ task('deploy:set_env', function () {
     info('Ensure <fg=magenta>APP_KEY</> is set');
     touch('APP_KEY');
 
-    // Ensure APP_URL is set, default to the current host alias
+    // APP_URL must be a full URL: Laravel derives storage URLs and the mail
+    // EHLO/from domain from it (parse_url() of a bare host returns null).
     info('Ensure <fg=magenta>APP_URL</> is set');
-    setenv('APP_URL', '{{alias}}');
+    setenv('APP_URL', 'https://{{alias}}');
 
     // Define APP_DEBUG based on the environment
     writeln('');

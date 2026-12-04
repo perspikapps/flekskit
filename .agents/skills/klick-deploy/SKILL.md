@@ -16,31 +16,32 @@ Read `packages/perspikapps/klick-deploy/readme.md` for the full host/secrets con
 
 - **`deploy.yml`** (repo root) — the inventory: `hosts:` map of alias → `{hostname, labels, deploy_path, remote_user, branch, modules, secrets}`. `labels` (`env`, `type`, `db`, `mail`, `name`, `runner`, …) drive both host *selection* (via `selector` strings like `env=production&type=cpanel`) and *task gating* (Deployer's `->select('type=cpanel&db=mysql')`).
 - **`src/tasks/*.php`** — Deployer recipe, loaded via `src/main.php`. `cpanel/*.php` holds cPanel-specific UAPI provisioning (subdomain, database, mail, htaccess, writable mode).
-- **`actions/*/action.yml`** — composite GitHub Actions: `list-hosts` (parses `deploy.yml` + a selector into a JSON matrix via `selector.awk`), `run-deployer` (installs Deployer + SSH key, resolves what to check out from the triggering event, runs `dep <command>`), `deploy` (GitVersion + `run-deployer dep=deploy`), `unlock` (`run-deployer dep=deploy:unlock`), `teardown` (`run-deployer dep=cpanel:teardown`).
-- **`.github/workflows/deploy.yml`** and **`deploy-teardown.yml`** (and their generic templates under `dist/.github/workflows/`) wire triggers (push to `main`/`release/*`, tags, PR `review_requested`, `workflow_dispatch`, PR `closed`) to those actions.
+- **`actions/*/action.yml`** — composite GitHub Actions: `list-hosts` (parses `deploy.yml` + a selector into a JSON matrix via `list-hosts.sh`: yq + jq `select.jq`, kept in sync with the MCP `listHosts()` by `tests/Fixtures/list-hosts` and the "Test klick-deploy" workflow), `deploy` (GitVersion + `tomgrv/actions/run-deployer@v4 dep=deploy`), `unlock` (`dep=deploy:unlock`), `teardown` (`dep=cpanel:teardown`). `run-deployer` lives in the external `tomgrv/actions` repo, not here.
+- **`.github/workflows/deploy.yml`** and **`deploy-teardown.yml`** (and their generic templates under `dist/.github/workflows/`) wire triggers (push to `main`/`release/*`, tags, `/deploy` PR comments, `workflow_dispatch`, PR `closed`) to those actions.
 
 ## Environment resolution (memorize this order)
 
-Both `actions/list-hosts` and `actions/run-deployer` resolve environment/checkout-ref from the triggering event in this exact order — a branch/tag only ever matches the first rule below that applies:
+`actions/list-hosts` resolves the environment from the triggering event (the deploy itself runs through the external `tomgrv/actions/run-deployer@v4`):
 
-1. `pull_request` `review_requested` → **unstable**, checks out the exact reviewed commit SHA, and is always deployed as an isolated **per-branch preview** (see below).
-2. Branch under `release/*` → **staging**, checks out the branch.
-3. Branch `main` → **production**, checks out the branch.
+1. A `/deploy` comment on a PR by an OWNER/MEMBER/COLLABORATOR (`issue_comment`), or a `pull_request` `ready_for_review`/`synchronize` event → **unstable**; the Deploy workflow checks out `refs/pull/<n>/head`. Branch/tag rules below never apply to these events.
+2. Branch under `release/*` → **staging**.
+3. Branch `main` → **production**.
 4. Tag `vX.Y.Z-<suffix>` (contains `-`) → **staging**.
 5. Tag `vX.Y.Z` (no `-` suffix) → **production**.
-6. Anything else (arbitrary branch push, or `workflow_dispatch` with no matching ref) → no automatic environment; the caller must pass `environment` explicitly. For `dep=deploy` specifically, the ref itself still becomes `--branch=<ref>` as a fallback so a `workflow_dispatch` run against a feature branch deploys *that* branch instead of silently deploying nothing.
+6. Anything else → no automatic environment; the caller must pass `environment` explicitly.
+
+The resulting selector is `env=<environment>` with an exact label match, so hosts labelled `env: unstable-fr` etc. are left out of default runs. The Deployer side (`isUnstable()`) treats `unstable` and `unstable-*` alike.
 
 Use the MCP tool `resolve_environment` instead of re-deriving this by hand.
 
 ## Per-branch preview deployments (`--branch-scope`)
 
-A PR's `review_requested` deploy is **not** a single shared "alpha" host — each branch gets an isolated preview so concurrent PRs never collide:
+Currently **disabled** in this repo's Deploy workflow (`branch-scope: ''`): a `/deploy` comment deploys to the shared unstable host. The mechanism still exists for `workflow_dispatch`/direct `dep` use:
 
-- `actions/run-deployer` forwards the PR's head branch as `--branch-scope=<branch>` to `dep`.
-- `src/tasks/cpanel/cpanel_branch_scope.php`'s `cpanel:branch_scope` task (hooked `before('deploy:info', …)`, i.e. it runs before anything else) rewrites `alias` and `deploy_path` by appending a deterministic slug (`branchScopeSlug()` in `src/tasks/helpers.php`: sanitized, truncated, plus a short hash for collision-safety) derived from the branch name. Example: base alias `taskadabra-alpha.perspikapps.fr` + branch `feature/foo-bar` → `taskadabra-alpha-feature-fo-c6c1d9.perspikapps.fr`.
-- `src/tasks/cpanel/cpanel_database.php`'s `resolveCpanelDatabaseName()` suffixes the database/user name with the same scope, and hard-fails (rather than silently truncating) if the result would exceed cPanel's 64-character limit.
-- The alias override happens before `deploy:info`, so *everything* downstream (subdomain creation, database, mail account, `APP_URL`, crontab identifiers) automatically uses the scoped values — no other task needed changes.
-- **Never** run `dep deploy` with `--branch-scope` against a non-preview (`env=production`/`staging`) host in real usage; the scoping mechanism itself doesn't check the `env` label, so double-check the selector when calling `trigger_deploy` or invoking `dep` directly.
+- `src/tasks/cpanel/cpanel_branch_scope.php`'s `cpanel:branch_scope` task (hooked `before('deploy:info', …)`) rewrites `alias` and `deploy_path` by appending a deterministic slug (`branchScopeSlug()` in `src/tasks/helpers.php`). Example: `taskadabra-alpha.perspikapps.fr` + branch `feature/foo-bar` → `taskadabra-alpha-feature-fo-c6c1d9.perspikapps.fr`.
+- `databaseScopeSlug()` (`src/tasks/helpers.php`) suffixes the database/user name with the same scope and hard-fails above 64 characters.
+- Because the override runs before `deploy:info`, everything downstream (subdomain, database, mail, `APP_URL`, crontab) uses the scoped values.
+- **Never** run `dep deploy` with `--branch-scope` against a production/staging host; the scoping doesn't check the `env` label.
 
 Use the MCP tool `preview_branch_scope` to see the exact alias/deploy_path/database a branch would produce, without touching cPanel.
 

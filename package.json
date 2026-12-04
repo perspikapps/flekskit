@@ -134,10 +134,14 @@
         "basic-ftp": "^6.2.1",
         "js-yaml": "^4.3.2",
         "nconf": "^0.13.0",
+        "@tailwindcss/typography": {
+            "postcss-selector-parser": "^6.1.5"
+        },
         "optimist": {
             "minimist": "^1.2.8"
         },
-        "uuid": "^11.1.1"
+        "uuid": "^11.1.1",
+        "zod": "^4.6.7"
     },
     "peerDependencies": {
         "@commitlint/cli": "*",

@@ -43,10 +43,12 @@ export function loadDeployConfig(deployFile = 'deploy.yml') {
 
 /**
  * Parses a klick-deploy selector string (`key1=value1&key2=value2`, or
- * `all`) into a plain key/value map, mirroring `actions/list-hosts/selector.awk`.
+ * `all`) into a plain key/value map. Same rules as
+ * `actions/list-hosts/select.jq`; both are checked against
+ * tests/Fixtures/list-hosts/cases.json.
  */
 export function parseSelector(selector) {
-    const trimmed = (selector ?? 'all').trim();
+    const trimmed = (selector ?? 'all').replaceAll('\\', '').trim();
 
     if (trimmed === '' || trimmed === 'all') {
         return {};
@@ -59,13 +61,13 @@ export function parseSelector(selector) {
     const criteria = {};
 
     for (const pair of trimmed.split('&')) {
-        const [key, value] = pair.split('=');
+        const [key, ...value] = pair.split('=');
 
         if (!key || key === 'all') {
             continue;
         }
 
-        criteria[key] = value ?? '';
+        criteria[key] = value.join('=');
     }
 
     return criteria;
@@ -73,7 +75,7 @@ export function parseSelector(selector) {
 
 /**
  * True when every key/value pair in `criteria` matches a label on the host
- * (AND semantics across keys — same as selector.awk).
+ * (AND semantics across keys). `labels.alias` holds the host alias.
  */
 export function hostMatchesSelector(labels, criteria) {
     for (const [key, value] of Object.entries(criteria)) {
@@ -100,7 +102,7 @@ export function listHosts({ deployFile = 'deploy.yml', selector = 'all', labels 
     const results = [];
 
     for (const [alias, hostConfig] of Object.entries(hosts)) {
-        const hostLabels = hostConfig?.labels ?? {};
+        const hostLabels = { ...(hostConfig?.labels ?? {}), alias };
 
         if (!hostMatchesSelector(hostLabels, criteria)) {
             continue;
@@ -108,10 +110,15 @@ export function listHosts({ deployFile = 'deploy.yml', selector = 'all', labels 
 
         const entry = { host: alias };
 
-        for (const label of labels) {
-            if (hostLabels[label] !== undefined) {
-                entry[label] = hostLabels[label];
+        for (const label of labels.map((l) => l.trim()).filter(Boolean)) {
+            const value = hostLabels[label];
+
+            if (value === undefined || value === null || value === '') {
+                continue;
             }
+
+            // "self-hosted, deploy" becomes ["self-hosted", "deploy"] (runs-on)
+            entry[label] = typeof value === 'string' && value.includes(',') ? value.split(',').map((v) => v.trim()) : value;
         }
 
         results.push(entry);
@@ -154,7 +161,7 @@ export function validateDeployConfig({ deployFile = 'deploy.yml' } = {}) {
         if (labels.type === 'cpanel') {
             const parts = alias.split('.');
 
-            if (parts.length < 2) {
+            if (parts.length < 3) {
                 errors.push({
                     host: alias,
                     message: 'cPanel hosts must be configured as a subdomain (e.g. app-alpha.example.com) so per-branch preview scoping can derive a sibling subdomain.',

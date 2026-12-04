@@ -3,10 +3,7 @@
 namespace Deployer;
 
 /**
- * Task to set environment variables on the remote server.
- *
- * This task iterates over the labels of the current host and updates the environment variables accordingly.
- * It ensures that essential environment variables such as APP_KEY and APP_URL are set.
+ * Adds each selected host's SSH key to the local known_hosts if missing.
  */
 desc('Ensure known hosts are set');
 task('platform:knownhosts', function () {
