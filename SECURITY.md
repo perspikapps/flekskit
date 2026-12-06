@@ -52,3 +52,5 @@ Security fixes are made on the latest release line. Older releases receive fixes
 ## Vulnerabilities in third-party components
 
 If the issue is in an upstream dependency, please also report it to its maintainer. When we find one ourselves, we report it upstream as Article 13(6) of the Cyber Resilience Act requires.
+
+Last reviewed: 2026-12-06
