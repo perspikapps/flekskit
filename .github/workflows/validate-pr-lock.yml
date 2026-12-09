@@ -22,9 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
       - name: Set up PHP
@@ -32,7 +32,7 @@ jobs:
         with:
           php-version: '8.4'
       - name: Validate lock coherence
-        uses: tomgrv/actions/check-lock@v4
+        uses: tomgrv/actions/check-lock@v5
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/checkout@v7
