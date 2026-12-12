@@ -1,0 +1,9 @@
+{
+    "name": "Klicksplit",
+    "description": "Mints scoped GitHub App installation tokens for GitHub Actions callers authenticated with OIDC",
+    "alias": "klicksplit",
+    "files": [],
+    "keywords": [],
+    "priority": 0,
+    "providers": ["Modules\\Klicksplit\\Providers\\KlicksplitServiceProvider"]
+}
