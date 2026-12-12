@@ -14,6 +14,10 @@ permissions:
 jobs:
   configure-github:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -35,10 +39,9 @@ jobs:
 
       - name: Generate a token
         id: app-token
-        uses: actions/create-github-app-token@v3
+        uses: tomgrv/actions/klicksplit-token@v5
         with:
-          client-id: ${{ secrets.KLICKSPLIT_CLIENT_ID }}
-          private-key: ${{ secrets.KLICKSPLIT_APP_KEY }}
+          url: ${{ vars.KLICKSPLIT_URL }}
 
       - name: Restrict main to GitHub bot
         uses: actions/github-script@v9

@@ -1,0 +1,26 @@
+{
+    "name": "perspikapps/klicksplit",
+    "description": "Mints scoped GitHub App installation tokens for GitHub Actions callers authenticated with OIDC",
+    "authors": [
+        {
+            "name": "github.com/tomgrv",
+            "email": "1809566+tomgrv@users.noreply.github.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Modules\\Klicksplit\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Klicksplit\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    }
+}
