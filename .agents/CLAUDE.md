@@ -13,6 +13,10 @@ This project was built with GitHub Copilot/Gemini in mind as well as Claude Code
 - **`AGENTS.md`** (root, not moved — Laravel Boost regenerates it via `artisan boost:update`, so it stays a real file at the repo root) — foundational rules: exact package versions, `search-docs`/Artisan/Tinker/Pint/Pest workflow via the Laravel Boost MCP server. Treat it as authoritative for tool usage.
 - **Gemini Code Assist** (`.agents/gemini/`, symlinked into `.gemini/`) — reviewer config and style guide for Gemini's automated PR reviews.
 
+## Governance
+
+This repository is a functional project of the coordinator `perspikapps/deskale.perspikapps.fr`. Read [`.governance/prompts/functional-agent.md`](../.governance/prompts/functional-agent.md), [`agent/mandate.md`](../agent/mandate.md) and [`agent/dependencies.md`](../agent/dependencies.md) before cross-repo work; update `agent/dependencies.md` in the same PR as any change to what this repo produces or consumes. This file's conventions win on conflict.
+
 ## Non-Negotiables (see architecture-guide.md for detail)
 
 - Business logic goes in single-purpose **Action** classes (`handle()` method only) — never in controllers, Livewire components, or Filament resources directly.
