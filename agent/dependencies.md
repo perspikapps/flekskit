@@ -12,6 +12,7 @@ Status: **Unverified** (not yet reviewed by the owner). Facts below were read fr
 | DEP-004 | o2switch cPanel hosting (`type: cpanel`, `basalte.o2switch.net`) | external hosting | `klick-deploy` cPanel tasks (`packages/perspikapps/klick-deploy/src/tasks/cpanel/`). `infra` DR-026 removed cPanel from Terraform and cPanel is being phased out: future of these hosts *unverified* | `deploy.yml`, klick-deploy |
 | DEP-005 | Devcontainer features `tomgrv/devcontainer-features` | external | `:10` (`edgekit`, `infra` are on `:11`): drift | `.devcontainer/devcontainer.json` |
 | DEP-006 | GitHub Actions `tomgrv/actions` | external | `@v4` (56 uses; `edgekit`, `infra` use `@v5`): drift | `.github/workflows/` |
+| DEP-013 | CI execution: Actions billing block, to be solved by a GitHub-hosted action in `infra` (owner statement 2026-12-14) | `infra` | Mechanism not seen yet | _Unverified_ |
 
 ## Produces
 
