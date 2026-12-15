@@ -70,9 +70,11 @@ Use the MCP tool `preview_branch_scope` to see the exact alias/deploy_path/datab
 - `preview_branch_scope` — answers "what alias/deploy_path/database would a preview of branch X on host Y use?" by shelling out to the real PHP (`branchScopeSlug`/`getRootDomain`/`getSubDomain`), never a re-implementation that could drift.
 - `trigger_deploy` — dispatches the real `deploy.yml` GitHub Actions workflow. **This is a write action against production infrastructure** (uses the target repo's SSH secrets) — confirm branch/environment/selector with the user before calling it, same as any other risky action.
 - `get_deploy_status` — polls a workflow run's status/conclusion.
+- `list_deployments` — answers "what is actually deployed where, right now?" by reading back the `refs/tags/deploy/<host>[-pr<N>]` markers `deploy.yml`'s `deploy-hosts` job writes after every successful deploy (see `.github/workflows/deploy.yml`'s "Tag Deployed Version" step), including the deployed commit, when it landed, and whether it still matches the current HEAD of that host's `branch` in `deploy.yml`.
 
 Typical agent flow for "what will happen if I open this PR for review" or "deploy branch X to staging":
 
-1. `resolve_environment` to confirm the environment/checkout the trigger would use.
-2. `preview_branch_scope` (for `unstable`/preview cases) to show the exact host that will be created.
-3. Only after the user confirms: `trigger_deploy`, then `get_deploy_status` to report back.
+1. `list_deployments` to see current state before proposing anything — is a host already up to date, or stale?
+2. `resolve_environment` to confirm the environment/checkout the trigger would use.
+3. `preview_branch_scope` (for `unstable`/preview cases) to show the exact host that will be created.
+4. Only after the user confirms: `trigger_deploy`, then `get_deploy_status` to watch the run, then `list_deployments` again to confirm the new tag/commit actually landed.

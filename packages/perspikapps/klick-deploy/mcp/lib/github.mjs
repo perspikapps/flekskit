@@ -146,3 +146,125 @@ export async function getDeployStatus({ owner, repo, runId, token }) {
         updatedAt: run.updated_at,
     };
 }
+
+/**
+ * Parses a `refs/tags/deploy/<host>[-pr<N>]` (or `deploy/<host>[-pr<N>]`) ref
+ * name into its host alias and, if present, the PR number that scoped it.
+ * Returns `null` if the ref doesn't match the `deploy/<host>...` shape.
+ */
+function parseDeployRef(refName, host) {
+    const shortRef = refName.replace(/^refs\/tags\//, '');
+    const prefix = `deploy/${host}`;
+
+    if (shortRef === prefix) {
+        return { ref: shortRef, prNumber: null };
+    }
+
+    const match = shortRef.match(new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-pr(\\d+)$`));
+
+    if (!match) {
+        return null;
+    }
+
+    return { ref: shortRef, prNumber: Number(match[1]) };
+}
+
+/**
+ * Resolves a git object (tag or commit) reference to the commit it ultimately
+ * points at, following one level of tag annotation if needed.
+ */
+async function resolveCommit(token, owner, repo, sha, type) {
+    if (type === 'tag') {
+        const tag = await githubRequest(token, 'GET', `/repos/${owner}/${repo}/git/tags/${sha}`);
+        sha = tag.object.sha;
+    }
+
+    return githubRequest(token, 'GET', `/repos/${owner}/${repo}/commits/${sha}`);
+}
+
+/**
+ * Reads back the `refs/tags/deploy/<host>[-pr<N>]` markers that
+ * `.github/workflows/deploy.yml` writes after every successful deploy, to
+ * show what is actually deployed on each host right now — the deployed
+ * commit, when it landed, and whether it still matches the current HEAD of
+ * the host's configured branch (if any). Read-only.
+ *
+ * @param {object} params
+ * @param {string} params.owner
+ * @param {string} params.repo
+ * @param {Array<{ host: string, branch?: string }>} params.hosts Hosts to check, e.g. from `deployConfig.loadDeployConfig().hosts`.
+ * @param {string} [params.token]
+ */
+export async function listDeployments({ owner, repo, hosts, token }) {
+    if (!owner || !repo) {
+        throw new Error('`owner` and `repo` are both required.');
+    }
+
+    if (!Array.isArray(hosts) || hosts.length === 0) {
+        throw new Error('`hosts` must be a non-empty array of { host, branch? } entries.');
+    }
+
+    const resolvedToken = resolveToken(token);
+    const headShaCache = new Map();
+
+    async function headShaFor(branch) {
+        if (!branch) {
+            return null;
+        }
+
+        if (!headShaCache.has(branch)) {
+            headShaCache.set(
+                branch,
+                githubRequest(resolvedToken, 'GET', `/repos/${owner}/${repo}/commits/${encodeURIComponent(branch)}`)
+                    .then((commit) => commit.sha)
+                    .catch(() => null)
+            );
+        }
+
+        return headShaCache.get(branch);
+    }
+
+    const deployments = [];
+
+    for (const { host, branch } of hosts) {
+        let matches;
+
+        try {
+            matches = await githubRequest(resolvedToken, 'GET', `/repos/${owner}/${repo}/git/matching-refs/tags/deploy/${encodeURIComponent(host)}`);
+        } catch (error) {
+            deployments.push({ host, branch: branch ?? null, deployed: null, error: error.message });
+            continue;
+        }
+
+        if (!Array.isArray(matches) || matches.length === 0) {
+            deployments.push({ host, branch: branch ?? null, deployed: null });
+            continue;
+        }
+
+        for (const match of matches) {
+            const parsed = parseDeployRef(match.ref, host);
+
+            if (!parsed) {
+                continue;
+            }
+
+            const commit = await resolveCommit(resolvedToken, owner, repo, match.object.sha, match.object.type);
+            const headSha = await headShaFor(branch);
+
+            deployments.push({
+                host,
+                ref: parsed.ref,
+                prNumber: parsed.prNumber,
+                sha: commit.sha,
+                shortSha: commit.sha.slice(0, 7),
+                commitMessage: commit.commit.message.split('\n')[0],
+                deployedAt: commit.commit.author.date,
+                branch: branch ?? null,
+                headSha,
+                upToDate: headSha ? headSha === commit.sha : null,
+            });
+        }
+    }
+
+    return deployments;
+}

@@ -8,18 +8,19 @@ See the `klick-deploy` skill (`.agents/skills/klick-deploy/SKILL.md`) for how an
 
 ## Tools
 
-| Tool                     | Read-only? | Description                                                                                        |
-| ------------------------ | :--------: | --------------------------------------------------------------------------------------------------- |
-| `list_hosts`              |     ✅     | Lists hosts from a `deploy.yml` file matching a selector.                                            |
-| `validate_deploy_config`  |     ✅     | Checks a `deploy.yml` file for common mistakes (missing fields, bad secrets, non-subdomain cPanel aliases). |
-| `resolve_environment`     |     ✅     | Explains which environment a branch/tag would deploy to, and why.                                    |
-| `preview_branch_scope`    |     ✅     | Shows the exact alias/deploy_path/database a per-branch preview would use, without touching cPanel.  |
-| `trigger_deploy`          |     ❌     | **Dispatches a real deployment** via the GitHub Actions `deploy.yml` workflow.                        |
-| `get_deploy_status`       |     ✅     | Fetches the status of a workflow run (e.g. one started by `trigger_deploy`).                          |
+| Tool                     | Read-only? | Description                                                                                                                                                 |
+| ------------------------ | :--------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_hosts`             |     ✅     | Lists hosts from a `deploy.yml` file matching a selector.                                                                                                   |
+| `validate_deploy_config` |     ✅     | Checks a `deploy.yml` file for common mistakes (missing fields, bad secrets, non-subdomain cPanel aliases).                                                 |
+| `resolve_environment`    |     ✅     | Explains which environment a branch/tag would deploy to, and why.                                                                                           |
+| `preview_branch_scope`   |     ✅     | Shows the exact alias/deploy_path/database a per-branch preview would use, without touching cPanel.                                                         |
+| `trigger_deploy`         |     ❌     | **Dispatches a real deployment** via the GitHub Actions `deploy.yml` workflow.                                                                              |
+| `get_deploy_status`      |     ✅     | Fetches the status of a workflow run (e.g. one started by `trigger_deploy`).                                                                                |
+| `list_deployments`       |     ✅     | Shows what is actually deployed on each host right now (deployed commit, when, and whether it's current), by reading the `refs/tags/deploy/<host>` markers. |
 
 `preview_branch_scope` requires a `php` binary on `PATH` — it shells out to `lib/branch-scope-bridge.php`, which loads the actual `branchScopeSlug()`/`getRootDomain()`/`getSubDomain()` functions from `../src/tasks/helpers.php` and `../src/tasks/cpanel.php` (with Deployer's task/option/hook functions stubbed as no-ops) so the preview can never drift from what a real `dep deploy --branch-scope=<branch>` run does. No SSH or cPanel credentials are involved.
 
-`trigger_deploy` and `get_deploy_status` need a GitHub token with permission to dispatch/read Actions workflow runs on the target repository, via the `GITHUB_TOKEN` (or `GH_TOKEN`) environment variable, or a `token` tool argument.
+`trigger_deploy`, `get_deploy_status`, and `list_deployments` need a GitHub token with permission to dispatch/read Actions workflow runs (and, for `list_deployments`, read tags/commits) on the target repository, via the `GITHUB_TOKEN` (or `GH_TOKEN`) environment variable, or a `token` tool argument.
 
 ## Setup
 
@@ -58,7 +59,9 @@ Point the client's server config at:
 ```json
 {
     "command": "node",
-    "args": ["/absolute/path/to/packages/perspikapps/klick-deploy/mcp/server.mjs"],
+    "args": [
+        "/absolute/path/to/packages/perspikapps/klick-deploy/mcp/server.mjs"
+    ],
     "env": { "GITHUB_TOKEN": "<token>" }
 }
 ```
