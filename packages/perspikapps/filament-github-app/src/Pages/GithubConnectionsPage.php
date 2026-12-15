@@ -19,6 +19,7 @@ namespace Perspikapps\FilamentGithubApp\Pages;
 
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
+use Perspikapps\LaravelGithubApp\Actions\RefreshAppInstallationRepositories;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
@@ -56,6 +57,18 @@ class GithubConnectionsPage extends Page
 
     public function mount(): void
     {
+        $this->loadConnections();
+    }
+
+    /**
+     * Re-fetch the tenant's connected apps/targets and sync their accessible
+     * repositories. Called on initial mount, and again from the browser once
+     * the page regains focus (e.g. after the user completes the OAuth flow
+     * in the "Connect" popup and switches back to this tab), so a freshly
+     * authorised app's repositories show up without a manual page reload.
+     */
+    public function loadConnections(): void
+    {
         $tenantId = filament()->getTenant()?->id;
 
         $this->apps = GithubAppVisibility::query()
@@ -68,10 +81,28 @@ class GithubConnectionsPage extends Page
         $this->targets = GithubAppVisibility::query()
             ->where('tenant_id', $tenantId)
             ->where('enabled', true)
-            ->with('githubApp.targets')
+            ->with('githubApp.targets.installations')
             ->get()
             ->pluck('githubApp.targets')
             ->flatten();
+
+        $this->refreshAccessibleRepositories();
+    }
+
+    /**
+     * Pull the current repository list from the GitHub API for every
+     * installation behind this tenant's connected targets, so the page
+     * always reflects what is actually accessible rather than whatever was
+     * last synced by a webhook. Failures are handled (and logged) inside
+     * the action itself and never interrupt rendering the page.
+     */
+    protected function refreshAccessibleRepositories(): void
+    {
+        foreach ($this->targets as $target) {
+            foreach ($target->installations as $installation) {
+                app(RefreshAppInstallationRepositories::class)->handle($installation);
+            }
+        }
     }
 
     /**

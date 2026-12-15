@@ -1,4 +1,9 @@
 <x-filament-panels::page>
+    {{-- Re-sync connections when the tab regains focus (e.g. after --}}
+    {{-- completing the OAuth flow in the "Connect" popup), so freshly --}}
+    {{-- authorised apps/repos show up without a manual reload. --}}
+    <div x-data x-init="window.addEventListener('focus', () => $wire.loadConnections())"></div>
+
     {{-- ================================================================ --}}
     {{-- CONNECT buttons — one per active GitHub App --}}
     {{-- ================================================================ --}}
