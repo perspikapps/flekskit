@@ -1,0 +1,28 @@
+{
+    "name": "perspikapps/gitklue",
+    "description": "Mobile-first Git graph renderer and navigator for a user's GitHub repositories.",
+    "authors": [
+        {
+            "email": "1809566+tomgrv@users.noreply.github.com",
+            "name": "github.com/tomgrv"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Modules\\GitKlue\\": "app/",
+            "Modules\\GitKlue\\Database\\Factories\\": "database/factories/",
+            "Modules\\GitKlue\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\GitKlue\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "aliases": {},
+            "providers": []
+        }
+    }
+}
