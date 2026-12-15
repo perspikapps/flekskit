@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Perspikapps\LaravelGithubApp\Http\Controllers\GithubAppController;
+use Perspikapps\LaravelGithubApp\Http\Controllers\GithubAppManifestController;
 use Perspikapps\LaravelGithubApp\Http\Controllers\WebhookController;
 
 // Auth routes - require authenticated user
@@ -13,6 +14,9 @@ Route::middleware(config('github-app.routes.middleware', ['web', 'auth']))
         Route::get('callback', [GithubAppController::class, 'callback'])->name('callback');
         // GitHub App post-installation callback (setup URL)
         Route::get('register', [GithubAppController::class, 'register'])->name('register');
+        // GitHub App manifest flow - automated App creation via GitHub's API
+        Route::get('manifest/new', [GithubAppManifestController::class, 'new'])->name('manifest.new');
+        Route::get('manifest/callback', [GithubAppManifestController::class, 'callback'])->name('manifest.callback');
     });
 
 // Webhook routes - no auth required, these are public endpoints for GitHub

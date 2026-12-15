@@ -111,6 +111,33 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Manifest Flow Defaults
+    |--------------------------------------------------------------------------
+    |
+    | Defaults used to build the manifest submitted to GitHub's App creation
+    | flow (https://github.com/settings/apps/new) when an admin creates a
+    | GitHub App automatically from the Filament admin panel.
+    |
+    */
+    'manifest' => [
+        'public' => false,
+        'default_permissions' => [
+            'contents' => 'write',
+            'issues' => 'write',
+            'pull_requests' => 'write',
+            'metadata' => 'read',
+        ],
+        'default_events' => [
+            'push',
+            'pull_request',
+            'issues',
+            'installation',
+            'installation_repositories',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Tenant Model
     |--------------------------------------------------------------------------
     |
