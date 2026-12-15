@@ -16,7 +16,7 @@ on:
 
 jobs:
   list-hosts:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     outputs:
       hosts: ${{ steps.parse.outputs.hosts }}
     steps:
@@ -32,7 +32,7 @@ jobs:
   unlock-hosts:
     cancel-timeout-minutes: 30
     concurrency: deploy-${{ matrix.hosts.host }}
-    runs-on: ${{ matrix.hosts.runner || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.hosts.runner || fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     strategy:
       fail-fast: false
       matrix:

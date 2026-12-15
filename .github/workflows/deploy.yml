@@ -47,7 +47,7 @@ jobs:
         contains(github.event.comment.body, '/deploy') &&
         contains(fromJson('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
       )
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     outputs:
       hosts: ${{ steps.parse.outputs.hosts }}
       pr-number: ${{ github.event.issue.number }}
@@ -74,7 +74,7 @@ jobs:
     # One deploy per host at a time: PR deploys share the unstable host unless
     # a branch-scope is passed, so a per-PR key would let two runs collide.
     concurrency: deploy-${{ matrix.hosts.host }}
-    runs-on: ${{  matrix.hosts.runner || 'ubuntu-latest'  }}
+    runs-on: ${{  matrix.hosts.runner || fromJSON(vars.CI_RUNNER || '"ubuntu-latest"')  }}
     strategy:
       fail-fast: false
       matrix:

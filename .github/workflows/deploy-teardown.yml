@@ -9,7 +9,7 @@ on:
 run-name: 'Teardown preview for PR #${{ github.event.pull_request.number }} (${{ github.head_ref }})'
 jobs:
   list-hosts:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     outputs:
       hosts: ${{ steps.parse.outputs.hosts }}
     steps:
@@ -25,7 +25,7 @@ jobs:
   teardown-hosts:
     cancel-timeout-minutes: 30
     concurrency: deploy-${{ matrix.hosts.host }}-pr${{ github.event.pull_request.number }}
-    runs-on: ${{  matrix.hosts.runner || 'ubuntu-latest'  }}
+    runs-on: ${{  matrix.hosts.runner || fromJSON(vars.CI_RUNNER || '"ubuntu-latest"')  }}
     strategy:
       fail-fast: false
       matrix:
