@@ -22,7 +22,7 @@ on:
 jobs:
   clean-history:
     name: Clean Deploy History
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6

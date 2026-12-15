@@ -16,7 +16,7 @@ permissions:
   pull-requests: write
 jobs:
   validate-pr-title:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -35,7 +35,7 @@ jobs:
           fix: true
   check-pr-source-branch:
     name: Validate PR source branch
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     permissions:
       pull-requests: write
     steps:
