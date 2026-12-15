@@ -1,0 +1,28 @@
+{
+    "name": "perspikapps/fiskal",
+    "description": "Day-by-day country presence tracking for multi-country tax residency",
+    "authors": [
+        {
+            "name": "github.com/tomgrv",
+            "email": "1809566+tomgrv@users.noreply.github.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Modules\\Fiskal\\": "app/",
+            "Modules\\Fiskal\\Database\\Factories\\": "database/factories/",
+            "Modules\\Fiskal\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Fiskal\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    }
+}
