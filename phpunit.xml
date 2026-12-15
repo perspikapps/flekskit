@@ -17,6 +17,9 @@
         <testsuite name="Skedulr">
             <directory>modules/Skedulr/tests</directory>
         </testsuite>
+        <testsuite name="KlickSplit">
+            <directory>modules/KlickSplit/tests</directory>
+        </testsuite>
         <testsuite name="KlickDeploy">
             <directory>packages/perspikapps/klick-deploy/tests</directory>
         </testsuite>

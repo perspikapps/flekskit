@@ -33,22 +33,24 @@ On the `/github-app/event` endpoint, the app is taken from the stored installati
 
 ## Event dispatching
 
-When a webhook is received, the package dispatches both the legacy `GitHubWebhookReceived` event and a specific event based on the webhook type:
+When a webhook is received, the package dispatches both `GithubWebhookReceivedEvent` (always, used for logging) and a typed event based on the webhook type:
 
-- `PushEvent` - For `push` events
-- `PullRequestEvent` - For `pull_request` events
-- `IssueEvent` - For `issues` events
-- `GithubAppInstallEvent` - For `installation` events
-- `GitHubWebhookEvent` - Base class for all other event types
+- `GithubPushEvent` - For `push` events
+- `GithubPullRequestEvent` - For `pull_request` events
+- `GithubIssueEvent` - For `issues` events
+- `GithubAppInstallationEvent` - For `installation` events
+- `GithubRepositoriesEvent` - For `installation_repositories` events
+- `GithubReleaseEvent` - For `release` events
+- `GithubAppEvent` - Base class, dispatched for all other event types
 
 You can listen for these events in your application:
 
 ```php
-use Perspikapps\LaravelGithubApp\Events\PushEvent;
+use Perspikapps\LaravelGithubApp\Events\GithubPushEvent;
 
 class PushEventListener
 {
-    public function handle(PushEvent $event)
+    public function handle(GithubPushEvent $event)
     {
         // Access event data
         $app = $event->app;
