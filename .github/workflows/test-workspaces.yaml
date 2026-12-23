@@ -19,7 +19,7 @@ jobs:
             - uses: actions/checkout@v7
             - name: List packages
               id: list
-              uses: tomgrv/actions/list-packages@v4
+              uses: tomgrv/actions/list-packages@v5
               with:
                   require-repository: 'false'
     test:
@@ -33,11 +33,11 @@ jobs:
         steps:
             - uses: actions/checkout@v7
             - name: Setup Bats
-              uses: bats-core/bats-action@4.0.0
+              uses: bats-core/bats-action@4.1.0
               with:
                   github-token: ${{ secrets.GITHUB_TOKEN }}
             - name: Run workspace tests
-              uses: tomgrv/actions/run-workspace-tests@v4
+              uses: tomgrv/actions/run-workspace-tests@v5
               with:
                   workspace: ${{ matrix.package.path }}
     repo-tests:
@@ -45,7 +45,7 @@ jobs:
         steps:
             - uses: actions/checkout@v7
             - name: Setup Bats
-              uses: bats-core/bats-action@4.0.0
+              uses: bats-core/bats-action@4.1.0
               with:
                   github-token: ${{ secrets.GITHUB_TOKEN }}
             - name: Run repo-wide tests

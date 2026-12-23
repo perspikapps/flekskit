@@ -22,16 +22,16 @@ jobs:
       packages: ${{ steps.list.outputs.packages }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Set up PHP
-        uses: tomgrv/actions/setup-php@v4
+        uses: tomgrv/actions/setup-php@v5
         with:
           options: --no-dev
       - name: Set up Node.js
-        uses: tomgrv/actions/setup-node@v4
+        uses: tomgrv/actions/setup-node@v5
       - name: List packages
         id: list
-        uses: tomgrv/actions/list-packages@v4
+        uses: tomgrv/actions/list-packages@v5
       - name: Checkout
         uses: actions/checkout@v7
   degit-packages:
@@ -44,7 +44,7 @@ jobs:
         package: ${{ fromJson(needs.list-packages.outputs.packages) }}
     steps:
       - name: Checkout monorepo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Generate a token
         id: app-token
         uses: actions/create-github-app-token@v3
@@ -54,13 +54,13 @@ jobs:
           owner: ${{ matrix.package.org }}
           repositories: ${{ matrix.package.name }}
       - name: Configure bot identity
-        uses: tomgrv/actions/config-bot@v4
+        uses: tomgrv/actions/config-bot@v5
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           github-app-slug: ${{ steps.app-token.outputs.app-slug }}
       - name: Degit package content
         id: degit
-        uses: tomgrv/actions/degit-package@v4
+        uses: tomgrv/actions/degit-package@v5
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           source-organization: ${{ matrix.package.org }}
@@ -72,7 +72,7 @@ jobs:
         run: git config --global --unset-all http.https://github.com/.extraheader || true
       - name: Create or update pull request
         if: ${{ steps.degit.outputs.has-changes == 'true' }}
-        uses: tomgrv/actions/create-pr@v4
+        uses: tomgrv/actions/create-pr@v5
         with:
           github-token: ${{ github.token }}
           head-branch: ${{ steps.degit.outputs.degit-branch }}
@@ -88,7 +88,7 @@ jobs:
         uses: actions/checkout@v7
       - name: Create or update pull request
         if: ${{ steps.degit.outputs.has-changes == 'true' }}
-        uses: tomgrv/actions/create-pr@v4
+        uses: tomgrv/actions/create-pr@v5
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           repository: ${{ matrix.package.org }}/{{ matrix.package.name }}
