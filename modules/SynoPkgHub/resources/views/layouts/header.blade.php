@@ -1,6 +1,6 @@
 <div class="sticky top-0 z-50 w-full">
     <x-klick::navigation :menu="[
-                [ 'label' => 'Products', 'route' => 'products.index', ],
+                [ 'label' => 'Modules', 'route' => 'portal', ],
                 [ 'label' => 'Billing', 'route' => 'billing.index', ],
                 [ 'label' => 'Team', 'items' => [
                     [ 'label' => 'Members', 'route' => 'team.members', ],
