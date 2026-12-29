@@ -42,6 +42,15 @@ class GithubApp extends Model
     protected $keyType = 'integer';
 
     /**
+     * A new app is open to every tenant until an administrator limits it.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'visibility' => 'public',
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<string>
@@ -234,7 +243,7 @@ class GithubApp extends Model
     }
 
     /**
-     * Get the per-tenant visibility records for this app.
+     * Get the tenants a private app is limited to. Ignored while the app is public.
      */
     public function visibilities(): HasMany
     {
@@ -242,10 +251,10 @@ class GithubApp extends Model
     }
 
     /**
-     * Scope to apps that are explicitly enabled for the given tenant.
+     * Scope to the apps the given tenant may use.
      *
-     * Visibility is opt-in: an app with no `GithubAppVisibility` record for the tenant is hidden.
-     * Only records with `enabled = true` are returned.
+     * A public app is open to every tenant. A private one is limited to the tenants with a
+     * `GithubAppVisibility` record where `enabled = true`.
      *
      * When teams are off (see `GithubApp::tenantModel()`), every app is visible.
      *
@@ -264,14 +273,14 @@ class GithubApp extends Model
         $visibilityTable = config('github-app.table_names.visibility_records', 'github_app_visibilities');
         $appsTable = config('github-app.table_names.apps', 'github_apps');
 
-        return $query->whereExists(function (\Illuminate\Database\Query\Builder $sub) use ($visibilityTable, $appsTable, $tenant) {
+        return $query->where(fn (Builder $q) => $q->where("{$appsTable}.visibility", 'public')->orWhereExists(function (\Illuminate\Database\Query\Builder $sub) use ($visibilityTable, $appsTable, $tenant) {
             $sub->select(DB::raw(1))
                 ->from($visibilityTable)
                 ->whereColumn("{$visibilityTable}.github_app_id", "{$appsTable}.id")
                 ->where("{$visibilityTable}.tenant_type", $tenant->getMorphClass())
                 ->where("{$visibilityTable}.tenant_id", $tenant->getKey())
                 ->where("{$visibilityTable}.enabled", true);
-        });
+        }));
     }
 
     /**

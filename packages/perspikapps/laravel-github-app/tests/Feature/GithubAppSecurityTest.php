@@ -81,6 +81,7 @@ it('sends GitHub a random state that works once', function () {
 });
 
 it('refuses to connect an app that is not enabled for the team, and stores nothing', function () {
+    $this->githubApp->update(['visibility' => 'private']);
     $this->user->switchTeam($this->user->personalTeam());
     $this->actingAs($this->user);
     parse_str(parse_url($this->get('/github-app/authorize/1')->headers->get('Location'), PHP_URL_QUERY), $query);
