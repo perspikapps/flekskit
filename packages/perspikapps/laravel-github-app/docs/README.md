@@ -246,7 +246,8 @@ Records every incoming webhook event.
 
 ### GithubAppVisibility
 
-Controls per-tenant opt-in visibility for GitHub Apps. **No record = hidden.**
+The tenants that may use a **private** GitHub App. A public app (`github_apps.visibility`, the default for new apps) is
+open to every tenant, new ones included, and ignores these records.
 
 | Column          | Type                     | Notes                                          |
 | --------------- | ------------------------ | ---------------------------------------------- |
@@ -313,7 +314,7 @@ team model and Jetstream's team feature is off.
 
 | | Teams on | Teams off |
 | --- | --- | --- |
-| GitHub Apps | Those enabled for the team | All |
+| GitHub Apps | Public ones, and private ones limited to the team | All |
 | Connected accounts | Those connected in the team | Each person's own |
 | New connections | Belong to the current team | Belong to the person |
 
@@ -325,21 +326,21 @@ Switching teams on later keeps earlier connections with their owner, until they 
 
 ### `GithubApp::visibleForTenant($tenant)`
 
-Returns only apps with an enabled `GithubAppVisibility` record for the given tenant.
+Returns public apps, and private apps with an enabled `GithubAppVisibility` record for the given tenant.
 
 ```php
-// Returns apps explicitly enabled for $team
+// Returns the apps $team may use
 GithubApp::visibleForTenant($team)->where('name', 'like', 'Deploy%')->get();
 ```
 
 ### `GithubTarget::visibleForTenant($tenant)`
 
-Returns the GitHub accounts and organisations that were connected **in** this tenant, provided that the app is
-enabled for it and the person who connected them still belongs to it (`config('github-app.tenant_relation')`).
+Returns the GitHub accounts and organisations that were connected **in** this tenant, provided that the tenant
+may use the app and the person who connected them still belongs to it (`config('github-app.tenant_relation')`).
 
 - A connection belongs to the tenant the person was working in when they opened the connection link
   (`config('github-app.current_tenant_relation')`). Connecting again from another tenant moves it there.
-- The connection is refused when the app is not enabled for that tenant.
+- The connection is refused when that tenant may not use the app.
 - In a personal tenant (Jetstream's `personal_team`), only the person who connected the account sees it.
 - An organisation follows the connection of the first person who installed the app there, or who connected
   afterwards with access to it. Without such a person, no tenant sees it.

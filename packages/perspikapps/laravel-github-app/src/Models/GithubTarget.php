@@ -169,7 +169,7 @@ class GithubTarget extends Model
     /**
      * Scope to targets that are visible for the given tenant.
      *
-     * The linked GithubApp must be enabled for the tenant in github_app_visibilities, the
+     * The tenant must be allowed to use the linked GithubApp (`GithubApp::visibleForTenant()`), the
      * target must have been connected in that tenant, and its owner must still belong to it
      * through one of the relations named in `config('github-app.tenant_relation')`.
      *
@@ -207,11 +207,7 @@ class GithubTarget extends Model
                     ->whereNull('tenant_id')
                     ->whereNotNull('owner_id')
                     ->where('owner_id', $viewerId)))
-            ->whereHas('app.visibilities', function (Builder $v) use ($morphClass, $tenantKey) {
-                $v->where('tenant_type', $morphClass)
-                    ->where('tenant_id', $tenantKey)
-                    ->where('enabled', true);
-            })
+            ->whereHas('app', fn (Builder $app) => $app->visibleForTenant($tenant))
             ->whereHas('owner', function (Builder $ownerQ) use ($tenantRelations, $tenant) {
                 $ownerQ->where(function (Builder $q) use ($tenantRelations, $tenant) {
                     foreach ($tenantRelations as $relation) {

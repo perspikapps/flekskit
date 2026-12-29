@@ -62,6 +62,10 @@ class SetGithubAppVisibilityCommand extends Command
             ? "Visibility enabled: {$app->name} → {$tenant->name}"
             : "Visibility disabled: {$app->name} → {$tenant->name}");
 
+        if ($app->visibility === 'public') {
+            $this->warn("{$app->name} is open to every team. This setting takes effect once the app is limited to chosen teams.");
+        }
+
         return self::SUCCESS;
     }
 }
