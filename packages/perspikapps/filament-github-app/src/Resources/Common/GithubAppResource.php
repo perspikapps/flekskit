@@ -36,6 +36,8 @@ abstract class GithubAppResource extends Resource
 
     protected static ?string $model = GithubAppModel::class;
 
+    protected static ?string $modelLabel = 'GitHub App';
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-square-2-stack';
 
     protected static ?string $navigationLabel = 'Applications';

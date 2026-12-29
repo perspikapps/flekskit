@@ -14,6 +14,8 @@ abstract class GithubRepositoryResource extends Resource
 {
     protected static ?string $model = GithubRepository::class;
 
+    protected static ?string $modelLabel = 'GitHub Repository';
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-code-bracket';
 
     protected static ?string $navigationLabel = 'Repositories';

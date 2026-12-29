@@ -19,6 +19,8 @@ abstract class GithubWebhookLogResource extends Resource
 {
     protected static ?string $model = GithubWebhookLog::class;
 
+    protected static ?string $modelLabel = 'GitHub Webhook Event';
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bell';
 
     protected static ?string $navigationLabel = 'Webhook Events';

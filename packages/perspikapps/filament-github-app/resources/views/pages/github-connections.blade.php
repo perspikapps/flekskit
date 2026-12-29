@@ -1,97 +1,62 @@
+{{-- Inline styles, because the panel's stylesheet holds Filament's own classes only, not Tailwind's utilities. --}}
 <x-filament-panels::page>
-    {{-- ================================================================ --}}
-    {{-- CONNECT buttons — one per active GitHub App --}}
-    {{-- ================================================================ --}}
-    @if($apps->isNotEmpty())
-    <x-filament::section>
-        <x-slot name="heading">Connect a GitHub App</x-slot>
-        <x-slot name="description">
-            {{ $this->getAudienceNotice() }}
-        </x-slot>
+    @if ($apps->isEmpty())
+        <x-filament::section>
+            {{ __('No GitHub App is available here. Ask an administrator to open one to you.') }}
+        </x-filament::section>
+    @else
+        <x-filament::section>
+            <x-slot name="heading">{{ __('Connect a GitHub account') }}</x-slot>
+            <x-slot name="description">{{ $this->getAudienceNotice() }}</x-slot>
 
-        <div class="flex flex-wrap gap-3">
-            @foreach($apps as $app)
-            <a href="{{ $this->getConnectUrl($app) }}" target="_blank" rel="noopener noreferrer"
-                class="fi-btn fi-btn-size-md fi-btn-color-primary fi-btn-outlined inline-flex items-center gap-1.5 font-semibold">
-                <x-filament::icon icon="heroicon-o-link" class="h-5 w-5" />
-                {{ __('Connect :name', ['name' => $app->name]) }}
-            </a>
-            @endforeach
-        </div>
-    </x-filament::section>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem">
+                @foreach ($apps as $app)
+                    <x-filament::button
+                        tag="a"
+                        :href="$this->getConnectUrl($app)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        icon="heroicon-o-link"
+                        style="min-height: 44px"
+                    >
+                        {{ __('Connect :name', ['name' => $app->name]) }}
+                    </x-filament::button>
+                @endforeach
+            </div>
+        </x-filament::section>
 
-
-    {{-- ================================================================ --}}
-    {{-- CONNECTED apps — collapsible, with repositories inside --}}
-    {{-- ================================================================ --}}
-    @if($targets->isNotEmpty())
-    <div class="space-y-4">
-        @foreach($targets as $target)
-        <x-filament::section :collapsible="true" :collapsed="false">
-            <x-slot name="heading">
-                <span class="flex items-center gap-2">
-                    <x-filament::icon icon="heroicon-o-check-circle" class="h-5 w-5 text-success-500" />
-
-                    @if($target->github_target_login)
-                    <a href="https://github.com/{{ rawurlencode($target->github_target_login) }}" target="_blank"
-                        rel="noopener noreferrer" class="text-primary-600 hover:underline" wire:ignore>
-                        {{ $target->github_target_login }}
-                    </a>
-                    @else
-                    {{ __('Target #:id', ['id' => $target->id]) }}
-                    @endif
-
-                    @if($target->app)
-                    <span class="text-sm text-gray-500 font-normal">
-                        — {{ $target->app->name }}
-                    </span>
-                    @endif
-
-                    <x-filament::badge
-                        color="{{ $target->github_target_type === 'organization' ? 'warning' : 'info' }}">
+        @forelse ($targets as $target)
+            <x-filament::section collapsible icon="heroicon-o-check-circle" icon-color="success">
+                <x-slot name="heading">
+                    {{ $target->github_target_login ?? __('Account #:id', ['id' => $target->id]) }}
+                </x-slot>
+                <x-slot name="description">{{ $target->app?->name }}</x-slot>
+                <x-slot name="afterHeader">
+                    <x-filament::badge :color="$target->github_target_type === 'organization' ? 'warning' : 'info'">
                         {{ ucfirst($target->github_target_type ?? 'user') }}
                     </x-filament::badge>
-                </span>
-            </x-slot>
+                </x-slot>
 
-            @php
-            // Collect all repos across all installations for this target
-            $repos = $target->repositories();
-            @endphp
-
-            @if($repos->count() > 0)
-            <ul class="divide-y divide-gray-100 dark:divide-gray-700">
-                @foreach($repos->get() as $repo)
-                <li class="flex items-center gap-3 py-2 text-sm">
-                    <x-filament::icon icon="heroicon-o-code-bracket-square" class="h-4 w-4 text-gray-400 shrink-0" />
-                    <a href="{{ $this->getRepositoryUrl($repo) }}" target="_blank" rel="noopener noreferrer"
-                        class="text-primary-600 hover:underline font-mono">
-                        {{ $repo->full_name }}
-                    </a>
-                </li>
-                @endforeach
-            </ul>
-            @else
-            <p class="text-sm text-gray-500 italic">
-                {{ __('No repositories found for this connection.') }}
-            </p>
-            @endif
-        </x-filament::section>
-        @endforeach
-    </div>
-    @else
-    <x-filament::section>
-        <p class="text-sm text-gray-500">
-            {{ __('No GitHub Apps connected yet. Use the buttons above to connect one.') }}
-        </p>
-    </x-filament::section>
+                @forelse ($target->repositories as $repo)
+                    <div>
+                        <x-filament::link
+                            :href="$this->getRepositoryUrl($repo)"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            icon="heroicon-o-code-bracket-square"
+                            style="padding-block: 12px; overflow-wrap: anywhere"
+                        >
+                            {{ $repo->full_name }}
+                        </x-filament::link>
+                    </div>
+                @empty
+                    {{ __('No repositories found for this connection.') }}
+                @endforelse
+            </x-filament::section>
+        @empty
+            <x-filament::section>
+                {{ __('No GitHub account connected yet. Use a button above to connect one.') }}
+            </x-filament::section>
+        @endforelse
     @endif
-    @else
-    <x-filament::section>
-        <p class="text-sm text-gray-500">
-            {{ __('No GitHub Apps declared. Contact your administrator.') }}
-        </p>
-    </x-filament::section>
-    @endif
-
 </x-filament-panels::page>

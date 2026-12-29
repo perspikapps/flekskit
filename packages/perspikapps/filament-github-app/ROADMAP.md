@@ -85,6 +85,8 @@ Each step is one pull request with its own tests.
 
 The package is complete when steps 1 to 6 are merged and the journey in step 3 has been done once against a real GitHub App on a deployed host.
 
+Browser tests in `tests/Browser` open every screen at desktop and phone width and save a screenshot of each. They already led to these repairs of step 4: the Connections page uses Filament's own components, its links and buttons are 44 px high, and titles say "GitHub". Still to do in step 4: one word for "target", "installation" and "connection", 44 px targets on the administrator pages, and lists that show their most useful columns first on a phone.
+
 ## Decisions
 
 - 2026-12-29, Thomas: what is connected in a shared team is seen by that team only, and what is connected in a personal space stays personal. The rule is `GithubTarget::visibleForTenant()`; its details are in the `laravel-github-app` roadmap.

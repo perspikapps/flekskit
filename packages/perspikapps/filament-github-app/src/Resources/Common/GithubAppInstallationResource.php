@@ -28,6 +28,8 @@ abstract class GithubAppInstallationResource extends Resource
 {
     protected static ?string $model = GithubAppInstallation::class;
 
+    protected static ?string $modelLabel = 'GitHub App Installation';
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-link';
 
     protected static ?string $navigationLabel = 'Installations';
