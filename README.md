@@ -21,7 +21,7 @@ PHP 8.3 · Laravel 12 · Filament 4 · Livewire 3 + Volt · Tailwind CSS 4 · Vi
 | Module     | Status   | Purpose                                                                                                           |
 | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
 | SynoPkgHub | enabled  | Private Synology package catalog: GitHub release webhooks import `.spk` builds, served to DSM via per-team tokens |
-| Skedulr    | enabled  | Task scheduling built on the core `Task` model                                                                    |
+| Skedulr    | disabled | Task scheduling built on the core `Task` model                                                                    |
 | Taskadabra | disabled | Placeholder                                                                                                       |
 | Workflow   | disabled | Placeholder                                                                                                       |
 
@@ -55,6 +55,7 @@ The first user who registers becomes super-admin only outside production (`SUPER
 ## Development
 
 - Tests: `vendor/bin/pest` (suites for the core, each module and each package are declared in `phpunit.xml`).
+- Browser tests with screenshots: `vendor/bin/pest --group=browser`, see [`Module.instructions.md`](.agents/instructions/Module.instructions.md).
 - Formatting: `vendor/bin/pint --dirty`.
 - Commits: Conventional Commits + devmoji.
 
