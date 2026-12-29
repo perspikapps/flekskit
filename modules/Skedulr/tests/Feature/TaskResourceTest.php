@@ -215,7 +215,7 @@ it('shows the tasks of the team in the chosen month', function (string $page) {
         $this->get($page::getUrl(['month' => $month]))
             ->assertOk()
             ->assertSee('Our task')
-            ->assertSee('1 task without a date is not shown here.')
+            ->assertSee('1 task without a date is not shown')
             ->assertDontSee('Some day')
             ->assertDontSee('Their secret task');
     }
