@@ -10,6 +10,7 @@
 
 namespace Modules\Skedulr\Models;
 
+use App\Models\Team;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,6 +31,7 @@ use Modules\Skedulr\Database\Factories\TaskFactory;
  * Uses polymorphic relationships to extend the base Task model with advanced features for the Skedulr module.
  *
  * @property int $id
+ * @property int|null $team_id
  * @property string $title Task title (different from base Task's 'name' to avoid conflicts)
  * @property string|null $notes Additional notes for the task
  * @property int $owner_id
@@ -57,6 +59,7 @@ use Modules\Skedulr\Database\Factories\TaskFactory;
  * @property array|null $metadata
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property-read Team|null $team
  * @property-read User $owner
  * @property-read User|null $assignedUser
  * @property-read Task|null $dependsOnTask
@@ -90,6 +93,7 @@ class Task extends Model
      * @var array<int, string>
      */
     protected $fillable = [
+        'team_id',
         'title',
         'notes',
         'owner_id',
@@ -205,6 +209,16 @@ class Task extends Model
     }
 
     /**
+     * Get the team that plans this task.
+     *
+     * @return BelongsTo<Team, Task>
+     */
+    public function team(): BelongsTo
+    {
+        return $this->belongsTo(Team::class);
+    }
+
+    /**
      * Get the task owner.
      *
      * @return BelongsTo<User, Task>
@@ -269,11 +283,7 @@ class Task extends Model
      */
     public function canStart(): bool
     {
-        if (! $this->depends_on_task_id) {
-            return true;
-        }
-
-        return $this->dependsOnTask?->isCompleted() ?? false;
+        return $this->dependsOnTask?->isCompleted() ?? true;
     }
 
     /**

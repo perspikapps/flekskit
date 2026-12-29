@@ -57,6 +57,7 @@ class SkedulrTaskModelTest extends TestCase
     {
         $task = new Task;
         $expectedFillable = [
+            'team_id',
             'title',
             'notes',
             'owner_id',

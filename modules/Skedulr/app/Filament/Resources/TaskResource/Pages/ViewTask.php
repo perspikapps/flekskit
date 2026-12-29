@@ -10,7 +10,9 @@ use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Modules\Skedulr\Actions\DuplicateTask;
 use Modules\Skedulr\Filament\Resources\TaskResource;
+use Modules\Skedulr\Models\Task;
 
 /**
  * View Task Page
@@ -33,7 +35,7 @@ class ViewTask extends ViewRecord
                 ->color('success')
                 ->visible(fn (): bool => ! $this->record->isCompleted())
                 ->action(function () {
-                    $this->record->markAsCompleted();
+                    TaskResource::complete([$this->record]);
                 })
                 ->requiresConfirmation(),
 
@@ -42,8 +44,7 @@ class ViewTask extends ViewRecord
                 ->icon('heroicon-o-document-duplicate')
                 ->color('gray')
                 ->action(function () {
-                    $newTask = $this->record->replicate();
-                    $newTask->push();
+                    $newTask = app(DuplicateTask::class)->handle($this->record);
 
                     return redirect()->to(static::getResource()::getUrl('edit', ['record' => $newTask]));
                 }),
@@ -52,26 +53,25 @@ class ViewTask extends ViewRecord
 
     public function infolist(Schema $schema): Schema
     {
-        return $infolist
-            ->schema([
+        return $schema
+            ->components([
                 Section::make('Task Information')
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                TextEntry::make('name')
+                                TextEntry::make('title')
                                     ->label('Task Name')
                                     ->weight('bold'),
 
                                 TextEntry::make('status')
                                     ->label('Status')
-                                    ->badge(),
-
-                                TextEntry::make('description')
-                                    ->label('Description')
-                                    ->columnSpan(2),
+                                    ->badge()
+                                    ->formatStateUsing(fn (string $state): string => Task::getStatuses()[$state] ?? $state)
+                                    ->color(TaskResource::statusColor(...)),
 
                                 TextEntry::make('notes')
                                     ->label('Notes')
+                                    ->placeholder('No notes')
                                     ->columnSpan(2),
                             ]),
                     ]),
@@ -103,7 +103,8 @@ class ViewTask extends ViewRecord
 
                                 TextEntry::make('estimated_duration_minutes')
                                     ->label('Duration')
-                                    ->formatStateUsing(fn (?int $state): string => $state ? "{$state} minutes" : 'Not set'),
+                                    ->suffix(' minutes')
+                                    ->placeholder('Not set'),
 
                                 TextEntry::make('progress_percentage')
                                     ->label('Progress')
@@ -117,11 +118,15 @@ class ViewTask extends ViewRecord
                             ->schema([
                                 TextEntry::make('task_type')
                                     ->label('Type')
-                                    ->badge(),
+                                    ->badge()
+                                    ->formatStateUsing(fn (string $state): string => Task::getTaskTypes()[$state] ?? $state)
+                                    ->color(TaskResource::typeColor(...)),
 
                                 TextEntry::make('priority')
                                     ->label('Priority')
-                                    ->badge(),
+                                    ->badge()
+                                    ->formatStateUsing(fn (string $state): string => Task::getPriorities()[$state] ?? $state)
+                                    ->color(TaskResource::priorityColor(...)),
 
                                 TextEntry::make('category')
                                     ->label('Category')
@@ -131,26 +136,21 @@ class ViewTask extends ViewRecord
 
                 Section::make('Dependencies')
                     ->schema([
-                        TextEntry::make('dependsOnTask.parentTask.name')
+                        TextEntry::make('dependsOnTask.title')
                             ->label('Depends On')
                             ->placeholder('No dependencies'),
 
-                        TextEntry::make('dependentTasks')
+                        TextEntry::make('dependentTasks.title')
                             ->label('Blocking Tasks')
-                            ->formatStateUsing(function ($state) {
-                                if ($state->isEmpty()) {
-                                    return 'Not blocking any tasks';
-                                }
-
-                                return $state->map(fn ($task) => $task->parentTask?->name ?? "Task #{$task->id}")->join(', ');
-                            }),
+                            ->placeholder('Not blocking any tasks'),
                     ]),
 
                 Section::make('Metadata')
                     ->schema([
                         TextEntry::make('tags')
                             ->label('Tags')
-                            ->formatStateUsing(fn (?array $state): string => $state ? implode(', ', $state) : 'No tags'),
+                            ->badge()
+                            ->placeholder('No tags'),
 
                         TextEntry::make('created_at')
                             ->label('Created')

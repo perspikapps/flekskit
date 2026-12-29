@@ -23,6 +23,8 @@ class CreateTask extends CreateRecord
             $data['owner_id'] = Auth::id();
         }
 
+        TaskResource::validatePlan(new Task($data));
+
         return $data;
     }
 

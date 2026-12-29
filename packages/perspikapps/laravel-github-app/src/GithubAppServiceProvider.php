@@ -10,6 +10,7 @@ namespace Perspikapps\LaravelGithubApp;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Perspikapps\LaravelGithubApp\Events\GithubAppInstallationEvent;
 use Perspikapps\LaravelGithubApp\Events\GithubAppInstallationUpdatedEvent;
@@ -45,7 +46,6 @@ class GithubAppServiceProvider extends PackageServiceProvider
             )
             ->hasCommands([
                 'Perspikapps\\LaravelGithubApp\\Console\\Commands\\SetupGithubAppConfigCommand',
-                'Perspikapps\\LaravelGithubApp\\Console\\Commands\\SetupGithubAppVisibilityCommand',
                 'Perspikapps\\LaravelGithubApp\\Console\\Commands\\SetGithubAppVisibilityCommand',
             ])
             ->hasInstallCommand(
@@ -83,6 +83,9 @@ class GithubAppServiceProvider extends PackageServiceProvider
         RateLimiter::for('github-webhooks', function () {
             return Limit::perMinute(60)->by(request()->ip());
         });
+
+        // Who may manage GitHub Apps. An application redefines this gate to use its own roles.
+        Gate::define('manage-github-apps', fn ($user): bool => (bool) ($user->is_admin ?? false));
 
         // Register dedicated listeners for GitHub webhook events
         Event::listen(GithubWebhookReceivedEvent::class, GithubWebhookLogListener::class);

@@ -70,6 +70,8 @@ class TransferSuperAdminForm extends Component
             function () use ($currentUser, $newSuperAdmin, $superAdminRole) {
                 $newSuperAdmin->assignRole($superAdminRole);
                 $currentUser->removeRole($superAdminRole);
+                $newSuperAdmin->forceFill(['is_admin' => true])->save();
+                $currentUser->forceFill(['is_admin' => false])->save();
             }
         );
 

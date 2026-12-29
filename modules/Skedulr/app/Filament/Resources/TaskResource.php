@@ -3,29 +3,36 @@
 namespace Modules\Skedulr\Filament\Resources;
 
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+use Modules\Skedulr\Actions\CheckTaskPlan;
+use Modules\Skedulr\Actions\CompleteTask;
 use Modules\Skedulr\Filament\Clusters\Skedulr;
 use Modules\Skedulr\Filament\Resources\TaskResource\Pages\CreateTask;
 use Modules\Skedulr\Filament\Resources\TaskResource\Pages\EditTask;
@@ -41,6 +48,11 @@ use Modules\Skedulr\Models\Task;
 class TaskResource extends Resource
 {
     protected static ?string $model = Task::class;
+
+    protected static ?string $recordTitleAttribute = 'title';
+
+    // Otherwise a title attribute adds a search box to the whole panel
+    protected static bool $isGloballySearchable = false;
 
     protected static ?string $cluster = Skedulr::class;
 
@@ -61,27 +73,21 @@ class TaskResource extends Resource
         return $schema
             ->components([
                 Section::make('Task Information')
-                    ->description('Basic task details and description')
+                    ->description('Basic task details')
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                TextInput::make('name')
+                                TextInput::make('title')
                                     ->label('Task Name')
                                     ->required()
                                     ->maxLength(255)
                                     ->placeholder('Enter task title')
                                     ->columnSpan(2),
 
-                                Textarea::make('description')
-                                    ->label('Description')
-                                    ->placeholder('Enter task description')
-                                    ->rows(3)
-                                    ->columnSpan(2),
-
                                 Textarea::make('notes')
-                                    ->label('Additional Notes')
-                                    ->placeholder('Any additional notes or comments')
-                                    ->rows(2)
+                                    ->label('Notes')
+                                    ->placeholder('What has to be done')
+                                    ->rows(4)
                                     ->columnSpan(2),
                             ]),
                     ]),
@@ -93,14 +99,15 @@ class TaskResource extends Resource
                             ->schema([
                                 Select::make('owner_id')
                                     ->label('Task Owner')
-                                    ->relationship('owner', 'name')
+                                    ->relationship('owner', 'name', static::limitToTeam(...))
                                     ->searchable()
                                     ->preload()
+                                    ->default(fn (): ?int => Auth::id())
                                     ->required(),
 
                                 Select::make('assigned_to')
                                     ->label('Assigned To')
-                                    ->relationship('assignedUser', 'name')
+                                    ->relationship('assignedUser', 'name', static::limitToTeam(...))
                                     ->searchable()
                                     ->preload()
                                     ->placeholder('Select assignee'),
@@ -190,8 +197,7 @@ class TaskResource extends Resource
 
                                 Select::make('depends_on_task_id')
                                     ->label('Depends On Task')
-                                    ->relationship('dependsOnTask', 'id')
-                                    ->getOptionLabelFromRecordUsing(fn (Task $record): string => $record->parentTask?->name ?? "Task #{$record->id}")
+                                    ->relationship('dependsOnTask', 'title', ignoreRecord: true)
                                     ->searchable()
                                     ->preload()
                                     ->placeholder('Select dependency'),
@@ -210,8 +216,7 @@ class TaskResource extends Resource
                                 KeyValue::make('recurrence_rules')
                                     ->label('Recurrence Rules')
                                     ->keyLabel('Rule')
-                                    ->valueLabel('Value')
-                                    ->placeholder('Add recurrence rules'),
+                                    ->valueLabel('Value'),
 
                                 DateTimePicker::make('recurrence_end')
                                     ->label('Recurrence End Date')
@@ -245,8 +250,7 @@ class TaskResource extends Resource
                         KeyValue::make('metadata')
                             ->label('Additional Metadata')
                             ->keyLabel('Key')
-                            ->valueLabel('Value')
-                            ->placeholder('Add custom metadata'),
+                            ->valueLabel('Value'),
                     ]),
             ]);
     }
@@ -255,65 +259,53 @@ class TaskResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')
+                TextColumn::make('title')
                     ->label('Task Name')
                     ->searchable()
                     ->sortable()
                     ->weight(FontWeight::Bold)
                     ->limit(50),
 
-                BadgeColumn::make('status')
+                TextColumn::make('status')
                     ->label('Status')
-                    ->colors([
-                        'secondary' => Task::STATUS_DRAFT,
-                        'warning' => Task::STATUS_PENDING,
-                        'info' => Task::STATUS_ACCEPTED,
-                        'primary' => Task::STATUS_IN_PROGRESS,
-                        'success' => Task::STATUS_COMPLETED,
-                        'danger' => Task::STATUS_CANCELLED,
-                        'gray' => Task::STATUS_REFUSED,
-                        'orange' => Task::STATUS_ON_HOLD,
-                    ])
-                    ->url(fn (Task $record): string => static::getUrl('index', ['tableFilters' => ['status' => ['value' => $record->status]]]))
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => Task::getStatuses()[$state] ?? $state)
+                    ->color(static::statusColor(...))
+                    ->url(fn (Task $record): string => static::getUrl('index', ['filters' => ['status' => ['values' => [$record->status]]]]))
                     ->openUrlInNewTab(false),
 
-                BadgeColumn::make('priority')
+                TextColumn::make('priority')
                     ->label('Priority')
-                    ->colors([
-                        'secondary' => Task::PRIORITY_LOW,
-                        'primary' => Task::PRIORITY_NORMAL,
-                        'warning' => Task::PRIORITY_HIGH,
-                        'danger' => Task::PRIORITY_URGENT,
-                    ])
-                    ->url(fn (Task $record): string => static::getUrl('index', ['tableFilters' => ['priority' => ['value' => $record->priority]]]))
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => Task::getPriorities()[$state] ?? $state)
+                    ->color(static::priorityColor(...))
+                    ->url(fn (Task $record): string => static::getUrl('index', ['filters' => ['priority' => ['values' => [$record->priority]]]]))
                     ->openUrlInNewTab(false),
 
                 TextColumn::make('owner.name')
                     ->label('Owner')
                     ->searchable()
                     ->sortable()
-                    ->url(fn (Task $record): string => static::getUrl('index', ['tableFilters' => ['owner' => ['value' => $record->owner_id]]]))
-                    ->color('primary'),
+                    ->url(fn (Task $record): string => static::getUrl('index', ['filters' => ['owner' => ['value' => $record->owner_id]]]))
+                    ->color('primary')
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('assignedUser.name')
                     ->label('Assigned To')
                     ->searchable()
                     ->sortable()
                     ->placeholder('Unassigned')
-                    ->url(fn (Task $record): string => $record->assigned_to ? static::getUrl('index', ['tableFilters' => ['assigned_to' => ['value' => $record->assigned_to]]]) : '#')
+                    ->url(fn (Task $record): ?string => $record->assigned_to ? static::getUrl('index', ['filters' => ['assigned_to' => ['value' => $record->assigned_to]]]) : null)
                     ->color('info'),
 
-                BadgeColumn::make('task_type')
+                TextColumn::make('task_type')
                     ->label('Type')
-                    ->colors([
-                        'secondary' => Task::TASK_TYPE_NORMAL,
-                        'success' => Task::TASK_TYPE_START_POINT,
-                        'danger' => Task::TASK_TYPE_END_POINT,
-                        'warning' => Task::TASK_TYPE_MILESTONE,
-                        'primary' => Task::TASK_TYPE_RECURRING,
-                    ])
-                    ->url(fn (Task $record): string => static::getUrl('index', ['tableFilters' => ['task_type' => ['value' => $record->task_type]]]))
-                    ->openUrlInNewTab(false),
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => Task::getTaskTypes()[$state] ?? $state)
+                    ->color(static::typeColor(...))
+                    ->url(fn (Task $record): string => static::getUrl('index', ['filters' => ['task_type' => ['values' => [$record->task_type]]]]))
+                    ->openUrlInNewTab(false)
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('progress_percentage')
                     ->label('Progress')
@@ -325,7 +317,7 @@ class TaskResource extends Resource
                             $state >= 75 => 'warning',
                             $state >= 50 => 'primary',
                             $state >= 25 => 'info',
-                            default => 'secondary',
+                            default => 'gray',
                         };
                     }),
 
@@ -341,11 +333,12 @@ class TaskResource extends Resource
                     ->sortable()
                     ->placeholder('Not set')
                     ->color(function ($record) {
-                        return $record->isOverdue() ? 'danger' : 'secondary';
+                        return $record->isOverdue() ? 'danger' : 'gray';
                     }),
 
-                BadgeColumn::make('overdue_status')
-                    ->label('Status')
+                TextColumn::make('overdue_status')
+                    ->label('Due')
+                    ->badge()
                     ->getStateUsing(function ($record) {
                         if ($record->isCompleted()) {
                             return 'completed';
@@ -356,11 +349,11 @@ class TaskResource extends Resource
 
                         return 'on_time';
                     })
-                    ->colors([
-                        'success' => 'completed',
-                        'danger' => 'overdue',
-                        'primary' => 'on_time',
-                    ])
+                    ->color(fn (string $state): string => match ($state) {
+                        'completed' => 'success',
+                        'overdue' => 'danger',
+                        default => 'primary',
+                    })
                     ->formatStateUsing(function ($state) {
                         return match ($state) {
                             'completed' => 'Completed',
@@ -375,7 +368,7 @@ class TaskResource extends Resource
                             default => 'on_time',
                         };
 
-                        return static::getUrl('index', ['tableFilters' => ['overdue_status' => ['value' => $filter]]]);
+                        return static::getUrl('index', ['filters' => ['overdue_status' => ['value' => $filter]]]);
                     })
                     ->openUrlInNewTab(false),
 
@@ -406,13 +399,13 @@ class TaskResource extends Resource
                     ->multiple(),
 
                 SelectFilter::make('owner')
-                    ->relationship('owner', 'name')
+                    ->relationship('owner', 'name', static::limitToTeam(...))
                     ->searchable()
                     ->preload(),
 
                 SelectFilter::make('assigned_to')
                     ->label('Assigned To')
-                    ->relationship('assignedUser', 'name')
+                    ->relationship('assignedUser', 'name', static::limitToTeam(...))
                     ->searchable()
                     ->preload(),
 
@@ -452,19 +445,19 @@ class TaskResource extends Resource
                     ->query(fn (Builder $query): Builder => $query->whereHas('dependentTasks')),
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                    DeleteAction::make(),
 
-                Action::make('mark_completed')
-                    ->label('Mark Completed')
-                    ->icon('heroicon-o-check-circle')
-                    ->color('success')
-                    ->visible(fn (Task $record): bool => ! $record->isCompleted())
-                    ->action(function (Task $record) {
-                        $record->markAsCompleted();
-                    })
-                    ->requiresConfirmation(),
+                    Action::make('mark_completed')
+                        ->label('Mark Completed')
+                        ->icon('heroicon-o-check-circle')
+                        ->color('success')
+                        ->visible(fn (Task $record): bool => ! $record->isCompleted())
+                        ->action(fn (Task $record) => static::complete([$record]))
+                        ->requiresConfirmation(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -474,11 +467,7 @@ class TaskResource extends Resource
                         ->label('Mark Completed')
                         ->icon('heroicon-o-check-circle')
                         ->color('success')
-                        ->action(function ($records) {
-                            foreach ($records as $record) {
-                                $record->markAsCompleted();
-                            }
-                        })
+                        ->action(fn ($records) => static::complete($records))
                         ->requiresConfirmation(),
 
                     BulkAction::make('update_priority')
@@ -500,6 +489,96 @@ class TaskResource extends Resource
             ->defaultSort('created_at', 'desc');
     }
 
+    /**
+     * Complete tasks, and tell the user which ones still wait for another task.
+     *
+     * @param  iterable<Task>  $tasks
+     */
+    public static function complete(iterable $tasks): void
+    {
+        $waiting = collect($tasks);
+
+        // Completing one task can unblock another task of the same selection
+        do {
+            $count = $waiting->count();
+            $messages = [];
+            $waiting = $waiting->filter(function (Task $task) use (&$messages): bool {
+                try {
+                    app(CompleteTask::class)->handle($task);
+
+                    return false;
+                } catch (ValidationException $exception) {
+                    $messages[] = $exception->getMessage();
+
+                    return true;
+                }
+            });
+        } while ($waiting->isNotEmpty() && $waiting->count() < $count);
+
+        if ($messages) {
+            Notification::make()
+                ->title('Not completed')
+                ->body(e(implode(' ', $messages)))
+                ->warning()
+                ->send();
+        }
+    }
+
+    /**
+     * Refuse a form whose dates or dependency cannot work.
+     *
+     * @throws ValidationException
+     */
+    public static function validatePlan(Task $task): void
+    {
+        $errors = app(CheckTaskPlan::class)->handle($task);
+
+        if ($errors) {
+            throw ValidationException::withMessages(Arr::prependKeysWith($errors, 'data.'));
+        }
+    }
+
+    public static function statusColor(string $state): string
+    {
+        return match ($state) {
+            Task::STATUS_PENDING, Task::STATUS_ON_HOLD => 'warning',
+            Task::STATUS_ACCEPTED => 'info',
+            Task::STATUS_IN_PROGRESS => 'primary',
+            Task::STATUS_COMPLETED => 'success',
+            Task::STATUS_CANCELLED => 'danger',
+            default => 'gray',
+        };
+    }
+
+    public static function priorityColor(string $state): string
+    {
+        return match ($state) {
+            Task::PRIORITY_NORMAL => 'primary',
+            Task::PRIORITY_HIGH => 'warning',
+            Task::PRIORITY_URGENT => 'danger',
+            default => 'gray',
+        };
+    }
+
+    public static function typeColor(string $state): string
+    {
+        return match ($state) {
+            Task::TASK_TYPE_START_POINT => 'success',
+            Task::TASK_TYPE_END_POINT => 'danger',
+            Task::TASK_TYPE_MILESTONE => 'warning',
+            Task::TASK_TYPE_RECURRING => 'primary',
+            default => 'gray',
+        };
+    }
+
+    /**
+     * Limit a user query to the members of the current team.
+     */
+    protected static function limitToTeam(Builder $query): Builder
+    {
+        return $query->whereKey(Filament::getTenant()->allUsers()->modelKeys());
+    }
+
     public static function getRelations(): array
     {
         return [
@@ -519,11 +598,11 @@ class TaskResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        return static::getModel()::count();
+        return static::getEloquentQuery()->count();
     }
 
     public static function getNavigationBadgeColor(): string|array|null
     {
-        return static::getModel()::count() > 10 ? 'warning' : 'primary';
+        return static::getEloquentQuery()->count() > 10 ? 'warning' : 'primary';
     }
 }

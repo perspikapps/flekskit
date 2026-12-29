@@ -31,7 +31,7 @@ return [
                 'pull_request',
                 'issues',
             ],
-            'visibility' => 'public', // public=all tenants see the app, private=only tenants with explicit visibility see the app,
+            'visibility' => 'public', // used on creation; public = open to every tenant, private = limited to chosen tenants
         ],
     ],
 
@@ -59,12 +59,23 @@ return [
     | Tenant Relation
     |--------------------------------------------------------------------------
     |
-    | The name of the relation on the authenticated user model that returns
-    | the collection of tenants (e.g. teams) the user belongs to.
-    | Used when resolving User-type GithubTarget visibility per tenant.
+    | The relations on the user model that return the tenants (e.g. teams)
+    | the user belongs to or owns. Used when resolving GithubTarget
+    | visibility per tenant.
     |
     */
-    'tenant_relation' => 'teams',
+    'tenant_relation' => ['teams', 'ownedTeams'],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Current Tenant Relation
+    |--------------------------------------------------------------------------
+    |
+    | The relation on the user model that returns the tenant they are working
+    | in. A GitHub account belongs to the tenant in which it is connected.
+    |
+    */
+    'current_tenant_relation' => 'currentTeam',
 
     /*
     |--------------------------------------------------------------------------
@@ -117,7 +128,8 @@ return [
     | Define the tenant model class to be used for multi-tenancy. By default,
     | this uses the Team model from the User's teams (Laravel Jetstream).
     | You can override this to use a different model if needed.
-    | Use null to disable multi-tenancy.
+    | Use null to disable multi-tenancy. A Jetstream team model counts as null
+    | while Jetstream's team feature is off.
     */
     'tenant_model' => Team::class,
 ];

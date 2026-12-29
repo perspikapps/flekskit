@@ -14,7 +14,7 @@ class UserPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->is_admin || $user->can('view_any_user');
+        return $user->is_admin || $user->can('ViewAny:User');
     }
 
     /**
@@ -22,7 +22,7 @@ class UserPolicy
      */
     public function view(User $user): bool
     {
-        return $user->is_admin || $user->can('view_user');
+        return $user->is_admin || $user->can('View:User');
     }
 
     /**
@@ -30,7 +30,7 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->is_admin || $user->can('create_user');
+        return $user->is_admin || $user->can('Create:User');
     }
 
     /**
@@ -38,7 +38,7 @@ class UserPolicy
      */
     public function update(User $user): bool
     {
-        return $user->is_admin || $user->can('update_user');
+        return $user->is_admin || $user->can('Update:User');
     }
 
     /**
@@ -46,7 +46,7 @@ class UserPolicy
      */
     public function delete(User $user): bool
     {
-        return $user->is_admin || $user->can('delete_user');
+        return $user->is_admin || $user->can('Delete:User');
     }
 
     /**
@@ -54,7 +54,7 @@ class UserPolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->is_admin || $user->can('delete_any_user');
+        return $user->is_admin || $user->can('DeleteAny:User');
     }
 
     /**
@@ -62,7 +62,7 @@ class UserPolicy
      */
     public function forceDelete(User $user): bool
     {
-        return $user->is_admin || $user->can('force_delete_user');
+        return $user->is_admin || $user->can('ForceDelete:User');
     }
 
     /**
@@ -70,7 +70,7 @@ class UserPolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->is_admin || $user->can('force_delete_any_user');
+        return $user->is_admin || $user->can('ForceDeleteAny:User');
     }
 
     /**
@@ -78,7 +78,7 @@ class UserPolicy
      */
     public function restore(User $user): bool
     {
-        return $user->is_admin || $user->can('restore_user');
+        return $user->is_admin || $user->can('Restore:User');
     }
 
     /**
@@ -86,7 +86,7 @@ class UserPolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->is_admin || $user->can('restore_any_user');
+        return $user->is_admin || $user->can('RestoreAny:User');
     }
 
     /**
@@ -94,7 +94,7 @@ class UserPolicy
      */
     public function replicate(User $user): bool
     {
-        return $user->is_admin || $user->can('replicate_user');
+        return $user->is_admin || $user->can('Replicate:User');
     }
 
     /**
@@ -102,6 +102,6 @@ class UserPolicy
      */
     public function reorder(User $user): bool
     {
-        return $user->is_admin || $user->can('reorder_user');
+        return $user->is_admin || $user->can('Reorder:User');
     }
 }

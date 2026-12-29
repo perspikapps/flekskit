@@ -29,11 +29,18 @@ class EditTask extends EditRecord
                 ->color('success')
                 ->visible(fn (): bool => ! $this->record->isCompleted())
                 ->action(function () {
-                    $this->record->markAsCompleted();
+                    TaskResource::complete([$this->record]);
                     $this->refreshFormData(['status', 'progress_percentage', 'completed_at']);
                 })
                 ->requiresConfirmation(),
         ];
+    }
+
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        TaskResource::validatePlan((clone $this->record)->fill($data));
+
+        return $data;
     }
 
     protected function getRedirectUrl(): string

@@ -73,9 +73,10 @@ Override any key to use a different table name.
 ### Tenant Relation
 
 ```php
-// Name of the Eloquent relation on the authenticated User model that returns
-// the collection of tenants the user belongs to.
-'tenant_relation' => 'teams',
+// Eloquent relations on the User model that return the tenants the user belongs to or owns.
+// A single name is accepted too.
+'tenant_relation' => ['teams', 'ownedTeams'],
+'current_tenant_relation' => 'currentTeam',
 ```
 
 ### Routes
@@ -245,7 +246,8 @@ Records every incoming webhook event.
 
 ### GithubAppVisibility
 
-Controls per-tenant opt-in visibility for GitHub Apps. **No record = hidden.**
+The tenants that may use a **private** GitHub App. A public app (`github_apps.visibility`, the default for new apps) is
+open to every tenant, new ones included, and ignores these records.
 
 | Column          | Type                     | Notes                                          |
 | --------------- | ------------------------ | ---------------------------------------------- |
@@ -271,12 +273,52 @@ app(HandleInstallation::class)->handle($app, $payload, $action);
 | `GetAuthorizationUrl`             | Returns the GitHub OAuth authorization URL                      |
 | `HandleInstallation`              | Processes `installation.*` webhook events                       |
 | `LogWebhook`                      | Persists an incoming webhook to `GithubWebhookLog`              |
+| `ResolveAccountTarget`            | Finds or creates the target of an account and gives it an owner |
 | `RefreshTargetInstallations`      | Pulls existing installations from the GitHub API for a target   |
 | `RefreshToken`                    | Refreshes an expired OAuth token                                |
-| `RegisterInstallation`            | Creates/updates a `GithubAppInstallation` record                |
+| `RegisterInstallation`            | Stores an installation once GitHub confirms the user has access |
+| `CreateInstallationToken`         | Returns a short-lived installation token, cached until expiry   |
 | `SetWebhookSecret`                | Generates and stores a new webhook secret                       |
 | `SyncGithubAppConfig`             | Syncs app configuration from `config/github-app.php`            |
 | `RefreshInstallationRepositories` | Syncs repository list from a GitHub installation                |
+
+---
+
+## Installation tokens
+
+```php
+// Every repository of the installation, or only the named ones (without the owner).
+$token = app(CreateInstallationToken::class)->handle($repository->installation, [$repository->name]);
+```
+
+Throws a `RuntimeException` when the app has no private key or GitHub refuses.
+
+---
+
+## Who manages GitHub Apps
+
+The policies ask the `manage-github-apps` gate, which allows users whose `is_admin` attribute is true.
+Redefine it in your application's service provider to use your own roles:
+
+```php
+Gate::define('manage-github-apps', fn (User $user) => $user->hasRole('admin'));
+```
+
+---
+
+## Teams on or off
+
+`Perspikapps\LaravelGithubApp\GithubApp::tenantModel()` is the one check, for code and screens. It returns the class in
+`config('github-app.tenant_model')`, or `null` when teams are off: when that setting is `null`, or when it is a Jetstream
+team model and Jetstream's team feature is off.
+
+| | Teams on | Teams off |
+| --- | --- | --- |
+| GitHub Apps | Public ones, and private ones limited to the team | All |
+| Connected accounts | Those connected in the team | Each person's own |
+| New connections | Belong to the current team | Belong to the person |
+
+Switching teams on later keeps earlier connections with their owner, until they connect again from a team.
 
 ---
 
@@ -284,18 +326,27 @@ app(HandleInstallation::class)->handle($app, $payload, $action);
 
 ### `GithubApp::visibleForTenant($tenant)`
 
-Returns only apps with an enabled `GithubAppVisibility` record for the given tenant.
+Returns public apps, and private apps with an enabled `GithubAppVisibility` record for the given tenant.
 
 ```php
-// Returns apps explicitly enabled for $team
+// Returns the apps $team may use
 GithubApp::visibleForTenant($team)->where('name', 'like', 'Deploy%')->get();
 ```
 
 ### `GithubTarget::visibleForTenant($tenant)`
 
-- **User-type**: requires `owner` ∈ tenant members (via `config('github-app.tenant_relation', 'teams')`)
-  AND the linked app is enabled for the tenant.
-- **Org-type**: requires the linked app is enabled for the tenant.
+Returns the GitHub accounts and organisations that were connected **in** this tenant, provided that the tenant
+may use the app and the person who connected them still belongs to it (`config('github-app.tenant_relation')`).
+
+- A connection belongs to the tenant the person was working in when they opened the connection link
+  (`config('github-app.current_tenant_relation')`). Connecting again from another tenant moves it there.
+- The connection is refused when that tenant may not use the app.
+- In a personal tenant (Jetstream's `personal_team`), only the person who connected the account sees it.
+- An organisation follows the connection of the first person who installed the app there, or who connected
+  afterwards with access to it. Without such a person, no tenant sees it.
+- Accounts connected before this rule have no tenant: only their owner sees them, until they connect again.
+
+The scope decides what a person can pick, not what already runs: code that holds an installation keeps using it.
 
 ```php
 GithubTarget::visibleForTenant($team)->with('installations')->get();
