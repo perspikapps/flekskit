@@ -6,8 +6,7 @@
     <x-filament::section>
         <x-slot name="heading">Connect a GitHub App</x-slot>
         <x-slot name="description">
-            Click a button below to authorise a GitHub App for your team.
-            A popup window will open; close it once you have completed the authorisation.
+            {{ $this->getAudienceNotice() }}
         </x-slot>
 
         <div class="flex flex-wrap gap-3">

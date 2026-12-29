@@ -30,36 +30,28 @@
 
 ## Key Operations
 
-### 1. Make App Visible to Tenant
+### 1. Limit an App to Chosen Teams
+
+An app is open to every team by default. Limit it on its page in the administration, or in code:
 
 ```php
-GithubAppVisibility::create([
-    'github_app_id' => $app->id,
-    'module_name' => 'SynoPkgHub',
-    'tenant_id' => $tenant->id,
-    'is_enabled' => true,
-]);
+$app->update(['visibility' => 'private']);
+app(SetGithubAppVisibility::class)->handle($app->id, $team, true);
 ```
 
-### 2. Check App Visibility
+### 2. Get the Apps a Team Can Use
 
 ```php
-$visible = GithubAppVisibility::isAppVisibleToTenant($appId, $module, $tenantId);
+$apps = GithubApp::visibleForTenant($team)->get();
 ```
 
-### 3. Get Visible Apps
-
-```php
-$apps = GithubAppVisibility::getVisibleAppsForTenant($module, $tenantId);
-```
-
-### 4. Tenant-Scoped Installations
+### 3. Tenant-Scoped Installations
 
 ```php
 $installations = GithubAppInstallation::where('tenant_id', $tenantId)->get();
 ```
 
-### 5. Create Installation with Tenant
+### 4. Create Installation with Tenant
 
 ```php
 $installation = GithubApp::handleCallback($code, $appId, $userId, [
@@ -144,11 +136,7 @@ TextInput::make('tenant_id')
 ```php
 Select::make('app_id')
     ->options(function () {
-        $tenant = Filament::getTenant();
-        if (!$tenant) return [];
-
-        return GithubAppVisibility::getVisibleAppsForTenant('ModuleName', $tenant->id)
-            ->pluck('name', 'id');
+        return GithubApp::visibleForTenant(Filament::getTenant())->pluck('name', 'id');
     })
     ->required()
     ->searchable(),
