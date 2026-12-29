@@ -5,6 +5,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Perspikapps\LaravelGithubApp\Actions\AuthorizeApp;
+use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
 use Perspikapps\LaravelGithubApp\Actions\HandleInstallation;
 use Perspikapps\LaravelGithubApp\Actions\ResolveAccountTarget;
 use Perspikapps\LaravelGithubApp\Actions\SetGithubAppVisibility;
@@ -24,6 +25,7 @@ function userWithApp(GithubApp $app): User
 {
     $user = User::factory()->withPersonalTeam()->create();
     (new SetGithubAppVisibility)->handle($app->id, $user->ownedTeams()->first(), true);
+    $user->switchTeam($user->ownedTeams()->first());
 
     return $user;
 }
@@ -34,7 +36,8 @@ function userWithApp(GithubApp $app): User
 function connectGithub(GithubApp $app, User $user, int $githubId): void
 {
     test()->githubId = $githubId;
-    session()->put('github_app_registration_token:state', ['app_id' => $app->id]);
+    test()->actingAs($user);
+    app(GetAuthorizationUrl::class)->handle($app->id, 'state');
 
     app(AuthorizeApp::class)->handle('code', 'state', $user);
 }
@@ -44,7 +47,9 @@ function connectGithub(GithubApp $app, User $user, int $githubId): void
  */
 function visibleTargets(User $user): array
 {
-    return GithubTarget::visibleForTenant($user->ownedTeams()->first())->orderBy('id')->pluck('id')->all();
+    test()->actingAs($user);
+
+    return GithubTarget::visibleForTenant($user->currentTeam)->orderBy('id')->pluck('id')->all();
 }
 
 beforeEach(function () {
@@ -63,18 +68,18 @@ beforeEach(function () {
 });
 
 it('gives an unowned organisation to the user and leaves an owned one alone', function () {
-    [$first, $second] = User::factory()->count(2)->create();
+    [$first, $second] = User::factory()->count(2)->create()->map(fn (User $user) => new GithubTarget(['owner_id' => $user->id, 'tenant_type' => 'team', 'tenant_id' => $user->id]));
     $action = app(ResolveAccountTarget::class);
 
     expect($action->handle(1, ORG_ACCOUNT, null)->owner_id)->toBeNull()
-        ->and($action->handle(1, ORG_ACCOUNT, $first->id)->owner_id)->toBe($first->id)
-        ->and($action->handle(1, ORG_ACCOUNT, $second->id)->owner_id)->toBe($first->id);
+        ->and($action->handle(1, ORG_ACCOUNT, $first)->only(['owner_id', 'tenant_id']))->toBe(['owner_id' => $first->owner_id, 'tenant_id' => $first->tenant_id])
+        ->and($action->handle(1, ORG_ACCOUNT, $second)->owner_id)->toBe($first->owner_id);
 });
 
 it('never gives a personal account to someone who only has access to it', function () {
     $user = User::factory()->create();
 
-    $target = app(ResolveAccountTarget::class)->handle(1, ['id' => 30, 'login' => 'bob', 'type' => 'User'], $user->id);
+    $target = app(ResolveAccountTarget::class)->handle(1, ['id' => 30, 'login' => 'bob', 'type' => 'User'], new GithubTarget(['owner_id' => $user->id]));
 
     expect($target->owner_id)->toBeNull();
 });
@@ -84,7 +89,7 @@ it('does not give away an organisation that belongs to another app', function ()
     $user = User::factory()->create();
     app(ResolveAccountTarget::class)->handle(2, ORG_ACCOUNT, null);
 
-    expect(app(ResolveAccountTarget::class)->handle(1, ORG_ACCOUNT, $user->id)->owner_id)->toBeNull();
+    expect(app(ResolveAccountTarget::class)->handle(1, ORG_ACCOUNT, new GithubTarget(['owner_id' => $user->id]))->owner_id)->toBeNull();
 });
 
 it('shows a team owner their own account and hides it from other teams', function () {
@@ -153,8 +158,87 @@ it('still accepts a single relation name in the published config', function () {
     $team = Team::factory()->create();
     $team->users()->attach($owner, ['role' => 'editor']);
     (new SetGithubAppVisibility)->handle(1, $team, true);
+    $owner->switchTeam($team);
 
     connectGithub($this->app1, $owner, 10);
 
     expect(GithubTarget::visibleForTenant($team)->pluck('id')->all())->toBe([10]);
+});
+
+it('shares what is connected in a team with that team only, organisations included', function () {
+    $owner = userWithApp($this->app1);
+    $colleague = userWithApp($this->app1);
+    [$team, $otherTeam] = Team::factory()->count(2)->create(['personal_team' => false]);
+
+    foreach ([$team, $otherTeam] as $shared) {
+        $shared->users()->attach([$owner->id, $colleague->id], ['role' => 'editor']);
+        (new SetGithubAppVisibility)->handle(1, $shared, true);
+    }
+
+    $this->installed = true;
+    $owner->switchTeam($team);
+    connectGithub($this->app1, $owner, 10);
+
+    $seen = fn (User $user, Team $in): array => tap($user)->switchTeam($in) ? visibleTargets($user) : [];
+
+    expect($seen($colleague, $team))->toBe([10, 20])
+        ->and($seen($owner, $otherTeam))->toBe([])
+        ->and($seen($owner, $owner->personalTeam()))->toBe([]);
+
+    // Connecting again from the other team moves the account and its organisation there.
+    $owner->switchTeam($otherTeam);
+    connectGithub($this->app1, $owner, 10);
+
+    expect($seen($colleague, $otherTeam))->toBe([10, 20])
+        ->and($seen($colleague, $team))->toBe([]);
+
+    // Leaving the team takes the connection away from it.
+    $otherTeam->users()->detach($owner);
+
+    expect($seen($colleague, $otherTeam))->toBe([]);
+});
+
+it('keeps what is connected in a personal space to its owner, even when others are invited to it', function () {
+    $owner = userWithApp($this->app1);
+    $guest = userWithApp($this->app1);
+    $owner->personalTeam()->users()->attach($guest, ['role' => 'editor']);
+    $this->installed = true;
+
+    connectGithub($this->app1, $owner, 10);
+    expect(visibleTargets($owner))->toBe([10, 20]);
+
+    $guest->switchTeam($owner->personalTeam());
+    expect(visibleTargets($guest))->toBe([]);
+
+    auth()->logout();
+    expect(GithubTarget::visibleForTenant($owner->personalTeam())->count())->toBe(0);
+});
+
+it('shows an account connected before tenants were recorded to its owner only', function () {
+    $owner = userWithApp($this->app1);
+    $colleague = userWithApp($this->app1);
+    $team = Team::factory()->create(['personal_team' => false]);
+    $team->users()->attach([$owner->id, $colleague->id], ['role' => 'editor']);
+    (new SetGithubAppVisibility)->handle(1, $team, true);
+    GithubTarget::create(['id' => 10, 'app_id' => 1, 'owner_id' => $owner->id]);
+
+    $owner->switchTeam($team);
+    $colleague->switchTeam($team);
+
+    expect(visibleTargets($owner))->toBe([10])
+        ->and(visibleTargets($colleague))->toBe([]);
+});
+
+it('gives the connection to the team in use when the link was made, not when GitHub answers', function () {
+    $owner = userWithApp($this->app1);
+    $team = Team::factory()->create(['personal_team' => false]);
+    $team->users()->attach($owner, ['role' => 'editor']);
+    $this->actingAs($owner);
+    $this->githubId = 10;
+
+    app(GetAuthorizationUrl::class)->handle(1, 'state');
+    $owner->switchTeam($team);
+    app(AuthorizeApp::class)->handle('code', 'state', $owner);
+
+    expect(GithubTarget::find(10)->tenant_id)->toBe($owner->personalTeam()->id);
 });

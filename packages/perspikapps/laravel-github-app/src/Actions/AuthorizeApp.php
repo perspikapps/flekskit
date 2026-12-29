@@ -107,6 +107,12 @@ class AuthorizeApp
         // Create or update the GithubTarget record for this OAuth authorisation.
         // id = GitHub numeric ID of the authorised user/org (non-auto-increment PK),
         // which matches the X-Github-Hook-Installation-Target-Id webhook header.
+        $previous = GithubTarget::where('id', (int) $userData['id'])->where('app_id', $app->id)->first();
+        $tenant = [
+            'tenant_type' => $registration['tenant_type'] ?? null,
+            'tenant_id' => $registration['tenant_id'] ?? null,
+        ];
+
         $target = GithubTarget::updateOrCreate(
             [
                 'id' => (int) $userData['id'],
@@ -114,6 +120,7 @@ class AuthorizeApp
             ],
             [
                 'owner_id' => $user->getAuthIdentifier(),
+                ...$tenant,
                 'github_target_type' => strtolower($userData['type'] ?? 'user'),
                 'github_target_login' => $userData['login'] ?? null,
                 'access_token' => $tokenData['access_token'],
@@ -122,6 +129,16 @@ class AuthorizeApp
                 'metadata' => $metadata ?: null,
             ]
         );
+
+        // Connecting again from another tenant moves the account there, with the organisations it brought.
+        if ($previous && $previous->owner_id === $target->owner_id) {
+            GithubTarget::where('app_id', $app->id)
+                ->where('owner_id', $target->owner_id)
+                ->where('github_target_type', 'organization')
+                ->where('tenant_type', $previous->tenant_type)
+                ->where('tenant_id', $previous->tenant_id)
+                ->update($tenant);
+        }
 
         // The model refreshes installations on creation only; reconnecting must do it too.
         if (! $target->wasRecentlyCreated) {

@@ -31,9 +31,13 @@ class GetAuthorizationUrl
         }
         // If no state provided, generate a registration token (UUID)
         $registrationToken = $state ?? bin2hex(random_bytes(16));
+        // The connection will belong to the tenant the user is working in now, whatever they open meanwhile
+        $tenant = auth()->user()?->{config('github-app.current_tenant_relation', 'currentTeam')};
         // Store the token in session for later lookup on callback
         Session::put("github_app_registration_token:{$registrationToken}", [
             'app_id' => $appId,
+            'tenant_type' => $tenant?->getMorphClass(),
+            'tenant_id' => $tenant?->getKey(),
             'created_at' => now(),
         ]);
         $params = [

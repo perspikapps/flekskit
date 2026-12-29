@@ -89,11 +89,11 @@ class HandleInstallation
     ): void {
         if ($targetId) {
             // The GitHub user who installed the app owns the target, when they already connected here.
-            $ownerId = GithubTarget::where('app_id', $app->id)
+            $connection = GithubTarget::where('app_id', $app->id)
                 ->where('id', $payload['sender']['id'] ?? null)
-                ->value('owner_id');
+                ->first();
 
-            app(ResolveAccountTarget::class)->handle($app->id, $payload['installation']['account'], $ownerId);
+            app(ResolveAccountTarget::class)->handle($app->id, $payload['installation']['account'], $connection);
         }
 
         $installation = GithubAppInstallation::withTrashed()

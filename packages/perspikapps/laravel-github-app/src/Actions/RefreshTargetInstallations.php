@@ -63,7 +63,7 @@ class RefreshTargetInstallations
             $targetLogin = $account['login'] ?? null;
             // An organisation's installation stays linked to the organisation, not to the member who connected.
             $targetId = isset($account['id'])
-                ? app(ResolveAccountTarget::class)->handle($target->app_id, $account, $target->owner_id)->id
+                ? app(ResolveAccountTarget::class)->handle($target->app_id, $account, $target)->id
                 : $target->id;
 
             $existing = GithubAppInstallation::withTrashed()->where('id', $installationId)->first();

@@ -68,6 +68,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Current Tenant Relation
+    |--------------------------------------------------------------------------
+    |
+    | The relation on the user model that returns the tenant they are working
+    | in. A GitHub account belongs to the tenant in which it is connected.
+    |
+    */
+    'current_tenant_relation' => 'currentTeam',
+
+    /*
+    |--------------------------------------------------------------------------
     | Routes
     |--------------------------------------------------------------------------
     |
