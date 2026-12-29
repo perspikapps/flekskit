@@ -104,6 +104,15 @@ class User extends Authenticatable implements FilamentUser, HasTenants, MustVeri
     use TwoFactorAuthenticatable;
 
     /**
+     * Mirror the column default so a freshly registered user is not "null" admin.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_admin' => false,
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
