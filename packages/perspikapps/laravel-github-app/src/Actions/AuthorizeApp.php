@@ -14,8 +14,8 @@
 
 namespace Perspikapps\LaravelGithubApp\Actions;
 
-use App\Models\User;
 use Exception;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Events\GithubTargetUpdatedEvent;
@@ -32,15 +32,15 @@ class AuthorizeApp
      *
      * @param  string  $code  OAuth authorization code returned by GitHub
      * @param  string  $state  Registration token from OAuth callback
-     * @param  User  $user  Authenticated user who becomes the target's owner
+     * @param  Authenticatable  $user  Authenticated user who becomes the target's owner
      * @param  array  $metadata  Extra data stored on the GithubTarget
      *
      * @throws Exception
      */
-    public function handle(string $code, string $state, User $user, array $metadata = []): void
+    public function handle(string $code, string $state, Authenticatable $user, array $metadata = []): void
     {
-        // Retrieve appId from session using the registration token (state)
-        $registration = session()->get("github_app_registration_token:{$state}");
+        // Retrieve appId from session using the registration token (state), which works once
+        $registration = session()->pull("github_app_registration_token:{$state}");
         if (! $registration || ! isset($registration['app_id'])) {
             throw new Exception('AuthorizeApp.handle: Invalid or expired registration token');
         }
@@ -113,7 +113,7 @@ class AuthorizeApp
                 'app_id' => $app->id,
             ],
             [
-                'owner_id' => $user->getKey(),
+                'owner_id' => $user->getAuthIdentifier(),
                 'github_target_type' => strtolower($userData['type'] ?? 'user'),
                 'github_target_login' => $userData['login'] ?? null,
                 'access_token' => $tokenData['access_token'],
