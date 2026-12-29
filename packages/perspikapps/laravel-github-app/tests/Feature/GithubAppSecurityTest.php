@@ -6,6 +6,7 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
+use Perspikapps\LaravelGithubApp\Actions\SetGithubAppVisibility;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
@@ -64,6 +65,8 @@ it('encrypts the tokens already stored, once, and can go back', function () {
 // ---------------------------------------------------------------------------
 
 it('sends GitHub a random state that works once', function () {
+    $this->user->switchTeam($this->user->personalTeam());
+    (new SetGithubAppVisibility)->handle(1, $this->user->currentTeam, true);
     $this->actingAs($this->user);
     $location = $this->get('/github-app/authorize/1')->headers->get('Location');
     parse_str(parse_url($location, PHP_URL_QUERY), $query);
@@ -75,6 +78,19 @@ it('sends GitHub a random state that works once', function () {
     $this->get($callback)->assertUnprocessable();
 
     expect(GithubTarget::find(10)->owner_id)->toBe($this->user->id);
+});
+
+it('refuses to connect an app that is not enabled for the team, and stores nothing', function () {
+    $this->user->switchTeam($this->user->personalTeam());
+    $this->actingAs($this->user);
+    parse_str(parse_url($this->get('/github-app/authorize/1')->headers->get('Location'), PHP_URL_QUERY), $query);
+
+    $this->get('/github-app/callback?code=code&state='.$query['state'])
+        ->assertUnprocessable()
+        ->assertSee('not enabled for your team');
+
+    expect(GithubTarget::count())->toBe(0);
+    Http::assertNothingSent();
 });
 
 // ---------------------------------------------------------------------------
