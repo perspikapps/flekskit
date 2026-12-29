@@ -101,6 +101,21 @@ it('never assigns super-admin on registration when first-user assignment is disa
     expect(isSuperAdmin(registerUser('first@example.com')))->toBeFalse();
 });
 
+it('in production only the very first account of the instance becomes super-admin', function () {
+    if (! FortifyFeatures::enabled(FortifyFeatures::registration())) {
+        $this->markTestSkipped('Registration support is not enabled.');
+    }
+
+    config(['filament-shield.super_admin.assign_to_first_user' => true]);
+    $this->app['env'] = 'production';
+
+    // An existing non-admin user means the instance is already claimed,
+    // even though no super-admin exists.
+    User::factory()->withPersonalTeam()->create();
+
+    expect(isSuperAdmin(registerUser('late@example.com')))->toBeFalse();
+});
+
 it('does not assign super-admin role to subsequent registered users', function () {
     if (! FortifyFeatures::enabled(FortifyFeatures::registration())) {
         $this->markTestSkipped('Registration support is not enabled.');
@@ -136,7 +151,7 @@ it('renders the transfer super-admin form for a super-admin', function () {
 });
 
 it('transfers super-admin role to the selected user', function () {
-    $superAdmin = User::factory()->withPersonalTeam()->create();
+    $superAdmin = User::factory()->withPersonalTeam()->create(['is_admin' => true]);
     assignSuperAdminRole($superAdmin);
 
     $newAdmin = User::factory()->withPersonalTeam()->create();
@@ -153,7 +168,9 @@ it('transfers super-admin role to the selected user', function () {
     setPermissionsTeamId($superAdmin->currentTeam->id);
 
     expect($newAdmin->fresh()->hasRole(superAdminRoleName()))->toBeTrue()
-        ->and($superAdmin->fresh()->hasRole(superAdminRoleName()))->toBeFalse();
+        ->and($superAdmin->fresh()->hasRole(superAdminRoleName()))->toBeFalse()
+        ->and($newAdmin->fresh()->is_admin)->toBeTrue()
+        ->and($superAdmin->fresh()->is_admin)->toBeFalse();
 });
 
 it('requires a user to be selected before transferring', function () {
