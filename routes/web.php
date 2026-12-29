@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Pages\Modules;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\App;
@@ -19,7 +20,7 @@ use Nwidart\Modules\Facades\Module;
 */
 
 // Delegate to the welcome route of the highest-priority module that has one,
-// falling back to the default view (e.g. when a cached module was disabled).
+// falling back to the default view when no enabled module has one.
 Route::get('/', function (Request $request) {
     $welcomeModule = Module::getHighestPriorityModule();
     $welcomeRoute = $welcomeModule ? Route::getRoutes()->getByName($welcomeModule.'.welcome') : null;
@@ -28,6 +29,8 @@ Route::get('/', function (Request $request) {
         ? App::call($welcomeRoute->getController(), ['request' => $request])
         : view('welcome');
 })->name('welcome');
+
+Route::get('/modules', Modules::class)->name('modules');
 
 Route::redirect('/login', '/app/login')->name('login');
 

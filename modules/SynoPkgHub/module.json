@@ -1,6 +1,6 @@
 {
     "name": "SynoPkgHub",
-    "description": "",
+    "description": "Private Synology package catalog fed by GitHub releases.",
     "alias": "SynoPkgHub",
     "files": [],
     "keywords": [],

@@ -13,14 +13,7 @@
         @if (!request()->is('login') && !request()->is('register'))
             <!-- Dropdown Menu -->
             <ul class="flex justify-center space-x-10 grow">
-                <li class="relative group">
-                    <button class="group-hover:text-gray-300">Menu 1</button>
-                    <ul class="absolute hidden mt-2 space-y-2 group-hover:block">
-                        <li><a href="#">Subitem 1.1</a></li>
-                        <li><a href="#">Subitem 1.2</a></li>
-                        <!-- Add more subitems as needed -->
-                    </ul>
-                </li>
+                <li><a href="{{ route('modules') }}" class="inline-flex min-h-11 items-center">Modules</a></li>
 
                 <!-- Repeat this block for each menu item -->
 
