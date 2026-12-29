@@ -22,7 +22,7 @@ All badges in the task list are clickable and will automatically filter the tabl
 
 The dashboard shows key metrics with clickable statistics:
 
-- **Total Tasks**: Shows all tasks in the system
+- **Total Tasks**: Shows all tasks of the team
 - **Completed**: Successfully completed tasks
 - **In Progress**: Currently active tasks
 - **Pending**: Tasks waiting to start
@@ -35,7 +35,7 @@ Each statistic is clickable and will navigate to the filtered task list.
 
 The task form is organized into logical sections:
 
-1. **Task Information**: Basic details (name, description, notes)
+1. **Task Information**: Basic details (name, notes)
 2. **Assignment & Ownership**: Owner and assignee selection
 3. **Scheduling & Timeline**: Start/end dates with min/max constraints
 4. **Task Properties**: Type, status, priority, category, duration
@@ -102,14 +102,8 @@ Access Skedulr tasks through:
 - **Main Menu**: Skedulr > Tasks
 - **Statistics Widget**: Click any statistic for filtered view
 - **Badge Clicks**: Any badge in any table
-- **Direct URL**: `/admin/skedulr/tasks`
+- **Direct URL**: `/app/{team}/skedulr/tasks`
 
 ## Permissions
 
-Task management respects Filament Shield permissions:
-
-- View tasks
-- Create new tasks
-- Edit existing tasks
-- Delete tasks
-- Bulk actions
+Tasks belong to a team. Every member of the team can view, create, edit and delete its tasks; nobody else can see them.
