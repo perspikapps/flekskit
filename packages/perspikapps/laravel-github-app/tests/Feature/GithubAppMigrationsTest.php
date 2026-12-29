@@ -22,11 +22,10 @@ it('creates the github_targets table with the expected columns', function () {
     $table = config('github-app.table_names.targets', 'github_targets');
 
     expect(Schema::hasTable($table))->toBeTrue();
-    expect(Schema::hasColumns($table, ['id', 'app_id', 'owner_id', 'github_target_type', 'github_target_login', 'access_token', 'refresh_token', 'token_expires_at', 'metadata', 'created_at', 'updated_at']))->toBeTrue();
+    expect(Schema::hasColumns($table, ['id', 'app_id', 'owner_id', 'tenant_type', 'tenant_id', 'github_target_type', 'github_target_login', 'access_token', 'refresh_token', 'token_expires_at', 'metadata', 'created_at', 'updated_at']))->toBeTrue();
 
     // Legacy columns must not exist
     expect(Schema::hasColumn($table, 'user_id'))->toBeFalse();
-    expect(Schema::hasColumn($table, 'tenant_id'))->toBeFalse();
     expect(Schema::hasColumn($table, 'github_target_id'))->toBeFalse();
 });
 

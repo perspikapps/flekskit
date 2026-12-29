@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Events\GithubTargetUpdatedEvent;
+use Perspikapps\LaravelGithubApp\GithubApp as GithubAppManager;
 
 class GithubTarget extends Model
 {
@@ -58,6 +59,8 @@ class GithubTarget extends Model
         'id',
         'app_id',
         'owner_id',
+        'tenant_type',
+        'tenant_id',
         'github_target_type',
         'github_target_login',
         'access_token',
@@ -65,6 +68,13 @@ class GithubTarget extends Model
         'token_expires_at',
         'metadata',
     ];
+
+    /**
+     * The attributes kept out of arrays and JSON.
+     *
+     * @var array<string>
+     */
+    protected $hidden = ['access_token', 'refresh_token'];
 
     /**
      * The attributes that should be cast.
@@ -77,7 +87,10 @@ class GithubTarget extends Model
             'id' => 'integer',
             'app_id' => 'integer',
             'owner_id' => 'integer',
+            'tenant_id' => 'integer',
             'metadata' => 'array',
+            'access_token' => 'encrypted',
+            'refresh_token' => 'encrypted',
             'token_expires_at' => 'datetime',
         ];
     }
@@ -144,7 +157,7 @@ class GithubTarget extends Model
 
     /**
      * Get the local user that performed the OAuth authorisation for this target.
-     * Used to resolve User-type visibility through the user → tenant relation.
+     * Used to resolve visibility through the user → tenant relations.
      */
     public function owner(): BelongsTo
     {
@@ -156,41 +169,55 @@ class GithubTarget extends Model
     /**
      * Scope to targets that are visible for the given tenant.
      *
-     * - For `User`-type targets: the authorising user must be a member of the tenant
-     *   (via the relation named in `config('github-app.tenant_relation', 'teams')`)
-     *   AND the linked GithubApp must be enabled for the tenant in github_app_visibilities.
-     * - For `Organization`-type targets: the linked GithubApp must be enabled for the tenant.
+     * The tenant must be allowed to use the linked GithubApp (`GithubApp::visibleForTenant()`), the
+     * target must have been connected in that tenant, and its owner must still belong to it
+     * through one of the relations named in `config('github-app.tenant_relation')`.
      *
-     * @param  Model  $tenant  Any tenant model instance (polymorphic via getMorphClass).
+     * Only the signed-in owner sees a target connected in a personal tenant (Jetstream's
+     * `personal_team`, even when others are invited to it) or with no recorded tenant.
+     *
+     * When teams are off (see `GithubApp::tenantModel()`), everyone sees their own targets only.
+     *
+     * @param  Model|null  $tenant  Any tenant model instance (polymorphic via getMorphClass); null shows nothing while teams are on.
      */
-    public function scopeVisibleForTenant(Builder $query, Model $tenant): Builder
+    public function scopeVisibleForTenant(Builder $query, ?Model $tenant): Builder
     {
+        $viewerId = auth()->id();
+
+        if (! GithubAppManager::tenantModel()) {
+            return $query->whereNotNull('owner_id')->where('owner_id', $viewerId);
+        }
+
+        if (! $tenant) {
+            return $query->whereRaw('1 = 0');
+        }
+
         $morphClass = $tenant->getMorphClass();
         $tenantKey = $tenant->getKey();
-        $tenantRelation = config('github-app.tenant_relation', 'teams');
+        $isPersonal = (bool) ($tenant->getAttributes()['personal_team'] ?? false);
+        $tenantRelations = (array) config('github-app.tenant_relation', ['teams', 'ownedTeams']);
 
-        // Both User and Org types require the linked app to have an enabled visibility record.
         return $query
-            ->whereHas('app.visibilities', function (Builder $v) use ($morphClass, $tenantKey) {
-                $v->where('tenant_type', $morphClass)
+            ->where(fn (Builder $q) => $q
+                ->where(fn (Builder $connected) => $connected
+                    ->where('tenant_type', $morphClass)
                     ->where('tenant_id', $tenantKey)
-                    ->where('enabled', true);
-            })
-            ->where(function (Builder $q) use ($tenantRelation, $tenant) {
-                // Org-type: no additional membership check required.
-                $q->where('github_target_type', '!=', 'user')
-                    // User-type: the authorising owner must belong to the tenant.
-                    ->orWhere(function (Builder $userQ) use ($tenantRelation, $tenant) {
-                        $userQ->where('github_target_type', 'user')
-                            ->whereHas('owner', function (Builder $ownerQ) use ($tenantRelation, $tenant) {
-                                $ownerQ->whereHas($tenantRelation, function (Builder $teamQ) use ($tenant) {
-                                    // Qualified with the tenant's own table: an unqualified key column
-                                    // is ambiguous once whereHas joins in a pivot table (e.g. team_user)
-                                    // that also has its own `id` column.
-                                    $teamQ->where($tenant->getTable().'.'.$tenant->getKeyName(), $tenant->getKey());
-                                });
-                            });
-                    });
+                    ->when($isPersonal, fn (Builder $own) => $own->whereNotNull('owner_id')->where('owner_id', $viewerId)))
+                ->orWhere(fn (Builder $unplaced) => $unplaced
+                    ->whereNull('tenant_id')
+                    ->whereNotNull('owner_id')
+                    ->where('owner_id', $viewerId)))
+            ->whereHas('app', fn (Builder $app) => $app->visibleForTenant($tenant))
+            ->whereHas('owner', function (Builder $ownerQ) use ($tenantRelations, $tenant) {
+                $ownerQ->where(function (Builder $q) use ($tenantRelations, $tenant) {
+                    foreach ($tenantRelations as $relation) {
+                        // Qualified with the tenant's own table: an unqualified key column
+                        // is ambiguous once whereHas joins in a pivot table (e.g. team_user)
+                        // that also has its own `id` column.
+                        $q->orWhereHas($relation, fn (Builder $teamQ) => $teamQ
+                            ->where($tenant->getTable().'.'.$tenant->getKeyName(), $tenant->getKey()));
+                    }
+                });
             });
     }
 

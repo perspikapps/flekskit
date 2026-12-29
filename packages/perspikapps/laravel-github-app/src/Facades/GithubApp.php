@@ -5,6 +5,7 @@
  *
  * @description Facade for the GithubApp service.
  *
+ * @method static string|null tenantModel()
  * @method static Collection getApps(bool $onlyActive = true)
  * @method static \Perspikapps\LaravelGithubApp\Models\GithubApp|null getApp(int $id)
  * @method static Collection getUserInstallations(int $userId, ?int $appId = null)
