@@ -2,6 +2,7 @@
 
 use App\Models\Team;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -147,7 +148,7 @@ it('edits a task', function () {
 
 it('completes a task from each screen', function (string $page) {
     $test = $page === ListTasks::class
-        ? Livewire::test($page)->callTableAction('mark_completed', $this->task)
+        ? Livewire::test($page)->callAction(TestAction::make('mark_completed')->table($this->task))
         : Livewire::test($page, ['record' => $this->task->getKey()])->callAction('mark_completed');
     $test->assertHasNoErrors();
 
