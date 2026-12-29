@@ -25,6 +25,9 @@ One Laravel application that runs several products (modules) on a common base, s
 | 2026-12-29 | That page is called "modules" (PR #271)                                                                    |
 | 2026-12-29 | `klick-*` packages are ignored                                                                             |
 | 2026-12-29 | The workflow engine is a shared package that Workflow and Taskadabra both use, so modules stay independent |
+| 2026-12-29 | Every supervised component with a screen gets browser tests with screenshots                               |
+| 2026-12-29 | Steps 1 and 2 may start. The module contract and the shared experience rules stay proposals                |
+| 2026-12-29 | The five modules that were never merged stay open as drafts                                                |
 
 Everything else in this file is a proposal until Thomas confirms it.
 
@@ -88,9 +91,9 @@ Merging or closing any of them is Thomas's call.
 | #266       | Run CI on a runner of your own             | Merge if you choose your own runner over GitHub billing                                                          |
 | #259       | First user and `admin:reset`               | Keep. Resolve its conflicts in step 2                                                                            |
 | #242       | Moves a cross-module test into the modules | Keep. Finish in step 3                                                                                           |
-| #260       | Browser tests with screenshots             | Keep. Finish in step 3                                                                                           |
+| #260       | Browser tests with screenshots             | Close once the pull request that adds this file is merged: it contains #260                                      |
 | #262       | Security disclosure policy                 | Merge once `security@perspikapps.eu` receives mail                                                               |
-| #47        | Team profile page returns 404 to members   | Keep. Add a test in step 2                                                                                       |
+| #47        | Team profile page returns 404 to members   | Close once the pull request that adds this file is merged: it has the fix and a browser test                     |
 | #218       | Setting that hides tasks from users        | Decide after step 2                                                                                              |
 | #269       | GitHub Actions updates                     | Merge when CI runs                                                                                               |
 | #270       | 12 Composer updates, 4 of them major       | Close. Take the minor updates alone, and plan the major ones in step 5                                           |
@@ -101,7 +104,7 @@ Merging or closing any of them is Thomas's call.
 
 ### Modules that were never merged
 
-None of them has a thread, and none is started.
+Thomas keeps all five open as drafts. None of them has a thread, and none is started.
 
 | Module     | PR   | What it is                                                                                           | Size         | Tests                                              |
 | ---------- | ---- | ---------------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------- |
@@ -131,7 +134,9 @@ Each step is one or more small pull requests. Steps 1 and 2 come before any new 
 - Limit teams and users in the task form and in the bulk action to the user's own teams, and check again on save (item 2).
 - Use the role screen's permission names in the policies and the seeder, and compare role names (item 7).
 - Make the README setup work, with PHP 8.4 stated (items 5 and 16).
-- Finish #259 and #47 (item 11).
+- Let the owner of a team rename it, invite members and delete it: today only an administrator can.
+- Show a team's tasks to its owner, who is left out today, and remove the second "Roles" entry from the administration menu.
+- Finish #259 (item 11).
 - **Done when:** `composer audit --locked --no-dev` reports no high advisory; a test proves that a user cannot save a task into another team or for a stranger; a test proves that a role given on the screen takes effect; the README commands on a fresh clone lead to a working login, as an administrator for the first user.
 - **Depends on:** nothing in the code. Step 1 for the proof in CI.
 
@@ -162,7 +167,7 @@ Each step is one or more small pull requests. Steps 1 and 2 come before any new 
 - Merge `develop` into `main` and deploy to production, with a written procedure to deploy, check and go back.
 - **Done when:** each production host answers on `/up`, `/` and `/modules`, and Thomas has accepted it.
 - **Depends on:** steps 1 to 3 and the first complete version of the modules on each host.
-- **Blocked by `klick-deploy`, on which no work is planned:** routes are cached before the host's modules are chosen (item 3), and a bad release cannot be undone (item 4). See question 3.
+- **Blocked by `klick-deploy`, on which no work is planned:** routes are cached before the host's modules are chosen (item 3), and a bad release cannot be undone (item 4). See question 2.
 - `laravel-workflow` needs its own repository, or to be left out of `manage-monorepo-split.yml`, which runs on each push to `main`.
 
 ## Open questions
@@ -170,7 +175,6 @@ Each step is one or more small pull requests. Steps 1 and 2 come before any new 
 For Thomas. The recommendation is used until there is an answer, except where the step cannot be undone.
 
 1. **CI:** settle GitHub billing, or use your own runner through #266? Recommendation: billing, because it needs no machine to maintain.
-2. **Unmerged modules:** which of the five are kept? Recommendation: keep all five as drafts, and merge none before step 3.
-3. **Deployment:** may two items of `klick-deploy` be corrected in spite of "ignored"? Recommendation: yes, items 3 and 4 only, before the first production release.
-4. **Skedulr:** turn it off by default until it is usable (item 8)? No host enables it, so only new installations change. Recommendation: yes. The pull request that adds this file does it, so merging it is the approval.
-5. **Expected use:** how many teams and users, and how much data may be lost? The review assumed a few teams and tens of users. Recommendation: keep that assumption.
+2. **Deployment:** may two items of `klick-deploy` be corrected in spite of "ignored"? Recommendation: yes, items 3 and 4 only, before the first production release.
+3. **Skedulr:** turn it off by default until it is usable (item 8)? No host enables it, so only new installations change. Recommendation: yes. The pull request that adds this file does it, so merging it is the approval.
+4. **Expected use:** how many teams and users, and how much data may be lost? The review assumed a few teams and tens of users. Recommendation: keep that assumption.
