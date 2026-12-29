@@ -179,15 +179,8 @@ class Task extends Model
      */
     public function scopeForUserTeams($query, User $user)
     {
-        return $query->whereHas(
-            'team', function ($query) use ($user) {
-                $query->whereHas(
-                    'users', function ($query) use ($user) {
-                        $query->where('users.id', $user->id);
-                    }
-                );
-            }
-        );
+        // allTeams() includes the teams the user owns, which have no team_user row.
+        return $query->whereIn('team_id', $user->allTeams()->modelKeys());
     }
 
     /**
@@ -195,7 +188,7 @@ class Task extends Model
      *
      * Users can see:
      * - Tasks assigned directly to them (user_id = user.id)
-     * - Tasks from ANY team they belong to
+     * - Tasks from ANY team they own or belong to
      *
      * @param  Builder<static>  $query
      * @param  User|null  $user
@@ -204,20 +197,8 @@ class Task extends Model
     public function scopeAccessibleToUser($query, User $user)
     {
         return $query->where(
-            function ($query) use ($user) {
-                // Tasks assigned directly to the user
-                $query->where('user_id', $user->id)
-                // OR tasks from teams the user belongs to
-                    ->orWhereHas(
-                        'team', function ($query) use ($user) {
-                            $query->whereHas(
-                                'users', function ($query) use ($user) {
-                                    $query->where('users.id', $user->id);
-                                }
-                            );
-                        }
-                    );
-            }
+            fn ($query) => $query->where('user_id', $user->id)
+                ->orWhereIn('team_id', $user->allTeams()->modelKeys())
         );
     }
 }

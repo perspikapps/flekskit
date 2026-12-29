@@ -33,7 +33,7 @@ class TaskPolicy
     {
         // Check if user can view this specific task
         return $task->user_id === $user->id || // Task assigned to user
-            $task->team?->users()->where('users.id', $user->id)->exists(); // User is in task's team
+            $user->belongsToTeam($task->team); // User is in task's team
     }
 
     /**
@@ -58,7 +58,7 @@ class TaskPolicy
     {
         // Allow update if task is assigned to user or they're in the task's team
         if ($task->user_id === $user->id
-            || $task->team?->users()->where('users.id', $user->id)->exists()
+            || $user->belongsToTeam($task->team)
         ) {
             return true;
         }
@@ -79,7 +79,7 @@ class TaskPolicy
     {
         // Allow delete if task is assigned to user or they're in the task's team
         if ($task->user_id === $user->id
-            || $task->team?->users()->where('users.id', $user->id)->exists()
+            || $user->belongsToTeam($task->team)
         ) {
             return true;
         }
