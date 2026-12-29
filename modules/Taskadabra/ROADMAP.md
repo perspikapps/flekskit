@@ -4,30 +4,33 @@
 
 ## Intent
 
-Taskadabra is where one person runs a goal step by step. They write a goal or pick a ready-made one, get its steps, and tick them off to the end.
+Taskadabra is the commercial brand and ecosystem around workflow, built on the Workflow module. Its first product lets one person run a goal step by step: they write a goal or pick a ready-made one, get its steps, and tick them off to the end.
 
-Decided by Thomas on 2026-12-29. Not chosen: an automation product first, or a public page with no product behind it.
+Both parts were decided by Thomas on 2026-12-29:
+
+- On this module: "Run a goal step by step". Not chosen: an automation product first, or a public page with no product behind it.
+- On Workflow: "Will be the core technical foundation of taskadabra, which is a commercial brand and ecosystem around workflow".
+
+Read together, a goal is a workflow whose steps are done by a person, and running it is a Workflow run. This reading matches the scope proposed for Workflow; Thomas has not confirmed it.
 
 **Who uses it:** a signed-in user, for their own goals. A visitor sees the public page and can register.
 
 **In scope**
 
-- The public home of the Taskadabra hosts.
-- Goals, their ordered steps, and progress to completion.
+- The brand, the public home of the Taskadabra hosts, and sign-up.
+- The screens where a person writes, runs and completes a goal.
 - Ready-made goals to start from.
 
 **Out of scope**
 
-| Subject                                                  | Where it belongs                         |
-| -------------------------------------------------------- | ---------------------------------------- |
-| Dates, assignees, dependencies between tasks, calendar   | Skedulr                                  |
-| "When this happens, do that" rules and their run history | Workflow                                 |
-| Breaking a goal into steps with a language model         | Reflekt, closed PR #38, not on `develop` |
-| Rating and browsing a shared catalogue                   | Katalog, closed PR #44, not on `develop` |
+| Subject                                                        | Where it belongs                         |
+| -------------------------------------------------------------- | ---------------------------------------- |
+| Workflow definitions, steps, triggers, runs, and their storage | Workflow                                 |
+| Dates, assignees, dependencies between tasks, calendar         | Skedulr                                  |
+| Breaking a goal into steps with a language model               | Reflekt, closed PR #38, not on `develop` |
+| Rating and browsing a shared catalogue                         | Katalog, closed PR #44, not on `develop` |
 
-The split with Skedulr and Workflow is agreed between the module threads. Thomas has not confirmed it.
-
-**Where the intent comes from:** the user story quoted in PR #44 gives each task and program a "Play" button "to instantiate in Taskadabra module". The landing page says "automation platform" instead. The decision above settles that difference.
+**Earlier evidence:** the user story quoted in PR #44 gives each task and program a "Play" button "to instantiate in Taskadabra module".
 
 ## State
 
@@ -59,39 +62,30 @@ Remove everything on the page that does nothing. Rewrite the text around the int
 - **Done when:** a test finds no internal link that returns 404; the page is no wider than a 390 px screen; every control is at least 44 px; `npm run build` passes with the module enabled.
 - **Depends on:** PR #271, which edits the same menu. The platform thread for the `package.json` and lock file change, and for adding the module's tests to `phpunit.xml`.
 
-### 2. Goals and steps
+### 2. The signed-in screens
 
-Two tables, `taskadabra_goals` and `taskadabra_steps`, with Actions to start a goal, complete or reopen a step, and close a goal.
+In the `/app` panel: a list of my goals with their progress, a form to write a goal and its steps, and a screen to work through the steps. Taskadabra stores no goals, steps or runs of its own; it uses the Workflow engine.
 
-Steps are not core `Task` records: a core task has no "done" state, and every member of its team can read it.
+- **Done when:** on a phone, a new user can register, write a goal, tick every step and see it completed, and a test covers that path. Another test proves a teammate cannot read or change someone else's goal.
+- **Depends on:** the Workflow engine being able to define ordered steps done by a person, start a run for one user, complete or reopen a step, and list a user's runs. Also on the way Taskadabra may use Workflow (see Open questions).
 
-- **Done when:** each Action has a Pest feature test, including one that proves a teammate cannot read or change someone else's goal.
-- **Depends on:** nothing.
+### 3. Ready-made goals
 
-### 3. The signed-in screens
-
-In the `/app` panel: a list of my goals with their progress, a form to write a goal and its steps, and a screen to work through the steps.
-
-- **Done when:** on a phone, a new user can register, write a goal, tick every step and see it completed, and a test covers that path.
-- **Depends on:** step 2.
-
-### 4. Ready-made goals
-
-A small set of goals shipped with the module. "Start" copies one into the user's own goals.
+A small set of goals shipped with the module, as Workflow definitions. "Start" runs one for the user.
 
 - **Done when:** a user with no goals can start one in two taps, and changing the shipped set does not change goals already started.
-- **Depends on:** step 3, and the content (question 2).
+- **Depends on:** step 2, and the content (question 2).
 
-### 5. Release on the Taskadabra hosts
+### 4. Release on the Taskadabra hosts
 
 Alpha, then beta, then production.
 
-- **Done when:** the path in step 3 has been checked on each host after its deployment.
-- **Depends on:** steps 1 to 4, and Thomas's go-ahead for production.
+- **Done when:** the path in step 2 has been checked on each host after its deployment.
+- **Depends on:** steps 1 to 3, and Thomas's go-ahead for production.
 
 ### Later: automated steps
 
-Taskadabra announces "goal started", "step completed" and "goal completed", and Workflow reacts to them. This needs the Workflow engine and a shared contract from the platform thread.
+Steps the system does by itself, and goals started by a trigger, once Workflow offers them.
 
 ## Open questions
 
@@ -101,5 +95,7 @@ For Thomas. The recommendation is used until there is an answer.
 2. **Which ready-made goals come first?** Recommendation: three to five, on subjects Thomas picks.
 3. **Are the existing terms, privacy and cookie texts approved for publication?** Recommendation: leave them unlinked until they are.
 4. **Is social sign-up wanted?** Recommendation: not in the first version; email registration works.
+
+Asked in the Workflow thread: how may Taskadabra use Workflow, given the repository rule that a module never depends on another module?
 
 For the platform thread: the page needs a public header that works on a phone and does not depend on SynoPkgHub. `x-klick::navigation` uses a SynoPkgHub icon.
