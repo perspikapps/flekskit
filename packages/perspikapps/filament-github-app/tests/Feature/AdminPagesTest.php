@@ -91,7 +91,8 @@ it('hides the team list for an app open to every team, and keeps the list for la
         ->assertHasNoFormErrors();
 
     expect(GithubApp::find(1)->visibility)->toBe('public')
-        ->and($this->visibility->fresh()->enabled)->toBeTrue();
+        ->and($this->visibility->fresh()->enabled)->toBeTrue()
+        ->and(GithubApp::visibleForTenant(Team::factory()->create())->count())->toBe(1);
 });
 
 it('filters targets by account type', function () {
