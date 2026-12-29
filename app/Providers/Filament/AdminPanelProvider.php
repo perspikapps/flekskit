@@ -5,13 +5,11 @@ namespace App\Providers\Filament;
 use App\Filament\Admin\Pages\Dashboard;
 use App\Http\Middleware\VerifyIsAdmin;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
-use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Coolsam\Modules\ModulesPlugin;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\MenuItem;
-use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Widgets\AccountWidget;
@@ -22,7 +20,6 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -59,19 +56,9 @@ class AdminPanelProvider extends PanelProvider
             ->plugins(
                 [
                     ModulesPlugin::make(),
-                    FilamentShieldPlugin::make(),
-                ]
-            )
-            ->navigationItems(
-                [
-                    NavigationItem::make()
-                        ->group(RoleResource::getNavigationGroup())
-                        ->label(RoleResource::getNavigationLabel())
-                        ->icon(RoleResource::getNavigationIcon())
-                        ->url(fn (): string => RoleResource::getUrl('index'))
-                        ->sort(RoleResource::getNavigationSort())
-                        ->badge(fn (): ?string => RoleResource::getNavigationBadge())
-                        ->visible(fn (): bool => Auth::user() && Auth::user()->is_admin),
+                    FilamentShieldPlugin::make()
+                        ->navigationGroup('Admin')
+                        ->navigationIcon('heroicon-o-shield-check'),
                 ]
             )
             ->middleware(

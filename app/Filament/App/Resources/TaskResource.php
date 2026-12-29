@@ -9,7 +9,6 @@ use App\Filament\App\Resources\TaskResource\Pages\ListTasks;
 use App\Filament\App\Resources\TaskResource\Pages\ViewTask;
 use App\Models\Task;
 use App\Models\Team;
-use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -127,9 +126,8 @@ class TaskResource extends Resource
                             [
                                 Select::make('team_id')
                                     ->label('Team')
-                                    ->relationship('team', 'name')
+                                    ->options(fn (?Task $record): array => static::teamOptions($record))
                                     ->searchable()
-                                    ->preload()
                                     ->placeholder('Select a team')
                                     ->helperText('Optional: Assign this task to a specific team')
                                     ->live()
@@ -144,22 +142,7 @@ class TaskResource extends Resource
 
                                 Select::make('user_id')
                                     ->label('Assigned User')
-                                    ->options(
-                                        function (Get $get) {
-                                            $teamId = $get('team_id');
-                                            if ($teamId) {
-                                                // If a team is selected, only show users from that team
-                                                return User::whereHas(
-                                                    'teams', function (Builder $query) use ($teamId) {
-                                                        $query->where('teams.id', $teamId);
-                                                    }
-                                                )->pluck('name', 'id');
-                                            }
-
-                                            // If no team is selected, show all users
-                                            return User::pluck('name', 'id');
-                                        }
-                                    )
+                                    ->options(fn (Get $get, ?Task $record): array => static::userOptions($get('team_id'), $record))
                                     ->searchable()
                                     ->placeholder('Select a user')
                                     ->helperText('Optional: Assign this task to a specific user')
@@ -169,6 +152,40 @@ class TaskResource extends Resource
                         ->columns(2),
                 ]
             );
+    }
+
+    /**
+     * The teams the current user may choose. An assignee who is not in the task's
+     * team can still save the task, so its current team stays in the list.
+     *
+     * Select refuses a submitted value that is not in its options.
+     *
+     * @return array<int, string>
+     */
+    protected static function teamOptions(?Task $record = null): array
+    {
+        return Auth::user()->allTeams()
+            ->when($record?->team, fn ($teams, $team) => $teams->push($team))
+            ->pluck('name', 'id')
+            ->all();
+    }
+
+    /**
+     * The users who may get a task: the members of the chosen team, or only the
+     * current user without a team. The current assignee stays in the list.
+     *
+     * @return array<int, string>
+     */
+    protected static function userOptions(int|string|null $teamId, ?Task $record = null): array
+    {
+        $users = isset(static::teamOptions($record)[$teamId])
+            ? Team::find($teamId)->allUsers()
+            : collect([Auth::user()]);
+
+        return $users
+            ->when($record?->team_id == $teamId ? $record?->user : null, fn ($users, $user) => $users->push($user))
+            ->pluck('name', 'id')
+            ->all();
     }
 
     /**
@@ -254,26 +271,12 @@ class TaskResource extends Resource
                 [
                     SelectFilter::make('team_id')
                         ->label('Team')
-                        ->options(
-                            function () {
-                                $user = Auth::user();
-                                if (! $user) {
-                                    return [];
-                                }
-
-                                // Show ALL teams the user belongs to, regardless of whether they have tasks
-                                return Team::whereHas(
-                                    'users', function (Builder $query) use ($user) {
-                                        $query->where('users.id', $user->id);
-                                    }
-                                )->pluck('name', 'id')->toArray();
-                            }
-                        )
+                        ->options(fn (): array => static::teamOptions())
                         ->placeholder('All my teams'),
 
                     SelectFilter::make('user_id')
                         ->label('Assigned User')
-                        ->relationship('user', 'name')
+                        ->options(fn (): array => Auth::user()->allTeams()->flatMap->allUsers()->push(Auth::user())->pluck('name', 'id')->all())
                         ->placeholder('All users'),
 
                     Filter::make('current_team_only')
@@ -336,7 +339,7 @@ class TaskResource extends Resource
                                     [
                                         Select::make('team_id')
                                             ->label('Team')
-                                            ->relationship('team', 'name')
+                                            ->options(fn (): array => static::teamOptions())
                                             ->required(),
                                     ]
                                 )
