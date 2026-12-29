@@ -3,6 +3,7 @@
 namespace Perspikapps\LaravelGithubApp\Actions;
 
 use Illuminate\Console\Command;
+use Perspikapps\LaravelGithubApp\GithubApp as GithubAppManager;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 
@@ -29,12 +30,12 @@ class SyncGithubAppVisibility
      */
     public function handle(?Command $command = null): array
     {
-        $tenantModel = config('github-app.tenant_model');
+        $tenantModel = GithubAppManager::tenantModel();
 
         $results = ['created' => 0, 'updated' => 0, 'skipped' => 0];
 
         if (! $tenantModel) {
-            $command?->warn('No tenant model configured in github-app.tenant_model. Skipping visibility sync.');
+            $command?->warn('Teams are off, or no tenant model is configured in github-app.tenant_model. Skipping visibility sync.');
 
             return $results;
         }

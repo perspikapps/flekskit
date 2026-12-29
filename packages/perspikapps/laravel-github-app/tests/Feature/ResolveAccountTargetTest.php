@@ -9,6 +9,7 @@ use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
 use Perspikapps\LaravelGithubApp\Actions\HandleInstallation;
 use Perspikapps\LaravelGithubApp\Actions\ResolveAccountTarget;
 use Perspikapps\LaravelGithubApp\Actions\SetGithubAppVisibility;
+use Perspikapps\LaravelGithubApp\GithubApp as GithubAppManager;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
@@ -241,4 +242,37 @@ it('gives the connection to the team in use when the link was made, not when Git
     app(AuthorizeApp::class)->handle('code', 'state', $owner);
 
     expect(GithubTarget::find(10)->tenant_id)->toBe($owner->personalTeam()->id);
+});
+
+it('works per person, without teams, when the Jetstream team feature is off', function () {
+    $owner = userWithApp($this->app1);
+    $colleague = userWithApp($this->app1);
+    $team = $owner->currentTeam;
+    GithubTarget::create(['id' => 11, 'app_id' => 1, 'owner_id' => $owner->id, 'tenant_type' => $team->getMorphClass(), 'tenant_id' => $team->id]);
+
+    config(['jetstream.features' => []]);
+    expect(GithubAppManager::tenantModel())->toBeNull();
+
+    $this->installed = true;
+    connectGithub($this->app1, $owner, 10);
+    GithubApp::create(['id' => 2, 'name' => 'Not enabled for any team', 'client_id' => 'other', 'client_secret' => 'secret']);
+
+    expect(GithubTarget::find(10)->tenant_id)->toBeNull()
+        ->and(GithubApp::visibleForTenant(null)->count())->toBe(2)
+        ->and(GithubTarget::visibleForTenant(null)->orderBy('id')->pluck('id')->all())->toBe([10, 11, 20]);
+
+    $this->actingAs($colleague);
+    expect(GithubTarget::visibleForTenant(null)->count())->toBe(0);
+
+    auth()->logout();
+    expect(GithubTarget::visibleForTenant(null)->count())->toBe(0);
+});
+
+it('keeps teams on for a tenant model that is not a Jetstream team, and shows nothing without a tenant', function () {
+    $this->actingAs(userWithApp($this->app1));
+    config(['jetstream.features' => [], 'github-app.tenant_model' => User::class]);
+
+    expect(GithubAppManager::tenantModel())->toBe(User::class)
+        ->and(GithubApp::visibleForTenant(null)->count())->toBe(0)
+        ->and(GithubTarget::visibleForTenant(null)->count())->toBe(0);
 });
