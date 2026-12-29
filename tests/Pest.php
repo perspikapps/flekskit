@@ -96,7 +96,9 @@ function capture($page, string $name)
     // Lazy widgets load after the page.
     $page->resize(1280, 900)->waitForEvent('networkidle')->screenshot(filename: $name.'-desktop')->assertNoSmoke();
 
+    // The panel's sidebar overlay fades out after the resize and would grey the screenshot.
     $page->resize(390, 844)
+        ->assertScript("[...document.querySelectorAll('.fi-sidebar-close-overlay')].every(e => getComputedStyle(e).display === 'none')")
         ->screenshot(filename: $name.'-phone')
         ->assertScript('document.documentElement.scrollWidth <= window.innerWidth');
 
