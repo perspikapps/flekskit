@@ -277,6 +277,7 @@ app(HandleInstallation::class)->handle($app, $payload, $action);
 | `RefreshTargetInstallations`      | Pulls existing installations from the GitHub API for a target   |
 | `RefreshToken`                    | Refreshes an expired OAuth token                                |
 | `RegisterInstallation`            | Stores an installation once GitHub confirms the user has access |
+| `DisconnectAccount`               | Revokes a person's access on GitHub and erases their tokens     |
 | `CreateInstallationToken`         | Returns a short-lived installation token, cached until expiry   |
 | `SetWebhookSecret`                | Generates and stores a new webhook secret                       |
 | `SyncGithubAppConfig`             | Syncs app configuration from `config/github-app.php`            |
@@ -292,6 +293,19 @@ $token = app(CreateInstallationToken::class)->handle($repository->installation, 
 ```
 
 Throws a `RuntimeException` when the app has no private key or GitHub refuses.
+
+---
+
+## Disconnecting an account
+
+```php
+Gate::authorize('disconnect', $target); // the person who connected it, or an administrator
+app(DisconnectAccount::class)->handle($target);
+```
+
+The account and the organisations it brought disappear from the team. The app stays installed on GitHub, so what
+already runs, such as an import, keeps running until the app is uninstalled there. When GitHub cannot be reached, the
+Action throws and changes nothing.
 
 ---
 
