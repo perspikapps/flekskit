@@ -6,6 +6,7 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
+use Modules\Skedulr\Actions\CompleteTask;
 use Modules\Skedulr\Filament\Resources\TaskResource;
 
 /**
@@ -29,7 +30,7 @@ class EditTask extends EditRecord
                 ->color('success')
                 ->visible(fn (): bool => ! $this->record->isCompleted())
                 ->action(function () {
-                    $this->record->markAsCompleted();
+                    app(CompleteTask::class)->handle($this->record);
                     $this->refreshFormData(['status', 'progress_percentage', 'completed_at']);
                 })
                 ->requiresConfirmation(),
