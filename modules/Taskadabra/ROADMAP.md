@@ -37,20 +37,21 @@ Read together, a goal is a workflow whose steps are done by a person, and runnin
 
 Checked on 2026-12-29 on commit 83ad91c, with Taskadabra and Workflow enabled, as on the three Taskadabra hosts in `deploy.yml`.
 
-| Part                                   | State                             | Evidence                                                                                                                                                                                       |
-| -------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Home page                              | Works                             | `/` returns 200                                                                                                                                                                                |
-| Log in, register                       | Work                              | They lead to the `/app` panel                                                                                                                                                                  |
-| Footer links                           | Broken                            | All 35 internal links return 404. The route that served them went with `klick-pages` in PR #228                                                                                                |
-| Menu and social links                  | Placeholder                       | "Menu 1", "Menu 2" and 5 social icons lead nowhere                                                                                                                                             |
-| Google, Microsoft and Facebook sign-up | Placeholder                       | Buttons with no action; no social login is installed                                                                                                                                           |
-| Newsletter form, app store buttons     | Placeholder                       | No form action and no apps                                                                                                                                                                     |
-| Phone layout                           | Broken                            | The page is 547 px wide on a 390 px screen; the menu overflows                                                                                                                                 |
-| Touch targets                          | Broken                            | 46 of 59 links and controls are under 44 px on a phone                                                                                                                                         |
-| Front-end build                        | Broken when the module is enabled | `npm run build` fails: `app.css` uses Tailwind 4 syntax, but the module installs Tailwind 3. The build passes without that file. CI builds with the module disabled, so it does not show there |
-| Product                                | Missing                           | No model, migration, Action, signed-in screen or test                                                                                                                                          |
-| `api/v1/taskadabra`                    | Placeholder                       | Empty controller methods behind authentication                                                                                                                                                 |
-| `resources/pages/*.md`                 | Unused                            | 17 files with no route. Only the terms, privacy and cookie pages hold real text                                                                                                                |
+| Part                                   | State       | Evidence                                                                                        |
+| -------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- |
+| Home page                              | Works       | `/` returns 200                                                                                 |
+| Log in, register                       | Work        | They lead to the `/app` panel                                                                   |
+| Footer links                           | Broken      | All 35 internal links return 404. The route that served them went with `klick-pages` in PR #228 |
+| Menu and social links                  | Placeholder | "Menu 1", "Menu 2" and 5 social icons lead nowhere                                              |
+| Google, Microsoft and Facebook sign-up | Placeholder | Buttons with no action; no social login is installed                                            |
+| Newsletter form, app store buttons     | Placeholder | No form action and no apps                                                                      |
+| Phone layout                           | Broken      | The page is 547 px wide on a 390 px screen; the menu overflows                                  |
+| Touch targets                          | Broken      | 46 of 59 links and controls are under 44 px on a phone                                          |
+| Front-end build                        | Works       | Failed with the module enabled until its unused Tailwind 3 setup was removed                    |
+| Browser tests                          | Work        | `tests/Browser` covers home, login and registration, on desktop and phone, with screenshots     |
+| Product                                | Missing     | No model, migration, Action, signed-in screen or test                                           |
+| `api/v1/taskadabra`                    | Placeholder | Empty controller methods behind authentication                                                  |
+| `resources/pages/*.md`                 | Unused      | 17 files with no route. Only the terms, privacy and cookie pages hold real text                 |
 
 ## Roadmap
 
@@ -58,10 +59,10 @@ Each step is one pull request.
 
 ### 1. An honest public page
 
-Remove everything on the page that does nothing. Rewrite the text around the intent, fix its spelling, and fix the phone layout. Delete the empty API, the unused controller and view, and the placeholder pages. Remove `app.css`, the module's Tailwind 3 setup (`tailwind.config.js`, `postcss.config.js` and their npm packages) and its own `package-lock.json`, since the repository installs from the root lock file.
+Remove everything on the page that does nothing. Rewrite the text around the intent, fix its spelling, and fix the phone layout. Delete the empty API, the unused controller and view, and the placeholder pages.
 
-- **Done when:** a test finds no internal link that returns 404; the page is no wider than a 390 px screen; every control is at least 44 px; `npm run build` passes with the module enabled.
-- **Depends on:** PR #271, which edits the same menu. The platform thread has agreed to the `package.json`, root lock file and `phpunit.xml` changes. It will also provide a shared `<x-site-header>` after PR #271; until then the page uses plain markup.
+- **Done when:** a test finds no internal link that returns 404; the page is no wider than a 390 px screen; every control is at least 44 px. The browser tests check all three.
+- **Depends on:** PR #271, which edits the same menu. The platform thread will provide a shared `<x-site-header>` after PR #271; until then the page uses plain markup.
 
 ### 2. The signed-in screens
 
