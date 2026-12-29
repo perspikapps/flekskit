@@ -109,7 +109,7 @@ it('says why a task cannot be completed yet', function () {
 
 it('shows a wrong plan in the form', function () {
     $page = visit(($this->taskUrl)('edit', ['record' => $this->overdue]))
-        ->fill('[id="form.end_date"]', now()->subWeek()->format('Y-m-d\TH:i:s'))
+        ->fill('[id="form.end_date"]', now()->subWeek()->format('Y-m-d\TH:i'))
         ->click('Save changes')
         ->assertSee('The end date cannot be before the start date.');
 
