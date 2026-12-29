@@ -120,9 +120,10 @@ abstract class GithubTargetResource extends Resource
                 TextColumn::make('github_target_type')
                     ->label('Type')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => ucfirst($state))
                     ->color(fn (?string $state): string => match ($state) {
-                        'User' => 'info',
-                        'Organization' => 'warning',
+                        'user' => 'info',
+                        'organization' => 'warning',
                         default => 'gray',
                     })
                     ->placeholder('N/A'),
@@ -135,8 +136,8 @@ abstract class GithubTargetResource extends Resource
                 SelectFilter::make('github_target_type')
                     ->label('Type')
                     ->options([
-                        'User' => 'User',
-                        'Organization' => 'Organization',
+                        'user' => 'User',
+                        'organization' => 'Organization',
                     ]),
             ])
             ->recordActions([

@@ -13,7 +13,7 @@ This package provides ready-to-use Filament resources for managing GitHub Apps a
 The package implements a three-tier architecture:
 
 1. **GithubApp** - Tenant-agnostic GitHub App configurations
-2. **GithubAppVisibility** - Pivot model controlling app visibility per tenant/module
+2. **GithubAppVisibility** - The teams that can use an app limited to chosen teams
 3. **GithubAppInstallation** - Tenant-scoped installations
 
 ### Permission Model
@@ -72,30 +72,14 @@ class CustomGithubAppResource extends BaseGithubAppResource
 }
 ```
 
-### Setting App Visibility
+### Choosing who can use an app
 
-To make a GitHub App available to a tenant for a specific module:
+When teams are enabled, the app's page in the administration has the setting "Who can use this app":
 
-```php
-use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
+- **Every team, including new ones** (default): any team member can connect their GitHub account with the app.
+- **Only the teams you choose**: the app is offered to the teams in the list, and to nobody else.
 
-GithubAppVisibility::create([
-    'github_app_id' => 1,
-    'module_name' => 'SynoPkgHub',
-    'tenant_id' => 123,
-    'is_enabled' => true,
-]);
-```
-
-### Checking App Visibility
-
-```php
-// Check if an app is visible to a tenant for a module
-$isVisible = GithubAppVisibility::isAppVisibleToTenant($appId, $moduleName, $tenantId);
-
-// Get all visible apps for a tenant/module
-$visibleApps = GithubAppVisibility::getVisibleAppsForTenant($moduleName, $tenantId);
-```
+In code, ask `GithubApp::visibleForTenant($team)` which apps a team can use.
 
 ## Quick Start
 
@@ -151,7 +135,7 @@ The package includes the following key tables:
 
 - `github_apps` - Global GitHub App configurations
 - `github_app_installs` - Tenant-scoped installations with `tenant_id`
-- `github_app_visibilities` - Pivot table controlling app access per tenant/module
+- `github_app_visibilities` - The teams that can use an app limited to chosen teams
 
 ## Requirements
 
