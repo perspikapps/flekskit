@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Fixed shared packages: a team that was only granted access to a repository could delete the owning team's packages and switch its builds off. Both now need the owning team.
 - Rewrote the public catalog endpoint (`CatalogController`/`GetTeamCatalog`) with per-team catalog token scoping, a real `Download` model recording every redirect, and fixed `Architecture`/`Description`/`DisplayName` lookups that previously used nonexistent columns.
 - Fixed `Utils\SPK` to correctly parse Synology `.spk` archives (plain or gzip-compressed tar via `PharData`) instead of the previous broken `ZipArchive`/JSON implementation.
 - `ImportPackage` now downloads each release's `.spk` asset and extracts real metadata (maintainer, distributor, license, dependencies, install/upgrade wizard flags, checksum, extract size) plus localised descriptions, display names and icons, populating previously-dead `Version`/`Build`/`Description`/`DisplayName`/`Icon` columns.

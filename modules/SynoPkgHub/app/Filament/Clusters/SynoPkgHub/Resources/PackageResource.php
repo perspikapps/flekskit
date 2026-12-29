@@ -87,6 +87,16 @@ class PackageResource extends Resource
     }
 
     /**
+     * Packages shared through a CatalogGrant are listed too, but are read-only.
+     */
+    public static function isOwnedByCurrentTeam(Package $record): bool
+    {
+        $tenant = Filament::getTenant();
+
+        return $tenant !== null && $record->githubRepository?->team_id === $tenant->getKey();
+    }
+
+    /**
      * Define the form schema for viewing/editing a package.
      */
     public static function form(Schema $schema): Schema
@@ -190,7 +200,7 @@ class PackageResource extends Resource
                     ->icon('heroicon-o-arrow-down-tray')
                     ->requiresConfirmation()
                     ->visible(fn (Package $record) => Filament::getTenant()?->user_id === Auth::id()
-                        && $record->githubRepository?->team_id === Filament::getTenant()?->id)
+                        && static::isOwnedByCurrentTeam($record))
                     ->action(function (Package $record) {
                         $repository = $record->githubRepository;
 
@@ -228,6 +238,8 @@ class PackageResource extends Resource
                             ->send();
                     }),
             ])
+            // Enforced on the server too: a team that was only granted access cannot delete.
+            ->checkIfRecordIsSelectableUsing(fn (Package $record): bool => static::isOwnedByCurrentTeam($record))
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
