@@ -37,7 +37,7 @@ beforeEach(function () {
         'access_token' => 'install-access-token', 'refresh_token' => 'install-refresh-token',
     ]);
     GithubRepository::create(['installation_id' => 900, 'name' => 'repo', 'full_name' => 'octocat/repo']);
-    GithubWebhookLog::create(['id' => 1, 'app_id' => 1, 'installation_id' => 900, 'event_type' => 'push', 'delivery_id' => 'd1', 'payload' => ['x' => 1]]);
+    GithubWebhookLog::forceCreate(['id' => 1, 'app_id' => 1, 'installation_id' => 900, 'event_type' => 'push', 'delivery_id' => 'd1', 'payload' => ['x' => 1]]);
 
     $this->team = Team::factory()->create();
     $this->visibility = GithubAppVisibility::create([
