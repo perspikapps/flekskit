@@ -203,6 +203,7 @@ abstract class GithubAppResource extends Resource
                         'private' => 'Private — opt-in per tenant',
                     ])
                     ->default('private')
+                    ->visible(fn (): bool => GithubApp::tenantModel() !== null)
                     ->required(),
             ]);
     }

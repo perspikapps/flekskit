@@ -12,6 +12,7 @@ use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pa
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages\EditGithubAppVisibility;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages\ListGithubAppVisibilities;
 use Perspikapps\FilamentGithubApp\Resources\Common\GithubAppVisibilityResource as CommonGithubAppVisibilityResource;
+use Perspikapps\LaravelGithubApp\GithubApp as GithubAppPackage;
 
 /**
  * GitHub App Visibility Resource for Admin Panel.
@@ -48,9 +49,12 @@ class GithubAppVisibilityResource extends CommonGithubAppVisibilityResource
             ]);
     }
 
+    /**
+     * Enabling an app per team has no meaning when teams are off.
+     */
     public static function canAccess(): bool
     {
-        return true;
+        return GithubAppPackage::tenantModel() !== null;
     }
 
     public static function getPages(): array

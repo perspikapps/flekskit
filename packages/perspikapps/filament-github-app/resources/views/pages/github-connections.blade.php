@@ -7,7 +7,6 @@
         <x-slot name="heading">Connect a GitHub App</x-slot>
         <x-slot name="description">
             {{ $this->getAudienceNotice() }}
-            {{ __('An account can be connected in one place at a time: connecting it again from another team moves it there.') }}
         </x-slot>
 
         <div class="flex flex-wrap gap-3">

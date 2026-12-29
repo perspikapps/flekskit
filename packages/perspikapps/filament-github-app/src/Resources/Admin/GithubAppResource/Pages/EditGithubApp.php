@@ -53,6 +53,7 @@ class EditGithubApp extends EditRecord
             ->label('Save & Create Visibility')
             ->color('info')
             ->icon('heroicon-o-eye')
+            ->visible(fn (): bool => GithubAppVisibilityResource::canAccess())
             ->action('saveAndCreateVisibility');
     }
 

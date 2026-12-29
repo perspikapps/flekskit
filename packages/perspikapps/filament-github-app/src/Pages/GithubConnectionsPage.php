@@ -56,12 +56,6 @@ class GithubConnectionsPage extends Page
     {
         $tenant = filament()->getTenant();
 
-        if (! $tenant) {
-            $this->apps = $this->targets = collect();
-
-            return;
-        }
-
         // An app registered by ID only has no client ID yet, so nobody can connect to it.
         $this->apps = GithubAppModel::query()
             ->visibleForTenant($tenant)
@@ -81,9 +75,13 @@ class GithubConnectionsPage extends Page
     {
         $tenant = filament()->getTenant();
 
-        return $tenant?->personal_team
+        $audience = ! $tenant || $tenant->personal_team
             ? __('Only you will see the accounts you connect here, and their repositories.')
-            : __('Everyone in :team will see the accounts you connect here, and their repositories.', ['team' => $tenant?->name]);
+            : __('Everyone in :team will see the accounts you connect here, and their repositories.', ['team' => $tenant->name]);
+
+        return $tenant
+            ? $audience.' '.__('An account can be connected in one place at a time: connecting it again from another team moves it there.')
+            : $audience;
     }
 
     /**

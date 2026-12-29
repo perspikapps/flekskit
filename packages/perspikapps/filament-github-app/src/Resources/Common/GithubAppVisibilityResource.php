@@ -13,6 +13,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Validation\Rules\Unique;
+use Perspikapps\LaravelGithubApp\GithubApp as GithubAppPackage;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 
@@ -48,7 +49,7 @@ abstract class GithubAppVisibilityResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        $tenantModel = config('github-app.tenant_model');
+        $tenantModel = GithubAppPackage::tenantModel();
 
         return $schema
             ->components([

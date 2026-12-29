@@ -88,6 +88,7 @@ The package is complete when steps 1 to 6 are merged and the journey in step 3 h
 ## Decisions
 
 - 2026-12-29, Thomas: what is connected in a shared team is seen by that team only, and what is connected in a personal space stays personal. The rule is `GithubTarget::visibleForTenant()`; its details are in the `laravel-github-app` roadmap.
+- 2026-12-29, Thomas: team features are active if and only if teams are enabled. Without teams, every app is offered to every user, each user sees only their own accounts, and the team visibility screens and settings are hidden. The one check is `GithubApp::tenantModel()` in `laravel-github-app`.
 - Replaced the same day: a connection visible to all the teams of the person who made it.
 - Not chosen: sharing it with every team that has the app enabled.
 

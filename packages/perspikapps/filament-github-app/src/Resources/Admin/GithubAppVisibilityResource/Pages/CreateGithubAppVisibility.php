@@ -9,6 +9,7 @@ use Filament\Resources\Pages\CreateRecord;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource;
+use Perspikapps\LaravelGithubApp\GithubApp as GithubAppPackage;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 
@@ -36,7 +37,7 @@ class CreateGithubAppVisibility extends CreateRecord
      */
     public function form(Schema $schema): Schema
     {
-        $tenantModel = config('github-app.tenant_model');
+        $tenantModel = GithubAppPackage::tenantModel();
 
         return $schema->components([
             Select::make('github_app_id')
