@@ -29,6 +29,7 @@ One Laravel application that runs several products (modules) on a common base, s
 | 2026-12-29 | Steps 1 and 2 may start. The module contract and the shared experience rules stay proposals                |
 | 2026-12-29 | The five modules that were never merged stay open as drafts                                                |
 | 2026-12-29 | Every signed-in user can create a team                                                                     |
+| 2026-12-29 | Each site chooses who may sign up in production: open by default, or invited people only                   |
 
 Everything else in this file is a proposal until Thomas confirms it.
 
