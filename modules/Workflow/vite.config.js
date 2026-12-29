@@ -13,17 +13,16 @@ console.log(__dirname)
 
 export default defineConfig({
     build: {
-        outDir: '../../public/build-taskadabra',
+        outDir: '../../public/build-workflow',
         emptyOutDir: true,
         manifest: true,
     },
     plugins: [
         laravel({
             publicDirectory: '../../public',
-            buildDirectory: 'build-taskadabra',
+            buildDirectory: 'build-workflow',
             input: [
                 __dirname + '/resources/assets/sass/app.scss',
-                __dirname + '/resources/assets/css/app.css',
                 __dirname + '/resources/assets/js/app.js',
             ],
             refresh: [
@@ -47,7 +46,7 @@ function getFilePaths(dir) {
             const stats = statSync(filePath)
             if (stats.isFile() && !file.startsWith('.')) {
                 const relativePath =
-                    'modules/Taskadabra/' + relative(__dirname, filePath)
+                    'modules/Workflow/' + relative(__dirname, filePath)
                 filePaths.push(relativePath)
             } else if (stats.isDirectory()) {
                 walkDirectory(filePath)

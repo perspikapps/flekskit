@@ -1,0 +1,7 @@
+{
+    "name": "@perspikapps/laravel-workflow",
+    "version": "0.1.0",
+    "description": "Engine that defines workflows and runs them step by step.",
+    "license": "MIT",
+    "type": "module"
+}

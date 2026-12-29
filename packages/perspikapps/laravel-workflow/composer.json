@@ -1,0 +1,42 @@
+{
+    "name": "perspikapps/laravel-workflow",
+    "description": "Engine that defines workflows and runs them step by step",
+    "license": "MIT",
+    "type": "library",
+    "version": "0.1.0",
+    "authors": [
+        {
+            "name": "PerspiKapps",
+            "email": "info@perspikapps.com"
+        }
+    ],
+    "homepage": "https://github.com/perspikapps/laravel-workflow",
+    "require": {
+        "illuminate/auth": "^12.0",
+        "illuminate/database": "^12.0",
+        "illuminate/events": "^12.0",
+        "illuminate/support": "^12.0",
+        "illuminate/validation": "^12.0",
+        "php": "^8.3",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Perspikapps\\LaravelWorkflow\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Perspikapps\\LaravelWorkflow\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Perspikapps\\LaravelWorkflow\\WorkflowServiceProvider"
+            ]
+        }
+    }
+}

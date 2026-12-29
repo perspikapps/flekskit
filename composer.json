@@ -81,6 +81,7 @@
         "perspikapps/klick-ui": "^1.0",
         "perspikapps/laravel-envribbon": "^1.0",
         "perspikapps/laravel-github-app": "^0.1.1",
+        "perspikapps/laravel-workflow": "^0.1.0",
         "php": "^8.4",
         "spatie/laravel-package-tools": "^1.92.4",
         "stechstudio/filament-impersonate": "^4.0",

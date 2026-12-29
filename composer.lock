@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "64b5feaa98c536b0836d6e224f6005aa",
+    "content-hash": "d8c8a7f9d51ec61901db9db72bc7b220",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -6072,6 +6072,56 @@
                 "issues": "https://github.com/perspikapps/laravel-github-app/issues",
                 "source": "https://github.com/perspikapps/laravel-github-app"
             },
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "perspikapps/laravel-workflow",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "./packages/perspikapps/laravel-workflow",
+                "reference": "1d0ba74d9e14c768cfbda6e5ade3d6cd4cbc382b"
+            },
+            "require": {
+                "illuminate/auth": "^12.0",
+                "illuminate/database": "^12.0",
+                "illuminate/events": "^12.0",
+                "illuminate/support": "^12.0",
+                "illuminate/validation": "^12.0",
+                "php": "^8.3",
+                "spatie/laravel-package-tools": "^1.16"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Perspikapps\\LaravelWorkflow\\WorkflowServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Perspikapps\\LaravelWorkflow\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Perspikapps\\LaravelWorkflow\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PerspiKapps",
+                    "email": "info@perspikapps.com"
+                }
+            ],
+            "description": "Engine that defines workflows and runs them step by step",
+            "homepage": "https://github.com/perspikapps/laravel-workflow",
             "transport-options": {
                 "relative": true
             }
