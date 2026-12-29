@@ -18,9 +18,12 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Perspikapps\LaravelGithubApp\Actions\SetGithubAppVisibility;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
+use Perspikapps\LaravelGithubApp\GithubApp as GithubAppPackage;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
 
 /**
@@ -196,15 +199,25 @@ abstract class GithubAppResource extends Resource
                     ->rows(6)
                     ->autosize(),
                 Select::make('visibility')
-                    ->label('Default Visibility')
-                    ->helperText('Controls whether this app is visible to all tenants by default. "Public" creates visibility records automatically; "Private" requires explicit per-tenant setup.')
+                    ->label('Who can use this app')
                     ->options([
-                        'public' => 'Public — visible to all tenants',
-                        'private' => 'Private — opt-in per tenant',
+                        'public' => 'Every team, including new ones',
+                        'private' => 'Only the teams you choose',
                     ])
-                    ->default('private')
-                    ->visible(fn (): bool => GithubApp::tenantModel() !== null)
+                    ->default('public')
+                    ->visible(fn (): bool => GithubAppPackage::tenantModel() !== null)
+                    ->live()
                     ->required(),
+                Select::make('team_ids')
+                    ->label('Teams')
+                    ->helperText('Members of these teams can connect their GitHub account with this app. With no team chosen, nobody can. Removing a team hides the accounts it has connected.')
+                    ->options(fn (): array => GithubAppPackage::tenantModel()::query()->pluck('name', 'id')->all())
+                    ->multiple()
+                    ->searchable()
+                    ->visible(fn (Get $get): bool => GithubAppPackage::tenantModel() !== null && $get('visibility') === 'private')
+                    ->loadStateFromRelationshipsUsing(fn (Select $component, GithubAppModel $record) => $component->state(static::enabledTeamIds($record)))
+                    ->saveRelationshipsUsing(fn (GithubAppModel $record, ?array $state) => static::saveEnabledTeams($record, $state ?? []))
+                    ->dehydrated(false),
             ]);
     }
 
@@ -218,6 +231,43 @@ abstract class GithubAppResource extends Resource
     private static function isSecretRequired(string $attribute): \Closure
     {
         return fn (string $operation, ?GithubAppModel $record = null): bool => $operation === 'create' || blank($record?->{$attribute});
+    }
+
+    /**
+     * Get the IDs of the existing teams for which the app is enabled.
+     *
+     * @return array<int>
+     */
+    protected static function enabledTeamIds(GithubAppModel $app): array
+    {
+        // Filament loads the state of a hidden field too, so this also runs while teams are off.
+        if (! $teamModel = GithubAppPackage::tenantModel()) {
+            return [];
+        }
+
+        return $teamModel::query()
+            ->whereKey($app->visibilities()
+                ->where('tenant_type', (new $teamModel)->getMorphClass())
+                ->where('enabled', true)
+                ->pluck('tenant_id'))
+            ->pluck('id')
+            ->all();
+    }
+
+    /**
+     * Enable the app for the chosen teams, and disable it for the teams removed from the list.
+     *
+     * @param  array<int|string>  $teamIds
+     */
+    protected static function saveEnabledTeams(GithubAppModel $app, array $teamIds): void
+    {
+        $teamModel = GithubAppPackage::tenantModel();
+        $setVisibility = app(SetGithubAppVisibility::class);
+
+        $teamModel::query()->whereKey($teamIds)->get()
+            ->each(fn (Model $team) => $setVisibility->handle($app->id, $team, true));
+        $teamModel::query()->whereKey(array_diff(static::enabledTeamIds($app), $teamIds))->get()
+            ->each(fn (Model $team) => $setVisibility->handle($app->id, $team, false));
     }
 
     public static function table(Table $table): Table
@@ -245,6 +295,12 @@ abstract class GithubAppResource extends Resource
                 IconColumn::make('is_active')
                     ->label('Active')
                     ->boolean(),
+                TextColumn::make('visibility')
+                    ->label('Who can use it')
+                    ->badge()
+                    ->color(fn (string $state): string => $state === 'public' ? 'success' : 'warning')
+                    ->formatStateUsing(fn (string $state): string => $state === 'public' ? 'Every team' : 'Chosen teams')
+                    ->visible(fn (): bool => GithubAppPackage::tenantModel() !== null),
                 TextColumn::make('installations_count')
                     ->label('Installations')
                     ->counts('installations')

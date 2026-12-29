@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Perspikapps\FilamentGithubApp\Pages\GithubConnectionsPage;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages\EditGithubApp;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages\ListGithubApps;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 use Tests\TestCase;
@@ -21,7 +22,7 @@ beforeEach(function () {
     $this->user->forceFill(['is_admin' => true])->save();
     $this->actingAs($this->user->fresh());
 
-    GithubApp::create(['id' => 1, 'name' => 'Any App', 'client_id' => 'client', 'client_secret' => 'secret']);
+    GithubApp::create(['id' => 1, 'name' => 'Any App', 'client_id' => 'client', 'client_secret' => 'secret', 'webhook_secret' => 'secret', 'private_key' => 'key']);
 });
 
 function turnTeamsOff(): void
@@ -45,19 +46,20 @@ it('offers every app and shows only the own accounts on the connections page', f
 it('shows the team visibility settings while teams are on', function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 
-    $this->get('/admin/github-app-visibility')->assertOk()->assertSee('Tenant Visibility');
+    Livewire::test(ListGithubApps::class)->assertTableColumnVisible('visibility');
     Livewire::test(EditGithubApp::class, ['record' => 1])
-        ->assertFormFieldIsVisible('visibility')
-        ->assertSee('Create Visibility');
+        ->assertFormFieldIsVisible('visibility');
 });
 
 it('hides the team visibility settings while teams are off', function () {
     turnTeamsOff();
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 
-    $this->get('/admin/github-apps')->assertOk()->assertSee('Webhook Events')->assertDontSee('Tenant Visibility');
-    $this->get('/admin/github-app-visibility')->assertForbidden();
+    $this->get('/admin/github-apps')->assertOk()->assertSee('Webhook Events');
+    Livewire::test(ListGithubApps::class)->assertTableColumnHidden('visibility');
     Livewire::test(EditGithubApp::class, ['record' => 1])
         ->assertFormFieldIsHidden('visibility')
-        ->assertDontSee('Create Visibility');
+        ->assertFormFieldIsHidden('team_ids')
+        ->call('save')
+        ->assertHasNoFormErrors();
 });

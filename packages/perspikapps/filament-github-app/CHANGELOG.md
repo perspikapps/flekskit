@@ -7,6 +7,16 @@ All notable changes to the Filament GitHub App package will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- A GitHub App is open to every team by default. The app's page has the setting to limit it to chosen teams.
+
+### Removed
+
+- The separate "Tenant Visibility" screen (`GithubAppVisibilityResource`) and the "Save & Create Visibility" button.
+
 ## [1.0.0] - 2025-07-07
 
 ### Added

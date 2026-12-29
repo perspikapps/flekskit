@@ -2,11 +2,9 @@
 
 namespace Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages;
 
-use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
 
 class EditGithubApp extends EditRecord
@@ -33,42 +31,6 @@ class EditGithubApp extends EditRecord
     protected function getRedirectUrl(): string
     {
         return $this->getResource()::getUrl('index');
-    }
-
-    /**
-     * Append a "Save & Create Visibility" button to the form footer.
-     */
-    protected function getFormActions(): array
-    {
-        return [
-            $this->getSaveFormAction(),
-            $this->getSaveAndCreateVisibilityFormAction(),
-            $this->getCancelFormAction(),
-        ];
-    }
-
-    protected function getSaveAndCreateVisibilityFormAction(): Action
-    {
-        return Action::make('saveAndCreateVisibility')
-            ->label('Save & Create Visibility')
-            ->color('info')
-            ->icon('heroicon-o-eye')
-            ->visible(fn (): bool => GithubAppVisibilityResource::canAccess())
-            ->action('saveAndCreateVisibility');
-    }
-
-    /**
-     * Save the current record, then redirect to the visibility create page
-     * with the app ID pre-selected.
-     */
-    public function saveAndCreateVisibility(): void
-    {
-        $this->save(shouldRedirect: false);
-
-        $url = GithubAppVisibilityResource::getUrl('create')
-            .'?github_app_id='.$this->record->id;
-
-        $this->redirect($url);
     }
 
     protected function mutateFormDataBeforeFill(array $data): array

@@ -6,8 +6,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages\CreateGithubAppVisibility;
-use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppVisibilityResource\Pages\EditGithubAppVisibility;
+use Perspikapps\FilamentGithubApp\Resources\Admin\GithubAppResource\Pages\EditGithubApp;
 use Perspikapps\FilamentGithubApp\Resources\Admin\GithubTargetResource\Pages\ListGithubTargets;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
@@ -28,7 +27,7 @@ beforeEach(function () {
     $this->actingAs($admin->fresh());
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 
-    GithubApp::create(['id' => 1, 'name' => 'App', 'slug' => 'app', 'client_id' => 'client', 'client_secret' => 'secret']);
+    GithubApp::create(['id' => 1, 'name' => 'App', 'slug' => 'app', 'client_id' => 'client', 'client_secret' => 'secret', 'webhook_secret' => 'secret', 'private_key' => 'key']);
     $this->target = GithubTarget::create([
         'id' => 500, 'app_id' => 1, 'github_target_type' => 'user', 'github_target_login' => 'octocat',
         'access_token' => 'target-access-token', 'refresh_token' => 'target-refresh-token',
@@ -61,50 +60,38 @@ it('opens every admin page without exposing a stored token', function (string $p
     'github-repositories',
     'github-webhook-events',
     'github-webhook-events/1',
-    'github-app-visibility',
-    'github-app-visibility/create',
 ]);
-
-it('opens the visibility edit page', function () {
-    $this->get("/admin/github-app-visibility/{$this->visibility->id}/edit")->assertOk();
-});
 
 it('refuses the admin pages to a non-administrator', function () {
     $this->actingAs(User::factory()->create()->fresh())->get('/admin/github-apps')->assertForbidden();
 });
 
-it('creates a visibility record from the prefilled form', function () {
-    $team = Team::factory()->create();
+it('limits an app to the teams chosen on its page', function () {
+    $added = Team::factory()->create();
+    $never = Team::factory()->create();
 
-    Livewire::withQueryParams(['github_app_id' => 1])
-        ->test(CreateGithubAppVisibility::class)
-        ->assertFormSet(['github_app_id' => 1, 'enabled' => true])
-        ->fillForm(['tenant_id' => $team->id])
-        ->call('create')
-        ->assertHasNoFormErrors();
-
-    expect(GithubApp::visibleForTenant($team)->pluck('id')->all())->toBe([1]);
-});
-
-it('refuses to move a visibility record to a team that already has one', function () {
-    $other = Team::factory()->create();
-    GithubAppVisibility::create([
-        'github_app_id' => 1, 'tenant_type' => $other->getMorphClass(), 'tenant_id' => $other->id, 'enabled' => true,
-    ]);
-
-    Livewire::test(EditGithubAppVisibility::class, ['record' => $this->visibility->id])
-        ->fillForm(['tenant_id' => $other->id])
-        ->call('save')
-        ->assertHasFormErrors(['tenant_id' => 'unique']);
-});
-
-it('saves a visibility record that keeps its team', function () {
-    Livewire::test(EditGithubAppVisibility::class, ['record' => $this->visibility->id])
-        ->fillForm(['enabled' => false])
+    Livewire::test(EditGithubApp::class, ['record' => 1])
+        ->fillForm(['visibility' => 'private'])
+        ->assertFormSet(['team_ids' => [$this->team->id]])
+        ->fillForm(['team_ids' => [$added->id]])
         ->call('save')
         ->assertHasNoFormErrors();
 
-    expect($this->visibility->fresh()->enabled)->toBeFalse();
+    expect(GithubApp::find(1)->visibility)->toBe('private')
+        ->and(GithubApp::visibleForTenant($added)->count())->toBe(1)
+        ->and(GithubApp::visibleForTenant($this->team)->count())->toBe(0)
+        ->and(GithubApp::visibleForTenant($never)->count())->toBe(0);
+});
+
+it('hides the team list for an app open to every team, and keeps the list for later', function () {
+    Livewire::test(EditGithubApp::class, ['record' => 1])
+        ->fillForm(['visibility' => 'public'])
+        ->assertFormFieldIsHidden('team_ids')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(GithubApp::find(1)->visibility)->toBe('public')
+        ->and($this->visibility->fresh()->enabled)->toBeTrue();
 });
 
 it('filters targets by account type', function () {

@@ -10,10 +10,10 @@ Checked on commit 83ad91c, 2026-12-29. Thomas confirmed the purpose on 2026-12-2
 
 **Who uses it**
 
-| User          | Panel    | Job                                                                                                                                |
-| ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Administrator | `/admin` | Register an app, enter its secrets, enable it per team, check installations, repositories and webhook events, remove a broken item |
-| Team member   | `/app`   | Connect a GitHub account, choose repositories on GitHub, see the result, disconnect                                                |
+| User          | Panel    | Job                                                                                                                                                |
+| ------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Administrator | `/admin` | Register an app, enter its secrets, limit it to chosen teams if needed, check installations, repositories and webhook events, remove a broken item |
+| Team member   | `/app`   | Connect a GitHub account, choose repositories on GitHub, see the result, disconnect                                                                |
 
 **In scope.** Filament screens, their wording and their access rules.
 
@@ -23,7 +23,7 @@ Checked on commit 83ad91c, 2026-12-29. Thomas confirmed the purpose on 2026-12-2
 
 - Administrators manage apps and do not connect accounts; users connect them (`docs/PERMISSION_MODEL.md`).
 - Users get one page, `GithubConnectionsPage`, and no resources (`github-app-packages` skill).
-- An app is hidden from a team until it is enabled for that team (`GithubAppVisibility`).
+- An app is hidden from a team until it is enabled for that team (`GithubAppVisibility`). Replaced on 2026-12-29, see Decisions.
 
 **Assumed**
 
@@ -89,6 +89,7 @@ The package is complete when steps 1 to 6 are merged and the journey in step 3 h
 
 - 2026-12-29, Thomas: what is connected in a shared team is seen by that team only, and what is connected in a personal space stays personal. The rule is `GithubTarget::visibleForTenant()`; its details are in the `laravel-github-app` roadmap.
 - 2026-12-29, Thomas: team features are active if and only if teams are enabled. Without teams, every app is offered to every user, each user sees only their own accounts, and the team visibility screens and settings are hidden. The one check is `GithubApp::tenantModel()` in `laravel-github-app`.
+- 2026-12-29, Thomas: a GitHub App is "open to all, restrict if needed". Every team, new ones included, can use it, and an administrator can limit it to chosen teams on the app's page. The separate visibility screen is removed, which closes B5 once `laravel-github-app` applies the same rule in `visibleForTenant()`. Existing apps marked "private" keep their teams. Not chosen: enabling each team by hand, or no restriction at all.
 - Replaced the same day: a connection visible to all the teams of the person who made it.
 - Not chosen: sharing it with every team that has the app enabled.
 
