@@ -15,7 +15,7 @@ PHP 8.3 · Laravel 12 · Filament 4 · Livewire 3 + Volt · Tailwind CSS 4 · Vi
     - `/app`: the user panel, scoped to the current team.
     - `/admin`: the admin panel, restricted to users with `is_admin`.
 - `/` is served by the highest-priority enabled module that defines a `welcome` route.
-- `/portal` is the same page on every host: it lists the modules enabled there, with the `description` from their `module.json` and a link to their `welcome` route.
+- `/modules` is the same page on every host: it lists the modules enabled there, with the `description` from their `module.json` and a link to their `welcome` route.
 
 ## Modules (`modules/`)
 

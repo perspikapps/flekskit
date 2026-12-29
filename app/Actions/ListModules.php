@@ -8,7 +8,7 @@ use Nwidart\Modules\Facades\Module;
 /**
  * List the modules enabled on this host, highest priority first.
  */
-class ListPortalModules
+class ListModules
 {
     /**
      * @return array<int, array{name: string, description: string, url: string|null}>

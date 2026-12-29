@@ -1,6 +1,6 @@
 <?php
 
-use App\Filament\Pages\Portal;
+use App\Filament\Pages\Modules;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\App;
@@ -30,8 +30,7 @@ Route::get('/', function (Request $request) {
         : view('welcome');
 })->name('welcome');
 
-// Not /modules: public/modules is the asset directory of laravel-modules.
-Route::get('/portal', Portal::class)->name('portal');
+Route::get('/modules', Modules::class)->name('modules');
 
 Route::redirect('/login', '/app/login')->name('login');
 

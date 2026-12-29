@@ -13,7 +13,7 @@
         @if (!request()->is('login') && !request()->is('register'))
             <!-- Dropdown Menu -->
             <ul class="flex justify-center space-x-10 grow">
-                <li><a href="{{ route('portal') }}" class="inline-flex min-h-11 items-center">Modules</a></li>
+                <li><a href="{{ route('modules') }}" class="inline-flex min-h-11 items-center">Modules</a></li>
 
                 <!-- Repeat this block for each menu item -->
 

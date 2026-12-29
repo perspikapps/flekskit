@@ -79,7 +79,8 @@ return [
         | Here you may update the modules' assets path.
         |
         */
-        'assets' => public_path('modules'),
+        // Not public/modules: that folder would hide the /modules page from Apache.
+        'assets' => public_path('module-assets'),
 
         /*
         |--------------------------------------------------------------------------
