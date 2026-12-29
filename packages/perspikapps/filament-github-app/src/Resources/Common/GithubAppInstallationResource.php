@@ -78,8 +78,6 @@ abstract class GithubAppInstallationResource extends Resource
 
                         return e('#'.$id);
                     }),
-                TextInput::make('access_token')->label('Access Token (Encrypted)')->disabled(),
-                TextInput::make('refresh_token')->label('Refresh Token (Encrypted)')->disabled(),
                 DateTimePicker::make('token_expires_at')->disabled(),
                 TextInput::make('target_id')->disabled(),
                 TextInput::make('status')->disabled(),
