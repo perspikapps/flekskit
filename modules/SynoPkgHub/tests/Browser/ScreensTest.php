@@ -21,7 +21,7 @@ use Perspikapps\LaravelGithubApp\Models\GithubRepository as GithubAppRepository;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
 // The shared browser setup (browserReady, capture) lives in tests/Pest.php.
-if (! function_exists('browserReady') || ! browserReady()) {
+if (! browserReady()) {
     return;
 }
 
