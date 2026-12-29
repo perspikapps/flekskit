@@ -40,8 +40,14 @@ The task form is organized into logical sections:
 3. **Scheduling & Timeline**: Start/end dates with min/max constraints
 4. **Task Properties**: Type, status, priority, category, duration
 5. **Progress & Dependencies**: Progress tracking and task dependencies
-6. **Recurrence & Calendar**: Recurring tasks and calendar integration
+6. **Recurrence & Calendar**: How the task repeats, and calendar integration
 7. **Metadata & Tags**: Tags, email participants, custom metadata
+
+### Calendar and Timeline
+
+- **Calendar**: The tasks of a month on each of their days, as a grid, or as a list of days on a phone
+- **Timeline**: The same month as bars, with the status, the person and the task that comes before
+- Tasks without a date are counted below, not shown
 
 ### Bulk Actions
 
@@ -59,11 +65,21 @@ Tasks can depend on other tasks:
 - **No loops**: A task cannot depend on itself, directly or through other tasks
 - **Blocking Tasks**: View which tasks are waiting for this one
 
+### Recurring Tasks
+
+A task can repeat every day, week or month, with or without a last date. It needs a start or an end date.
+
+- When a task that repeats is completed, the next one is created with the same content and all its dates moved
+- The next task has no dependency, because the previous one is already done
+- Only the next task keeps repeating, so completing the same task again creates nothing
+- A task on the last day of a long month moves to the last day of a short one, then back
+- A task completed late still creates the very next date, even when that date is past
+- The calendar and the timeline show the current task, not the later ones
+
 ### Advanced Features
 
 - **Calendar Integration**: ICS UID for calendar sync
 - **Email Notifications**: Track when emails were sent
-- **Recurrence Rules**: Set up recurring tasks
 - **Progress Tracking**: Visual progress percentage
 - **Overdue Detection**: Automatic overdue status calculation
 

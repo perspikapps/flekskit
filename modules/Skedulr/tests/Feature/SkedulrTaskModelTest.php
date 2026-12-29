@@ -172,7 +172,6 @@ class SkedulrTaskModelTest extends TestCase
         $this->assertEquals('start_point', Task::TASK_TYPE_START_POINT);
         $this->assertEquals('end_point', Task::TASK_TYPE_END_POINT);
         $this->assertEquals('milestone', Task::TASK_TYPE_MILESTONE);
-        $this->assertEquals('recurring', Task::TASK_TYPE_RECURRING);
 
         // Status constants
         $this->assertEquals('draft', Task::STATUS_DRAFT);
@@ -217,8 +216,7 @@ class SkedulrTaskModelTest extends TestCase
         $this->assertEquals(Task::PRIORITY_URGENT, $urgentTask->priority);
 
         $recurringTask = Task::factory()->recurring()->create();
-        $this->assertEquals(Task::TASK_TYPE_RECURRING, $recurringTask->task_type);
-        $this->assertNotNull($recurringTask->recurrence_rules);
+        $this->assertEquals(Task::REPEAT_WEEKLY, $recurringTask->recurrence_rules['freq']);
         $this->assertNotNull($recurringTask->recurrence_end);
     }
 

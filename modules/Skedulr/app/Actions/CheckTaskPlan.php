@@ -22,6 +22,16 @@ class CheckTaskPlan
             $errors['end_date'] = 'The end date cannot be before the start date.';
         }
 
+        $date = $task->start_date ?? $task->end_date;
+
+        if (! $date && ($task->recurrence_rules['freq'] ?? null)) {
+            $errors['recurrence_rules.freq'] = 'A task that repeats needs a start or an end date.';
+        }
+
+        if ($date && $task->recurrence_end?->copy()->endOfDay()->isBefore($date)) {
+            $errors['recurrence_end'] = 'The task cannot stop repeating before its own date.';
+        }
+
         if ($this->dependsOnItself($task)) {
             $errors['depends_on_task_id'] = 'This task already comes before the one you chose, so it cannot depend on it.';
         } elseif (

@@ -2,6 +2,7 @@
 
 namespace Modules\Skedulr\Actions;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Skedulr\Models\Task;
 
@@ -9,7 +10,7 @@ use Modules\Skedulr\Models\Task;
  * CompleteTask Action
  *
  * Marks a task as done. A task that is already done keeps its completion date.
- * A task whose dependency is not completed is refused.
+ * A task whose dependency is not completed is refused. A task that repeats creates the next one.
  */
 class CompleteTask
 {
@@ -22,11 +23,14 @@ class CompleteTask
                 ]);
             }
 
-            $task->update([
-                'status' => Task::STATUS_COMPLETED,
-                'progress_percentage' => 100,
-                'completed_at' => now(),
-            ]);
+            DB::transaction(function () use ($task): void {
+                $task->update([
+                    'status' => Task::STATUS_COMPLETED,
+                    'progress_percentage' => 100,
+                    'completed_at' => now(),
+                ]);
+                app(RepeatTask::class)->handle($task);
+            });
         }
 
         return $task;

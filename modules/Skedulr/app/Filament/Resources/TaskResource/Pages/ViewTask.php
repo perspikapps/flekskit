@@ -101,6 +101,16 @@ class ViewTask extends ViewRecord
                                     ->label('End Date')
                                     ->dateTime(),
 
+                                TextEntry::make('recurrence_rules.freq')
+                                    ->label('Repeats')
+                                    ->formatStateUsing(fn (string $state): string => Task::getRepeats()[$state] ?? $state)
+                                    ->placeholder('Does not repeat'),
+
+                                TextEntry::make('recurrence_end')
+                                    ->label('Repeats Until')
+                                    ->date()
+                                    ->placeholder('No end'),
+
                                 TextEntry::make('estimated_duration_minutes')
                                     ->label('Duration')
                                     ->suffix(' minutes')

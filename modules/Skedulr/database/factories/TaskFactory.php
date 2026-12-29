@@ -54,7 +54,6 @@ class TaskFactory extends Factory
                 Task::TASK_TYPE_START_POINT,
                 Task::TASK_TYPE_END_POINT,
                 Task::TASK_TYPE_MILESTONE,
-                Task::TASK_TYPE_RECURRING,
             ]),
             'status' => $this->faker->randomElement([
                 Task::STATUS_PENDING,
@@ -141,12 +140,7 @@ class TaskFactory extends Factory
     public function recurring(): static
     {
         return $this->state(fn (array $attributes) => [
-            'task_type' => Task::TASK_TYPE_RECURRING,
-            'recurrence_rules' => [
-                'freq' => 'WEEKLY',
-                'interval' => 1,
-                'byweekday' => ['MO', 'WE', 'FR'],
-            ],
+            'recurrence_rules' => ['freq' => Task::REPEAT_WEEKLY],
             'recurrence_end' => $this->faker->dateTimeBetween('+1 month', '+6 months'),
         ]);
     }

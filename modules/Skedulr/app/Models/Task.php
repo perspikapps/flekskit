@@ -155,7 +155,14 @@ class Task extends Model
 
     public const TASK_TYPE_MILESTONE = 'milestone';
 
-    public const TASK_TYPE_RECURRING = 'recurring';
+    /**
+     * How often a task repeats, as the FREQ of the iCalendar format
+     */
+    public const REPEAT_DAILY = 'DAILY';
+
+    public const REPEAT_WEEKLY = 'WEEKLY';
+
+    public const REPEAT_MONTHLY = 'MONTHLY';
 
     /**
      * Task status constants
@@ -347,7 +354,20 @@ class Task extends Model
             self::TASK_TYPE_START_POINT => 'Start Point',
             self::TASK_TYPE_END_POINT => 'End Point',
             self::TASK_TYPE_MILESTONE => 'Milestone',
-            self::TASK_TYPE_RECURRING => 'Recurring',
+        ];
+    }
+
+    /**
+     * Get the ways a task can repeat.
+     *
+     * @return array<string, string>
+     */
+    public static function getRepeats(): array
+    {
+        return [
+            self::REPEAT_DAILY => 'Every day',
+            self::REPEAT_WEEKLY => 'Every week',
+            self::REPEAT_MONTHLY => 'Every month',
         ];
     }
 

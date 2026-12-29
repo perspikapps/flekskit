@@ -28,6 +28,17 @@ it('refuses only an end before the start', function (?string $start, ?string $en
     'end before start' => ['2027-01-10 09:00', '2027-01-10 08:59', ['end_date']],
 ]);
 
+it('refuses to repeat without a date or to stop before the task', function (?string $start, ?string $until, array $faults) {
+    $task = new Task(['start_date' => $start, 'recurrence_rules' => ['freq' => Task::REPEAT_DAILY], 'recurrence_end' => $until]);
+
+    expect(($this->faults)($task))->toBe($faults);
+})->with([
+    'no date' => [null, null, ['recurrence_rules.freq']],
+    'no last date' => ['2027-01-10 09:00', null, []],
+    'stops the same day' => ['2027-01-10 09:00', '2027-01-10', []],
+    'stops before' => ['2027-01-10 09:00', '2027-01-09', ['recurrence_end']],
+]);
+
 it('refuses a circular dependency', function () {
     $first = ($this->plan)();
     $second = ($this->plan)(['depends_on_task_id' => $first->id]);

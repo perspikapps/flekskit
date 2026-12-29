@@ -6,6 +6,8 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Modules\Skedulr\Filament\Pages\Calendar;
+use Modules\Skedulr\Filament\Pages\Timeline;
 use Modules\Skedulr\Filament\Resources\TaskResource;
 use Modules\Skedulr\Filament\Resources\TaskResource\Pages\CreateTask;
 use Modules\Skedulr\Filament\Resources\TaskResource\Pages\EditTask;
@@ -86,7 +88,7 @@ it('renders every status, priority and type', function () {
             'owner_id' => $this->member->id,
             'status' => $status,
             'priority' => array_keys(Task::getPriorities())[$i % 4],
-            'task_type' => array_keys(Task::getTaskTypes())[$i % 5],
+            'task_type' => array_keys(Task::getTaskTypes())[$i % 4],
             'tags' => ['a', 'b'],
             'depends_on_task_id' => $this->task->id,
         ]);
@@ -194,6 +196,37 @@ it('completes a selection in the order of its dependencies', function () {
         ->and($this->task->fresh()->status)->toBe(Task::STATUS_COMPLETED);
 });
 
+it('sets how a task repeats, and creates the next one when the form completes it', function () {
+    Livewire::test(CreateTask::class)
+        ->fillForm(['title' => 'Backup', 'recurrence_rules' => ['freq' => Task::REPEAT_WEEKLY]])
+        ->call('create')
+        ->assertHasFormErrors(['recurrence_rules.freq'])
+        ->fillForm(['start_date' => '2027-01-04 09:00:00', 'recurrence_end' => '2027-01-11'])
+        ->call('create')
+        ->assertHasNoFormErrors();
+    $task = Task::firstWhere('title', 'Backup');
+
+    Livewire::test(ViewTask::class, ['record' => $task->getKey()])->assertSee('Every week')->assertSee('Jan 11, 2027');
+    Livewire::test(EditTask::class, ['record' => $task->getKey()])
+        ->fillForm(['status' => Task::STATUS_COMPLETED])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Task::where('title', 'Backup')->count())->toBe(2)
+        ->and(Task::where('title', 'Backup')->latest('id')->first()->start_date->toDateString())->toBe('2027-01-11');
+});
+
+it('does not repeat twice when the form is saved after the completion', function () {
+    $this->task->update(['recurrence_rules' => ['freq' => Task::REPEAT_DAILY]]);
+
+    Livewire::test(EditTask::class, ['record' => $this->task->getKey()])
+        ->callAction('mark_completed')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Task::where('title', 'Our task')->count())->toBe(2);
+});
+
 it('duplicates a task', function () {
     $this->task->generateIcsUid();
 
@@ -203,6 +236,24 @@ it('duplicates a task', function () {
 
     expect(Task::where('title', 'Our task')->count())->toBe(2);
 });
+
+it('shows the tasks of the team in the chosen month', function (string $page) {
+    $this->task->update(['start_date' => '2027-02-27 09:00', 'end_date' => '2027-03-02 09:00']);
+    $this->foreignTask->update(['start_date' => '2027-02-10 09:00', 'end_date' => '2027-02-11 09:00']);
+    Task::factory()->create(['title' => 'Some day', 'team_id' => $this->team->id, 'start_date' => null, 'end_date' => null]);
+
+    foreach (['2027-02', '2027-03'] as $month) {
+        $this->get($page::getUrl(['month' => $month]))
+            ->assertOk()
+            ->assertSee('Our task')
+            ->assertSee('1 task without a date is not shown')
+            ->assertDontSee('Some day')
+            ->assertDontSee('Their secret task');
+    }
+
+    $this->get($page::getUrl(['month' => '2027-04']))->assertOk()->assertDontSee('Our task')->assertSee('No task is planned in April 2027.');
+    $this->get($page::getUrl(['month' => '2027-13']))->assertOk()->assertSee(now()->format('F Y'));
+})->with([[Calendar::class], [Timeline::class]]);
 
 it('lets only members of the team manage a task', function () {
     expect($this->colleague->can('update', $this->task))->toBeTrue()
