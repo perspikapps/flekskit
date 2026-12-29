@@ -29,6 +29,15 @@ updates:
       composer:
         patterns:
           - '*'
+        # Major versions come one by one, so that one of them cannot block the rest.
+        update-types:
+          - minor
+          - patch
+    # Pest 5 cannot be installed with Laravel 12.
+    ignore:
+      - dependency-name: pestphp/*
+        update-types:
+          - version-update:semver-major
     commit-message:
       prefix: chore
       include: scope
