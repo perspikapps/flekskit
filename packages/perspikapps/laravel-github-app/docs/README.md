@@ -73,9 +73,9 @@ Override any key to use a different table name.
 ### Tenant Relation
 
 ```php
-// Name of the Eloquent relation on the authenticated User model that returns
-// the collection of tenants the user belongs to.
-'tenant_relation' => 'teams',
+// Eloquent relations on the User model that return the tenants the user belongs to or owns.
+// A single name is accepted too.
+'tenant_relation' => ['teams', 'ownedTeams'],
 ```
 
 ### Routes
@@ -271,6 +271,7 @@ app(HandleInstallation::class)->handle($app, $payload, $action);
 | `GetAuthorizationUrl`             | Returns the GitHub OAuth authorization URL                      |
 | `HandleInstallation`              | Processes `installation.*` webhook events                       |
 | `LogWebhook`                      | Persists an incoming webhook to `GithubWebhookLog`              |
+| `ResolveAccountTarget`            | Finds or creates the target of an account and gives it an owner |
 | `RefreshTargetInstallations`      | Pulls existing installations from the GitHub API for a target   |
 | `RefreshToken`                    | Refreshes an expired OAuth token                                |
 | `RegisterInstallation`            | Creates/updates a `GithubAppInstallation` record                |
@@ -293,9 +294,12 @@ GithubApp::visibleForTenant($team)->where('name', 'like', 'Deploy%')->get();
 
 ### `GithubTarget::visibleForTenant($tenant)`
 
-- **User-type**: requires `owner` ∈ tenant members (via `config('github-app.tenant_relation', 'teams')`)
-  AND the linked app is enabled for the tenant.
-- **Org-type**: requires the linked app is enabled for the tenant.
+Returns only targets whose app is enabled for the tenant **and** whose `owner` is a member or the owner of
+the tenant (via `config('github-app.tenant_relation')`). The rule is the same for users and organisations.
+
+The owner of a personal account is the person who connected it. The owner of an organisation is the first
+connected person who installed the app there, or who connected afterwards with access to it. A target without
+an owner is visible to no tenant.
 
 ```php
 GithubTarget::visibleForTenant($team)->with('installations')->get();
