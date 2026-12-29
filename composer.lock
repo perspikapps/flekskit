@@ -2894,31 +2894,31 @@
         },
         {
             "name": "laravel/fortify",
-            "version": "v1.31.3",
+            "version": "v1.45.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/fortify.git",
-                "reference": "38e864bd731b67b89f97a72c401e4ac604b7e1a9"
+                "reference": "d798e92bf0ff36e230e2d4c522517d8794678bd7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/fortify/zipball/38e864bd731b67b89f97a72c401e4ac604b7e1a9",
-                "reference": "38e864bd731b67b89f97a72c401e4ac604b7e1a9",
+                "url": "https://api.github.com/repos/laravel/fortify/zipball/d798e92bf0ff36e230e2d4c522517d8794678bd7",
+                "reference": "d798e92bf0ff36e230e2d4c522517d8794678bd7",
                 "shasum": ""
             },
             "require": {
                 "bacon/bacon-qr-code": "^3.0",
                 "ext-json": "*",
-                "illuminate/support": "^10.0|^11.0|^12.0",
-                "php": "^8.1",
-                "pragmarx/google2fa": "^8.0",
-                "symfony/console": "^6.0|^7.0"
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "laravel/passkeys": "^0.3.0",
+                "php": "^8.2",
+                "pragmarx/google2fa": "^9.0"
             },
             "require-dev": {
-                "mockery/mockery": "^1.0",
-                "orchestra/testbench": "^8.16|^9.0|^10.0",
-                "phpstan/phpstan": "^1.10",
-                "phpunit/phpunit": "^10.4|^11.3"
+                "jasonmccreary/double": "^1.0",
+                "orchestra/testbench": "^10.8|^11.0",
+                "phpstan/phpstan": "^2.2.6"
             },
             "type": "library",
             "extra": {
@@ -2955,7 +2955,7 @@
                 "issues": "https://github.com/laravel/fortify/issues",
                 "source": "https://github.com/laravel/fortify"
             },
-            "time": "2025-11-07T20:17:39+00:00"
+            "time": "2026-12-08T15:26:44+00:00"
         },
         {
             "name": "laravel/framework",
@@ -3244,6 +3244,74 @@
                 "source": "https://github.com/laravel/jetstream"
             },
             "time": "2026-05-19T01:30:03+00:00"
+        },
+        {
+            "name": "laravel/passkeys",
+            "version": "v0.3.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/laravel/passkeys-server.git",
+                "reference": "a87ef22ef8da85a536072569473b58084ef06ba7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/laravel/passkeys-server/zipball/a87ef22ef8da85a536072569473b58084ef06ba7",
+                "reference": "a87ef22ef8da85a536072569473b58084ef06ba7",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/http": "^12.0|^13.0",
+                "illuminate/routing": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.2",
+                "web-auth/webauthn-lib": "~5.3.18"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.28.0",
+                "orchestra/testbench": "^10.0|^11.0",
+                "pestphp/pest": "^3.0|^4.0",
+                "phpstan/phpstan": "^2.0",
+                "rector/rector": "^2.3"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Laravel\\Passkeys\\PasskeysServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Laravel\\Passkeys\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Taylor Otwell",
+                    "email": "taylor@laravel.com"
+                }
+            ],
+            "description": "Passwordless authentication using WebAuthn/passkeys for Laravel",
+            "homepage": "https://github.com/laravel/passkeys-server",
+            "keywords": [
+                "Authentication",
+                "Passwordless",
+                "laravel",
+                "passkeys",
+                "webauthn"
+            ],
+            "support": {
+                "issues": "https://github.com/laravel/passkeys-server/issues",
+                "source": "https://github.com/laravel/passkeys-server"
+            },
+            "time": "2026-12-18T21:13:53+00:00"
         },
         {
             "name": "laravel/prompts",
@@ -6377,16 +6445,16 @@
         },
         {
             "name": "pragmarx/google2fa",
-            "version": "v8.0.3",
+            "version": "v9.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/antonioribeiro/google2fa.git",
-                "reference": "6f8d87ebd5afbf7790bde1ffc7579c7c705e0fad"
+                "reference": "f00bc788c555adfb6765c437ff3538e59cd88af1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/antonioribeiro/google2fa/zipball/6f8d87ebd5afbf7790bde1ffc7579c7c705e0fad",
-                "reference": "6f8d87ebd5afbf7790bde1ffc7579c7c705e0fad",
+                "url": "https://api.github.com/repos/antonioribeiro/google2fa/zipball/f00bc788c555adfb6765c437ff3538e59cd88af1",
+                "reference": "f00bc788c555adfb6765c437ff3538e59cd88af1",
                 "shasum": ""
             },
             "require": {
@@ -6394,8 +6462,11 @@
                 "php": "^7.1|^8.0"
             },
             "require-dev": {
-                "phpstan/phpstan": "^1.9",
-                "phpunit/phpunit": "^7.5.15|^8.5|^9.0"
+                "phpstan/phpstan": "^1.0|^2.0",
+                "phpstan/phpstan-phpunit": "^1.0|^2.0",
+                "phpunit/phpunit": "~9|~10|~11|~12|~13",
+                "psalm/plugin-phpunit": "^0.19|^0.20",
+                "vimeo/psalm": "^5.26|^6.13"
             },
             "type": "library",
             "autoload": {
@@ -6418,14 +6489,23 @@
             "keywords": [
                 "2fa",
                 "Authentication",
+                "MFA",
                 "Two Factor Authentication",
-                "google2fa"
+                "google-authenticator",
+                "google2fa",
+                "hotp",
+                "otp",
+                "rfc4226",
+                "rfc6238",
+                "totp"
             ],
             "support": {
+                "docs": "https://github.com/antonioribeiro/google2fa#readme",
                 "issues": "https://github.com/antonioribeiro/google2fa/issues",
-                "source": "https://github.com/antonioribeiro/google2fa/tree/v8.0.3"
+                "security": "https://github.com/antonioribeiro/google2fa/security/policy",
+                "source": "https://github.com/antonioribeiro/google2fa"
             },
-            "time": "2024-09-05T11:56:40+00:00"
+            "time": "2026-08-15T13:22:01+00:00"
         },
         {
             "name": "pragmarx/google2fa-qrcode",
@@ -8042,16 +8122,16 @@
         },
         {
             "name": "stephenjude/filament-jetstream",
-            "version": "1.4.2",
+            "version": "1.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/stephenjude/filament-jetstream.git",
-                "reference": "c8dd242c7450f7109ba4efbd97c62e4a541acf9d"
+                "reference": "06b40b36ef010f39d76764478a6ee3c39bda3753"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/stephenjude/filament-jetstream/zipball/c8dd242c7450f7109ba4efbd97c62e4a541acf9d",
-                "reference": "c8dd242c7450f7109ba4efbd97c62e4a541acf9d",
+                "url": "https://api.github.com/repos/stephenjude/filament-jetstream/zipball/06b40b36ef010f39d76764478a6ee3c39bda3753",
+                "reference": "06b40b36ef010f39d76764478a6ee3c39bda3753",
                 "shasum": ""
             },
             "require": {
@@ -8060,7 +8140,7 @@
                 "mobiledetect/mobiledetectlib": "^4.8",
                 "php": "^8.3",
                 "spatie/laravel-package-tools": "^1.15.0",
-                "stephenjude/filament-two-factor-authentication": "^3.0"
+                "stephenjude/filament-two-factor-authentication": "^4.2|^5.0.4"
             },
             "require-dev": {
                 "larastan/larastan": "^3.0",
@@ -8114,38 +8194,38 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-04-20T16:29:49+00:00"
+            "time": "2026-11-05T15:43:56+00:00"
         },
         {
             "name": "stephenjude/filament-two-factor-authentication",
-            "version": "3.0.9",
+            "version": "5.0.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/stephenjude/filament-two-factor-authentication.git",
-                "reference": "33bda7d147117dd6147c545f9d8fcc4428bfb464"
+                "reference": "2d990c0c84ef5594170572c8ed6836a253f5cf4f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/stephenjude/filament-two-factor-authentication/zipball/33bda7d147117dd6147c545f9d8fcc4428bfb464",
-                "reference": "33bda7d147117dd6147c545f9d8fcc4428bfb464",
+                "url": "https://api.github.com/repos/stephenjude/filament-two-factor-authentication/zipball/2d990c0c84ef5594170572c8ed6836a253f5cf4f",
+                "reference": "2d990c0c84ef5594170572c8ed6836a253f5cf4f",
                 "shasum": ""
             },
             "require": {
                 "bacon/bacon-qr-code": "^3.0",
-                "filament/filament": "^4.0",
+                "filament/filament": "^4.0|^5.0",
                 "php": "^8.3",
-                "pragmarx/google2fa": "^8.0",
+                "pragmarx/google2fa": "^8.0|^9.0",
                 "spatie/laravel-package-tools": "^1.15.0",
                 "spatie/laravel-passkeys": "^1.0"
             },
             "require-dev": {
                 "laravel/pint": "^1.0",
                 "nunomaduro/collision": "^7.9|^8.0",
-                "orchestra/testbench": "^8.0|^9.0|^10.0",
-                "pestphp/pest": "^2.1|^3.0",
-                "pestphp/pest-plugin-arch": "^2.0|^3.0",
-                "pestphp/pest-plugin-laravel": "^2.0|^3.0",
-                "pestphp/pest-plugin-livewire": "^2.1|^3.0"
+                "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
+                "pestphp/pest": "^2.1|^3.0|^4.0",
+                "pestphp/pest-plugin-arch": "^2.0|^3.0|^4.0",
+                "pestphp/pest-plugin-laravel": "^2.0|^3.0|^4.0",
+                "pestphp/pest-plugin-livewire": "^2.1|^3.0|^4.0"
             },
             "type": "library",
             "extra": {
@@ -8192,7 +8272,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-10-13T15:45:09+00:00"
+            "time": "2026-11-05T18:49:09+00:00"
         },
         {
             "name": "symfony/clock",
@@ -11956,19 +12036,20 @@
         },
         {
             "name": "web-auth/webauthn-lib",
-            "version": "5.4.2",
+            "version": "5.3.20",
             "source": {
                 "type": "git",
                 "url": "https://github.com/web-auth/webauthn-lib.git",
-                "reference": "c85706ebd331589775c167c138cf559f36e66804"
+                "reference": "98ee9143412e2897cc7da4afa23e7c000333e408"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/web-auth/webauthn-lib/zipball/c85706ebd331589775c167c138cf559f36e66804",
-                "reference": "c85706ebd331589775c167c138cf559f36e66804",
+                "url": "https://api.github.com/repos/web-auth/webauthn-lib/zipball/98ee9143412e2897cc7da4afa23e7c000333e408",
+                "reference": "98ee9143412e2897cc7da4afa23e7c000333e408",
                 "shasum": ""
             },
             "require": {
+                "ext-json": "*",
                 "ext-openssl": "*",
                 "paragonie/constant_time_encoding": "^2.6|^3.0",
                 "php": ">=8.2",
@@ -11984,7 +12065,7 @@
                 "symfony/property-info": "^6.4|^7.0|^8.0",
                 "symfony/serializer": "^6.4|^7.0|^8.0",
                 "symfony/uid": "^6.4|^7.0|^8.0",
-                "web-auth/cose-lib": "^4.9"
+                "web-auth/cose-lib": "^4.8"
             },
             "suggest": {
                 "psr/log-implementation": "Recommended to receive logs from the library",
@@ -12025,7 +12106,7 @@
                 "webauthn"
             ],
             "support": {
-                "source": "https://github.com/web-auth/webauthn-lib/tree/5.4.2"
+                "source": "https://github.com/web-auth/webauthn-lib/tree/5.3.20"
             },
             "funding": [
                 {
@@ -12037,7 +12118,7 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-25T14:25:48+00:00"
+            "time": "2026-12-24T12:58:40+00:00"
         },
         {
             "name": "webmozart/assert",
