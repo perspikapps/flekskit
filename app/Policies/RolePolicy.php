@@ -15,7 +15,7 @@ class RolePolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->is_admin || $user->can('view_any_role');
+        return $user->is_admin || $user->can('ViewAny:Role');
     }
 
     /**
@@ -23,7 +23,7 @@ class RolePolicy
      */
     public function view(User $user, Role $role): bool
     {
-        return $user->is_admin || $user->can('view_role');
+        return $user->is_admin || $user->can('View:Role');
     }
 
     /**
@@ -31,7 +31,7 @@ class RolePolicy
      */
     public function create(User $user): bool
     {
-        return $user->is_admin || $user->can('create_role');
+        return $user->is_admin || $user->can('Create:Role');
     }
 
     /**
@@ -39,7 +39,7 @@ class RolePolicy
      */
     public function update(User $user, Role $role): bool
     {
-        return $user->is_admin || $user->can('update_role');
+        return $user->is_admin || $user->can('Update:Role');
     }
 
     /**
@@ -47,7 +47,7 @@ class RolePolicy
      */
     public function delete(User $user, Role $role): bool
     {
-        return $user->is_admin || $user->can('delete_role');
+        return $user->is_admin || $user->can('Delete:Role');
     }
 
     /**
@@ -55,6 +55,6 @@ class RolePolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->is_admin || $user->can('delete_any_role');
+        return $user->is_admin || $user->can('DeleteAny:Role');
     }
 }

@@ -15,7 +15,7 @@ class TeamPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->is_admin || $user->can('view_any_team');
+        return $user->is_admin || $user->can('ViewAny:Team');
     }
 
     /**
@@ -23,7 +23,7 @@ class TeamPolicy
      */
     public function view(User $user, Team $team): bool
     {
-        return $user->is_admin || $user->can('view_team');
+        return $user->is_admin || $user->can('View:Team');
     }
 
     /**
@@ -31,7 +31,7 @@ class TeamPolicy
      */
     public function create(User $user): bool
     {
-        return $user->is_admin || $user->can('create_team');
+        return $user->is_admin || $user->can('Create:Team');
     }
 
     /**
@@ -39,7 +39,7 @@ class TeamPolicy
      */
     public function update(User $user, Team $team): bool
     {
-        return $user->is_admin || $user->can('update_team');
+        return $user->is_admin || $user->ownsTeam($team) || $user->can('Update:Team');
     }
 
     /**
@@ -47,7 +47,25 @@ class TeamPolicy
      */
     public function delete(User $user, Team $team): bool
     {
-        return $user->is_admin || $user->can('delete_team');
+        return $user->is_admin || $user->ownsTeam($team) || $user->can('Delete:Team');
+    }
+
+    /**
+     * Whoever can update a team manages its members.
+     */
+    public function addTeamMember(User $user, Team $team): bool
+    {
+        return $this->update($user, $team);
+    }
+
+    public function updateTeamMember(User $user, Team $team): bool
+    {
+        return $this->update($user, $team);
+    }
+
+    public function removeTeamMember(User $user, Team $team): bool
+    {
+        return $this->update($user, $team);
     }
 
     /**
@@ -55,7 +73,7 @@ class TeamPolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->is_admin || $user->can('delete_any_team');
+        return $user->is_admin || $user->can('DeleteAny:Team');
     }
 
     /**
@@ -63,7 +81,7 @@ class TeamPolicy
      */
     public function forceDelete(User $user, Team $team): bool
     {
-        return $user->is_admin || $user->can('force_delete_team');
+        return $user->is_admin || $user->can('ForceDelete:Team');
     }
 
     /**
@@ -71,7 +89,7 @@ class TeamPolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->is_admin || $user->can('force_delete_any_team');
+        return $user->is_admin || $user->can('ForceDeleteAny:Team');
     }
 
     /**
@@ -79,7 +97,7 @@ class TeamPolicy
      */
     public function restore(User $user, Team $team): bool
     {
-        return $user->is_admin || $user->can('restore_team');
+        return $user->is_admin || $user->can('Restore:Team');
     }
 
     /**
@@ -87,7 +105,7 @@ class TeamPolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->is_admin || $user->can('restore_any_team');
+        return $user->is_admin || $user->can('RestoreAny:Team');
     }
 
     /**
@@ -95,7 +113,7 @@ class TeamPolicy
      */
     public function replicate(User $user, Team $team): bool
     {
-        return $user->is_admin || $user->can('replicate_team');
+        return $user->is_admin || $user->can('Replicate:Team');
     }
 
     /**
@@ -103,6 +121,6 @@ class TeamPolicy
      */
     public function reorder(User $user): bool
     {
-        return $user->is_admin || $user->can('reorder_team');
+        return $user->is_admin || $user->can('Reorder:Team');
     }
 }

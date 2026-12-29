@@ -64,7 +64,7 @@ class TaskPolicy
         }
 
         // Fallback to permission-based check for admin users
-        return $user->can('update_task');
+        return $user->can('Update:Task');
     }
 
     /**
@@ -85,7 +85,7 @@ class TaskPolicy
         }
 
         // Fallback to permission-based check for admin users
-        return $user->can('delete_task');
+        return $user->can('Delete:Task');
     }
 
     /**
@@ -93,7 +93,7 @@ class TaskPolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->can('delete_any_task');
+        return $user->can('DeleteAny:Task');
     }
 
     /**
@@ -101,7 +101,7 @@ class TaskPolicy
      */
     public function forceDelete(User $user, Task $task): bool
     {
-        return $user->can('force_delete_task');
+        return $user->can('ForceDelete:Task');
     }
 
     /**
@@ -109,7 +109,7 @@ class TaskPolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->can('force_delete_any_task');
+        return $user->can('ForceDeleteAny:Task');
     }
 
     /**
@@ -117,7 +117,7 @@ class TaskPolicy
      */
     public function restore(User $user, Task $task): bool
     {
-        return $user->can('restore_task');
+        return $user->can('Restore:Task');
     }
 
     /**
@@ -125,7 +125,7 @@ class TaskPolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->can('restore_any_task');
+        return $user->can('RestoreAny:Task');
     }
 
     /**
@@ -133,7 +133,7 @@ class TaskPolicy
      */
     public function replicate(User $user, Task $task): bool
     {
-        return $user->can('replicate_task');
+        return $user->can('Replicate:Task');
     }
 
     /**
@@ -141,6 +141,6 @@ class TaskPolicy
      */
     public function reorder(User $user): bool
     {
-        return $user->can('reorder_task');
+        return $user->can('Reorder:Task');
     }
 }
