@@ -1,7 +1,12 @@
+<!-- @format -->
+
 # Changelog
 
 ## [Unreleased]
 
+- Added browser tests with desktop and phone screenshots for every screen of the module (`tests/Browser/ScreensTest.php`).
+- Fixed the settings page, which showed no pre-release switch, and the empty "Imports" count in the repository list.
+- Fixed the landing page: its buttons looked like plain text, and on a phone the footer stayed over the content.
 - Fixed shared packages: a team that was only granted access to a repository could delete the owning team's packages and switch its builds off. Both now need the owning team.
 - Rewrote the public catalog endpoint (`CatalogController`/`GetTeamCatalog`) with per-team catalog token scoping, a real `Download` model recording every redirect, and fixed `Architecture`/`Description`/`DisplayName` lookups that previously used nonexistent columns.
 - Fixed `Utils\SPK` to correctly parse Synology `.spk` archives (plain or gzip-compressed tar via `PharData`) instead of the previous broken `ZipArchive`/JSON implementation.
