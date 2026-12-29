@@ -23,6 +23,8 @@ abstract class GithubTargetResource extends Resource
 {
     protected static ?string $model = GithubTarget::class;
 
+    protected static ?string $modelLabel = 'GitHub Target';
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
     protected static ?string $navigationLabel = 'Targets';

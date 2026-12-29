@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - A GitHub App is open to every team by default. The app's page has the setting to limit it to chosen teams.
+- The Connections page uses Filament's own buttons and links, large enough to tap, and says what to do when no app is open to the team.
 
 ### Removed
 

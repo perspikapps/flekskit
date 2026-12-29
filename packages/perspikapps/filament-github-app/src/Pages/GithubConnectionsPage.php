@@ -28,6 +28,8 @@ class GithubConnectionsPage extends Page
 {
     protected string $view = 'filament-github-app::pages.github-connections';
 
+    protected static ?string $title = 'GitHub connections';
+
     protected static ?string $navigationLabel = 'Connections';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-link';
@@ -64,7 +66,7 @@ class GithubConnectionsPage extends Page
 
         $this->targets = GithubTarget::query()
             ->visibleForTenant($tenant)
-            ->with('app')
+            ->with(['app', 'repositories'])
             ->get();
     }
 
