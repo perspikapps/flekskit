@@ -5,6 +5,7 @@ namespace Modules\Skedulr\Filament\Resources\TaskResource\Pages;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Support\Facades\Auth;
 use Modules\Skedulr\Filament\Resources\TaskResource;
+use Modules\Skedulr\Models\Task;
 
 /**
  * Create Task Page
@@ -21,6 +22,8 @@ class CreateTask extends CreateRecord
         if (empty($data['owner_id'])) {
             $data['owner_id'] = Auth::id();
         }
+
+        TaskResource::validatePlan(new Task($data));
 
         return $data;
     }

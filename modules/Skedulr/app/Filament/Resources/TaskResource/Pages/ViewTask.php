@@ -10,7 +10,6 @@ use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Modules\Skedulr\Actions\CompleteTask;
 use Modules\Skedulr\Actions\DuplicateTask;
 use Modules\Skedulr\Filament\Resources\TaskResource;
 use Modules\Skedulr\Models\Task;
@@ -36,7 +35,7 @@ class ViewTask extends ViewRecord
                 ->color('success')
                 ->visible(fn (): bool => ! $this->record->isCompleted())
                 ->action(function () {
-                    app(CompleteTask::class)->handle($this->record);
+                    TaskResource::complete([$this->record]);
                 })
                 ->requiresConfirmation(),
 

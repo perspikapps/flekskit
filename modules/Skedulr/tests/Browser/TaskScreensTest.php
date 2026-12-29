@@ -34,8 +34,8 @@ beforeEach(function () {
     ]);
 
     $task('Write the release notes', ['status' => Task::STATUS_COMPLETED, 'priority' => Task::PRIORITY_NORMAL, 'progress_percentage' => 100, 'start_date' => now()->subDays(6), 'end_date' => now()->subDays(4)]);
-    $overdue = $task('Fix the checkout page', ['status' => Task::STATUS_IN_PROGRESS, 'priority' => Task::PRIORITY_URGENT, 'progress_percentage' => 60, 'start_date' => now()->subDays(3), 'end_date' => now()->subDay()]);
-    $this->task = $task('Publish the new site', ['status' => Task::STATUS_PENDING, 'priority' => Task::PRIORITY_HIGH, 'progress_percentage' => 0, 'start_date' => now()->addDays(2), 'end_date' => now()->addDays(3), 'depends_on_task_id' => $overdue->id, 'notes' => 'Switch the domain, then check the home page.']);
+    $this->overdue = $task('Fix the checkout page', ['status' => Task::STATUS_IN_PROGRESS, 'priority' => Task::PRIORITY_URGENT, 'progress_percentage' => 60, 'start_date' => now()->subDays(3), 'end_date' => now()->subDay()]);
+    $this->task = $task('Publish the new site', ['status' => Task::STATUS_PENDING, 'priority' => Task::PRIORITY_HIGH, 'progress_percentage' => 0, 'start_date' => now()->addDays(2), 'end_date' => now()->addDays(3), 'depends_on_task_id' => $this->overdue->id, 'notes' => 'Switch the domain, then check the home page.']);
     $task('Launch day', ['status' => Task::STATUS_DRAFT, 'priority' => Task::PRIORITY_LOW, 'progress_percentage' => 0, 'task_type' => Task::TASK_TYPE_MILESTONE, 'assigned_to' => null, 'start_date' => null, 'end_date' => now()->addWeek(), 'depends_on_task_id' => $this->task->id]);
 
     $this->actingAs($this->member);
@@ -84,12 +84,32 @@ it('creates a task from the form', function () {
 });
 
 it('completes a task from its page', function () {
-    $page = visit(($this->taskUrl)('view', ['record' => $this->task]))
+    $page = visit(($this->taskUrl)('view', ['record' => $this->overdue]))
         ->click('Mark Completed')
         ->click('Confirm')
         ->assertDontSee('Mark Completed');
 
     capture($page, 'skedulr-task-completed');
 
-    expect($this->task->fresh()->status)->toBe(Task::STATUS_COMPLETED);
+    expect($this->overdue->fresh()->status)->toBe(Task::STATUS_COMPLETED);
+});
+
+it('says why a task cannot be completed yet', function () {
+    $page = visit(($this->taskUrl)('view', ['record' => $this->task]))
+        ->click('Mark Completed')
+        ->click('Confirm')
+        ->assertSee('depends on it.');
+
+    capture($page, 'skedulr-task-waiting');
+
+    expect($this->task->fresh()->status)->toBe(Task::STATUS_PENDING);
+});
+
+it('shows a wrong plan in the form', function () {
+    $page = visit(($this->taskUrl)('edit', ['record' => $this->overdue]))
+        ->fill('[id="form.end_date"]', now()->subWeek()->format('Y-m-d\TH:i:s'))
+        ->click('Save changes')
+        ->assertSee('The end date cannot be before the start date.');
+
+    capture($page, 'skedulr-task-wrong-dates');
 });
