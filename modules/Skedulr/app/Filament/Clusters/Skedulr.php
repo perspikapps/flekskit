@@ -3,6 +3,7 @@
 namespace Modules\Skedulr\Filament\Clusters;
 
 use Filament\Clusters\Cluster;
+use Filament\Pages\Enums\SubNavigationPosition;
 
 /**
  * Skedulr Cluster
@@ -18,4 +19,6 @@ class Skedulr extends Cluster
     protected static ?int $navigationSort = 100;
 
     protected static ?string $slug = 'skedulr';
+
+    protected static ?SubNavigationPosition $subNavigationPosition = SubNavigationPosition::Top;
 }

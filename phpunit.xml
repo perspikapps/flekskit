@@ -11,11 +11,20 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
+        <testsuite name="Browser">
+            <directory>tests/Browser</directory>
+        </testsuite>
         <testsuite name="SynoPkgHub">
             <directory>modules/SynoPkgHub/tests</directory>
         </testsuite>
         <testsuite name="Skedulr">
             <directory>modules/Skedulr/tests</directory>
+        </testsuite>
+        <testsuite name="Taskadabra">
+            <directory>modules/Taskadabra/tests</directory>
+        </testsuite>
+        <testsuite name="Workflow">
+            <directory>modules/Workflow/tests</directory>
         </testsuite>
         <testsuite name="KlickDeploy">
             <directory>packages/perspikapps/klick-deploy/tests</directory>
@@ -51,6 +60,11 @@
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="MAIL_MAILER" value="array"/>
+        <!-- Tests run with every module on, whatever a new installation enables. -->
+        <env name="MODULES_STATUSES_FILE" value="tests/modules_statuses.json"/>
+        <env name="APP_CONFIG_CACHE" value="bootstrap/cache/config-testing.php"/>
+        <env name="APP_EVENTS_CACHE" value="bootstrap/cache/events-testing.php"/>
+        <env name="APP_ROUTES_CACHE" value="bootstrap/cache/routes-testing.php"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

@@ -70,8 +70,8 @@ class CreateNewUser implements CreatesNewUsers
      * Assign the super-admin role to the user if no super-admin exists yet.
      *
      * Only runs when `filament-shield.super_admin.assign_to_first_user` is on
-     * (off in production by default). Called inside the transaction in
-     * `create()`: locking the role row serializes concurrent first
+     * (on by default; in production only for the instance's very first account).
+     * Called inside the transaction in `create()`: locking the role row serializes concurrent first
      * registrations, so only one of them can become super-admin. Existence is
      * checked across all teams, and the role is granted in the user's personal
      * team context (Spatie Permission teams mode requires one).
@@ -96,6 +96,11 @@ class CreateNewUser implements CreatesNewUsers
             ->where('model_type', $user->getMorphClass()) // teams can hold roles too
             ->exists();
 
+        // Production: only the instance's very first account can claim root.
+        if (app()->isProduction() && User::count() > 1) {
+            return;
+        }
+
         if ($alreadyHasSuperAdmin) {
             return;
         }
@@ -105,6 +110,7 @@ class CreateNewUser implements CreatesNewUsers
 
         try {
             $user->assignRole($superAdminRole);
+            $user->forceFill(['is_admin' => true])->save(); // opens /admin
         } finally {
             setPermissionsTeamId($previousTeamId);
         }
