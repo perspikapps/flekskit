@@ -3,67 +3,71 @@
 /**
  * GithubAppInstallationPolicy
  *
- * @description Policy for controlling access to GithubAppInstallation resources.
- *
- * This policy enforces:
- * - RW for admin and the owner
- * - Not visible for everyone else
- *
- * @author GitHub Copilot
+ * @description An installation may be seen and changed by the people allowed by the
+ *              `manage-github-apps` gate and by the owner of the GitHub account it is on.
  */
 
 namespace Perspikapps\LaravelGithubApp\Policies;
 
-use App\Models\User;
-use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Facades\Gate;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
 class GithubAppInstallationPolicy
 {
-    use HandlesAuthorization;
+    /**
+     * Determine whether the user can list every GithubAppInstallation.
+     */
+    public function viewAny(Authenticatable $user): bool
+    {
+        return $this->manages($user);
+    }
 
     /**
      * Determine whether the user can view the GithubAppInstallation.
      */
-    public function view(User $user, GithubAppInstallation $install): bool
+    public function view(Authenticatable $user, GithubAppInstallation $install): bool
     {
-        // Only admin or owner can view
-        return $user->is_admin || $install->user_id === $user->id;
-    }
-
-    /**
-     * Determine whether the user can update the GithubAppInstallation.
-     */
-    public function update(User $user, GithubAppInstallation $install): bool
-    {
-        // Only admin or owner can update
-        return $user->is_admin || $install->user_id === $user->id;
-    }
-
-    /**
-     * Determine whether the user can delete the GithubAppInstallation.
-     */
-    public function delete(User $user, GithubAppInstallation $install): bool
-    {
-        // Only admin or owner can delete
-        return $user->is_admin || $install->user_id === $user->id;
+        return $this->manages($user) || $this->owns($user, $install);
     }
 
     /**
      * Determine whether the user can create GithubAppInstallations.
      */
-    public function create(User $user): bool
+    public function create(Authenticatable $user): bool
     {
-        // Only admin can create
-        return $user->is_admin || true;
+        return $this->manages($user);
     }
 
     /**
-     * Determine whether the user can view any GithubAppInstallations.
+     * Determine whether the user can update the GithubAppInstallation.
      */
-    public function viewAny(User $user): bool
+    public function update(Authenticatable $user, GithubAppInstallation $install): bool
     {
-        // Only admin can see installs
-        return $user->is_admin || true;
+        return $this->manages($user) || $this->owns($user, $install);
+    }
+
+    /**
+     * Determine whether the user can delete the GithubAppInstallation.
+     */
+    public function delete(Authenticatable $user, GithubAppInstallation $install): bool
+    {
+        return $this->manages($user) || $this->owns($user, $install);
+    }
+
+    /**
+     * Ask the gate that the host application can redefine.
+     */
+    protected function manages(Authenticatable $user): bool
+    {
+        return Gate::forUser($user)->allows('manage-github-apps');
+    }
+
+    /**
+     * Whether the user owns the GitHub account the app is installed on.
+     */
+    protected function owns(Authenticatable $user, GithubAppInstallation $install): bool
+    {
+        return $install->target?->owner_id !== null && $install->target->owner_id === $user->getAuthIdentifier();
     }
 }

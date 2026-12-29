@@ -9,12 +9,15 @@
 namespace Perspikapps\LaravelGithubApp;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
+use Laravel\Jetstream\Features;
+use Laravel\Jetstream\Team as JetstreamTeam;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
 use Perspikapps\LaravelGithubApp\Actions\SetWebhookSecret;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
@@ -22,6 +25,26 @@ use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 
 class GithubApp
 {
+    /**
+     * The tenant (team) model in use, or null when teams are off.
+     *
+     * The one check for team features, here and in screens. A Jetstream team model counts
+     * only while Jetstream's team feature is on. Reads the config at call time, so it is
+     * safe while panels register.
+     *
+     * @return class-string<Model>|null
+     */
+    public static function tenantModel(): ?string
+    {
+        $model = config('github-app.tenant_model');
+
+        if (! $model || (is_a($model, JetstreamTeam::class, true) && ! Features::hasTeamFeatures())) {
+            return null;
+        }
+
+        return $model;
+    }
+
     /**
      * The Laravel application instance.
      *

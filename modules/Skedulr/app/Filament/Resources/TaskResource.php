@@ -17,6 +17,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -27,7 +28,10 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+use Modules\Skedulr\Actions\CheckTaskPlan;
 use Modules\Skedulr\Actions\CompleteTask;
 use Modules\Skedulr\Filament\Clusters\Skedulr;
 use Modules\Skedulr\Filament\Resources\TaskResource\Pages\CreateTask;
@@ -451,9 +455,7 @@ class TaskResource extends Resource
                         ->icon('heroicon-o-check-circle')
                         ->color('success')
                         ->visible(fn (Task $record): bool => ! $record->isCompleted())
-                        ->action(function (Task $record) {
-                            app(CompleteTask::class)->handle($record);
-                        })
+                        ->action(fn (Task $record) => static::complete([$record]))
                         ->requiresConfirmation(),
                 ]),
             ])
@@ -465,11 +467,7 @@ class TaskResource extends Resource
                         ->label('Mark Completed')
                         ->icon('heroicon-o-check-circle')
                         ->color('success')
-                        ->action(function ($records) {
-                            foreach ($records as $record) {
-                                app(CompleteTask::class)->handle($record);
-                            }
-                        })
+                        ->action(fn ($records) => static::complete($records))
                         ->requiresConfirmation(),
 
                     BulkAction::make('update_priority')
@@ -489,6 +487,55 @@ class TaskResource extends Resource
                 ]),
             ])
             ->defaultSort('created_at', 'desc');
+    }
+
+    /**
+     * Complete tasks, and tell the user which ones still wait for another task.
+     *
+     * @param  iterable<Task>  $tasks
+     */
+    public static function complete(iterable $tasks): void
+    {
+        $waiting = collect($tasks);
+
+        // Completing one task can unblock another task of the same selection
+        do {
+            $count = $waiting->count();
+            $messages = [];
+            $waiting = $waiting->filter(function (Task $task) use (&$messages): bool {
+                try {
+                    app(CompleteTask::class)->handle($task);
+
+                    return false;
+                } catch (ValidationException $exception) {
+                    $messages[] = $exception->getMessage();
+
+                    return true;
+                }
+            });
+        } while ($waiting->isNotEmpty() && $waiting->count() < $count);
+
+        if ($messages) {
+            Notification::make()
+                ->title('Not completed')
+                ->body(e(implode(' ', $messages)))
+                ->warning()
+                ->send();
+        }
+    }
+
+    /**
+     * Refuse a form whose dates or dependency cannot work.
+     *
+     * @throws ValidationException
+     */
+    public static function validatePlan(Task $task): void
+    {
+        $errors = app(CheckTaskPlan::class)->handle($task);
+
+        if ($errors) {
+            throw ValidationException::withMessages(Arr::prependKeysWith($errors, 'data.'));
+        }
     }
 
     public static function statusColor(string $state): string

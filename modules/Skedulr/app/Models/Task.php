@@ -283,11 +283,7 @@ class Task extends Model
      */
     public function canStart(): bool
     {
-        if (! $this->depends_on_task_id) {
-            return true;
-        }
-
-        return $this->dependsOnTask?->isCompleted() ?? false;
+        return $this->dependsOnTask?->isCompleted() ?? true;
     }
 
     /**

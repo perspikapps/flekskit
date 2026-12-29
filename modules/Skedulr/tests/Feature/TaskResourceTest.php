@@ -155,6 +155,45 @@ it('completes a task from each screen', function (string $page) {
     expect($this->task->fresh()->status)->toBe(Task::STATUS_COMPLETED);
 })->with([ListTasks::class, ViewTask::class, EditTask::class]);
 
+it('shows a wrong plan on the field at fault', function () {
+    $next = Task::factory()->create(['team_id' => $this->team->id, 'owner_id' => $this->member->id, 'assigned_to' => null, 'depends_on_task_id' => $this->task->id]);
+
+    Livewire::test(CreateTask::class)
+        ->fillForm([
+            'title' => 'New task',
+            'start_date' => '2027-01-10 09:00:00',
+            'end_date' => '2027-01-09 09:00:00',
+            'depends_on_task_id' => $this->task->id,
+            'status' => Task::STATUS_IN_PROGRESS,
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['end_date', 'status']);
+
+    Livewire::test(EditTask::class, ['record' => $this->task->getKey()])
+        ->fillForm(['depends_on_task_id' => $next->id])
+        ->call('save')
+        ->assertHasFormErrors(['depends_on_task_id']);
+
+    expect(Task::where('title', 'New task')->exists())->toBeFalse()
+        ->and($this->task->fresh()->depends_on_task_id)->toBeNull();
+});
+
+it('completes a selection in the order of its dependencies', function () {
+    $next = Task::factory()->create(['team_id' => $this->team->id, 'owner_id' => $this->member->id, 'assigned_to' => null, 'status' => Task::STATUS_PENDING, 'depends_on_task_id' => $this->task->id]);
+
+    Livewire::test(ListTasks::class)
+        ->callAction(TestAction::make('mark_completed')->table($next))
+        ->assertNotified('Not completed');
+    expect($next->fresh()->status)->toBe(Task::STATUS_PENDING);
+
+    Livewire::test(ListTasks::class)
+        ->selectTableRecords([$next->getKey(), $this->task->getKey()])
+        ->callAction(TestAction::make('mark_completed')->table()->bulk())
+        ->assertNotNotified('Not completed');
+    expect($next->fresh()->status)->toBe(Task::STATUS_COMPLETED)
+        ->and($this->task->fresh()->status)->toBe(Task::STATUS_COMPLETED);
+});
+
 it('duplicates a task', function () {
     $this->task->generateIcsUid();
 

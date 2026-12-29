@@ -3,67 +3,64 @@
 /**
  * GithubAppPolicy
  *
- * @description Policy for controlling access to GithubApp resources.
- *
- * This policy enforces:
- * - RW for admin
- * - RO for everyone else in the tenant
- *
- * @author GitHub Copilot
+ * @description GitHub Apps hold the credentials of the whole host, so only the people
+ *              allowed by the `manage-github-apps` gate may see or change them. Teams
+ *              get at their apps through GithubApp::visibleForTenant().
  */
 
 namespace Perspikapps\LaravelGithubApp\Policies;
 
-use App\Models\User;
-use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Facades\Gate;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 
 class GithubAppPolicy
 {
-    use HandlesAuthorization;
+    /**
+     * Determine whether the user can list GithubApps.
+     */
+    public function viewAny(Authenticatable $user): bool
+    {
+        return $this->manages($user);
+    }
 
     /**
      * Determine whether the user can view the GithubApp.
      */
-    public function view(User $user, GithubApp $app): bool
+    public function view(Authenticatable $user, GithubApp $app): bool
     {
-        // All tenant users can view
-        return $user->tenant_id === $app->tenant_id;
-    }
-
-    /**
-     * Determine whether the user can update the GithubApp.
-     */
-    public function update(User $user, GithubApp $app): bool
-    {
-        // Only admin can update
-        return $user->is_admin && $user->tenant_id === $app->tenant_id;
-    }
-
-    /**
-     * Determine whether the user can delete the GithubApp.
-     */
-    public function delete(User $user, GithubApp $app): bool
-    {
-        // Only admin can delete
-        return $user->is_admin && $user->tenant_id === $app->tenant_id;
+        return $this->manages($user);
     }
 
     /**
      * Determine whether the user can create GithubApps.
      */
-    public function create(User $user): bool
+    public function create(Authenticatable $user): bool
     {
-        // Only admin can create
-        return $user->is_admin || true;
+        return $this->manages($user);
     }
 
     /**
-     * Determine whether the user can view any GithubApps.
+     * Determine whether the user can update the GithubApp.
      */
-    public function viewAny(User $user): bool
+    public function update(Authenticatable $user, GithubApp $app): bool
     {
-        // All tenant users can view
-        return true;
+        return $this->manages($user);
+    }
+
+    /**
+     * Determine whether the user can delete the GithubApp.
+     */
+    public function delete(Authenticatable $user, GithubApp $app): bool
+    {
+        return $this->manages($user);
+    }
+
+    /**
+     * Ask the gate that the host application can redefine.
+     */
+    protected function manages(Authenticatable $user): bool
+    {
+        return Gate::forUser($user)->allows('manage-github-apps');
     }
 }

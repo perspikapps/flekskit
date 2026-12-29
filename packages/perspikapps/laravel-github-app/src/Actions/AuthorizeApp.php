@@ -14,10 +14,13 @@
 
 namespace Perspikapps\LaravelGithubApp\Actions;
 
-use App\Models\User;
 use Exception;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Perspikapps\LaravelGithubApp\Events\GithubTargetUpdatedEvent;
+use Perspikapps\LaravelGithubApp\GithubApp as GithubAppManager;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
@@ -31,15 +34,16 @@ class AuthorizeApp
      *
      * @param  string  $code  OAuth authorization code returned by GitHub
      * @param  string  $state  Registration token from OAuth callback
-     * @param  User  $user  Authenticated user who becomes the target's owner
+     * @param  Authenticatable  $user  Authenticated user who becomes the target's owner
      * @param  array  $metadata  Extra data stored on the GithubTarget
      *
+     * @throws AuthorizationException When the app is not enabled for the tenant the user connects from.
      * @throws Exception
      */
-    public function handle(string $code, string $state, User $user, array $metadata = []): void
+    public function handle(string $code, string $state, Authenticatable $user, array $metadata = []): void
     {
-        // Retrieve appId from session using the registration token (state)
-        $registration = session()->get("github_app_registration_token:{$state}");
+        // Retrieve appId from session using the registration token (state), which works once
+        $registration = session()->pull("github_app_registration_token:{$state}");
         if (! $registration || ! isset($registration['app_id'])) {
             throw new Exception('AuthorizeApp.handle: Invalid or expired registration token');
         }
@@ -49,6 +53,14 @@ class AuthorizeApp
 
         if (! $app) {
             throw new Exception('AuthorizeApp.handle: GitHub App not found');
+        }
+
+        // Checked here, not when the link is made: administrators' screens list links to every app.
+        $tenantModel = GithubAppManager::tenantModel();
+        $tenant = $tenantModel ? $tenantModel::find($registration['tenant_id'] ?? null) : null;
+
+        if (! GithubApp::visibleForTenant($tenant)->whereKey($app->id)->exists()) {
+            throw new AuthorizationException('AuthorizeApp.handle: GitHub App not enabled for the tenant');
         }
 
         // Exchange code for access token
@@ -106,13 +118,20 @@ class AuthorizeApp
         // Create or update the GithubTarget record for this OAuth authorisation.
         // id = GitHub numeric ID of the authorised user/org (non-auto-increment PK),
         // which matches the X-Github-Hook-Installation-Target-Id webhook header.
-        GithubTarget::updateOrCreate(
+        $previous = GithubTarget::where('id', (int) $userData['id'])->where('app_id', $app->id)->first();
+        $connectedIn = [
+            'tenant_type' => $registration['tenant_type'] ?? null,
+            'tenant_id' => $registration['tenant_id'] ?? null,
+        ];
+
+        $target = GithubTarget::updateOrCreate(
             [
                 'id' => (int) $userData['id'],
                 'app_id' => $app->id,
             ],
             [
-                'owner_id' => $user->getKey(),
+                'owner_id' => $user->getAuthIdentifier(),
+                ...$connectedIn,
                 'github_target_type' => strtolower($userData['type'] ?? 'user'),
                 'github_target_login' => $userData['login'] ?? null,
                 'access_token' => $tokenData['access_token'],
@@ -121,5 +140,20 @@ class AuthorizeApp
                 'metadata' => $metadata ?: null,
             ]
         );
+
+        // Connecting again from another tenant moves the account there, with the organisations it brought.
+        if ($previous && $previous->owner_id === $target->owner_id) {
+            GithubTarget::where('app_id', $app->id)
+                ->where('owner_id', $target->owner_id)
+                ->where('github_target_type', 'organization')
+                ->where('tenant_type', $previous->tenant_type)
+                ->where('tenant_id', $previous->tenant_id)
+                ->update($connectedIn);
+        }
+
+        // The model refreshes installations on creation only; reconnecting must do it too.
+        if (! $target->wasRecentlyCreated) {
+            GithubTargetUpdatedEvent::dispatch($target);
+        }
     }
 }

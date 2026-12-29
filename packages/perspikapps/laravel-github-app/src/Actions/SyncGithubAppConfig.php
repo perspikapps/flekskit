@@ -185,7 +185,8 @@ class SyncGithubAppConfig
                 $command->info("Updated GitHub App: {$appName}");
             }
         } else {
-            $newApp = GithubApp::create($appData);
+            // Only on creation: later, the administrator's choice wins over the config.
+            $newApp = GithubApp::create($appData + ['visibility' => $appConfig['visibility'] ?? 'public']);
             if ($command) {
                 $command->info("Created GitHub App: {$appName}");
             }

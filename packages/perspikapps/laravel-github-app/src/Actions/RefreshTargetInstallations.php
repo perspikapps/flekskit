@@ -26,8 +26,9 @@ class RefreshTargetInstallations
      * Synchronise local GithubAppInstallation records with the GitHub API.
      *
      * @param  GithubTarget  $target  The authorised target whose installations to refresh.
+     * @return array<int, int> IDs of the installations GitHub confirms for this target.
      */
-    public function handle(GithubTarget $target): void
+    public function handle(GithubTarget $target): array
     {
         $accessToken = $target->access_token;
 
@@ -36,7 +37,7 @@ class RefreshTargetInstallations
                 'target_id' => $target->id,
             ]);
 
-            return;
+            return [];
         }
 
         try {
@@ -47,7 +48,7 @@ class RefreshTargetInstallations
                 'error' => $e->getMessage(),
             ]);
 
-            return;
+            return [];
         }
 
         foreach ($installations as $data) {
@@ -58,7 +59,12 @@ class RefreshTargetInstallations
             }
 
             $account = $data['account'] ?? [];
+            $status = empty($data['suspended_at']) ? 'active' : 'suspended';
             $targetLogin = $account['login'] ?? null;
+            // An organisation's installation stays linked to the organisation, not to the member who connected.
+            $targetId = isset($account['id'])
+                ? app(ResolveAccountTarget::class)->handle($target->app_id, $account, $target)->id
+                : $target->id;
 
             $existing = GithubAppInstallation::withTrashed()->where('id', $installationId)->first();
 
@@ -70,20 +76,20 @@ class RefreshTargetInstallations
                 }
 
                 $existing->fill([
-                    'target_id' => $target->id,
+                    'target_id' => $targetId,
                     'target_login' => $targetLogin,
-                    'status' => 'active',
+                    'status' => $status,
                     'metadata' => [
                         'permissions' => $data['permissions'] ?? [],
                         'events' => $data['events'] ?? [],
                     ],
                 ])->save();
             } else {
-                $newInstallation = GithubAppInstallation::create([
+                GithubAppInstallation::create([
                     'id' => $installationId,
-                    'target_id' => $target->id,
+                    'target_id' => $targetId,
                     'target_login' => $targetLogin,
-                    'status' => 'active',
+                    'status' => $status,
                     'installed_at' => Date::now(),
                     'metadata' => [
                         'permissions' => $data['permissions'] ?? [],
@@ -97,6 +103,8 @@ class RefreshTargetInstallations
             'target_id' => $target->id,
             'count' => count($installations),
         ]);
+
+        return array_map(fn (array $data): int => (int) ($data['id'] ?? 0), $installations);
     }
 
     /**
@@ -109,17 +117,26 @@ class RefreshTargetInstallations
      */
     protected function fetchInstallations(string $accessToken): array
     {
-        $response = Http::withToken($accessToken)
-            ->withHeaders(['Accept' => 'application/vnd.github+json'])
-            ->timeout(15)
-            ->get('https://api.github.com/user/installations');
+        $installations = [];
+        $page = 1;
 
-        if (! $response->successful()) {
-            throw new \RuntimeException(
-                "GitHub API responded with HTTP {$response->status()}: {$response->body()}"
-            );
-        }
+        do {
+            $response = Http::withToken($accessToken)
+                ->withHeaders(['Accept' => 'application/vnd.github+json'])
+                ->timeout(15)
+                ->get('https://api.github.com/user/installations', ['per_page' => 100, 'page' => $page]);
 
-        return $response->json('installations', []);
+            if (! $response->successful()) {
+                throw new \RuntimeException(
+                    "GitHub API responded with HTTP {$response->status()}: {$response->body()}"
+                );
+            }
+
+            $batch = $response->json('installations', []);
+            $installations = array_merge($installations, $batch);
+            $page++;
+        } while (count($batch) === 100);
+
+        return $installations;
     }
 }
