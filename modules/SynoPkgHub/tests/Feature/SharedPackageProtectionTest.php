@@ -2,6 +2,7 @@
 
 use App\Models\Team;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -57,7 +58,8 @@ it('shows a shared package to the granted team but does not let it delete it', f
 
     Livewire::test(ListPackages::class)
         ->assertCanSeeTableRecords([$this->package])
-        ->callTableBulkAction('delete', [$this->package]);
+        ->selectTableRecords([$this->package])
+        ->callAction(TestAction::make('delete')->table()->bulk());
 
     $this->assertModelExists($this->package);
 });
@@ -65,7 +67,9 @@ it('shows a shared package to the granted team but does not let it delete it', f
 it('lets the owning team delete its package', function () {
     ($this->workAs)($this->owningTeam);
 
-    Livewire::test(ListPackages::class)->callTableBulkAction('delete', [$this->package]);
+    Livewire::test(ListPackages::class)
+        ->selectTableRecords([$this->package])
+        ->callAction(TestAction::make('delete')->table()->bulk());
 
     $this->assertModelMissing($this->package);
 });
