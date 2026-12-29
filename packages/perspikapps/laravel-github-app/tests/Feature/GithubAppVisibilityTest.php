@@ -167,7 +167,7 @@ it('is chainable with other GithubApp scopes', function () {
 // GithubTarget::scopeVisibleForTenant (Org-type)
 // ---------------------------------------------------------------------------
 
-it('returns org-type targets when the owner belongs to the tenant and app is enabled', function () {
+it('returns org-type targets connected in the tenant while the app is enabled', function () {
     $app = GithubApp::create(['id' => 5001, 'name' => 'Org App', 'client_id' => 'org-app', 'client_secret' => 'sec']);
     $team = Team::factory()->create();
     $user = User::factory()->withPersonalTeam()->create(['is_admin' => false]);
@@ -177,6 +177,8 @@ it('returns org-type targets when the owner belongs to the tenant and app is ena
         'id' => 9001,
         'app_id' => $app->id,
         'owner_id' => $user->id,
+        'tenant_type' => $team->getMorphClass(),
+        'tenant_id' => $team->id,
         'github_target_type' => 'organization',
         'github_target_login' => 'my-org',
     ]);
@@ -205,6 +207,8 @@ it('hides org-type targets when the app visibility is disabled for the tenant', 
         'owner_id' => $user->id,
         'github_target_type' => 'organization',
         'github_target_login' => 'hidden-org',
+        'tenant_type' => $team->getMorphClass(),
+        'tenant_id' => $team->id,
     ]);
 
     GithubAppVisibility::create([
@@ -223,7 +227,7 @@ it('hides org-type targets when the app visibility is disabled for the tenant', 
 // GithubTarget::scopeVisibleForTenant (User-type)
 // ---------------------------------------------------------------------------
 
-it('returns user-type targets when the owner belongs to the tenant and app is enabled', function () {
+it('returns user-type targets connected in the tenant while the app is enabled', function () {
     $app = GithubApp::create(['id' => 6001, 'name' => 'User App', 'client_id' => 'usr-app', 'client_secret' => 'sec']);
     $user = User::factory()->withPersonalTeam()->create(['is_admin' => false]);
     $team = Team::factory()->create();
@@ -235,6 +239,8 @@ it('returns user-type targets when the owner belongs to the tenant and app is en
         'id' => 9010,
         'app_id' => $app->id,
         'owner_id' => $user->id,
+        'tenant_type' => $team->getMorphClass(),
+        'tenant_id' => $team->id,
         'github_target_type' => 'user',
         'github_target_login' => $user->name,
     ]);
@@ -263,6 +269,8 @@ it('hides user-type targets when the owner is not a member of the tenant', funct
         'owner_id' => $user->id,
         'github_target_type' => 'user',
         'github_target_login' => $user->name,
+        'tenant_type' => $otherTeam->getMorphClass(),
+        'tenant_id' => $otherTeam->id,
     ]);
 
     GithubAppVisibility::create([

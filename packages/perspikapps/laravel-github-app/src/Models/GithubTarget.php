@@ -58,6 +58,8 @@ class GithubTarget extends Model
         'id',
         'app_id',
         'owner_id',
+        'tenant_type',
+        'tenant_id',
         'github_target_type',
         'github_target_login',
         'access_token',
@@ -84,6 +86,7 @@ class GithubTarget extends Model
             'id' => 'integer',
             'app_id' => 'integer',
             'owner_id' => 'integer',
+            'tenant_id' => 'integer',
             'metadata' => 'array',
             'access_token' => 'encrypted',
             'refresh_token' => 'encrypted',
@@ -165,9 +168,12 @@ class GithubTarget extends Model
     /**
      * Scope to targets that are visible for the given tenant.
      *
-     * The linked GithubApp must be enabled for the tenant in github_app_visibilities, AND
-     * the target's owner must belong to the tenant through one of the relations named in
-     * `config('github-app.tenant_relation')`. A target without an owner is visible to no tenant.
+     * The linked GithubApp must be enabled for the tenant in github_app_visibilities, the
+     * target must have been connected in that tenant, and its owner must still belong to it
+     * through one of the relations named in `config('github-app.tenant_relation')`.
+     *
+     * Only the signed-in owner sees a target connected in a personal tenant (Jetstream's
+     * `personal_team`, even when others are invited to it) or with no recorded tenant.
      *
      * @param  Model  $tenant  Any tenant model instance (polymorphic via getMorphClass).
      */
@@ -175,9 +181,20 @@ class GithubTarget extends Model
     {
         $morphClass = $tenant->getMorphClass();
         $tenantKey = $tenant->getKey();
+        $isPersonal = (bool) ($tenant->getAttributes()['personal_team'] ?? false);
+        $viewerId = auth()->id();
         $tenantRelations = (array) config('github-app.tenant_relation', ['teams', 'ownedTeams']);
 
         return $query
+            ->where(fn (Builder $q) => $q
+                ->where(fn (Builder $connected) => $connected
+                    ->where('tenant_type', $morphClass)
+                    ->where('tenant_id', $tenantKey)
+                    ->when($isPersonal, fn (Builder $own) => $own->whereNotNull('owner_id')->where('owner_id', $viewerId)))
+                ->orWhere(fn (Builder $unplaced) => $unplaced
+                    ->whereNull('tenant_id')
+                    ->whereNotNull('owner_id')
+                    ->where('owner_id', $viewerId)))
             ->whereHas('app.visibilities', function (Builder $v) use ($morphClass, $tenantKey) {
                 $v->where('tenant_type', $morphClass)
                     ->where('tenant_id', $tenantKey)

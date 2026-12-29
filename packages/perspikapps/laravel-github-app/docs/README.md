@@ -76,6 +76,7 @@ Override any key to use a different table name.
 // Eloquent relations on the User model that return the tenants the user belongs to or owns.
 // A single name is accepted too.
 'tenant_relation' => ['teams', 'ownedTeams'],
+'current_tenant_relation' => 'currentTeam',
 ```
 
 ### Routes
@@ -317,12 +318,17 @@ GithubApp::visibleForTenant($team)->where('name', 'like', 'Deploy%')->get();
 
 ### `GithubTarget::visibleForTenant($tenant)`
 
-Returns only targets whose app is enabled for the tenant **and** whose `owner` is a member or the owner of
-the tenant (via `config('github-app.tenant_relation')`). The rule is the same for users and organisations.
+Returns the GitHub accounts and organisations that were connected **in** this tenant, provided that the app is
+enabled for it and the person who connected them still belongs to it (`config('github-app.tenant_relation')`).
 
-The owner of a personal account is the person who connected it. The owner of an organisation is the first
-connected person who installed the app there, or who connected afterwards with access to it. A target without
-an owner is visible to no tenant.
+- A connection belongs to the tenant the person was working in when they opened the connection link
+  (`config('github-app.current_tenant_relation')`). Connecting again from another tenant moves it there.
+- In a personal tenant (Jetstream's `personal_team`), only the person who connected the account sees it.
+- An organisation follows the connection of the first person who installed the app there, or who connected
+  afterwards with access to it. Without such a person, no tenant sees it.
+- Accounts connected before this rule have no tenant: only their owner sees them, until they connect again.
+
+The scope decides what a person can pick, not what already runs: code that holds an installation keeps using it.
 
 ```php
 GithubTarget::visibleForTenant($team)->with('installations')->get();
