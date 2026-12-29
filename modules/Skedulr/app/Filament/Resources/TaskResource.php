@@ -11,7 +11,9 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -209,18 +211,21 @@ class TaskResource extends Resource
                     ]),
 
                 Section::make('Recurrence & Calendar')
-                    ->description('Recurring task and calendar integration settings')
+                    ->description('How the task repeats, and its calendar settings')
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                KeyValue::make('recurrence_rules')
-                                    ->label('Recurrence Rules')
-                                    ->keyLabel('Rule')
-                                    ->valueLabel('Value'),
+                                Select::make('recurrence_rules.freq')
+                                    ->label('Repeats')
+                                    ->options(Task::getRepeats())
+                                    ->placeholder('Does not repeat')
+                                    ->helperText('The next task is created when this one is completed.'),
 
-                                DateTimePicker::make('recurrence_end')
-                                    ->label('Recurrence End Date')
-                                    ->placeholder('When recurrence ends'),
+                                DatePicker::make('recurrence_end')
+                                    ->label('Repeats Until')
+                                    ->helperText('Leave empty to repeat without an end.'),
+
+                                Hidden::make('recurrence_rules.bymonthday'),
                             ]),
 
                         Grid::make(2)
@@ -566,7 +571,6 @@ class TaskResource extends Resource
             Task::TASK_TYPE_START_POINT => 'success',
             Task::TASK_TYPE_END_POINT => 'danger',
             Task::TASK_TYPE_MILESTONE => 'warning',
-            Task::TASK_TYPE_RECURRING => 'primary',
             default => 'gray',
         };
     }

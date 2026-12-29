@@ -88,7 +88,7 @@ it('renders every status, priority and type', function () {
             'owner_id' => $this->member->id,
             'status' => $status,
             'priority' => array_keys(Task::getPriorities())[$i % 4],
-            'task_type' => array_keys(Task::getTaskTypes())[$i % 5],
+            'task_type' => array_keys(Task::getTaskTypes())[$i % 4],
             'tags' => ['a', 'b'],
             'depends_on_task_id' => $this->task->id,
         ]);
@@ -194,6 +194,37 @@ it('completes a selection in the order of its dependencies', function () {
         ->assertNotNotified('Not completed');
     expect($next->fresh()->status)->toBe(Task::STATUS_COMPLETED)
         ->and($this->task->fresh()->status)->toBe(Task::STATUS_COMPLETED);
+});
+
+it('sets how a task repeats, and creates the next one when the form completes it', function () {
+    Livewire::test(CreateTask::class)
+        ->fillForm(['title' => 'Backup', 'recurrence_rules' => ['freq' => Task::REPEAT_WEEKLY]])
+        ->call('create')
+        ->assertHasFormErrors(['recurrence_rules.freq'])
+        ->fillForm(['start_date' => '2027-01-04 09:00:00', 'recurrence_end' => '2027-01-11'])
+        ->call('create')
+        ->assertHasNoFormErrors();
+    $task = Task::firstWhere('title', 'Backup');
+
+    Livewire::test(ViewTask::class, ['record' => $task->getKey()])->assertSee('Every week')->assertSee('Jan 11, 2027');
+    Livewire::test(EditTask::class, ['record' => $task->getKey()])
+        ->fillForm(['status' => Task::STATUS_COMPLETED])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Task::where('title', 'Backup')->count())->toBe(2)
+        ->and(Task::where('title', 'Backup')->latest('id')->first()->start_date->toDateString())->toBe('2027-01-11');
+});
+
+it('does not repeat twice when the form is saved after the completion', function () {
+    $this->task->update(['recurrence_rules' => ['freq' => Task::REPEAT_DAILY]]);
+
+    Livewire::test(EditTask::class, ['record' => $this->task->getKey()])
+        ->callAction('mark_completed')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Task::where('title', 'Our task')->count())->toBe(2);
 });
 
 it('duplicates a task', function () {

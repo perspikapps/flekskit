@@ -116,6 +116,15 @@ it('shows a wrong plan in the form', function () {
     capture($page, 'skedulr-task-wrong-dates');
 });
 
+it('shows how a task repeats', function (bool $dark) {
+    $this->overdue->update(['recurrence_rules' => ['freq' => Task::REPEAT_MONTHLY], 'recurrence_end' => now()->addYear()]);
+
+    $page = visit(($this->taskUrl)('edit', ['record' => $this->overdue]));
+    $page = ($dark ? $page->inDarkMode() : $page)->assertSee('Repeats Until')->assertValue('[id="form.recurrence_rules.freq"]', Task::REPEAT_MONTHLY);
+
+    capture($page, 'skedulr-task-repeats'.($dark ? '-dark' : ''));
+})->with(['light' => false, 'dark' => true]);
+
 it('shows the month of the team', function (string $class, string $name, bool $dark) {
     // Mid-month, so that every task falls in the month on screen
     $this->travelTo(now()->startOfMonth()->addDays(14)->setTime(10, 0));

@@ -6,6 +6,7 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
+use Modules\Skedulr\Actions\RepeatTask;
 use Modules\Skedulr\Filament\Resources\TaskResource;
 
 /**
@@ -30,7 +31,7 @@ class EditTask extends EditRecord
                 ->visible(fn (): bool => ! $this->record->isCompleted())
                 ->action(function () {
                     TaskResource::complete([$this->record]);
-                    $this->refreshFormData(['status', 'progress_percentage', 'completed_at']);
+                    $this->refreshFormData(['status', 'progress_percentage', 'completed_at', 'recurrence_rules', 'recurrence_end']);
                 })
                 ->requiresConfirmation(),
         ];
@@ -41,6 +42,12 @@ class EditTask extends EditRecord
         TaskResource::validatePlan((clone $this->record)->fill($data));
 
         return $data;
+    }
+
+    protected function afterSave(): void
+    {
+        // The status can be set to completed in the form too
+        app(RepeatTask::class)->handle($this->record);
     }
 
     protected function getRedirectUrl(): string
