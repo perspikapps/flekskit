@@ -26,28 +26,29 @@ The split is agreed between the three module threads. For Taskadabra, a goal is 
 
 ## State
 
-A generated scaffold, first added on 2025-01-29 (fe72fab). Only build and dependency upkeep since. No model, migration, Action, screen or test.
+The engine is in `packages/perspikapps/laravel-workflow`. Its first step works and is tested: steps done by a person (roadmap step 2). It has no screens yet.
 
-| Area                                  | State                                                                                 | Evidence                                            |
-| ------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Enabled where                         | Off by default, on for the three Taskadabra hosts                                     | `modules_statuses.json`, `deploy.yml`               |
-| Index page                            | "Hello World", for signed-in users, at `/workflow/workflow`                           | `resources/views/index.blade.php`, `routes/web.php` |
-| Create, show and edit pages           | Broken: the controller asks for views that do not exist                               | `WorkflowController.php`                            |
-| Store, update and delete, web and API | Do nothing and answer with an empty success                                           | `WorkflowController.php`                            |
-| Asset build                           | Failed on a missing CSS file and pointed at Taskadabra's folder. Fixed with this file | `vite.config.js`                                    |
+The module itself has no screen, page or endpoint. The generated placeholder pages, first added on 2025-01-29 (fe72fab), are removed (roadmap step 1): they said "Hello World", asked for views that did not exist, or answered with an empty success. A test keeps it that way until the first real screen.
+
+| Area          | State                                                                  | Evidence                              |
+| ------------- | ---------------------------------------------------------------------- | ------------------------------------- |
+| Enabled where | Off by default, on for the three Taskadabra hosts                      | `modules_statuses.json`, `deploy.yml` |
+| Asset build   | Failed on a missing CSS file and pointed at Taskadabra's folder. Fixed | `vite.config.js`                      |
 
 ## Roadmap
 
-Each step is one pull request. Step 2 comes first because Taskadabra's screens need it.
+Each step is one pull request. Steps 1 and 2 are in the pull request that adds this file.
 
-| #   | Step                                                                                                                                                                        | Done when                                                                                                                                              | Depends on                                     |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| 1   | Remove the scaffold routes, controller and "Hello World" view                                                                                                               | A test shows that enabling Workflow adds no route that fails or pretends to succeed                                                                    | None                                           |
-| 2   | Steps done by a person: define a workflow with ordered steps, start a run for one user in the current team, complete or reopen a step, see progress, list a user's own runs | One feature test per Action; the run completes when all its steps are done; a test shows that a user cannot read or change a run they have no right to | Platform, for the root manifest and lock files |
-| 3   | Steps done by the system, on the queue                                                                                                                                      | A test runs a workflow of one person step and one system step to the end, and a failing step stops the run and keeps the error                         | 2                                              |
-| 4   | Team screens in `/app`: list and edit workflows, and see run history                                                                                                        | On a phone-sized screen, a team member creates a workflow and sees each step's result, and a browser test covers it                                    | 3                                              |
-| 5   | Start automatically: at a set time, and when a core task is created                                                                                                         | Tests cover both triggers, a trigger that fires twice starts one run, and a workflow cannot start itself in a loop                                     | 3, platform for the task event                 |
-| 6   | Let other modules add triggers and step types, and hear "run started", "step completed" and "run completed"                                                                 | Taskadabra registers one step type without Workflow naming Taskadabra                                                                                  | Platform module contract (review item 12)      |
+Thomas asked on 2026-12-29 for Playwright tests with screenshots on every component that has screens. Workflow has none left today. Each screen added from step 4 on comes with its own browser test and screenshots, on phone and desktop sizes, following the shared convention from the platform thread (PR 260).
+
+| #   | Step                                                                                                                                                                                   | Done when                                                                                                                                              | Depends on                     |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| 1   | **Built.** Remove the scaffold routes, controller and "Hello World" view                                                                                                               | A test shows that enabling Workflow adds no route that fails or pretends to succeed                                                                    | None                           |
+| 2   | **Built.** Steps done by a person: define a workflow with ordered steps, start a run for one user in the current team, complete or reopen a step, see progress, list a user's own runs | One feature test per Action; the run completes when all its steps are done; a test shows that a user cannot read or change a run they have no right to | None                           |
+| 3   | Steps done by the system, on the queue                                                                                                                                                 | A test runs a workflow of one person step and one system step to the end, and a failing step stops the run and keeps the error                         | 2                              |
+| 4   | Team screens in `/app`: list and edit workflows, share one with the team, and see run history                                                                                          | On a phone-sized screen, a team member creates a workflow and sees each step's result, and a browser test with screenshots covers it                   | 3                              |
+| 5   | Start automatically: at a set time, and when a core task is created                                                                                                                    | Tests cover both triggers, a trigger that fires twice starts one run, and a workflow cannot start itself in a loop                                     | 3, platform for the task event |
+| 6   | Let other modules add triggers and step types, and hear "run started", "step completed" and "run completed"                                                                            | Taskadabra registers one step type without Workflow naming Taskadabra                                                                                  | 3                              |
 
 First system steps: create a task and send an email. Calling an outside address is left out until it is asked for, because it needs protection against reaching internal servers.
 
@@ -55,5 +56,5 @@ On the hosts, the queue and the scheduler are started by cron once a minute (`de
 
 ## Open questions
 
-1. **For the platform thread**: Workflow has no public page, so it would appear on `/modules` without a link. Should modules that are only a foundation be listed there?
-2. **For Thomas, asked in the Taskadabra thread**: is a run private to the person who started it, or visible to the team? The engine enforces the answer in step 2.
+1. **For Thomas, asked in the Taskadabra thread**: are a workflow and its runs private to the person who made them, or visible to the team? The engine keeps both private until this is answered.
+2. **For Thomas, before the first release**: the package needs its own repository, or has to be left out of the monorepo split. The platform thread tracks this.

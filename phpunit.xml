@@ -14,6 +14,9 @@
         <testsuite name="SynoPkgHub">
             <directory>modules/SynoPkgHub/tests</directory>
         </testsuite>
+        <testsuite name="Workflow">
+            <directory>modules/Workflow/tests</directory>
+        </testsuite>
         <testsuite name="Skedulr">
             <directory>modules/Skedulr/tests</directory>
         </testsuite>
@@ -25,6 +28,9 @@
         </testsuite>
         <testsuite name="LaravelGithubApp">
             <directory>packages/perspikapps/laravel-github-app/tests</directory>
+        </testsuite>
+        <testsuite name="LaravelWorkflow">
+            <directory>packages/perspikapps/laravel-workflow/tests</directory>
         </testsuite>
         <testsuite name="FilamentGithubApp">
             <directory>packages/perspikapps/filament-github-app/tests</directory>
