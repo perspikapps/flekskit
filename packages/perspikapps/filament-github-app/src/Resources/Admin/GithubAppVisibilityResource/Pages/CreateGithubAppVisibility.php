@@ -32,20 +32,6 @@ class CreateGithubAppVisibility extends CreateRecord
     }
 
     /**
-     * Pre-fill the github_app_id from the `?github_app_id=` query param
-     * (set when navigating here from the "Save & Create Visibility" button
-     * on the app edit page).
-     */
-    public function mount(): void
-    {
-        parent::mount();
-
-        if ($githubAppId = request()->query('github_app_id')) {
-            $this->form->fill(['github_app_id' => (int) $githubAppId]);
-        }
-    }
-
-    /**
      * Override the form with a reactive app selector and a filtered tenant autocomplete.
      */
     public function form(Schema $schema): Schema
@@ -57,6 +43,8 @@ class CreateGithubAppVisibility extends CreateRecord
                 ->label('GitHub App')
                 ->helperText('The GitHub App to control visibility for.')
                 ->options(fn () => GithubApp::query()->pluck('name', 'id')->all())
+                // Set by the "Save & Create Visibility" button on the app edit page.
+                ->default(fn (): ?int => request()->integer('github_app_id') ?: null)
                 ->required()
                 ->searchable()
                 ->preload()

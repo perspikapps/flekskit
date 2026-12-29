@@ -6,11 +6,13 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Validation\Rules\Unique;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 
@@ -64,6 +66,13 @@ abstract class GithubAppVisibilityResource extends Resource
                     ->helperText('The tenant (e.g. team or organisation) that should see this app.')
                     ->options(fn () => $tenantModel ? $tenantModel::query()->pluck('name', 'id')->all() : [])
                     ->required()
+                    ->unique(
+                        ignoreRecord: true,
+                        modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule
+                            ->where('github_app_id', $get('github_app_id'))
+                            ->where('tenant_type', $get('tenant_type')),
+                    )
+                    ->validationMessages(['unique' => 'This team already has a visibility record for this app.'])
                     ->searchable()
                     ->preload()
                     ->afterStateUpdated(function ($set) use ($tenantModel) {

@@ -2,7 +2,7 @@
 
 # filament-github-app roadmap
 
-Checked on commit 83ad91c, 2026-12-29. The intent is a proposal until Thomas confirms it.
+Checked on commit 83ad91c, 2026-12-29. Thomas confirmed the purpose, and that a connection is private to the teams of the person who made it, on 2026-12-29.
 
 ## Intent
 
@@ -27,12 +27,11 @@ Checked on commit 83ad91c, 2026-12-29. The intent is a proposal until Thomas con
 
 **Assumed**
 
-- A connection is private to the teams of the person who made it.
 - Disconnecting belongs on the user page. Nothing in the code or docs mentions it.
 
 ## State
 
-The package's 17 tests pass, but none of them opens a page. The findings below come from temporary tests that opened every page as an administrator and the user page as a team member.
+On that commit the package's 17 tests passed, but none of them opened a page. The findings below come from temporary tests that opened every page as an administrator and the user page as a team member.
 
 **Works**
 
@@ -41,7 +40,7 @@ The package's 17 tests pass, but none of them opens a page. The findings below c
 - Enabling an app for a team from the plain create form works.
 - The user page lists the apps enabled for the team, with a link to GitHub's authorisation page.
 
-**Broken**
+**Broken on that commit.** B2 (the browser part), B3, B4 and B6 are fixed in pull request #277, with tests. The rest is open.
 
 | #   | Finding                                                                                                                                                                                                                                        | Where                                                           |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -62,7 +61,7 @@ The package's 17 tests pass, but none of them opens a page. The findings below c
 - **Disconnect**, and a way to reconnect after a token expires.
 - **Uniform look.** The user page builds its own buttons with class names Filament 4 no longer has, instead of using Filament's button. The navigation says "Connections", "Targets" and "Installations" for closely related things, and "Tenant" and "Team" for the same one.
 - **Presence outside SynoPkgHub.** The screens are registered by `SynoPkgHubPlugin`, so they disappear on a host where that module is off.
-- **Tests** of any page.
+- **Tests** of the user page.
 
 **Open pull requests**
 
@@ -76,19 +75,23 @@ The package's 17 tests pass, but none of them opens a page. The findings below c
 
 Each step is one pull request with its own tests.
 
-| #   | Step                                                                                                                                              | Done when                                                                                                                                                                                          | Depends on                                                                                                                                |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Close the two exposures (B1, B2). Use `GithubTarget::visibleForTenant()` on the user page once it is corrected; remove tokens from the view pages | A test with two teams sharing an app shows each only its own accounts, for personal and organisation accounts, and a team owner sees their own. No token appears in the HTML of any page           | Question 1. SynoPkgHub applies the same rule in the same release. `laravel-github-app` corrects the rule (B10) and encrypts stored tokens |
-| 2   | Repair the administrator screens (B3 to B6, B8) and test each page                                                                                | Every administrator page has a test. B3 to B6 each have a test that failed before. A failed refresh shows a failure message                                                                        | `laravel-github-app`: refresh actions report failure; "Public" is applied by an action                                                    |
-| 3   | Complete the user journey: connect, choose repositories on GitHub, return to a current list, disconnect (B7, #208, #174)                          | From an account with no installation, a user reaches a list of repositories without help from an administrator. The page opens without waiting for GitHub. An unfinished app has no Connect button | Step 1. Questions 2 and 3. `laravel-github-app`: a disconnect action and the installation callback                                        |
-| 4   | Uniform experience: Filament's own components, one word per thing, 44 px targets, no sideways scrolling on a phone, light and dark                | Screenshots at phone and desktop width in both themes are in the pull request. The words match the platform thread's list                                                                          | Platform thread: word list                                                                                                                |
-| 5   | Make the screens independent of SynoPkgHub                                                                                                        | With SynoPkgHub off and another module needing GitHub on, the screens are present. With both on, they appear once                                                                                  | Platform thread: shared module wiring                                                                                                     |
-| 6   | Rewrite README and docs to match the code, and delete unused configuration (B9)                                                                   | Every command, class and column named in the docs exists                                                                                                                                           | Steps 1 to 3                                                                                                                              |
+| #   | Step                                                                                                                                              | Done when                                                                                                                                                                                          | Depends on                                                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Close the two exposures (B1, B2). Use `GithubTarget::visibleForTenant()` on the user page once it is corrected; remove tokens from the view pages | A test with two teams sharing an app shows each only its own accounts, for personal and organisation accounts, and a team owner sees their own. No token appears in the HTML of any page           | SynoPkgHub applies the same rule in the same release. `laravel-github-app` corrects the rule (B10) and encrypts stored tokens |
+| 2   | Repair the administrator screens (B3 to B6, B8) and test each page                                                                                | Every administrator page has a test. B3 to B6 each have a test that failed before. A failed refresh shows a failure message                                                                        | `laravel-github-app`: refresh actions report failure; "Public" is applied by an action                                        |
+| 3   | Complete the user journey: connect, choose repositories on GitHub, return to a current list, disconnect (B7, #208, #174)                          | From an account with no installation, a user reaches a list of repositories without help from an administrator. The page opens without waiting for GitHub. An unfinished app has no Connect button | Step 1. Questions 2 and 3. `laravel-github-app`: a disconnect action and the installation callback                            |
+| 4   | Uniform experience: Filament's own components, one word per thing, 44 px targets, no sideways scrolling on a phone, light and dark                | Screenshots at phone and desktop width in both themes are in the pull request. The words match the platform thread's list                                                                          | Platform thread: word list                                                                                                    |
+| 5   | Make the screens independent of SynoPkgHub                                                                                                        | With SynoPkgHub off and another module needing GitHub on, the screens are present. With both on, they appear once                                                                                  | Platform thread: shared module wiring                                                                                         |
+| 6   | Rewrite README and docs to match the code, and delete unused configuration (B9)                                                                   | Every command, class and column named in the docs exists                                                                                                                                           | Steps 1 to 3                                                                                                                  |
 
 The package is complete when steps 1 to 6 are merged and the journey in step 3 has been done once against a real GitHub App on a deployed host.
 
+## Decisions
+
+- 2026-12-29, Thomas: a connected GitHub account is visible only to the teams of the person who connected it. Not chosen: sharing it with every team that has the app enabled.
+
 ## Open questions
 
-1. **Who sees a connected GitHub account?** Recommended: only the teams of the person who connected it. The alternative is today's behaviour, where every team with the app enabled sees it. Organisation accounts follow the same rule: one that arrived by webhook, with nobody recorded as connecting it, stays visible to administrators only until a team member connects.
+1. **Does the same rule cover organisation accounts?** Assumed: yes. One that arrived by webhook, with nobody recorded as connecting it, stays visible to administrators only until a team member connects.
 2. **Who installs the app on a GitHub account?** Recommended: the user, from the Connections page, as the permission model says. #174 would then be closed.
 3. **Who can disconnect an account?** Recommended: the person who connected it, and administrators.
