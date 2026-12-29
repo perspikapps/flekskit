@@ -55,7 +55,8 @@ Multiple tasks can be selected and:
 
 Tasks can depend on other tasks:
 
-- **Depends On**: Select which task must be completed first
+- **Depends On**: Select which task must be completed first. Until it is, the task can be neither started nor completed
+- **No loops**: A task cannot depend on itself, directly or through other tasks
 - **Blocking Tasks**: View which tasks are waiting for this one
 
 ### Advanced Features
