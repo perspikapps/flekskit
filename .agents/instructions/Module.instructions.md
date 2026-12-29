@@ -482,6 +482,33 @@ All module UIs **must be fully responsive** and follow these guidelines:
 - A module test may import the module, its declared package dependencies and core base classes (`Tests\TestCase`, `User`, `Team`), never another module.
 - CI runs only the parts a change can impact (`php-list-changed`); `php-test-layout` reports violations.
 
+## Browser Tests (Mandatory for Every Screen)
+
+Every screen has a Pest browser test, run by Playwright, that saves its screenshots.
+
+- Tests live in `modules/{Module}/tests/Browser/*Test.php`, `packages/perspikapps/{package}/tests/Browser/*Test.php`, or `tests/Browser` for the core. They are found by folder: do not add `uses()`, a group or a workflow.
+- Name screenshots `{part}-{screen}`: the module or package name in lowercase, or `core`, then the screen. `capture()` adds `-desktop` (1280 px) and `-phone` (390 px), and fails on a script error or on sideways scrolling.
+- Sign in with `$this->actingAs($user)`. Use fixed names in the data, so that screenshots stay comparable.
+- Write `visit(` inside the test itself, after a space or a new line: the plugin looks for that to start the browser, so `capture(visit(...))` fails.
+- `click()` takes the visible text, or a selector starting with `#`, `.` or `[`. It reads anything else as text and can wait without limit.
+
+```php
+if (! browserReady()) {
+    return;
+}
+
+it('lists the packages', function () {
+    $user = User::factory()->withPersonalTeam()->create(['name' => 'Ada Martin']);
+    $this->actingAs($user);
+
+    $page = visit('/app/'.$user->currentTeam->getKey().'/packages')->assertSee('Packages');
+
+    capture($page, 'synopkghub-packages');
+});
+```
+
+Run `php artisan filament:assets && npm run build && npx playwright install chromium` once, then `vendor/bin/pest --group=browser`, or give the path of one folder. Screenshots land in `tests/Browser/Screenshots`, which each run empties first.
+
 ## Best Practices
 
 1. **Separation of concerns**: Actions for business logic, controllers for orchestration

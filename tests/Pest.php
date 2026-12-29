@@ -1,5 +1,8 @@
 <?php
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Pest\Browser\Playwright\Playwright;
+use Pest\Browser\ServerManager;
 use Tests\TestCase;
 
 /*
@@ -37,6 +40,23 @@ if ((getenv('APP_ENV') ?: ($_ENV['APP_ENV'] ?? null)) === 'testing') {
 pest()->extend(TestCase::class)->in('Feature');
 pest()->extend(TestCase::class)->in('Unit');
 
+// Browser tests drive the real UI through Playwright: they need the built Vite
+// assets, and a session that outlives a request (phpunit.xml uses "array").
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
+    ->group('browser')
+    ->beforeEach(function () {
+        $this->withVite();
+        config(['session.driver' => 'file']);
+    })
+    ->in('Browser', '../modules/*/tests/Browser', '../packages/*/*/tests/Browser');
+
+// The browser plugin only cleans up after the tests under tests/.
+pest()->afterEach(function () {
+    ServerManager::instance()->http()->flush();
+    Playwright::reset();
+})->in('../modules/*/tests/Browser', '../packages/*/*/tests/Browser');
+
 /*
 |--------------------------------------------------------------------------
 | Expectations
@@ -51,3 +71,36 @@ pest()->extend(TestCase::class)->in('Unit');
 expect()->extend('toBeOne', function () {
     return $this->toBe(1);
 });
+
+/*
+|--------------------------------------------------------------------------
+| Browser Test Helpers
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Whether the front end is built. Declaring a browser test starts Playwright,
+ * so each browser test file stops here when it is not (e.g. the per-part PHP jobs).
+ */
+function browserReady(): bool
+{
+    return is_file(dirname(__DIR__).'/public/build/manifest.json');
+}
+
+/**
+ * Save an open page as {name}-desktop.png and {name}-phone.png, and check that it
+ * has no script error or console output and does not scroll sideways on a phone.
+ */
+function capture($page, string $name)
+{
+    // Lazy widgets load after the page.
+    $page->resize(1280, 900)->waitForEvent('networkidle')->screenshot(filename: $name.'-desktop')->assertNoSmoke();
+
+    // The panel's sidebar overlay fades out after the resize and would grey the screenshot.
+    $page->resize(390, 844)
+        ->assertScript("[...document.querySelectorAll('.fi-sidebar-close-overlay')].every(e => getComputedStyle(e).display === 'none')")
+        ->screenshot(filename: $name.'-phone')
+        ->assertScript('document.documentElement.scrollWidth <= window.innerWidth');
+
+    return $page->resize(1280, 900);
+}
