@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\CreatePackageGitRepository;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\ListPackageGitRepositories;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageGitRepositoryResource\Pages\ViewPackageGitRepository;
 use Modules\SynoPkgHub\Jobs\ImportPackageJob;
+use Modules\SynoPkgHub\Models\ImportLog;
 use Modules\SynoPkgHub\Models\PackageGitRepository;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
@@ -213,4 +215,17 @@ it('hides the view page sync releases action from non-owner team members', funct
 
     Livewire::test(ViewPackageGitRepository::class, ['record' => $repo->getRouteKey()])
         ->assertActionHidden('syncReleases');
+});
+
+it('shows how many imports each repository had', function () {
+    $team = Team::factory()->create();
+    $repository = PackageGitRepository::factory()->create(['team_id' => $team->id]);
+    ImportLog::factory()->count(2)->create(['github_repository_id' => $repository->id, 'team_id' => $team->id]);
+
+    $this->actingAs($team->owner);
+    Filament::setCurrentPanel(Filament::getPanel('app'));
+    Filament::setTenant($team);
+
+    Livewire::test(ListPackageGitRepositories::class)
+        ->assertTableColumnStateSet('import_logs_count', 2, $repository);
 });

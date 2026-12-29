@@ -10,6 +10,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Resources\PackageResource;
 use Modules\SynoPkgHub\Models\Build;
 
 /**
@@ -69,7 +70,8 @@ class BuildsRelationManager extends RelationManager
 
                 ToggleColumn::make('active')
                     ->label('Active')
-                    ->disabled(fn () => Filament::getTenant()?->user_id !== Auth::id()),
+                    ->disabled(fn () => Filament::getTenant()?->user_id !== Auth::id()
+                        || ! PackageResource::isOwnedByCurrentTeam($this->getOwnerRecord())),
 
                 IconColumn::make('published')
                     ->label('Published')

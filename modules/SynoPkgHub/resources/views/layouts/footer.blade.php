@@ -1,11 +1,8 @@
-<footer class="sticky bottom-0 z-40 w-full p-4 text-white bg-gray-900">
-
+<footer class="bottom-0 z-40 w-full bg-gray-900 p-4 text-white lg:sticky">
     <div class="container mx-auto">
         <div class="flex flex-col items-start justify-between space-y-4 lg:flex-row lg:items-center lg:space-y-0">
-
             <!-- Language Dropdown -->
-            <x-klick::languages
-                class="flex-none bg-gray-900 border-gray-500 hover:bg-gray-50 hover:text-gray-700 focus:bg-gray-50 active:bg-gray-50" />
+            <x-klick::languages class="flex-none border-gray-500 bg-gray-900 hover:bg-gray-50 hover:text-gray-700 focus:bg-gray-50 active:bg-gray-50" />
 
             <!-- Logo & 2 lines text -->
             <x-klick::alaudida.badge />

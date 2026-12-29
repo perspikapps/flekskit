@@ -7,6 +7,7 @@ use Filament\Facades\Filament;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub;
@@ -100,6 +101,14 @@ class SynoPkgHubSettings extends Page
                     ->helperText('When enabled, pre-release GitHub tags will also be imported automatically via the webhook.')
                     ->live(),
             ]);
+    }
+
+    /**
+     * Render the form: the page view only prints the content schema.
+     */
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([EmbeddedSchema::make('form')]);
     }
 
     /**
