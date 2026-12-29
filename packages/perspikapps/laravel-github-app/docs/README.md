@@ -274,10 +274,33 @@ app(HandleInstallation::class)->handle($app, $payload, $action);
 | `ResolveAccountTarget`            | Finds or creates the target of an account and gives it an owner |
 | `RefreshTargetInstallations`      | Pulls existing installations from the GitHub API for a target   |
 | `RefreshToken`                    | Refreshes an expired OAuth token                                |
-| `RegisterInstallation`            | Creates/updates a `GithubAppInstallation` record                |
+| `RegisterInstallation`            | Stores an installation once GitHub confirms the user has access |
+| `CreateInstallationToken`         | Returns a short-lived installation token, cached until expiry   |
 | `SetWebhookSecret`                | Generates and stores a new webhook secret                       |
 | `SyncGithubAppConfig`             | Syncs app configuration from `config/github-app.php`            |
 | `RefreshInstallationRepositories` | Syncs repository list from a GitHub installation                |
+
+---
+
+## Installation tokens
+
+```php
+// Every repository of the installation, or only the named ones (without the owner).
+$token = app(CreateInstallationToken::class)->handle($repository->installation, [$repository->name]);
+```
+
+Throws a `RuntimeException` when the app has no private key or GitHub refuses.
+
+---
+
+## Who manages GitHub Apps
+
+The policies ask the `manage-github-apps` gate, which allows users whose `is_admin` attribute is true.
+Redefine it in your application's service provider to use your own roles:
+
+```php
+Gate::define('manage-github-apps', fn (User $user) => $user->hasRole('admin'));
+```
 
 ---
 

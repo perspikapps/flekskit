@@ -32,9 +32,7 @@ class GithubAppController extends Controller
         try {
             $authUrl = $getAuthorizationUrl->handle(
                 $appId,
-                $request->session()->getId(),
-                null,
-                $request->input('redirect_uri')
+                redirectUrl: $request->input('redirect_uri')
             );
 
             // Store metadata in session for retrieval during callback
@@ -88,15 +86,14 @@ class GithubAppController extends Controller
                 $metadata
             );
 
-            // Return HTML that closes the window (for OAuth popup flows)
-            return response('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Authorized</title></head><body><script>window.close();</script></body></html>');
+            return $this->page(true, __('GitHub account connected'), __('Close this window and reload the page you came from.'));
         } catch (Exception $e) {
             Log::error('GitHub OAuth callback failed', [
-                'state' => $state,
+                'app_id' => $appId,
                 'error' => $e->getMessage(),
             ]);
 
-            return response('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Authorization Failed</title></head><body style="font-family:sans-serif;text-align:center;padding:2em;"><h2>GitHub authorization failed</h2><p>'.htmlspecialchars($e->getMessage()).'</p><button onclick="window.close()" style="margin-top:1em;padding:0.5em 1em;">Close Window</button></body></html>');
+            return $this->page(false, __('GitHub account not connected'), __('Close this window, reload the page you came from and try again.'));
         }
     }
 
@@ -105,30 +102,30 @@ class GithubAppController extends Controller
      *
      * GitHub redirects to this URL after the user installs the App:
      *   {setup_url}?installation_id={id}&setup_action=install
-     *
-     * Creates or updates the local GithubAppInstallation record and closes
-     * the window (for popup flows) or redirects the user.
      */
     public function register(Request $request, RegisterInstallation $registerInstallation): Response
     {
         $installationId = (int) $request->input('installation_id', 0);
-        $setupAction = $request->input('setup_action', 'install');
-
-        if (! $installationId) {
-            return response('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Error</title></head><body style="font-family:sans-serif;text-align:center;padding:2em;"><h2>Missing installation_id</h2><button onclick="window.close()" style="margin-top:1em;padding:0.5em 1em;">Close Window</button></body></html>');
-        }
 
         try {
-            $registerInstallation->handle($installationId, $setupAction);
+            $registerInstallation->handle($installationId, $request->user());
 
-            return response('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Installed</title></head><body><script>window.close();</script></body></html>');
+            return $this->page(true, __('GitHub App installed'), __('Close this window and reload the page you came from.'));
         } catch (Exception $e) {
-            Log::error('GitHub App installation registration failed', [
+            Log::warning('GitHub App installation not confirmed', [
                 'installation_id' => $installationId,
                 'error' => $e->getMessage(),
             ]);
 
-            return response('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Installation Failed</title></head><body style="font-family:sans-serif;text-align:center;padding:2em;"><h2>GitHub App installation failed</h2><p>'.htmlspecialchars($e->getMessage()).'</p><button onclick="window.close()" style="margin-top:1em;padding:0.5em 1em;">Close Window</button></body></html>');
+            return $this->page(false, __('GitHub App installation not confirmed'), __('Connect your GitHub account in this application, or connect it again. The installation then appears by itself.'));
         }
+    }
+
+    /**
+     * Render the page shown in the popup when GitHub sends the user back.
+     */
+    protected function page(bool $success, string $title, string $message): Response
+    {
+        return response()->view('github-app::callback', compact('success', 'title', 'message'), $success ? 200 : 422);
     }
 }
