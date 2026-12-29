@@ -46,7 +46,7 @@ class GithubConnectionsPage extends Page
     public Collection $apps;
 
     /**
-     * GithubTarget records whose owner belongs to the current tenant.
+     * GithubTarget records connected in the current tenant.
      *
      * @var Collection<int, GithubTarget>
      */
@@ -72,6 +72,18 @@ class GithubConnectionsPage extends Page
             ->visibleForTenant($tenant)
             ->with('app')
             ->get();
+    }
+
+    /**
+     * Tell the user who will see what they connect here, as decided by GithubTarget::visibleForTenant().
+     */
+    public function getAudienceNotice(): string
+    {
+        $tenant = filament()->getTenant();
+
+        return $tenant?->personal_team
+            ? __('Only you will see the accounts you connect here, and their repositories.')
+            : __('Everyone in :team will see the accounts you connect here, and their repositories.', ['team' => $tenant?->name]);
     }
 
     /**

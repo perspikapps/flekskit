@@ -20,10 +20,11 @@ function enableGithubAppFor(GithubApp $app, Team $team): void
     ]);
 }
 
-function connectAccountWithRepository(int $id, string $type, string $login, ?User $owner): void
+function connectAccountWithRepository(int $id, string $type, string $login, ?User $owner, ?Team $team): void
 {
     GithubTarget::create([
         'id' => $id, 'app_id' => 1, 'owner_id' => $owner?->id, 'github_target_type' => $type, 'github_target_login' => $login,
+        'tenant_type' => $team?->getMorphClass(), 'tenant_id' => $team?->id,
     ]);
     GithubAppInstallation::create(['id' => $id, 'target_id' => $id, 'target_login' => $login, 'status' => 'active']);
     GithubRepository::create(['installation_id' => $id, 'name' => 'private', 'full_name' => "{$login}/private"]);
@@ -33,54 +34,69 @@ beforeEach(function () {
     Http::fake();
     $this->withoutVite();
 
-    // Two teams use the same app.
-    $this->app1 = GithubApp::create(['id' => 1, 'name' => 'Shared App', 'client_id' => 'client', 'client_secret' => 'secret']);
+    // Alice owns a personal space and two shared teams. Bob is a member of all three.
+    $app = GithubApp::create(['id' => 1, 'name' => 'Shared App', 'client_id' => 'client', 'client_secret' => 'secret']);
     $this->alice = User::factory()->withPersonalTeam()->create();
     $this->bob = User::factory()->withPersonalTeam()->create();
-    $this->aliceTeam = $this->alice->ownedTeams()->first();
-    $this->bobTeam = $this->bob->ownedTeams()->first();
-    enableGithubAppFor($this->app1, $this->aliceTeam);
-    enableGithubAppFor($this->app1, $this->bobTeam);
+    $this->personal = $this->alice->ownedTeams()->first();
+    [$this->shared, $this->other] = Team::factory()->count(2)->create(['user_id' => $this->alice->id, 'personal_team' => false]);
 
-    connectAccountWithRepository(10, 'user', 'alice', $this->alice);
-    connectAccountWithRepository(11, 'organization', 'alice-org', $this->alice);
-    connectAccountWithRepository(12, 'organization', 'unowned-org', null);
+    foreach ([$this->personal, $this->shared, $this->other] as $team) {
+        $team->users()->attach($this->bob, ['role' => 'editor']);
+        enableGithubAppFor($app, $team);
+    }
+
+    $this->openConnections = fn (User $user, Team $team) => $this->actingAs($user->fresh())
+        ->get("/app/{$team->id}/github-connections")
+        ->assertOk();
+
+    connectAccountWithRepository(10, 'user', 'alice', $this->alice, $this->personal);
+    connectAccountWithRepository(11, 'organization', 'acme', $this->alice, $this->shared);
+    connectAccountWithRepository(12, 'organization', 'unowned', null, null);
 });
 
-it('shows a team owner the accounts they connected', function () {
-    $this->actingAs($this->alice->fresh())
-        ->get("/app/{$this->aliceTeam->id}/github-connections")
-        ->assertOk()
+it('shows an account connected in a shared team to its members, and in that team only', function () {
+    foreach ([$this->alice, $this->bob] as $user) {
+        ($this->openConnections)($user, $this->shared)
+            ->assertSee('acme/private')
+            ->assertDontSee('alice/private')
+            ->assertDontSee('unowned/private');
+
+        ($this->openConnections)($user, $this->other)
+            ->assertSee('Connect Shared App')
+            ->assertDontSee('/private');
+    }
+});
+
+it('shows an account connected in a personal space to its owner only', function () {
+    ($this->openConnections)($this->alice, $this->personal)
         ->assertSee('alice/private')
-        ->assertSee('alice-org/private')
-        ->assertDontSee('unowned-org');
-});
+        ->assertDontSee('acme/private');
 
-it('shows a team member the accounts connected by a teammate', function () {
-    $member = User::factory()->create();
-    $this->aliceTeam->users()->attach($member, ['role' => 'editor']);
-
-    $this->actingAs($member->fresh())
-        ->get("/app/{$this->aliceTeam->id}/github-connections")
-        ->assertOk()
-        ->assertSee('alice/private');
-});
-
-it('hides accounts connected by people of other teams', function () {
-    $this->actingAs($this->bob->fresh())
-        ->get("/app/{$this->bobTeam->id}/github-connections")
-        ->assertOk()
+    ($this->openConnections)($this->bob, $this->personal)
         ->assertSee('Connect Shared App')
-        ->assertDontSee('alice/private')
-        ->assertDontSee('alice-org')
-        ->assertDontSee('unowned-org');
+        ->assertDontSee('/private');
+});
+
+it('tells the user who will see the account', function () {
+    ($this->openConnections)($this->alice, $this->personal)->assertSee('Only you will see');
+    ($this->openConnections)($this->alice, $this->shared)->assertSee("Everyone in {$this->shared->name} will see");
+});
+
+it('connects the account to the team whose page is open', function () {
+    // Alice was last working in the personal space.
+    $this->alice->switchTeam($this->personal);
+
+    $html = ($this->openConnections)($this->alice, $this->shared)->getContent();
+    preg_match('/[?;]state=([0-9a-f]+)/', $html, $state);
+
+    expect(session("github_app_registration_token:{$state[1]}"))
+        ->tenant_type->toBe($this->shared->getMorphClass())
+        ->tenant_id->toBe($this->shared->id);
 });
 
 it('offers no connect button for an app without a client ID', function () {
-    enableGithubAppFor(GithubApp::create(['id' => 2, 'name' => 'Unfinished App']), $this->bobTeam);
+    enableGithubAppFor(GithubApp::create(['id' => 2, 'name' => 'Unfinished App']), $this->shared);
 
-    $this->actingAs($this->bob->fresh())
-        ->get("/app/{$this->bobTeam->id}/github-connections")
-        ->assertOk()
-        ->assertDontSee('Unfinished App');
+    ($this->openConnections)($this->alice, $this->shared)->assertDontSee('Unfinished App');
 });

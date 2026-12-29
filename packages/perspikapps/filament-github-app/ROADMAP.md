@@ -2,7 +2,7 @@
 
 # filament-github-app roadmap
 
-Checked on commit 83ad91c, 2026-12-29. Thomas confirmed the purpose, and that a connection is private to the teams of the person who made it, on 2026-12-29.
+Checked on commit 83ad91c, 2026-12-29. Thomas confirmed the purpose on 2026-12-29. Who sees a connection is under Decisions.
 
 ## Intent
 
@@ -76,9 +76,9 @@ Each step is one pull request with its own tests.
 
 | #   | Step                                                                                                                                              | Done when                                                                                                                                                                                          | Depends on                                                                                                                    |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Close the two exposures (B1, B2). Use `GithubTarget::visibleForTenant()` on the user page once it is corrected; remove tokens from the view pages | A test with two teams sharing an app shows each only its own accounts, for personal and organisation accounts, and a team owner sees their own. No token appears in the HTML of any page           | SynoPkgHub applies the same rule in the same release. `laravel-github-app` corrects the rule (B10) and encrypts stored tokens |
+| 1   | Close the two exposures (B1, B2). Use `GithubTarget::visibleForTenant()` on the user page once it is corrected; remove tokens from the view pages | Tests show that an account connected in a shared team is seen in that team only, and one connected in a personal space by its owner only. No token appears in the HTML of any page                 | SynoPkgHub applies the same rule in the same release. `laravel-github-app` corrects the rule (B10) and encrypts stored tokens |
 | 2   | Repair the administrator screens (B3 to B6, B8) and test each page                                                                                | Every administrator page has a test. B3 to B6 each have a test that failed before. A failed refresh shows a failure message                                                                        | `laravel-github-app`: refresh actions report failure; "Public" is applied by an action                                        |
-| 3   | Complete the user journey: connect, choose repositories on GitHub, return to a current list, disconnect (B7, #208, #174)                          | From an account with no installation, a user reaches a list of repositories without help from an administrator. The page opens without waiting for GitHub. An unfinished app has no Connect button | Step 1. Questions 2 and 3. `laravel-github-app`: a disconnect action and the installation callback                            |
+| 3   | Complete the user journey: connect, choose repositories on GitHub, return to a current list, disconnect (B7, #208, #174)                          | From an account with no installation, a user reaches a list of repositories without help from an administrator. The page opens without waiting for GitHub. An unfinished app has no Connect button | Step 1. Questions 1 and 2. `laravel-github-app`: a disconnect action and the installation callback                            |
 | 4   | Uniform experience: Filament's own components, one word per thing, 44 px targets, no sideways scrolling on a phone, light and dark                | Screenshots at phone and desktop width in both themes are in the pull request. The words match the platform thread's list                                                                          | Platform thread: word list                                                                                                    |
 | 5   | Make the screens independent of SynoPkgHub                                                                                                        | With SynoPkgHub off and another module needing GitHub on, the screens are present. With both on, they appear once                                                                                  | Platform thread: shared module wiring                                                                                         |
 | 6   | Rewrite README and docs to match the code, and delete unused configuration (B9)                                                                   | Every command, class and column named in the docs exists                                                                                                                                           | Steps 1 to 3                                                                                                                  |
@@ -87,10 +87,11 @@ The package is complete when steps 1 to 6 are merged and the journey in step 3 h
 
 ## Decisions
 
-- 2026-12-29, Thomas: a connected GitHub account is visible only to the teams of the person who connected it. Not chosen: sharing it with every team that has the app enabled.
+- 2026-12-29, Thomas: what is connected in a shared team is seen by that team only, and what is connected in a personal space stays personal. The rule is `GithubTarget::visibleForTenant()`; its details are in the `laravel-github-app` roadmap.
+- Replaced the same day: a connection visible to all the teams of the person who made it.
+- Not chosen: sharing it with every team that has the app enabled.
 
 ## Open questions
 
-1. **Does the same rule cover organisation accounts?** Built as yes in #278: an organisation belongs to the first connected person who installs the app there, or who connects with access to it. A second person who connects does not take it over, so their teams do not see it. One with no known owner is visible to administrators only.
-2. **Who installs the app on a GitHub account?** Recommended: the user, from the Connections page, as the permission model says. #174 would then be closed.
-3. **Who can disconnect an account?** Recommended: the person who connected it, and administrators.
+1. **Who installs the app on a GitHub account?** Recommended: the user, from the Connections page, as the permission model says. #174 would then be closed.
+2. **Who can disconnect an account?** Recommended: the person who connected it, and administrators.
