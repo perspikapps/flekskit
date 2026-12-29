@@ -43,6 +43,12 @@ The task form is organized into logical sections:
 6. **Recurrence & Calendar**: Recurring tasks and calendar integration
 7. **Metadata & Tags**: Tags, email participants, custom metadata
 
+### Calendar and Timeline
+
+- **Calendar**: The tasks of a month on each of their days, as a grid, or as a list of days on a phone
+- **Timeline**: The same month as bars, with the status, the person and the task that comes before
+- Tasks without a date are counted below, not shown
+
 ### Bulk Actions
 
 Multiple tasks can be selected and:

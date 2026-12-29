@@ -2,6 +2,8 @@
 
 use App\Models\Team;
 use App\Models\User;
+use Modules\Skedulr\Filament\Pages\Calendar;
+use Modules\Skedulr\Filament\Pages\Timeline;
 use Modules\Skedulr\Filament\Resources\TaskResource;
 use Modules\Skedulr\Models\Task;
 
@@ -113,3 +115,26 @@ it('shows a wrong plan in the form', function () {
 
     capture($page, 'skedulr-task-wrong-dates');
 });
+
+it('shows the month of the team', function (string $class, string $name, bool $dark) {
+    // Mid-month, so that every task falls in the month on screen
+    $this->travelTo(now()->startOfMonth()->addDays(14)->setTime(10, 0));
+    foreach (Task::all() as $i => $task) {
+        $task->update(['start_date' => now()->addDays($i * 3 - 6), 'end_date' => now()->addDays($i * 4 - 4)]);
+    }
+
+    $url = $class::getUrl(['month' => now()->format('Y-m')], isAbsolute: false, panel: 'app', tenant: $this->team);
+    $page = visit($url);
+    $page = ($dark ? $page->inDarkMode() : $page)->assertSee('Publish the new site');
+
+    capture($page, $name);
+
+    $page->assertScript('[...document.querySelectorAll("main nav[aria-label=Month] a, main ul a")].filter(a => a.offsetParent).every(a => a.getBoundingClientRect().height >= 44)')
+        ->click('Next month')
+        ->assertSee(now()->startOfMonth()->addMonth()->format('F Y'));
+})->with([
+    'calendar' => [Calendar::class, 'skedulr-calendar', false],
+    'calendar in dark mode' => [Calendar::class, 'skedulr-calendar-dark', true],
+    'timeline' => [Timeline::class, 'skedulr-timeline', false],
+    'timeline in dark mode' => [Timeline::class, 'skedulr-timeline-dark', true],
+]);

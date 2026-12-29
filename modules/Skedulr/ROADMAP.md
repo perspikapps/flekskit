@@ -42,7 +42,7 @@ The Workflow and Taskadabra threads agree with these borders. Modules never call
 
 ## State
 
-**Works:** steps 1, 2 and 4 of the roadmap. Members create, view, edit, complete, duplicate, filter and delete tasks in the `/app` panel, and see only the tasks and people of the current team.
+**Works:** steps 1, 2, 4 and 5 of the roadmap. Members create, view, edit, complete, duplicate, filter and delete tasks in the `/app` panel, and see only the tasks and people of the current team.
 
 **Does not work yet**
 
@@ -57,7 +57,7 @@ At `83ad91c` no task screen was registered on any panel. Behind that, creating a
 
 **Placeholders**
 
-- Seven empty files: `ExportTasksToIcs`, `SendTaskEmails`, `TaskCalendarWidget`, `TaskTimelineWidget`, `TaskResponseController` and the two email views. `TaskSeeder` is empty too.
+- Five empty files: `ExportTasksToIcs`, `SendTaskEmails`, `TaskResponseController` and the two email views. `TaskSeeder` is empty too.
 - `/skedulr` shows "Hello World". The API routes point to the same stub controller.
 - The README still describes calendar and email features that do not exist. Step 13 rewrites it.
 
@@ -103,7 +103,7 @@ Each step is one pull request, with a Pest feature test for each Action. Existin
 | 12  | Automatic answers, off by default and turned on by each member                                                                       | Tests prove that a free slot is accepted, a conflict is declined, no reason is given to the sender, and nothing is sent for a member who has not turned it on  | 11                                                           |
 | 13  | Finish: rewrite the README to match, screen reader and keyboard check, enable on a first host                                        | Every sentence of the README can be done in the app, and the module runs on an alpha host                                                                      | 1 to 12; platform for the host; Thomas for the go-ahead      |
 
-Steps 1, 2 and 4 are done. Steps 1 and 2 shipped together because opening the screens without team limits would show every team's tasks.
+Steps 1, 2, 4 and 5 are done. Steps 1 and 2 shipped together because opening the screens without team limits would show every team's tasks.
 
 ## Open questions
 
