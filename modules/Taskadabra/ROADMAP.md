@@ -4,12 +4,13 @@
 
 ## Intent
 
-Taskadabra is the commercial brand and ecosystem around workflow, built on the Workflow module. Its first product lets one person run a goal step by step: they write a goal or pick a ready-made one, get its steps, and tick them off to the end.
+Taskadabra is the commercial brand and ecosystem around workflow, built on the Workflow engine. Its first product lets one person run a goal step by step: they write a goal or pick a ready-made one, get its steps, and tick them off to the end.
 
-Both parts were decided by Thomas on 2026-12-29:
+This was decided by Thomas on 2026-12-29:
 
 - On this module: "Run a goal step by step". Not chosen: an automation product first, or a public page with no product behind it.
 - On Workflow: "Will be the core technical foundation of taskadabra, which is a commercial brand and ecosystem around workflow".
+- On the link between them: the engine is a shared package. Taskadabra requires that package, so no module depends on another module.
 
 Read together, a goal is a workflow whose steps are done by a person, and running it is a Workflow run. This reading matches the scope proposed for Workflow; Thomas has not confirmed it.
 
@@ -67,7 +68,7 @@ Remove everything on the page that does nothing. Rewrite the text around the int
 In the `/app` panel: a list of my goals with their progress, a form to write a goal and its steps, and a screen to work through the steps. Taskadabra stores no goals, steps or runs of its own; it uses the Workflow engine.
 
 - **Done when:** on a phone, a new user can register, write a goal, tick every step and see it completed, and a test covers that path. Another test proves a teammate cannot read or change someone else's goal.
-- **Depends on:** the Workflow engine being able to define ordered steps done by a person, start a run for one user, complete or reopen a step, and list a user's runs. Also on the way Taskadabra may use Workflow (see Open questions).
+- **Depends on:** the engine package planned by the Workflow thread as `packages/perspikapps/laravel-workflow` (PR #273), and its first step: define ordered steps done by a person, start a run for one user, complete or reopen a step, and list a user's runs.
 
 ### 3. Ready-made goals
 
@@ -95,7 +96,5 @@ For Thomas. The recommendation is used until there is an answer.
 2. **Which ready-made goals come first?** Recommendation: three to five, on subjects Thomas picks.
 3. **Are the existing terms, privacy and cookie texts approved for publication?** Recommendation: leave them unlinked until they are.
 4. **Is social sign-up wanted?** Recommendation: not in the first version; email registration works.
-
-Asked in the Workflow thread: how may Taskadabra use Workflow, given the repository rule that a module never depends on another module?
 
 For the platform thread: the page needs a public header that works on a phone and does not depend on SynoPkgHub. `x-klick::navigation` uses a SynoPkgHub icon.
