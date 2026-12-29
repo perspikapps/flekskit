@@ -21,7 +21,6 @@ use Filament\Pages\Page;
 use Illuminate\Support\Collection;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
-use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
@@ -47,8 +46,7 @@ class GithubConnectionsPage extends Page
     public Collection $apps;
 
     /**
-     * GithubTarget records that belong to the current tenant, including their
-     * installations and repositories (loaded eagerly).
+     * GithubTarget records whose owner belongs to the current tenant.
      *
      * @var Collection<int, GithubTarget>
      */
@@ -56,22 +54,24 @@ class GithubConnectionsPage extends Page
 
     public function mount(): void
     {
-        $tenantId = filament()->getTenant()?->id;
+        $tenant = filament()->getTenant();
 
-        $this->apps = GithubAppVisibility::query()
-            ->where('tenant_id', $tenantId)
-            ->where('enabled', true)
-            ->with('githubApp')
-            ->get()
-            ->pluck('githubApp');
+        if (! $tenant) {
+            $this->apps = $this->targets = collect();
 
-        $this->targets = GithubAppVisibility::query()
-            ->where('tenant_id', $tenantId)
-            ->where('enabled', true)
-            ->with('githubApp.targets')
-            ->get()
-            ->pluck('githubApp.targets')
-            ->flatten();
+            return;
+        }
+
+        // An app registered by ID only has no client ID yet, so nobody can connect to it.
+        $this->apps = GithubAppModel::query()
+            ->visibleForTenant($tenant)
+            ->whereNotNull('client_id')
+            ->get();
+
+        $this->targets = GithubTarget::query()
+            ->visibleForTenant($tenant)
+            ->with('app')
+            ->get();
     }
 
     /**

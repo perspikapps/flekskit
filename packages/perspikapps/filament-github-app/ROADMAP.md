@@ -40,7 +40,7 @@ On that commit the package's 17 tests passed, but none of them opened a page. Th
 - Enabling an app for a team from the plain create form works.
 - The user page lists the apps enabled for the team, with a link to GitHub's authorisation page.
 
-**Broken on that commit.** B2 (the browser part), B3, B4 and B6 are fixed in pull request #277, with tests. The rest is open.
+**Broken on that commit.** B1 on the Connections page, B2 (the browser part), B3, B4, B6 and B7 are fixed in pull request #277, with tests, on top of the corrected rule (B10) from #278. SynoPkgHub's repository picker still has B1. The rest is open.
 
 | #   | Finding                                                                                                                                                                                                                                        | Where                                                           |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -61,7 +61,6 @@ On that commit the package's 17 tests passed, but none of them opened a page. Th
 - **Disconnect**, and a way to reconnect after a token expires.
 - **Uniform look.** The user page builds its own buttons with class names Filament 4 no longer has, instead of using Filament's button. The navigation says "Connections", "Targets" and "Installations" for closely related things, and "Tenant" and "Team" for the same one.
 - **Presence outside SynoPkgHub.** The screens are registered by `SynoPkgHubPlugin`, so they disappear on a host where that module is off.
-- **Tests** of the user page.
 
 **Open pull requests**
 
@@ -92,6 +91,6 @@ The package is complete when steps 1 to 6 are merged and the journey in step 3 h
 
 ## Open questions
 
-1. **Does the same rule cover organisation accounts?** Assumed: yes. One that arrived by webhook, with nobody recorded as connecting it, stays visible to administrators only until a team member connects.
+1. **Does the same rule cover organisation accounts?** Built as yes in #278: an organisation belongs to the first connected person who installs the app there, or who connects with access to it. A second person who connects does not take it over, so their teams do not see it. One with no known owner is visible to administrators only.
 2. **Who installs the app on a GitHub account?** Recommended: the user, from the Connections page, as the permission model says. #174 would then be closed.
 3. **Who can disconnect an account?** Recommended: the person who connected it, and administrators.
