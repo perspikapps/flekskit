@@ -67,19 +67,19 @@ Example: `laravel-workflow` holds the engine and its events. The Workflow module
 
 ## State
 
-| Part                      | State                               | Evidence                                                                                                                                              |
-| ------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CI (item 1)               | Runs again                          | GitHub refused to start any job until 2026-12-29 because of a billing problem, and has run them since that afternoon                                  |
-| Team separation (item 2)  | Works                               | The task form and the bulk action accept only the user's own teams and their members. `TaskTeamSeparationTest`                                        |
-| First setup (item 5)      | Works                               | The README commands on a fresh clone lead to a login as administrator                                                                                 |
-| Roles (item 7)            | Take effect                         | Policies, seeder and role screen use the same permission names. `RolePermissionsTest`                                                                 |
-| First user (item 11)      | Not an administrator                | Reported in the review; #259 fixes the registration part and has conflicts                                                                            |
-| Module contract (item 12) | Not enforced                        | `bootstrap/app.php` names SynoPkgHub's catalog; a core test imports Skedulr and SynoPkgHub                                                            |
-| Module wiring (item 13)   | Copied four times                   | Four `vite.config.js` files with the same helper; two provider styles                                                                                 |
-| Guides (item 16)          | Disagree with the code              | `fix-php.yml` lists its steps twice. `Module.instructions.md` targets `Modules/**`, but the folder is `modules/`                                      |
-| Releases                  | None                                | `main` is 229 commits behind `develop`, and `develop` has no branch protection                                                                        |
-| Lock files                | Work, but a bot keeps breaking them | #253 sets Pest to `^5.5` again and changes two lines of the lock. Pest 5 cannot be installed with Laravel 12, which is what #258 repaired             |
-| Known vulnerabilities     | None in the lock files              | `composer audit --locked` and `npm audit` find nothing on 2026-12-29. GitHub still lists alerts from an unused `modules/Taskadabra/package-lock.json` |
+| Part                      | State                               | Evidence                                                                                                                                                         |
+| ------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI (item 1)               | Runs again                          | GitHub refused to start any job until 2026-12-29 because of a billing problem, and has run them since that afternoon                                             |
+| Team separation (item 2)  | Works                               | The task form and the bulk action accept only the user's own teams and their members. `TaskTeamSeparationTest`                                                   |
+| First setup (item 5)      | Works                               | The README commands on a fresh clone lead to a login as administrator                                                                                            |
+| Roles (item 7)            | Take effect                         | Policies, seeder and role screen use the same permission names. `RolePermissionsTest`                                                                            |
+| First user (item 11)      | Administrator                       | The first account to register gets the role and /admin. In production, only within 10 minutes of the first start, or with `admin:reset`. `GuardRegistrationTest` |
+| Module contract (item 12) | Not enforced                        | `bootstrap/app.php` names SynoPkgHub's catalog; a core test imports Skedulr and SynoPkgHub                                                                       |
+| Module wiring (item 13)   | Copied four times                   | Four `vite.config.js` files with the same helper; two provider styles                                                                                            |
+| Guides (item 16)          | Disagree with the code              | `fix-php.yml` lists its steps twice. `Module.instructions.md` targets `Modules/**`, but the folder is `modules/`                                                 |
+| Releases                  | None                                | `main` is 229 commits behind `develop`, and `develop` has no branch protection                                                                                   |
+| Lock files                | Work, but a bot keeps breaking them | #253 sets Pest to `^5.5` again and changes two lines of the lock. Pest 5 cannot be installed with Laravel 12, which is what #258 repaired                        |
+| Known vulnerabilities     | None in the lock files              | `composer audit --locked` and `npm audit` find nothing on 2026-12-29. GitHub still lists alerts from an unused `modules/Taskadabra/package-lock.json`            |
 
 **Not checked:** the live hosts, MySQL, and the code inside the module pull requests.
 
@@ -138,7 +138,7 @@ Each step is one or more small pull requests. Steps 1 and 2 come before any new 
 - Make the README setup work, with PHP 8.4 stated (items 5 and 16).
 - Let the owner of a team rename it, invite members and delete it: today only an administrator can.
 - Show a team's tasks to its owner, who is left out today, and remove the second "Roles" entry from the administration menu.
-- Finish #259 (item 11).
+- Finish #259 (item 11). Done in the pull request that replaces it.
 - **Done when:** `composer audit --locked --no-dev` reports no high advisory; a test proves that a user cannot save a task into another team or for a stranger; a test proves that a role given on the screen takes effect; the README commands on a fresh clone lead to a working login, as an administrator for the first user.
 - **Depends on:** nothing in the code. Step 1 for the proof in CI.
 
