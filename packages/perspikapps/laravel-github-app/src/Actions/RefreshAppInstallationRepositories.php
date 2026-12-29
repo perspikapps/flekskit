@@ -7,8 +7,8 @@
  *              installation from the GitHub API and synchronises the local
  *              GithubRepository records.
  *
- *              Requires an installation access token, which is obtained via a
- *              JWT-authenticated request to the GitHub API.  Falls back gracefully
+ *              Requires an installation access token, which is obtained via
+ *              the CreateInstallationToken action.  Falls back gracefully
  *              (logs a warning) when the private key is missing or the API call fails.
  */
 
@@ -16,14 +16,11 @@ namespace Perspikapps\LaravelGithubApp\Actions;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Perspikapps\LaravelGithubApp\Concerns\BuildsGithubJwt;
 use Perspikapps\LaravelGithubApp\Models\GithubAppInstallation;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 
 class RefreshAppInstallationRepositories
 {
-    use BuildsGithubJwt;
-
     /**
      * Synchronise local GithubRepository records with the GitHub API for the
      * given installation.
@@ -53,7 +50,7 @@ class RefreshAppInstallationRepositories
         }
 
         try {
-            $accessToken = $this->getInstallationToken((int) $app->id, $privateKey, (int) $installation->id);
+            $accessToken = app(CreateInstallationToken::class)->handle($installation);
             $repositories = $this->fetchRepositories($accessToken);
         } catch (\Throwable $e) {
             Log::warning('RefreshInstallationRepositories: GitHub API error', [
@@ -87,40 +84,6 @@ class RefreshAppInstallationRepositories
             'installation_id' => $installation->id,
             'count' => count($repositories),
         ]);
-    }
-
-    /**
-     * Obtain a short-lived installation access token from GitHub API.
-     *
-     * @param  int  $appId  GitHub numeric App ID.
-     * @param  string  $privateKey  PEM-encoded RSA private key.
-     * @param  int  $installationId  GitHub installation ID.
-     * @return string Installation access token.
-     *
-     * @throws \RuntimeException
-     */
-    protected function getInstallationToken(int $appId, string $privateKey, int $installationId): string
-    {
-        $jwt = $this->buildJwt($appId, $privateKey);
-
-        $response = Http::withToken($jwt, 'Bearer')
-            ->withHeaders(['Accept' => 'application/vnd.github+json'])
-            ->timeout(10)
-            ->post("https://api.github.com/app/installations/{$installationId}/access_tokens");
-
-        if (! $response->successful()) {
-            throw new \RuntimeException(
-                "GitHub API: failed to get installation token (HTTP {$response->status()})"
-            );
-        }
-
-        $token = $response->json('token');
-
-        if (! $token) {
-            throw new \RuntimeException('GitHub API: installation token missing from response');
-        }
-
-        return $token;
     }
 
     /**

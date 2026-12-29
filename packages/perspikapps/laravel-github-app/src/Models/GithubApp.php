@@ -9,15 +9,14 @@
 
 namespace Perspikapps\LaravelGithubApp\Models;
 
-use App\Models\Team;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
+use Perspikapps\LaravelGithubApp\GithubApp as GithubAppManager;
 
 class GithubApp extends Model
 {
@@ -41,6 +40,15 @@ class GithubApp extends Model
      * @var string
      */
     protected $keyType = 'integer';
+
+    /**
+     * A new app is open to every tenant until an administrator limits it.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'visibility' => 'public',
+    ];
 
     /**
      * The attributes that are mass assignable.
@@ -235,7 +243,7 @@ class GithubApp extends Model
     }
 
     /**
-     * Get the per-tenant visibility records for this app.
+     * Get the tenants a private app is limited to. Ignored while the app is public.
      */
     public function visibilities(): HasMany
     {
@@ -243,38 +251,36 @@ class GithubApp extends Model
     }
 
     /**
-     * Scope to apps that are explicitly enabled for the given tenant.
+     * Scope to the apps the given tenant may use.
      *
-     * Visibility is opt-in: an app with no `GithubAppVisibility` record for the tenant is hidden.
-     * Only records with `enabled = true` are returned.
+     * A public app is open to every tenant. A private one is limited to the tenants with a
+     * `GithubAppVisibility` record where `enabled = true`.
      *
-     * @param  Model  $tenant  Any tenant model (polymorphic via getMorphClass).
+     * When teams are off (see `GithubApp::tenantModel()`), every app is visible.
+     *
+     * @param  Model|null  $tenant  Any tenant model (polymorphic via getMorphClass); null shows nothing while teams are on.
      */
-    public function scopeVisibleForTenant(Builder $query, Model $tenant): Builder
+    public function scopeVisibleForTenant(Builder $query, ?Model $tenant): Builder
     {
+        if (! GithubAppManager::tenantModel()) {
+            return $query;
+        }
+
+        if (! $tenant) {
+            return $query->whereRaw('1 = 0');
+        }
+
         $visibilityTable = config('github-app.table_names.visibility_records', 'github_app_visibilities');
         $appsTable = config('github-app.table_names.apps', 'github_apps');
 
-        return $query->whereExists(function (\Illuminate\Database\Query\Builder $sub) use ($visibilityTable, $appsTable, $tenant) {
+        return $query->where(fn (Builder $q) => $q->where("{$appsTable}.visibility", 'public')->orWhereExists(function (\Illuminate\Database\Query\Builder $sub) use ($visibilityTable, $appsTable, $tenant) {
             $sub->select(DB::raw(1))
                 ->from($visibilityTable)
                 ->whereColumn("{$visibilityTable}.github_app_id", "{$appsTable}.id")
                 ->where("{$visibilityTable}.tenant_type", $tenant->getMorphClass())
                 ->where("{$visibilityTable}.tenant_id", $tenant->getKey())
                 ->where("{$visibilityTable}.enabled", true);
-        });
-    }
-
-    /**
-     * The tenant that owns the GitHub App.
-     *
-     * @return BelongsTo
-     */
-    public function tenant()
-    {
-        $tenantModel = config('github-app.tenant_model', Team::class);
-
-        return $this->belongsTo($tenantModel, 'tenant_id');
+        }));
     }
 
     /**

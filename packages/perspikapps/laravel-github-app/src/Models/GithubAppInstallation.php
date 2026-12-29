@@ -61,6 +61,13 @@ class GithubAppInstallation extends Model
     ];
 
     /**
+     * The attributes kept out of arrays and JSON.
+     *
+     * @var array<string>
+     */
+    protected $hidden = ['access_token', 'refresh_token'];
+
+    /**
      * The attributes that should be cast.
      */
     protected function casts(): array
@@ -69,6 +76,8 @@ class GithubAppInstallation extends Model
             'id' => 'integer',
             'target_id' => 'integer',
             'metadata' => 'array',
+            'access_token' => 'encrypted',
+            'refresh_token' => 'encrypted',
             'token_expires_at' => 'datetime',
             'installed_at' => 'datetime',
             'uninstalled_at' => 'datetime',
