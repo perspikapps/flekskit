@@ -19,6 +19,9 @@ class TaskStatsWidget extends BaseWidget
 
     protected ?string $pollingInterval = '30s';
 
+    // Two per row on a phone, so the task list stays close to the top
+    protected int|array|null $columns = ['default' => 2, 'md' => 3];
+
     protected function getStats(): array
     {
         $totalTasks = TaskResource::getEloquentQuery()->count();

@@ -67,7 +67,8 @@ class ViewTask extends ViewRecord
                                 TextEntry::make('status')
                                     ->label('Status')
                                     ->badge()
-                                    ->formatStateUsing(fn (string $state): string => Task::getStatuses()[$state] ?? $state),
+                                    ->formatStateUsing(fn (string $state): string => Task::getStatuses()[$state] ?? $state)
+                                    ->color(TaskResource::statusColor(...)),
 
                                 TextEntry::make('notes')
                                     ->label('Notes')
@@ -119,12 +120,14 @@ class ViewTask extends ViewRecord
                                 TextEntry::make('task_type')
                                     ->label('Type')
                                     ->badge()
-                                    ->formatStateUsing(fn (string $state): string => Task::getTaskTypes()[$state] ?? $state),
+                                    ->formatStateUsing(fn (string $state): string => Task::getTaskTypes()[$state] ?? $state)
+                                    ->color(TaskResource::typeColor(...)),
 
                                 TextEntry::make('priority')
                                     ->label('Priority')
                                     ->badge()
-                                    ->formatStateUsing(fn (string $state): string => Task::getPriorities()[$state] ?? $state),
+                                    ->formatStateUsing(fn (string $state): string => Task::getPriorities()[$state] ?? $state)
+                                    ->color(TaskResource::priorityColor(...)),
 
                                 TextEntry::make('category')
                                     ->label('Category')

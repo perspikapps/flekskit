@@ -29,12 +29,14 @@ beforeEach(function () {
         'title' => 'Our task',
         'team_id' => $this->team->id,
         'owner_id' => $this->member->id,
+        'assigned_to' => null, // the factory may pick someone outside the team
         'status' => Task::STATUS_PENDING,
     ]);
     $this->foreignTask = Task::factory()->create([
         'title' => 'Their secret task',
         'team_id' => $this->otherTeam->id,
         'owner_id' => $this->outsider->id,
+        'assigned_to' => null, // the factory may pick someone outside the team
         'status' => Task::STATUS_PENDING,
     ]);
 

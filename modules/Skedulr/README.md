@@ -107,3 +107,12 @@ Access Skedulr tasks through:
 ## Permissions
 
 Tasks belong to a team. Every member of the team can view, create, edit and delete its tasks; nobody else can see them.
+
+## Browser tests
+
+`tests/Browser` opens the task screens in a real browser and saves screenshots to `tests/Browser/Screenshots` at the root of the repository. The tests are skipped until the assets are built:
+
+```bash
+npm run build && npx playwright install chromium
+vendor/bin/pest modules/Skedulr/tests/Browser
+```

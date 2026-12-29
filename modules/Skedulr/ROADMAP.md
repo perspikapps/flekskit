@@ -112,3 +112,4 @@ Steps 1 and 2 are done in the pull request that adds this file. They ship togeth
 2. Is one shared mailbox for all members right for step 11, such as an address per host? Recommended, because it needs no member's mail password.
 3. Which address should Skedulr live on: its own host, or beside Taskadabra? Needed for step 13 only.
 4. For the platform thread: which calendar, ICS and mailbox libraries may be added, and is a shared public navigation planned that works without SynoPkgHub?
+5. For the platform thread: the panel's standard buttons are 36 px high, under the 44 px rule. Should the shared theme raise them for every module?
