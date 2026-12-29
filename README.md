@@ -6,7 +6,7 @@ FleksKit is a Laravel 12 + Filament 4 monorepo that hosts several independent pr
 
 ## Stack
 
-PHP 8.3 · Laravel 12 · Filament 4 · Livewire 3 + Volt · Tailwind CSS 4 · Vite · `nwidart/laravel-modules` · Pest 4 · Pint
+PHP 8.4 · Laravel 12 · Filament 4 · Livewire 3 + Volt · Tailwind CSS 4 · Vite · `nwidart/laravel-modules` · Pest 4 · Pint
 
 ## Platform (`app/`)
 
@@ -44,9 +44,13 @@ Packages are split to their own repositories by the monorepo workflows.
 ```bash
 composer install
 cp .env.example .env && php artisan key:generate
-php artisan migrate
+touch database/database.sqlite
+php artisan migrate --seed
 npm ci && npm run build
+php artisan serve
 ```
+
+Log in at `http://localhost:8000/app` with `admin@localhost`, which is also the password. This account is an administrator; change it with the `DEFAULT_USER_*` settings before you seed a host that others can reach.
 
 With Laravel Sail, prefix commands with `vendor/bin/sail`.
 

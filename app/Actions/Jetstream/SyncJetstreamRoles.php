@@ -47,7 +47,7 @@ class SyncJetstreamRoles
         // Get all roles ending with the tenant class name (e.g., 'Team')
         $spatieRoles->filter(
             function ($role) use ($tenantClassName) {
-                return str_starts_with($role, $tenantClassName);
+                return str_starts_with($role->name, $tenantClassName);
             }
         )->each(
             function ($role) {

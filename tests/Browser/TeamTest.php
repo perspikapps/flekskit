@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Task;
+use App\Models\Team;
 use App\Models\User;
 
 if (! browserReady()) {
@@ -35,11 +36,17 @@ it('shows the team screens', function (string $path, string $text, string $name)
 ]);
 
 it('shows the team settings to its owner', function () {
-    capture(visit('/app/'.$this->team->getKey().'/profile')->assertSee('Team Settings'), 'core-team-settings');
+    capture(visit('/app/'.$this->team->getKey().'/profile')->assertSee('Team Settings')->assertSee('Add Team Member'), 'core-team-settings');
 });
 
-it('shows the form to create a team', function () {
-    capture(visit('/app/new')->assertPathIs('/app/new'), 'core-team-create');
+it('creates a team from the form', function () {
+    $page = visit('/app/new')->assertSee('Create Team')->fill('[id="form.name"]', 'Night shift');
+
+    capture($page, 'core-team-create');
+
+    $page->click('.fi-simple-page .fi-btn')->assertSee('Night shift');
+
+    expect($this->user->fresh()->ownsTeam(Team::firstWhere('name', 'Night shift')))->toBeTrue();
 });
 
 it('creates a task from the form', function () {

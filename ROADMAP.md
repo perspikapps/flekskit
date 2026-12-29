@@ -28,6 +28,7 @@ One Laravel application that runs several products (modules) on a common base, s
 | 2026-12-29 | Every supervised component with a screen gets browser tests with screenshots                               |
 | 2026-12-29 | Steps 1 and 2 may start. The module contract and the shared experience rules stay proposals                |
 | 2026-12-29 | The five modules that were never merged stay open as drafts                                                |
+| 2026-12-29 | Every signed-in user can create a team                                                                     |
 
 Everything else in this file is a proposal until Thomas confirms it.
 
@@ -66,19 +67,19 @@ Example: `laravel-workflow` holds the engine and its events. The Workflow module
 
 ## State
 
-| Part                      | State                               | Evidence                                                                                                                                                                            |
-| ------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CI (item 1)               | Runs again                          | GitHub refused to start any job until 2026-12-29 because of a billing problem, and has run them since that afternoon                                                                |
-| Team separation (item 2)  | Broken                              | The task form offers every team, and every user when no team is chosen; so does the bulk "Assign to Team" (`app/Filament/App/Resources/TaskResource.php`). Reproduced in the review |
-| First setup (item 5)      | Broken                              | `.env.example` uses an in-memory database and `array` sessions                                                                                                                      |
-| Roles (item 7)            | No effect on tasks, users and teams | `TaskPolicy` checks `update_task`; the role screen saves `Update:Task`. `SyncJetstreamRoles` compares the whole role record instead of its name                                     |
-| First user (item 11)      | Not an administrator                | Reported in the review; #259 fixes the registration part and has conflicts                                                                                                          |
-| Module contract (item 12) | Not enforced                        | `bootstrap/app.php` names SynoPkgHub's catalog; a core test imports Skedulr and SynoPkgHub                                                                                          |
-| Module wiring (item 13)   | Copied four times                   | Four `vite.config.js` files with the same helper; two provider styles                                                                                                               |
-| Guides (item 16)          | Disagree with the code              | README says PHP 8.3, `composer.json` 8.4. `fix-php.yml` lists its steps twice. `Module.instructions.md` targets `Modules/**`, but the folder is `modules/`                          |
-| Releases                  | None                                | `main` is 229 commits behind `develop`, and `develop` has no branch protection                                                                                                      |
-| Lock files                | Work, but a bot keeps breaking them | #253 sets Pest to `^5.5` again and changes two lines of the lock. Pest 5 cannot be installed with Laravel 12, which is what #258 repaired                                           |
-| Known vulnerabilities     | None in the lock files              | `composer audit --locked` and `npm audit` find nothing on 2026-12-29. GitHub still lists alerts from an unused `modules/Taskadabra/package-lock.json`                               |
+| Part                      | State                               | Evidence                                                                                                                                              |
+| ------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI (item 1)               | Runs again                          | GitHub refused to start any job until 2026-12-29 because of a billing problem, and has run them since that afternoon                                  |
+| Team separation (item 2)  | Works                               | The task form and the bulk action accept only the user's own teams and their members. `TaskTeamSeparationTest`                                        |
+| First setup (item 5)      | Works                               | The README commands on a fresh clone lead to a login as administrator                                                                                 |
+| Roles (item 7)            | Take effect                         | Policies, seeder and role screen use the same permission names. `RolePermissionsTest`                                                                 |
+| First user (item 11)      | Not an administrator                | Reported in the review; #259 fixes the registration part and has conflicts                                                                            |
+| Module contract (item 12) | Not enforced                        | `bootstrap/app.php` names SynoPkgHub's catalog; a core test imports Skedulr and SynoPkgHub                                                            |
+| Module wiring (item 13)   | Copied four times                   | Four `vite.config.js` files with the same helper; two provider styles                                                                                 |
+| Guides (item 16)          | Disagree with the code              | `fix-php.yml` lists its steps twice. `Module.instructions.md` targets `Modules/**`, but the folder is `modules/`                                      |
+| Releases                  | None                                | `main` is 229 commits behind `develop`, and `develop` has no branch protection                                                                        |
+| Lock files                | Work, but a bot keeps breaking them | #253 sets Pest to `^5.5` again and changes two lines of the lock. Pest 5 cannot be installed with Laravel 12, which is what #258 repaired             |
+| Known vulnerabilities     | None in the lock files              | `composer audit --locked` and `npm audit` find nothing on 2026-12-29. GitHub still lists alerts from an unused `modules/Taskadabra/package-lock.json` |
 
 **Not checked:** the live hosts, MySQL, and the code inside the module pull requests.
 
