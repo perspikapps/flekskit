@@ -21,7 +21,7 @@ PHP 8.3 · Laravel 12 · Filament 4 · Livewire 3 + Volt · Tailwind CSS 4 · Vi
 | Module     | Status   | Purpose                                                                                                           |
 | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
 | SynoPkgHub | enabled  | Private Synology package catalog: GitHub release webhooks import `.spk` builds, served to DSM via per-team tokens |
-| Skedulr    | enabled  | Task scheduling built on the core `Task` model                                                                    |
+| Skedulr    | disabled | Task scheduling built on the core `Task` model                                                                    |
 | Taskadabra | disabled | Placeholder                                                                                                       |
 | Workflow   | disabled | Placeholder                                                                                                       |
 

@@ -120,6 +120,7 @@ Each step is one or more small pull requests. Steps 1 and 2 come before any new 
 ### 1. CI that runs, and a short queue
 
 - Thomas settles GitHub billing, or merges #266 and sets `CI_RUNNER`.
+- Trace why `json-normalize`, from the shared developer tools, fails on the packages' `composer.json`. Reported by the Workflow thread; it blocks commits that change such a file.
 - Repair `fix-php.yml`. Stop the nightly bot from raising Pest above 4, and Dependabot from grouping major updates with minor ones.
 - Apply Thomas's decision on each pull request above, then protect `develop`.
 - **Done when:** a pull request from this thread shows every check executed, and `develop` refuses a merge without them.
@@ -137,7 +138,7 @@ Each step is one or more small pull requests. Steps 1 and 2 come before any new 
 ### 3. The module contract
 
 - One test that forbids a module from importing another module, and core from importing any. Finish #242, and move the catalog exception into SynoPkgHub.
-- One shared test on every enabled module, and #260 for the browser part.
+- One shared test on every module. Tests already run with all of them on, through `tests/modules_statuses.json`, and #260 for the browser part.
 - One way to collect a module's assets, in place of the four copies of `vite.config.js` (item 13). Pull requests build the front end with every module enabled. No pull request workflow calls the build today, so a Taskadabra build failure went unseen.
 - **Done when:** a new empty module that follows the contract appears on `/modules` and passes the shared test without any change in core, and a forbidden import fails CI.
 - **Depends on:** #271. SynoPkgHub for its catalog route, and each module thread for its own folder.
@@ -171,5 +172,5 @@ For Thomas. The recommendation is used until there is an answer, except where th
 1. **CI:** settle GitHub billing, or use your own runner through #266? Recommendation: billing, because it needs no machine to maintain.
 2. **Unmerged modules:** which of the five are kept? Recommendation: keep all five as drafts, and merge none before step 3.
 3. **Deployment:** may two items of `klick-deploy` be corrected in spite of "ignored"? Recommendation: yes, items 3 and 4 only, before the first production release.
-4. **Skedulr:** turn it off by default until it is usable (item 8)? No host enables it, so only new installations change. Recommendation: yes.
+4. **Skedulr:** turn it off by default until it is usable (item 8)? No host enables it, so only new installations change. Recommendation: yes. The pull request that adds this file does it, so merging it is the approval.
 5. **Expected use:** how many teams and users, and how much data may be lost? The review assumed a few teams and tens of users. Recommendation: keep that assumption.

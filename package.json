@@ -118,7 +118,7 @@
             "composer lint"
         ],
         "composer.json": [
-            "composer validate --no-check-all --no-check-lock --no-check-publish"
+            "sh -c 'for f; do composer validate --no-check-all --no-check-lock --no-check-publish \"$f\" || exit 1; done' validate"
         ],
         "package.json": [
             "npm pkg fix"
@@ -202,7 +202,7 @@
     },
     "validate-branch-name": {
         "errorMsg": "your own error message",
-        "pattern": "^(master|main|develop){1}$|^(copilot|feature|fix|hotfix|release)/.+$"
+        "pattern": "^(master|main|develop){1}$|^(claude|copilot|feature|fix|hotfix|release)/.+$"
     },
     "workspaces": [
         "modules/*",
