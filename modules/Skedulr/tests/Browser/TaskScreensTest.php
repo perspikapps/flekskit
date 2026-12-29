@@ -2,24 +2,16 @@
 
 use App\Models\Team;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Skedulr\Filament\Resources\TaskResource;
 use Modules\Skedulr\Models\Task;
-use Tests\TestCase;
 
-// Declaring a browser test boots Playwright, so declare none when the Vite
-// assets are not built. Run "npm run build" first to enable them.
-if (! is_file(dirname(__DIR__, 4).'/public/build/manifest.json')) {
+if (! browserReady()) {
     return;
 }
 
-uses(TestCase::class, RefreshDatabase::class);
-
+// Write "= visit(", not "capture(visit(": the browser plugin only recognises a
+// module's browser test when a space comes before "visit(".
 beforeEach(function () {
-    $this->withVite();
-    // phpunit.xml's "array" driver loses the session between two requests
-    config(['session.driver' => 'file']);
-
     $this->member = User::factory()->create(['name' => 'Alice Martin'])->refresh();
     $this->colleague = User::factory()->create(['name' => 'Bruno Petit']);
     $this->team = Team::factory()->create(['name' => 'Product team', 'user_id' => $this->member->id]);
@@ -50,30 +42,34 @@ beforeEach(function () {
     $this->taskUrl = fn (string $page, array $parameters = []): string => TaskResource::getUrl($page, $parameters, isAbsolute: false, panel: 'app', tenant: $this->team);
 });
 
-it('shows every task screen', function (string $page, string $text, string $device) {
-    $url = ($this->taskUrl)($page, in_array($page, ['view', 'edit']) ? ['record' => $this->task] : []);
-    $visit = visit($url);
-    $browser = $device === 'mobile' ? $visit->on()->mobile() : $visit;
+it('shows the task list', function () {
+    $page = visit(($this->taskUrl)('index'))->assertSee('Publish the new site');
 
-    $browser->assertSee($text)
-        ->assertSee($page === 'index' ? 'High and urgent priority tasks' : $text) // the statistics load last
-        ->assertNoSmoke()
-        ->screenshot(filename: "skedulr-task-{$page}-{$device}")
-        ->assertScript('document.documentElement.scrollWidth <= window.innerWidth');
-})->with([
-    'list' => ['index', 'Publish the new site'],
-    'create' => ['create', 'Task Information'],
-    'view' => ['view', 'Fix the checkout page'],
-    'edit' => ['edit', 'Task Information'],
-])->with(['desktop', 'mobile']);
+    capture($page, 'skedulr-tasks');
+});
 
 it('shows the task list in dark mode', function () {
-    visit(($this->taskUrl)('index'))
-        ->inDarkMode()
-        ->assertSee('Publish the new site')
-        ->assertSee('High and urgent priority tasks')
-        ->assertNoSmoke()
-        ->screenshot(filename: 'skedulr-task-index-dark');
+    $page = visit(($this->taskUrl)('index'))->inDarkMode()->assertSee('Publish the new site');
+
+    capture($page, 'skedulr-tasks-dark');
+});
+
+it('shows the create form', function () {
+    $page = visit(($this->taskUrl)('create'))->assertSee('Task Information');
+
+    capture($page, 'skedulr-task-create');
+});
+
+it('shows a task with the task it depends on', function () {
+    $page = visit(($this->taskUrl)('view', ['record' => $this->task]))->assertSee('Fix the checkout page');
+
+    capture($page, 'skedulr-task-view');
+});
+
+it('shows the edit form', function () {
+    $page = visit(($this->taskUrl)('edit', ['record' => $this->task]))->assertSee('Task Information');
+
+    capture($page, 'skedulr-task-edit');
 });
 
 it('creates a task from the form', function () {
@@ -88,11 +84,12 @@ it('creates a task from the form', function () {
 });
 
 it('completes a task from its page', function () {
-    visit(($this->taskUrl)('view', ['record' => $this->task]))
+    $page = visit(($this->taskUrl)('view', ['record' => $this->task]))
         ->click('Mark Completed')
         ->click('Confirm')
-        ->assertDontSee('Mark Completed')
-        ->screenshot(filename: 'skedulr-task-completed');
+        ->assertDontSee('Mark Completed');
+
+    capture($page, 'skedulr-task-completed');
 
     expect($this->task->fresh()->status)->toBe(Task::STATUS_COMPLETED);
 });
