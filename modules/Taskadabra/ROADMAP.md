@@ -45,7 +45,7 @@ Checked on 2026-12-29 on commit 83ad91c, with Taskadabra and Workflow enabled, a
 | Menu and social links                  | Placeholder | "Menu 1", "Menu 2" and 5 social icons lead nowhere                                              |
 | Google, Microsoft and Facebook sign-up | Placeholder | Buttons with no action; no social login is installed                                            |
 | Newsletter form, app store buttons     | Placeholder | No form action and no apps                                                                      |
-| Phone layout                           | Broken      | The page is 547 px wide on a 390 px screen; the menu overflows                                  |
+| Phone layout                           | Works       | The menu wraps, and a browser test fails if the page scrolls sideways                           |
 | Touch targets                          | Broken      | 46 of 59 links and controls are under 44 px on a phone                                          |
 | Front-end build                        | Works       | Failed with the module enabled until its unused Tailwind 3 setup was removed                    |
 | Browser tests                          | Work        | `tests/Browser` covers home, login and registration, on desktop and phone, with screenshots     |
@@ -59,9 +59,9 @@ Each step is one pull request.
 
 ### 1. An honest public page
 
-Remove everything on the page that does nothing. Rewrite the text around the intent, fix its spelling, and fix the phone layout. Delete the empty API, the unused controller and view, and the placeholder pages.
+Remove everything on the page that does nothing. Rewrite the text around the intent and fix its spelling. Delete the empty API, the unused controller and view, and the placeholder pages.
 
-- **Done when:** a test finds no internal link that returns 404; the page is no wider than a 390 px screen; every control is at least 44 px. The browser tests check all three.
+- **Done when:** a test finds no internal link that returns 404; the page is no wider than a 390 px screen; every control is at least 44 px. The browser tests check all three (the width already is).
 - **Depends on:** PR #271, which edits the same menu. The platform thread will provide a shared `<x-site-header>` after PR #271; until then the page uses plain markup.
 
 ### 2. The signed-in screens
