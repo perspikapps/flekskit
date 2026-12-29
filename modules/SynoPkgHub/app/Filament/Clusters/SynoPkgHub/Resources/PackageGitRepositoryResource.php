@@ -14,6 +14,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
@@ -118,7 +119,7 @@ class PackageGitRepositoryResource extends Resource
     /**
      * The shared field schema for declaring / editing a Git repository.
      *
-     * @return array<\Filament\Schemas\Components\Component>
+     * @return array<Component>
      */
     public static function repositoryFields(): array
     {
@@ -191,7 +192,7 @@ class PackageGitRepositoryResource extends Resource
                     ->boolean()
                     ->sortable(),
 
-                TextColumn::make('importLogs_count')
+                TextColumn::make('import_logs_count')
                     ->label('Imports')
                     ->counts('importLogs')
                     ->sortable(),

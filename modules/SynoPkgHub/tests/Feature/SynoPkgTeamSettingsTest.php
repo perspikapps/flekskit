@@ -1,7 +1,10 @@
 <?php
 
 use App\Models\Team;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Modules\SynoPkgHub\Filament\Clusters\SynoPkgHub\Pages\SynoPkgHubSettings;
 use Modules\SynoPkgHub\Models\SynoPkgTeamSettings;
 use Tests\TestCase;
 
@@ -48,4 +51,18 @@ it('casts allow prerelease to boolean', function () {
 
     expect($settings->fresh()->allow_prerelease)->toBeBool()
         ->and($settings->fresh()->allow_prerelease)->toBeTrue();
+});
+
+it('shows the pre-release switch on the settings page and saves it', function () {
+    $team = Team::factory()->create();
+    $this->actingAs($team->owner);
+    Filament::setCurrentPanel(Filament::getPanel('app'));
+    Filament::setTenant($team);
+
+    Livewire::test(SynoPkgHubSettings::class)
+        ->assertSee('Allow pre-release imports')
+        ->set('allow_prerelease', true)
+        ->call('save');
+
+    expect(SynoPkgTeamSettings::where('team_id', $team->id)->first()->allow_prerelease)->toBeTrue();
 });
