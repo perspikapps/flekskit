@@ -21,7 +21,6 @@ use Filament\Pages\Page;
 use Illuminate\Support\Collection;
 use Perspikapps\LaravelGithubApp\Facades\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubApp as GithubAppModel;
-use Perspikapps\LaravelGithubApp\Models\GithubAppVisibility;
 use Perspikapps\LaravelGithubApp\Models\GithubRepository;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
@@ -47,8 +46,7 @@ class GithubConnectionsPage extends Page
     public Collection $apps;
 
     /**
-     * GithubTarget records that belong to the current tenant, including their
-     * installations and repositories (loaded eagerly).
+     * GithubTarget records connected in the current tenant.
      *
      * @var Collection<int, GithubTarget>
      */
@@ -56,22 +54,34 @@ class GithubConnectionsPage extends Page
 
     public function mount(): void
     {
-        $tenantId = filament()->getTenant()?->id;
+        $tenant = filament()->getTenant();
 
-        $this->apps = GithubAppVisibility::query()
-            ->where('tenant_id', $tenantId)
-            ->where('enabled', true)
-            ->with('githubApp')
-            ->get()
-            ->pluck('githubApp');
+        // An app registered by ID only has no client ID yet, so nobody can connect to it.
+        $this->apps = GithubAppModel::query()
+            ->visibleForTenant($tenant)
+            ->whereNotNull('client_id')
+            ->get();
 
-        $this->targets = GithubAppVisibility::query()
-            ->where('tenant_id', $tenantId)
-            ->where('enabled', true)
-            ->with('githubApp.targets')
-            ->get()
-            ->pluck('githubApp.targets')
-            ->flatten();
+        $this->targets = GithubTarget::query()
+            ->visibleForTenant($tenant)
+            ->with('app')
+            ->get();
+    }
+
+    /**
+     * Tell the user who will see what they connect here, as decided by GithubTarget::visibleForTenant().
+     */
+    public function getAudienceNotice(): string
+    {
+        $tenant = filament()->getTenant();
+
+        $audience = ! $tenant || $tenant->personal_team
+            ? __('Only you will see the accounts you connect here, and their repositories.')
+            : __('Everyone in :team will see the accounts you connect here, and their repositories.', ['team' => $tenant->name]);
+
+        return $tenant
+            ? $audience.' '.__('An account can be connected in one place at a time: connecting it again from another team moves it there.')
+            : $audience;
     }
 
     /**
