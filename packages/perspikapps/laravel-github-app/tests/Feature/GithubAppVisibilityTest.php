@@ -167,10 +167,11 @@ it('is chainable with other GithubApp scopes', function () {
 // GithubTarget::scopeVisibleForTenant (Org-type)
 // ---------------------------------------------------------------------------
 
-it('returns org-type targets when the app is enabled for the tenant', function () {
+it('returns org-type targets when the owner belongs to the tenant and app is enabled', function () {
     $app = GithubApp::create(['id' => 5001, 'name' => 'Org App', 'client_id' => 'org-app', 'client_secret' => 'sec']);
     $team = Team::factory()->create();
     $user = User::factory()->withPersonalTeam()->create(['is_admin' => false]);
+    $team->users()->attach($user, ['role' => 'editor']);
 
     $target = GithubTarget::create([
         'id' => 9001,
@@ -196,6 +197,7 @@ it('hides org-type targets when the app visibility is disabled for the tenant', 
     $app = GithubApp::create(['id' => 5002, 'name' => 'Hidden Org App', 'client_id' => 'hid-org-app', 'client_secret' => 'sec']);
     $team = Team::factory()->create();
     $user = User::factory()->withPersonalTeam()->create(['is_admin' => false]);
+    $team->users()->attach($user, ['role' => 'editor']);
 
     $target = GithubTarget::create([
         'id' => 9002,

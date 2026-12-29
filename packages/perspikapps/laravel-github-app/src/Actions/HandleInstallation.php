@@ -46,13 +46,12 @@ class HandleInstallation
 
         /** @var array<string, mixed> $account */
         $account = $payload['installation']['account'] ?? [];
-        $targetType = strtolower($account['type'] ?? 'user');
         $targetId = isset($account['id']) ? (int) $account['id'] : null;
         $targetLogin = $account['login'] ?? null;
 
         switch ($action) {
             case 'created':
-                $this->handleCreated($app, $installationId, $targetType, $targetId, $targetLogin, $payload);
+                $this->handleCreated($app, $installationId, $targetId, $targetLogin, $payload);
                 break;
 
             case 'deleted':
@@ -84,20 +83,17 @@ class HandleInstallation
     protected function handleCreated(
         GithubApp $app,
         int $installationId,
-        string $targetType,
         ?int $targetId,
         ?string $targetLogin,
         array $payload
     ): void {
         if ($targetId) {
-            GithubTarget::firstOrCreate(
-                ['id' => $targetId],
-                [
-                    'app_id' => $app->id,
-                    'github_target_type' => $targetType,
-                    'github_target_login' => $targetLogin,
-                ]
-            );
+            // The GitHub user who installed the app owns the target, when they already connected here.
+            $ownerId = GithubTarget::where('app_id', $app->id)
+                ->where('id', $payload['sender']['id'] ?? null)
+                ->value('owner_id');
+
+            app(ResolveAccountTarget::class)->handle($app->id, $payload['installation']['account'], $ownerId);
         }
 
         $installation = GithubAppInstallation::withTrashed()

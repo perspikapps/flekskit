@@ -59,12 +59,12 @@ return [
     | Tenant Relation
     |--------------------------------------------------------------------------
     |
-    | The name of the relation on the authenticated user model that returns
-    | the collection of tenants (e.g. teams) the user belongs to.
-    | Used when resolving User-type GithubTarget visibility per tenant.
+    | The relations on the user model that return the tenants (e.g. teams)
+    | the user belongs to or owns. Used when resolving GithubTarget
+    | visibility per tenant.
     |
     */
-    'tenant_relation' => 'teams',
+    'tenant_relation' => ['teams', 'ownedTeams'],
 
     /*
     |--------------------------------------------------------------------------

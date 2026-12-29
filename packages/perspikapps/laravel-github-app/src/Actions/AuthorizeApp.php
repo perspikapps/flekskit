@@ -18,6 +18,7 @@ use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Perspikapps\LaravelGithubApp\Events\GithubTargetUpdatedEvent;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 use Perspikapps\LaravelGithubApp\Models\GithubTarget;
 
@@ -106,7 +107,7 @@ class AuthorizeApp
         // Create or update the GithubTarget record for this OAuth authorisation.
         // id = GitHub numeric ID of the authorised user/org (non-auto-increment PK),
         // which matches the X-Github-Hook-Installation-Target-Id webhook header.
-        GithubTarget::updateOrCreate(
+        $target = GithubTarget::updateOrCreate(
             [
                 'id' => (int) $userData['id'],
                 'app_id' => $app->id,
@@ -121,5 +122,10 @@ class AuthorizeApp
                 'metadata' => $metadata ?: null,
             ]
         );
+
+        // The model refreshes installations on creation only; reconnecting must do it too.
+        if (! $target->wasRecentlyCreated) {
+            GithubTargetUpdatedEvent::dispatch($target);
+        }
     }
 }
