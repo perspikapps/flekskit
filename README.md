@@ -55,6 +55,7 @@ The first user who registers becomes super-admin only outside production (`SUPER
 ## Development
 
 - Tests: `vendor/bin/pest` (suites for the core, each module and each package are declared in `phpunit.xml`).
+- Browser tests with screenshots: `vendor/bin/pest --group=browser`, see [`Module.instructions.md`](.agents/instructions/Module.instructions.md).
 - Formatting: `vendor/bin/pint --dirty`.
 - Commits: Conventional Commits + devmoji.
 

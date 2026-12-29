@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Pest\Browser\Playwright\Playwright;
+use Pest\Browser\ServerManager;
 use Tests\TestCase;
 
 /*
@@ -42,11 +44,18 @@ pest()->extend(TestCase::class)->in('Unit');
 // assets, and a session that outlives a request (phpunit.xml uses "array").
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    ->group('browser')
     ->beforeEach(function () {
         $this->withVite();
         config(['session.driver' => 'file']);
     })
-    ->in('Browser');
+    ->in('Browser', '../modules/*/tests/Browser', '../packages/*/*/tests/Browser');
+
+// The browser plugin only cleans up after the tests under tests/.
+pest()->afterEach(function () {
+    ServerManager::instance()->http()->flush();
+    Playwright::reset();
+})->in('../modules/*/tests/Browser', '../packages/*/*/tests/Browser');
 
 /*
 |--------------------------------------------------------------------------
@@ -62,3 +71,34 @@ pest()->extend(TestCase::class)
 expect()->extend('toBeOne', function () {
     return $this->toBe(1);
 });
+
+/*
+|--------------------------------------------------------------------------
+| Browser Test Helpers
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Whether the front end is built. Declaring a browser test starts Playwright,
+ * so each browser test file stops here when it is not (e.g. the per-part PHP jobs).
+ */
+function browserReady(): bool
+{
+    return is_file(dirname(__DIR__).'/public/build/manifest.json');
+}
+
+/**
+ * Save an open page as {name}-desktop.png and {name}-phone.png, and check that it
+ * has no script error or console output and does not scroll sideways on a phone.
+ */
+function capture($page, string $name)
+{
+    // Lazy widgets load after the page.
+    $page->resize(1280, 900)->waitForEvent('networkidle')->screenshot(filename: $name.'-desktop')->assertNoSmoke();
+
+    $page->resize(390, 844)
+        ->screenshot(filename: $name.'-phone')
+        ->assertScript('document.documentElement.scrollWidth <= window.innerWidth');
+
+    return $page->resize(1280, 900);
+}

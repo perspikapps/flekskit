@@ -2,10 +2,11 @@
 
 name: Validate PR in browser
 
-# Runs the Playwright-driven Pest browser tests (tests/Browser) and posts their
-# screenshots in a single, updated PR comment. Images are pushed to the
-# orphan "ci-screenshots" branch (one commit, force-pushed) so they render
-# inline; Actions artifacts cannot be embedded in a comment.
+# Runs the Playwright-driven Pest browser tests (group "browser": core, modules
+# and packages) and posts their screenshots in a single, updated PR comment.
+# Images are pushed to the orphan "ci-screenshots" branch (one commit,
+# force-pushed) so they render inline; Actions artifacts cannot be embedded in
+# a comment.
 
 on:
   pull_request:
@@ -55,7 +56,7 @@ jobs:
       - name: Run browser tests
         run: |
           cp .env.example .env
-          vendor/bin/pest tests/Browser --ci
+          vendor/bin/pest --group=browser --ci
 
       - name: Upload screenshots
         if: ${{ !cancelled() }}
