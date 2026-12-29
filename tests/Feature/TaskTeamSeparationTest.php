@@ -5,6 +5,7 @@ use App\Filament\App\Resources\TaskResource\Pages\EditTask;
 use App\Filament\App\Resources\TaskResource\Pages\ListTasks;
 use App\Models\Task;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -50,8 +51,9 @@ it('refuses to move tasks to another team in bulk', function () {
     $task = Task::factory()->create(['team_id' => $this->team->id, 'user_id' => $this->owner->id]);
 
     Livewire::test(ListTasks::class)
-        ->callTableBulkAction('assign_team', [$task], ['team_id' => $this->stranger->currentTeam->id])
-        ->assertHasTableBulkActionErrors(['team_id']);
+        ->selectTableRecords([$task->getKey()])
+        ->callAction(TestAction::make('assign_team')->table()->bulk(), ['team_id' => $this->stranger->currentTeam->id])
+        ->assertHasFormErrors(['team_id']);
 
     expect($task->fresh()->team_id)->toBe($this->team->id);
 });
