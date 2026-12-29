@@ -128,7 +128,8 @@ return [
     | Define the tenant model class to be used for multi-tenancy. By default,
     | this uses the Team model from the User's teams (Laravel Jetstream).
     | You can override this to use a different model if needed.
-    | Use null to disable multi-tenancy.
+    | Use null to disable multi-tenancy. A Jetstream team model counts as null
+    | while Jetstream's team feature is off.
     */
     'tenant_model' => Team::class,
 ];

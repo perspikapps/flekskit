@@ -305,6 +305,22 @@ Gate::define('manage-github-apps', fn (User $user) => $user->hasRole('admin'));
 
 ---
 
+## Teams on or off
+
+`Perspikapps\LaravelGithubApp\GithubApp::tenantModel()` is the one check, for code and screens. It returns the class in
+`config('github-app.tenant_model')`, or `null` when teams are off: when that setting is `null`, or when it is a Jetstream
+team model and Jetstream's team feature is off.
+
+| | Teams on | Teams off |
+| --- | --- | --- |
+| GitHub Apps | Those enabled for the team | All |
+| Connected accounts | Those connected in the team | Each person's own |
+| New connections | Belong to the current team | Belong to the person |
+
+Switching teams on later keeps earlier connections with their owner, until they connect again from a team.
+
+---
+
 ## Scopes
 
 ### `GithubApp::visibleForTenant($tenant)`

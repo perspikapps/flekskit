@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Log;
 use Perspikapps\LaravelGithubApp\Events\GithubTargetUpdatedEvent;
+use Perspikapps\LaravelGithubApp\GithubApp as GithubAppManager;
 
 class GithubTarget extends Model
 {
@@ -175,14 +176,25 @@ class GithubTarget extends Model
      * Only the signed-in owner sees a target connected in a personal tenant (Jetstream's
      * `personal_team`, even when others are invited to it) or with no recorded tenant.
      *
-     * @param  Model  $tenant  Any tenant model instance (polymorphic via getMorphClass).
+     * When teams are off (see `GithubApp::tenantModel()`), everyone sees their own targets only.
+     *
+     * @param  Model|null  $tenant  Any tenant model instance (polymorphic via getMorphClass); null shows nothing while teams are on.
      */
-    public function scopeVisibleForTenant(Builder $query, Model $tenant): Builder
+    public function scopeVisibleForTenant(Builder $query, ?Model $tenant): Builder
     {
+        $viewerId = auth()->id();
+
+        if (! GithubAppManager::tenantModel()) {
+            return $query->whereNotNull('owner_id')->where('owner_id', $viewerId);
+        }
+
+        if (! $tenant) {
+            return $query->whereRaw('1 = 0');
+        }
+
         $morphClass = $tenant->getMorphClass();
         $tenantKey = $tenant->getKey();
         $isPersonal = (bool) ($tenant->getAttributes()['personal_team'] ?? false);
-        $viewerId = auth()->id();
         $tenantRelations = (array) config('github-app.tenant_relation', ['teams', 'ownedTeams']);
 
         return $query

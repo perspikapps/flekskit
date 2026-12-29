@@ -9,15 +9,14 @@
 
 namespace Perspikapps\LaravelGithubApp\Models;
 
-use App\Models\Team;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Perspikapps\LaravelGithubApp\Enums\SyncStatus;
+use Perspikapps\LaravelGithubApp\GithubApp as GithubAppManager;
 
 class GithubApp extends Model
 {
@@ -248,10 +247,20 @@ class GithubApp extends Model
      * Visibility is opt-in: an app with no `GithubAppVisibility` record for the tenant is hidden.
      * Only records with `enabled = true` are returned.
      *
-     * @param  Model  $tenant  Any tenant model (polymorphic via getMorphClass).
+     * When teams are off (see `GithubApp::tenantModel()`), every app is visible.
+     *
+     * @param  Model|null  $tenant  Any tenant model (polymorphic via getMorphClass); null shows nothing while teams are on.
      */
-    public function scopeVisibleForTenant(Builder $query, Model $tenant): Builder
+    public function scopeVisibleForTenant(Builder $query, ?Model $tenant): Builder
     {
+        if (! GithubAppManager::tenantModel()) {
+            return $query;
+        }
+
+        if (! $tenant) {
+            return $query->whereRaw('1 = 0');
+        }
+
         $visibilityTable = config('github-app.table_names.visibility_records', 'github_app_visibilities');
         $appsTable = config('github-app.table_names.apps', 'github_apps');
 
@@ -263,18 +272,6 @@ class GithubApp extends Model
                 ->where("{$visibilityTable}.tenant_id", $tenant->getKey())
                 ->where("{$visibilityTable}.enabled", true);
         });
-    }
-
-    /**
-     * The tenant that owns the GitHub App.
-     *
-     * @return BelongsTo
-     */
-    public function tenant()
-    {
-        $tenantModel = config('github-app.tenant_model', Team::class);
-
-        return $this->belongsTo($tenantModel, 'tenant_id');
     }
 
     /**

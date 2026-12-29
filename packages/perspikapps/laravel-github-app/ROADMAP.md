@@ -114,7 +114,8 @@ None at the moment. Answered:
     - Connecting the same account again from another team moves it there. It can be in one place at a time until step 4.
     - When the person leaves the team, their connection disappears from it.
     - Accounts connected before this rule are seen by their owner only, until they connect again.
-3. **Who manages GitHub Apps:** users marked as administrators (`is_admin`), the same people who can open `/admin`. The platform can redefine the gate when its roles are settled.
+3. **Thomas, 2026-12-29:** team features are active if and only if teams are enabled. The one check is `GithubApp::tenantModel()`, which follows Jetstream's team feature. Without teams, everyone sees all GitHub Apps and only the accounts they connected themselves.
+4. **Who manages GitHub Apps:** users marked as administrators (`is_admin`), the same people who can open `/admin`. The platform can redefine the gate when its roles are settled.
 
 [setup-url]: https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/about-the-setup-url
 [webhooks]: https://docs.github.com/en/webhooks/webhook-events-and-payloads#installation

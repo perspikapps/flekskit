@@ -4,6 +4,7 @@ namespace Perspikapps\LaravelGithubApp\Console\Commands;
 
 use Illuminate\Console\Command;
 use Perspikapps\LaravelGithubApp\Actions\SetGithubAppVisibility;
+use Perspikapps\LaravelGithubApp\GithubApp as GithubAppManager;
 use Perspikapps\LaravelGithubApp\Models\GithubApp;
 
 /**
@@ -39,10 +40,10 @@ class SetGithubAppVisibilityCommand extends Command
             return self::FAILURE;
         }
 
-        $tenantModel = config('github-app.tenant_model');
+        $tenantModel = GithubAppManager::tenantModel();
 
         if (! $tenantModel) {
-            $this->error('No tenant model configured in github-app.tenant_model.');
+            $this->error('Teams are off, or no tenant model is configured in github-app.tenant_model.');
 
             return self::FAILURE;
         }
