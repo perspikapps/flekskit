@@ -58,10 +58,10 @@ Each step is one pull request.
 
 ### 1. An honest public page
 
-Remove everything on the page that does nothing. Rewrite the text around the intent, fix its spelling, and fix the phone layout. Delete the empty API, the unused controller and view, and the placeholder pages. Remove `app.css` and the module's Tailwind 3 setup.
+Remove everything on the page that does nothing. Rewrite the text around the intent, fix its spelling, and fix the phone layout. Delete the empty API, the unused controller and view, and the placeholder pages. Remove `app.css`, the module's Tailwind 3 setup (`tailwind.config.js`, `postcss.config.js` and their npm packages) and its own `package-lock.json`, since the repository installs from the root lock file.
 
 - **Done when:** a test finds no internal link that returns 404; the page is no wider than a 390 px screen; every control is at least 44 px; `npm run build` passes with the module enabled.
-- **Depends on:** PR #271, which edits the same menu. The platform thread for the `package.json` and lock file change, and for adding the module's tests to `phpunit.xml`.
+- **Depends on:** PR #271, which edits the same menu. The platform thread has agreed to the `package.json`, root lock file and `phpunit.xml` changes. It will also provide a shared `<x-site-header>` after PR #271; until then the page uses plain markup.
 
 ### 2. The signed-in screens
 
@@ -96,5 +96,3 @@ For Thomas. The recommendation is used until there is an answer.
 2. **Which ready-made goals come first?** Recommendation: three to five, on subjects Thomas picks.
 3. **Are the existing terms, privacy and cookie texts approved for publication?** Recommendation: leave them unlinked until they are.
 4. **Is social sign-up wanted?** Recommendation: not in the first version; email registration works.
-
-For the platform thread: the page needs a public header that works on a phone and does not depend on SynoPkgHub. `x-klick::navigation` uses a SynoPkgHub icon.
