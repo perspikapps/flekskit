@@ -339,6 +339,7 @@ enabled for it and the person who connected them still belongs to it (`config('g
 
 - A connection belongs to the tenant the person was working in when they opened the connection link
   (`config('github-app.current_tenant_relation')`). Connecting again from another tenant moves it there.
+- The connection is refused when the app is not enabled for that tenant.
 - In a personal tenant (Jetstream's `personal_team`), only the person who connected the account sees it.
 - An organisation follows the connection of the first person who installed the app there, or who connected
   afterwards with access to it. Without such a person, no tenant sees it.

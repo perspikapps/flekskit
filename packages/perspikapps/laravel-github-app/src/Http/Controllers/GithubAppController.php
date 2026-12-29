@@ -9,6 +9,7 @@
 namespace Perspikapps\LaravelGithubApp\Http\Controllers;
 
 use Exception;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -87,6 +88,8 @@ class GithubAppController extends Controller
             );
 
             return $this->page(true, __('GitHub account connected'), __('Close this window and reload the page you came from.'));
+        } catch (AuthorizationException) {
+            return $this->page(false, __('GitHub account not connected'), __('This GitHub App is not enabled for your team. Ask an administrator to enable it, then connect again.'));
         } catch (Exception $e) {
             Log::error('GitHub OAuth callback failed', [
                 'app_id' => $appId,
