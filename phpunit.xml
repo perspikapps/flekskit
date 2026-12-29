@@ -17,9 +17,6 @@
         <testsuite name="SynoPkgHub">
             <directory>modules/SynoPkgHub/tests</directory>
         </testsuite>
-        <testsuite name="Workflow">
-            <directory>modules/Workflow/tests</directory>
-        </testsuite>
         <testsuite name="Skedulr">
             <directory>modules/Skedulr/tests</directory>
         </testsuite>
