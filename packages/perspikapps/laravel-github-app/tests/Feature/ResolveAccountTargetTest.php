@@ -3,8 +3,10 @@
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Perspikapps\LaravelGithubApp\Actions\AuthorizeApp;
+use Perspikapps\LaravelGithubApp\Actions\DisconnectAccount;
 use Perspikapps\LaravelGithubApp\Actions\GetAuthorizationUrl;
 use Perspikapps\LaravelGithubApp\Actions\HandleInstallation;
 use Perspikapps\LaravelGithubApp\Actions\ResolveAccountTarget;
@@ -60,6 +62,7 @@ beforeEach(function () {
     // GitHub answers for the account being connected, and lists the organisation's
     // installation once the app is installed there.
     Http::fake([
+        '*/grant' => fn () => Http::response(null, $this->revokeStatus),
         '*login/oauth*' => Http::response('access_token=token'),
         'api.github.com/user' => fn () => Http::response(['id' => $this->githubId, 'login' => "user-{$this->githubId}", 'type' => 'User']),
         '*user/installations*' => fn () => Http::response([
@@ -275,4 +278,55 @@ it('keeps teams on for a tenant model that is not a Jetstream team, and shows no
     expect(GithubAppManager::tenantModel())->toBe(User::class)
         ->and(GithubApp::visibleForTenant(null)->count())->toBe(0)
         ->and(GithubTarget::visibleForTenant(null)->count())->toBe(0);
+});
+
+it('disconnects an account: revokes it on GitHub, hides it with its organisations, and allows connecting again', function () {
+    $owner = userWithApp($this->app1);
+    $other = userWithApp($this->app1);
+    $this->installed = true;
+    connectGithub($this->app1, $owner, 10);
+    GithubTarget::create(['id' => 21, 'app_id' => 1, 'owner_id' => $other->id, 'tenant_type' => $other->currentTeam->getMorphClass(), 'tenant_id' => $other->currentTeam->id, 'github_target_type' => 'organization']);
+    $this->revokeStatus = 204;
+
+    app(DisconnectAccount::class)->handle(GithubTarget::find(10));
+
+    Http::assertSent(fn (Request $request) => $request->method() === 'DELETE'
+        && $request->url() === 'https://api.github.com/applications/client/grant'
+        && $request['access_token'] === 'token'
+        && $request->hasHeader('Authorization', 'Basic '.base64_encode('client:secret')));
+
+    expect(GithubTarget::find(10)->only(['owner_id', 'tenant_id', 'access_token', 'refresh_token']))->each->toBeNull()
+        ->and(visibleTargets($owner))->toBe([])
+        ->and(visibleTargets($other))->toBe([21])
+        ->and(GithubAppInstallation::find(9)->target->app->id)->toBe(1);
+
+    connectGithub($this->app1, $owner, 10);
+    expect(visibleTargets($owner))->toBe([10, 20]);
+});
+
+it('disconnects an account whose token GitHub no longer knows, but changes nothing when GitHub fails', function () {
+    $owner = userWithApp($this->app1);
+    connectGithub($this->app1, $owner, 10);
+
+    $this->revokeStatus = 500;
+    expect(fn () => app(DisconnectAccount::class)->handle(GithubTarget::find(10)))->toThrow(RuntimeException::class)
+        ->and(GithubTarget::find(10)->access_token)->toBe('token')
+        ->and(visibleTargets($owner))->toBe([10]);
+
+    $this->revokeStatus = 404;
+    app(DisconnectAccount::class)->handle(GithubTarget::find(10));
+    expect(GithubTarget::find(10)->access_token)->toBeNull();
+});
+
+it('lets only the person who connected an account, or an administrator, disconnect it', function () {
+    $owner = userWithApp($this->app1);
+    $this->installed = true;
+    connectGithub($this->app1, $owner, 10);
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    expect($owner->can('disconnect', GithubTarget::find(10)))->toBeTrue()
+        ->and($admin->can('disconnect', GithubTarget::find(10)))->toBeTrue()
+        ->and(userWithApp($this->app1)->can('disconnect', GithubTarget::find(10)))->toBeFalse()
+        ->and($owner->can('disconnect', GithubTarget::find(20)))->toBeFalse()
+        ->and(fn () => app(DisconnectAccount::class)->handle(GithubTarget::find(20)))->toThrow(InvalidArgumentException::class);
 });

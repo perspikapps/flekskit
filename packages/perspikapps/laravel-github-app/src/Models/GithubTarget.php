@@ -222,6 +222,18 @@ class GithubTarget extends Model
     }
 
     /**
+     * The organisations this account brought: same app, same owner, same tenant.
+     *
+     * @return Builder<self>
+     */
+    public function organizations(): Builder
+    {
+        return static::query()
+            ->where('github_target_type', 'organization')
+            ->where($this->only(['app_id', 'owner_id', 'tenant_type', 'tenant_id']));
+    }
+
+    /**
      * Get the installations associated with this target.
      * Joins via github_installations.target_id = github_targets.id
      */

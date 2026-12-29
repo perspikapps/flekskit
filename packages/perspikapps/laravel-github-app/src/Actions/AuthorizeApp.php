@@ -142,13 +142,8 @@ class AuthorizeApp
         );
 
         // Connecting again from another tenant moves the account there, with the organisations it brought.
-        if ($previous && $previous->owner_id === $target->owner_id) {
-            GithubTarget::where('app_id', $app->id)
-                ->where('owner_id', $target->owner_id)
-                ->where('github_target_type', 'organization')
-                ->where('tenant_type', $previous->tenant_type)
-                ->where('tenant_id', $previous->tenant_id)
-                ->update($connectedIn);
+        if ($previous?->owner_id && $previous->owner_id === $target->owner_id) {
+            $previous->organizations()->update($connectedIn);
         }
 
         // The model refreshes installations on creation only; reconnecting must do it too.
