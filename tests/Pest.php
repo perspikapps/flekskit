@@ -89,10 +89,13 @@ function browserReady(): bool
 
 /**
  * Save an open page as {name}-desktop.png and {name}-phone.png, and check that it
- * has no script error or console output and does not scroll sideways on a phone.
+ * is not an error page, has no script error or console output and does not scroll sideways on a phone.
  */
 function capture($page, string $name)
 {
+    // An error page has no script error, so check the HTTP status too.
+    $page->assertScript('performance.getEntriesByType("navigation")[0].responseStatus < 400');
+
     // Lazy widgets load after the page.
     $page->resize(1280, 900)->waitForEvent('networkidle')->screenshot(filename: $name.'-desktop')->assertNoSmoke();
 
