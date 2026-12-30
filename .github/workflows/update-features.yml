@@ -26,6 +26,12 @@ jobs:
       - name: Update features
         run: npm exec --yes -- tomgrv/devcontainer-features update -a
 
+      - name: Keep the project's own dependency files
+        # The update raises Pest to a major version that Laravel 12 cannot install,
+        # edits composer.json without resolving its lock, and deletes .mcp.json.
+        # Dependabot updates the Composer packages.
+        run: git checkout -- composer.json composer.lock .mcp.json
+
       - name: Skip workflow changes without a workflows token
         env:
           UPDATE_FEATURES_TOKEN: ${{ secrets.UPDATE_FEATURES_TOKEN }}

@@ -30,6 +30,8 @@ jobs:
   run-browser-tests:
     if: ${{ github.event.action != 'closed' }}
     runs-on: ubuntu-latest
+    # A page that waits for an unanswered host hangs without an error.
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:

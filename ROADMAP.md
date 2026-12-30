@@ -77,7 +77,7 @@ Example: `laravel-workflow` holds the engine and its events. The Workflow module
 | First user (item 11)      | Administrator                       | The first account to register gets the role and /admin. In production, only within 10 minutes of the first start, or with `admin:reset`. `GuardRegistrationTest` |
 | Module contract (item 12) | Not enforced                        | `bootstrap/app.php` names SynoPkgHub's catalog; a core test imports Skedulr and SynoPkgHub                                                                       |
 | Module wiring (item 13)   | Copied four times                   | Four `vite.config.js` files with the same helper; two provider styles                                                                                            |
-| Guides (item 16)          | Disagree with the code              | `fix-php.yml` lists its steps twice. `Module.instructions.md` targets `Modules/**`, but the folder is `modules/`                                                 |
+| Guides (item 16)          | Disagree with the code              | `Module.instructions.md` targets `Modules/**`, but the folder is `modules/`                                                                                      |
 | Releases                  | None                                | `main` is 229 commits behind `develop`, and `develop` has no branch protection                                                                                   |
 | Lock files                | Work, but a bot keeps breaking them | #253 sets Pest to `^5.5` again and changes two lines of the lock. Pest 5 cannot be installed with Laravel 12, which is what #258 repaired                        |
 | Known vulnerabilities     | None in the lock files              | `composer audit --locked` and `npm audit` find nothing on 2026-12-29. GitHub still lists alerts from an unused `modules/Taskadabra/package-lock.json`            |
@@ -91,11 +91,9 @@ Merging or closing any of them is Thomas's call.
 | PR         | Content                                    | Recommendation                                                                                                   |
 | ---------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | #266       | Run CI on a runner of your own             | Merge if you choose your own runner over GitHub billing                                                          |
-| #259       | First user and `admin:reset`               | Keep. Resolve its conflicts in step 2                                                                            |
+| #259       | First user and `admin:reset`               | Close. #281 contains it                                                                                          |
 | #242       | Moves a cross-module test into the modules | Keep. Finish in step 3                                                                                           |
-| #260       | Browser tests with screenshots             | Close once the pull request that adds this file is merged: it contains #260                                      |
 | #262       | Security disclosure policy                 | Merge once `security@perspikapps.eu` receives mail                                                               |
-| #47        | Team profile page returns 404 to members   | Close once the pull request that adds this file is merged: it has the fix and a browser test                     |
 | #218       | Setting that hides tasks from users        | Decide after step 2                                                                                              |
 | #269       | GitHub Actions updates                     | Merge when CI runs                                                                                               |
 | #270       | 12 Composer updates, 4 of them major       | Close. Take the minor updates alone, and plan the major ones in step 5                                           |
@@ -126,7 +124,7 @@ Each step is one or more small pull requests. Steps 1 and 2 come before any new 
 
 - Thomas settles GitHub billing, or merges #266 and sets `CI_RUNNER`.
 - Trace why `json-normalize`, from the shared developer tools, fails on the packages' `composer.json`. Reported by the Workflow thread; it blocks commits that change such a file.
-- Repair `fix-php.yml`. Stop the nightly bot from raising Pest above 4, and Dependabot from grouping major updates with minor ones.
+- Done: `fix-php.yml` runs again, the nightly bot leaves the Composer files and `.mcp.json` alone, and Dependabot proposes each major update on its own.
 - Apply Thomas's decision on each pull request above, then protect `develop`.
 - **Done when:** a pull request from this thread shows every check executed, and `develop` refuses a merge without them.
 
@@ -146,7 +144,7 @@ Each step is one or more small pull requests. Steps 1 and 2 come before any new 
 ### 3. The module contract
 
 - One test that forbids a module from importing another module, and core from importing any. Finish #242, and move the catalog exception into SynoPkgHub.
-- One shared test on every module. Tests already run with all of them on, through `tests/modules_statuses.json`, and #260 for the browser part.
+- One shared test on every module. Tests already run with all of them on through `tests/modules_statuses.json`, browser tests included.
 - One way to collect a module's assets, in place of the four copies of `vite.config.js` (item 13). Pull requests build the front end with every module enabled. No pull request workflow calls the build today, so a Taskadabra build failure went unseen.
 - **Done when:** a new empty module that follows the contract appears on `/modules` and passes the shared test without any change in core, and a forbidden import fails CI.
 - **Depends on:** #271. SynoPkgHub for its catalog route, and each module thread for its own folder.
