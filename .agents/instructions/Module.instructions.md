@@ -491,6 +491,7 @@ Every screen has a Pest browser test, run by Playwright, that saves its screensh
 - Sign in with `$this->actingAs($user)`. Use fixed names in the data, so that screenshots stay comparable.
 - Write `visit(` inside the test itself, after a space or a new line: the plugin looks for that to start the browser, so `capture(visit(...))` fails.
 - `click()` takes the visible text, or a selector starting with `#`, `.` or `[`. It reads anything else as text and can wait without limit.
+- Do not load images, fonts or scripts from another host on a screen: a host that never answers hangs the browser without an error. CI stops the job after 15 minutes.
 
 ```php
 if (! browserReady()) {
